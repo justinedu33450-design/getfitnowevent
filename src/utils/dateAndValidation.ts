@@ -32,9 +32,8 @@ export function formatEventCoachesLabel(
   event: Pick<SportEvent, 'coachName' | 'coachNames'>
 ): string {
   const names = getEventCoachNames(event);
-  if (names.length === 0) return 'Animateur';
-  if (names.length === 1) return `Animateur : ${names[0]}`;
-  return `Animateurs : ${names.join(', ')}`;
+  if (names.length === 0) return 'Coach';
+  return names.join(', ');
 }
 
 export function getEventCoachFirstName(
@@ -967,5 +966,34 @@ export function parseCoverImagePosition(raw?: string | null): {
 export function normalizeCoverImagePosition(raw?: string | null): string {
   const { x, y } = parseCoverImagePosition(raw);
   return `${x}% ${y}%`;
+}
+
+const TECHNICAL_GUEST_EMAIL_DOMAIN = 'invite.getfitnow.local';
+
+export function isTechnicalGuestEmail(email?: string | null): boolean {
+  const clean = (email ?? '').trim().toLowerCase();
+  return clean.endsWith(`@${TECHNICAL_GUEST_EMAIL_DOMAIN}`);
+}
+
+export function generateTechnicalGuestEmail(
+  firstName: string,
+  lastName: string,
+  index = 0
+): string {
+  const slug = `${firstName}-${lastName}`
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '.')
+    .replace(/^\.+|\.+$/g, '')
+    .slice(0, 32);
+  const prefix = slug || 'invite';
+  const nonce = `${Date.now().toString(36)}${Math.random()
+    .toString(36)
+    .slice(2, 7)}${index > 0 ? `i${index}` : ''}`;
+  return `${prefix}.${nonce}@${TECHNICAL_GUEST_EMAIL_DOMAIN}`.slice(
+    0,
+    VALIDATION_LIMITS.EMAIL_MAX
+  );
 }
 

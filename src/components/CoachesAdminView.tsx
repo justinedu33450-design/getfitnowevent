@@ -61,6 +61,7 @@ import {
   formatTimeRange,
   getEventDurationMinutes,
   getRegistrationPaymentBadgeInfo,
+  isTechnicalGuestEmail,
   toLocalDateInputValue,
 } from '../utils/dateAndValidation';
 import { downloadPaymentReceipt } from '../utils/paymentHelpers';
@@ -1325,7 +1326,9 @@ export function CoachesAdminView({
                                     downloadPaymentReceipt({
                                       event: matchedEvent,
                                       memberName: `${reg.firstName} ${reg.lastName}`.trim(),
-                                      memberEmail: reg.email,
+                                      memberEmail: isTechnicalGuestEmail(reg.email)
+                                        ? reg.invitedByEmail || ''
+                                        : reg.email,
                                       amountCents: reg.amountCents ?? 0,
                                       method:
                                         reg.paymentMethod === 'onsite'

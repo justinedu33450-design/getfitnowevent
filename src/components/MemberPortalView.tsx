@@ -48,6 +48,7 @@ import {
   downloadEventIcs,
   formatFrenchDateLong,
   formatFrenchDateShort,
+  isTechnicalGuestEmail,
   formatFrenchTime,
   formatPriceEuros,
   formatTimeRange,
@@ -1517,7 +1518,10 @@ export function MemberPortalView({
 
                         {isHostedGuest && (
                           <p className="text-xs text-emerald-800 dark:text-[#4ADE80]">
-                            Accompagnant inscrit : {reg.firstName} {reg.lastName} ({reg.email})
+                            Accompagnant inscrit : {reg.firstName} {reg.lastName}
+                            {reg.email && !isTechnicalGuestEmail(reg.email)
+                              ? ` (${reg.email})`
+                              : ''}
                           </p>
                         )}
 

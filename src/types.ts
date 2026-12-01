@@ -235,7 +235,7 @@ export interface Registration {
 export interface GuestInput {
   firstName: string;
   lastName: string;
-  email: string;
+  email?: string;
 }
 
 export interface PaymentRecord {

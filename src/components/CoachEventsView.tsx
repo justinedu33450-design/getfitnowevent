@@ -392,7 +392,7 @@ export function CoachEventsView({
                 className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-[#8E8E8E]"
                 aria-hidden="true"
               />
-              <span>{formatEventCoachesLabel(ev)}</span>
+              <span>{getEventCoachNames(ev).join(', ') || 'Coach'}</span>
             </p>
             {(() => {
               const safeExternalUrl = getSafeExternalHref(ev.externalUrl);

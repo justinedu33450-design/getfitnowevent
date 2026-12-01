@@ -54,11 +54,14 @@ import {
   formatPaymentModeLabel,
   formatPriceEuros,
   formatTimeRange,
+  getEventCoachNames,
   getEventDurationMinutes,
+  getRegistrationEndMs,
   getRegistrationPaymentBadgeInfo,
   getSafeEventCoverImageSrc,
   getSafeExternalHref,
   hasEventDuration,
+  isTechnicalGuestEmail,
   normalizeCoverImagePosition,
 } from '../utils/dateAndValidation';
 import {
@@ -317,7 +320,6 @@ export function BookingModal({
       id: `guest-${guestRowCounterRef.current}`,
       firstName: '',
       lastName: '',
-      email: '',
     };
   };
 
@@ -475,16 +477,14 @@ export function BookingModal({
 
   const validateGuestList = (
     rows: BookingGuestRow[],
-    hostEmailLower: string,
+    _hostEmailLower: string,
     idPrefix: string
   ): GuestInput[] | null => {
     const cleaned: GuestInput[] = [];
-    const seenEmails = new Set<string>();
     for (let i = 0; i < rows.length; i += 1) {
       const row = rows[i];
       const gFirst = row.firstName.trim();
       const gLast = row.lastName.trim();
-      const gEmail = row.email.trim().toLowerCase();
       if (!gFirst) {
         showValidationError(
           `Veuillez renseigner le prénom de l’invité ${i + 1}.`,
@@ -499,29 +499,7 @@ export function BookingModal({
         );
         return null;
       }
-      if (!VALIDATION_LIMITS.EMAIL_REGEX.test(gEmail)) {
-        showValidationError(
-          `Veuillez saisir une adresse email valide pour l’invité ${i + 1}.`,
-          `${idPrefix}-email-${row.id}`
-        );
-        return null;
-      }
-      if (gEmail === hostEmailLower) {
-        showValidationError(
-          `L’invité ${i + 1} ne peut pas utiliser votre propre adresse email (${gEmail}).`,
-          `${idPrefix}-email-${row.id}`
-        );
-        return null;
-      }
-      if (seenEmails.has(gEmail)) {
-        showValidationError(
-          `L’adresse email « ${gEmail} » est déjà saisie pour un autre invité.`,
-          `${idPrefix}-email-${row.id}`
-        );
-        return null;
-      }
-      seenEmails.add(gEmail);
-      cleaned.push({ firstName: gFirst, lastName: gLast, email: gEmail });
+      cleaned.push({ firstName: gFirst, lastName: gLast });
     }
     return cleaned;
   };
@@ -634,16 +612,24 @@ export function BookingModal({
       });
     } catch (err) {
       if (err instanceof PartialGuestBookingError) {
-        const succeededEmails = new Set(
-          err.guests.map((g) => g.email.trim().toLowerCase())
+        const remainingKeys = err.guests.map(
+          (g) => `${g.firstName.trim().toLowerCase()}::${g.lastName.trim().toLowerCase()}`
         );
+        const filterPendingRows = (rows: BookingGuestRow[]) => {
+          const pool = [...remainingKeys];
+          return rows.filter((row) => {
+            const key = `${row.firstName.trim().toLowerCase()}::${row.lastName.trim().toLowerCase()}`;
+            const idx = pool.indexOf(key);
+            if (idx !== -1) {
+              pool.splice(idx, 1);
+              return false;
+            }
+            return true;
+          });
+        };
         if (err.primary) {
-          setGuests((prev) =>
-            prev.filter((row) => !succeededEmails.has(row.email.trim().toLowerCase()))
-          );
-          setAdditionalGuests(
-            guests.filter((row) => !succeededEmails.has(row.email.trim().toLowerCase()))
-          );
+          setGuests(filterPendingRows);
+          setAdditionalGuests(filterPendingRows(guests));
           setShowAddGuestsForm(true);
         }
         showValidationError(err.message);
@@ -719,12 +705,21 @@ export function BookingModal({
       );
     } catch (err) {
       if (err instanceof PartialGuestBookingError) {
-        const succeededEmails = new Set(
-          err.guests.map((g) => g.email.trim().toLowerCase())
+        const remainingKeys = err.guests.map(
+          (g) => `${g.firstName.trim().toLowerCase()}::${g.lastName.trim().toLowerCase()}`
         );
-        setAdditionalGuests((prev) =>
-          prev.filter((row) => !succeededEmails.has(row.email.trim().toLowerCase()))
-        );
+        setAdditionalGuests((prev) => {
+          const pool = [...remainingKeys];
+          return prev.filter((row) => {
+            const key = `${row.firstName.trim().toLowerCase()}::${row.lastName.trim().toLowerCase()}`;
+            const idx = pool.indexOf(key);
+            if (idx !== -1) {
+              pool.splice(idx, 1);
+              return false;
+            }
+            return true;
+          });
+        });
         showValidationError(err.message);
         return;
       }
@@ -908,7 +903,7 @@ export function BookingModal({
             </div>
             <div className="flex items-center gap-2.5">
               <UserCheck className="h-4 w-4 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
-              <span>{formatEventCoachesLabel(event)}</span>
+              <span>{getEventCoachNames(event).join(', ') || 'Coach'}</span>
             </div>
             <div className="flex items-center justify-between gap-2.5 border-t border-slate-200/80 pt-2.5 dark:border-[#262626]">
               <div className="flex items-center gap-2.5">
@@ -1095,10 +1090,15 @@ export function BookingModal({
                                 className="flex flex-wrap items-center justify-between gap-2"
                               >
                                 <span>
-                                  {g.firstName} {g.lastName}{' '}
-                                  <span className="text-slate-500 dark:text-[#8E8E8E]">
-                                    ({g.email})
-                                  </span>
+                                  {g.firstName} {g.lastName}
+                                  {g.email && !isTechnicalGuestEmail(g.email) && (
+                                    <>
+                                      {' '}
+                                      <span className="text-slate-500 dark:text-[#8E8E8E]">
+                                        ({g.email})
+                                      </span>
+                                    </>
+                                  )}
                                 </span>
                                 {g.paymentReference && (
                                   <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E] tabular-nums">
@@ -1339,12 +1339,17 @@ export function BookingModal({
                                   <p className="font-semibold text-slate-900 dark:text-[#E5E5E5]">
                                     {guestReg.firstName} {guestReg.lastName}
                                   </p>
-                                  <p className="text-[11px] text-slate-500 dark:text-[#8E8E8E] truncate">
-                                    {guestReg.email}
-                                    {(guestReg.amountCents ?? 0) > 0
-                                      ? ` · ${guestPayInfo.label}`
-                                      : ''}
-                                  </p>
+                                  {(!isTechnicalGuestEmail(guestReg.email) ||
+                                    (guestReg.amountCents ?? 0) > 0) && (
+                                    <p className="text-[11px] text-slate-500 dark:text-[#8E8E8E] truncate">
+                                      {!isTechnicalGuestEmail(guestReg.email)
+                                        ? guestReg.email
+                                        : ''}
+                                      {(guestReg.amountCents ?? 0) > 0
+                                        ? `${!isTechnicalGuestEmail(guestReg.email) ? ' · ' : ''}${guestPayInfo.label}`
+                                        : ''}
+                                    </p>
+                                  )}
                                 </div>
                                 {canCancelGuest && !isConfirmingGuestCancel && (
                                   <button
@@ -1428,7 +1433,7 @@ export function BookingModal({
                             Inviter une ou plusieurs personnes
                           </h4>
                           <p className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
-                            Renseignez le prénom, nom et email de chaque invité.
+                            Renseignez le prénom et le nom de chaque invité.
                           </p>
                         </div>
                         <button
@@ -1488,19 +1493,6 @@ export function BookingModal({
                               className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
                             />
                           </div>
-                          <input
-                            id={`additional-guest-email-${guest.id}`}
-                            type="email"
-                            required
-                            maxLength={VALIDATION_LIMITS.EMAIL_MAX}
-                            value={guest.email}
-                            onChange={(e) =>
-                              handleUpdateGuestRow(guest.id, 'email', e.target.value, true)
-                            }
-                            placeholder="Adresse email de l’invité *"
-                            aria-label={`Adresse email de l’invité ${idx + 1}`}
-                            className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
-                          />
                         </div>
                       ))}
 
@@ -1993,7 +1985,7 @@ export function BookingModal({
                       Inviter une ou plusieurs personnes (optionnel)
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
-                      Renseignez le prénom, nom et email de chaque accompagnant.
+                      Renseignez le prénom et le nom de chaque accompagnant.
                     </p>
                   </div>
                   <button
@@ -2072,26 +2064,6 @@ export function BookingModal({
                           className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
                         />
                       </div>
-                    </div>
-                    <div>
-                      <label
-                        htmlFor={`booking-guest-email-${guest.id}`}
-                        className="block text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3]"
-                      >
-                        Adresse email *
-                      </label>
-                      <input
-                        id={`booking-guest-email-${guest.id}`}
-                        type="email"
-                        required
-                        maxLength={VALIDATION_LIMITS.EMAIL_MAX}
-                        value={guest.email}
-                        onChange={(e) =>
-                          handleUpdateGuestRow(guest.id, 'email', e.target.value, false)
-                        }
-                        placeholder="invite@exemple.fr"
-                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
-                      />
                     </div>
                   </div>
                 ))}
@@ -2421,11 +2393,17 @@ export function BookingModal({
                           try {
                             await onValidateSession(existingRegistration);
                           } catch (err) {
+                            const regEndMs = getRegistrationEndMs(existingRegistration);
+                            const isClockOrSyncGap =
+                              nowMs >= evaluation.endMs &&
+                              nowMs < regEndMs + 2 * 60 * 1000;
                             setValidationSessionError(
                               formatFirestoreActionError(
                                 err,
                                 'Impossible de valider cette séance pour le moment.',
-                                'La validation n’a pas encore été autorisée (vérifiez que la séance est bien terminée).'
+                                isClockOrSyncGap
+                                  ? 'La séance vient tout juste de se terminer : patientez quelques instants (synchronisation serveur) puis réessayez.'
+                                  : 'La validation n’a pas encore été autorisée (vérifiez que la séance est bien terminée et que les règles Firestore sont publiées).'
                               )
                             );
                           } finally {

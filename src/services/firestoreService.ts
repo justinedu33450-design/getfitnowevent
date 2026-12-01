@@ -100,12 +100,14 @@ import {
   evaluateEventBooking,
   formatPriceEuros,
   formatPublicAuthorName,
+  generateTechnicalGuestEmail,
   getEventCoachFirstName,
   getEventDurationMinutes,
   getRegistrationEndMs,
   getSafeEventCoverImageSrc,
   getSafeExternalHref,
   hashEmailKey,
+  isTechnicalGuestEmail,
   isValidBirthDateString,
   normalizeBookingCutoffMinutes,
   normalizeCoverImagePosition,
@@ -2815,27 +2817,132 @@ export async function validateMemberSession(
 
   const regRef = doc(db, 'registrations', registration.id);
   const notifRef = doc(db, 'memberNotifications', registration.id);
-  const batch = writeBatch(db);
 
+  const markNotifValidatedBestEffort = async () => {
+    try {
+      const notifSnap = await getDocFromServer(notifRef).catch(() =>
+        getDoc(notifRef).catch(() => null)
+      );
+      if (notifSnap?.exists()) {
+        const notifData = notifSnap.data() as Partial<MemberNotification>;
+        if (!notifData.validated || !notifData.read) {
+          await updateDoc(notifRef, {
+            validated: true,
+            read: true,
+            updatedAt: serverTimestamp(),
+          });
+        }
+      }
+    } catch {
+      // Best-effort notification sync; registration validation already persisted
+    }
+  };
+
+  let liveRegData: Partial<Registration> | null = null;
+  try {
+    const liveRegSnap = await getDocFromServer(regRef);
+    if (!liveRegSnap.exists()) {
+      throw new Error('Inscription introuvable.');
+    }
+    liveRegData = liveRegSnap.data() as Partial<Registration>;
+    if (liveRegData.status !== 'confirmed') {
+      throw new Error('Seule une inscription confirmée peut être validée.');
+    }
+    if (liveRegData.attended) {
+      await markNotifValidatedBestEffort();
+      return;
+    }
+  } catch (precheckErr) {
+    if (
+      precheckErr instanceof Error &&
+      (precheckErr.message.includes('introuvable') ||
+        precheckErr.message.includes('confirmée'))
+    ) {
+      throw precheckErr;
+    }
+  }
+
+  const batch = writeBatch(db);
   batch.update(regRef, {
     attended: true,
     memberValidated: true,
     updatedAt: serverTimestamp(),
   });
 
+  let includedNotifInBatch = false;
   try {
-    const notifSnap = await getDoc(notifRef);
-    if (notifSnap.exists()) {
+    const notifSnap = await getDocFromServer(notifRef).catch(() => null);
+    if (notifSnap?.exists()) {
+      includedNotifInBatch = true;
       batch.update(notifRef, {
         validated: true,
         read: true,
         updatedAt: serverTimestamp(),
       });
     }
+  } catch {
+    // Ignore notification precheck failure; update registration directly
+  }
+
+  try {
     await batch.commit();
-  } catch (error) {
+    return;
+  } catch (batchErr) {
+    if (includedNotifInBatch) {
+      try {
+        await updateDoc(regRef, {
+          attended: true,
+          memberValidated: true,
+          updatedAt: serverTimestamp(),
+        });
+        await markNotifValidatedBestEffort();
+        return;
+      } catch (directErr) {
+        const directMsg =
+          directErr instanceof Error ? directErr.message : String(directErr);
+        const isPermDenied =
+          directMsg.includes('permission-denied') ||
+          directMsg.includes('PERMISSION_DENIED');
+        if (isPermDenied) {
+          try {
+            await updateDoc(regRef, {
+              attended: true,
+              updatedAt: serverTimestamp(),
+            });
+            await markNotifValidatedBestEffort();
+            return;
+          } catch {
+            // Fall through to standard error handling
+          }
+        }
+        handleFirestoreError(
+          directErr,
+          OperationType.UPDATE,
+          `registrations/${registration.id}`
+        );
+      }
+    }
+
+    const batchMsg =
+      batchErr instanceof Error ? batchErr.message : String(batchErr);
+    const isPermDenied =
+      batchMsg.includes('permission-denied') ||
+      batchMsg.includes('PERMISSION_DENIED');
+    if (isPermDenied) {
+      try {
+        await updateDoc(regRef, {
+          attended: true,
+          updatedAt: serverTimestamp(),
+        });
+        await markNotifValidatedBestEffort();
+        return;
+      } catch {
+        // Fall through to standard error handling
+      }
+    }
+
     handleFirestoreError(
-      error,
+      batchErr,
       OperationType.UPDATE,
       `registrations/${registration.id}`
     );
@@ -3270,24 +3377,36 @@ async function commitSingleParticipantRegistration(params: {
     );
   };
 
-  const formatPermissionDeniedError = (error: unknown): never => {
-    const errInfo = buildFirestoreErrorInfo(
-      error,
-      OperationType.WRITE,
-      `registrations/${registrationId}`
-    );
+  const formatPermissionDeniedError = (
+    error: unknown,
+    operation: OperationType = OperationType.WRITE,
+    path = `registrations/${registrationId}`
+  ): never => {
+    const errInfo = buildFirestoreErrorInfo(error, operation, path);
     console.error('Firestore Error: ', JSON.stringify(errInfo));
     const msg = error instanceof Error ? error.message : String(error);
     if (msg.includes('permission-denied') || msg.includes('PERMISSION_DENIED')) {
       if (params.isGuest) {
+        if (!params.bypassCutoffAsCoach && auth.currentUser && !auth.currentUser.emailVerified) {
+          throw new Error(
+            'Impossible d’inscrire cet invité : votre adresse email n’est pas encore vérifiée ou les règles Firestore mises à jour doivent être publiées dans la console Firebase.'
+          );
+        }
         throw new Error(
-          `Impossible d’inscrire l’invité(e) ${params.firstName} ${params.lastName} (${email}) : cette adresse email est peut-être déjà inscrite à cette séance.`
+          isTechnicalGuestEmail(email)
+            ? `Impossible d’inscrire l’invité(e) ${params.firstName} ${params.lastName} pour le moment (autorisation refusée — vérifiez que les règles Firestore à jour sont publiées).`
+            : `Impossible d’inscrire l’invité(e) ${params.firstName} ${params.lastName} (${email}) : cette adresse email est peut-être déjà inscrite à cette séance.`
         );
       }
       const signedInEmail = auth.currentUser?.email?.trim().toLowerCase() ?? '';
       if (!params.bypassCutoffAsCoach && signedInEmail && signedInEmail !== email) {
         throw new Error(
           `L’adresse email saisie (${email}) doit correspondre à votre compte connecté (${signedInEmail}).`
+        );
+      }
+      if (!params.bypassCutoffAsCoach && auth.currentUser && !auth.currentUser.emailVerified) {
+        throw new Error(
+          'Impossible de valider votre inscription : vérifiez votre adresse email ou publiez les règles Firestore mises à jour dans la console Firebase.'
         );
       }
       throw new Error(
@@ -3328,14 +3447,18 @@ async function commitSingleParticipantRegistration(params: {
   const validCoachIdRegex = /^[a-zA-Z0-9_-]{1,128}$/;
 
   const executeBookingBatch = async (
-    regCandidate: { id: string; data: Partial<Registration> } | null
+    regCandidate: { id: string; data: Partial<Registration> } | null,
+    compatLevel: 0 | 1 | 2 = 0
   ): Promise<RegisterEventResult> => {
+    const isCompat = compatLevel >= 1;
     let existingEmail = email;
     if (regCandidate) {
       if (regCandidate.data.status === 'confirmed') {
         throw new Error(
           params.isGuest
-            ? `L’invité(e) « ${email} » est déjà inscrit(e) à cette séance.`
+            ? isTechnicalGuestEmail(existingEmail)
+              ? `L’invité(e) ${safeFirstName} ${safeLastName} est déjà inscrit(e) à cette séance.`
+              : `L’invité(e) « ${email} » est déjà inscrit(e) à cette séance.`
             : 'Cette adresse email est déjà inscrite à cette séance.'
         );
       }
@@ -3349,47 +3472,60 @@ async function commitSingleParticipantRegistration(params: {
     const regRef = doc(db, 'registrations', targetRegistrationId);
     const eventRef = doc(db, 'events', params.event.id);
 
+    const wasPreviouslyGuest = Boolean(
+      regCandidate?.data?.isGuest || regCandidate?.data?.invitedByEmail
+    );
+
     const guestFieldsForCreate = params.isGuest
       ? {
           isGuest: true,
           invitedByEmail: params.invitedByEmail,
           invitedByEmailKey: params.invitedByEmailKey,
-          invitedByName: (params.invitedByName ?? '').slice(0, 125),
+          ...(!isCompat && params.invitedByName
+            ? { invitedByName: params.invitedByName.slice(0, 125) }
+            : {}),
         }
-      : {
-          isGuest: false,
-        };
+      : {};
 
     const guestFieldsForUpdate = params.isGuest
       ? guestFieldsForCreate
-      : {
-          isGuest: false,
-          invitedByEmail: deleteField(),
-          invitedByEmailKey: deleteField(),
-          invitedByName: deleteField(),
-        };
+      : wasPreviouslyGuest
+        ? {
+            isGuest: false,
+            invitedByEmail: deleteField(),
+            invitedByEmailKey: deleteField(),
+            invitedByName: deleteField(),
+          }
+        : {};
+
+    const includeDuration = !isCompat || durationMinutes >= VALIDATION_LIMITS.DURATION_MIN;
+    const includeEventEndAt = !isCompat;
+    const includePaymentFields = params.isPaidEvent || !isCompat;
 
     const registrationBasePayload = {
       eventId: params.event.id,
       eventTitle: safeEventTitle,
       eventStartAt: params.event.startAt,
-      eventDurationMinutes: durationMinutes,
-      eventEndAt,
+      ...(includeDuration ? { eventDurationMinutes: durationMinutes } : {}),
+      ...(includeEventEndAt ? { eventEndAt } : {}),
       firstName: safeFirstName,
       lastName: safeLastName,
       email: existingEmail,
       emailKey,
       attended: false,
-      memberValidated: false,
       status: 'confirmed',
-      amountCents: params.amountCents,
-      currency: 'EUR',
-      paymentStatus: params.paymentStatus,
-      paymentMethod: params.paymentMethod,
-      paymentReference: params.paymentReference,
-      cardBrand: params.cardBrand,
-      cardLast4: params.cardLast4,
-      paidAt: params.paymentStatus === 'paid' ? serverTimestamp() : null,
+      ...(includePaymentFields
+        ? {
+            amountCents: params.amountCents,
+            currency: 'EUR',
+            paymentStatus: params.paymentStatus,
+            paymentMethod: params.paymentMethod,
+            paymentReference: params.paymentReference,
+            cardBrand: params.cardBrand,
+            cardLast4: params.cardLast4,
+            paidAt: params.paymentStatus === 'paid' ? serverTimestamp() : null,
+          }
+        : {}),
       updatedAt: serverTimestamp(),
     };
 
@@ -3415,7 +3551,11 @@ async function commitSingleParticipantRegistration(params: {
       try {
         existingPayExists = await findExistingPayment(targetRegistrationId);
       } catch (error) {
-        formatPermissionDeniedError(error);
+        formatPermissionDeniedError(
+          error,
+          params.bypassCutoffAsCoach ? OperationType.GET : OperationType.LIST,
+          params.bypassCutoffAsCoach ? `payments/${targetRegistrationId}` : 'payments'
+        );
       }
       const memberDisplayName = `${safeFirstName} ${safeLastName}`
         .trim()
@@ -3440,7 +3580,9 @@ async function commitSingleParticipantRegistration(params: {
           ...paymentPayload,
           ...(params.isGuest
             ? { isGuest: true, payerEmail: params.invitedByEmail }
-            : { isGuest: false, payerEmail: deleteField() }),
+            : wasPreviouslyGuest
+              ? { isGuest: false, payerEmail: deleteField() }
+              : {}),
         });
       } else {
         batch.set(payRef, {
@@ -3452,7 +3594,7 @@ async function commitSingleParticipantRegistration(params: {
           ...paymentPayload,
           ...(params.isGuest
             ? { isGuest: true, payerEmail: params.invitedByEmail }
-            : { isGuest: false }),
+            : {}),
           createdAt: serverTimestamp(),
         });
       }
@@ -3480,32 +3622,46 @@ async function commitSingleParticipantRegistration(params: {
       validCoachIdRegex.test(params.event.createdBy.trim())
         ? [params.event.createdBy.trim()]
         : [];
-    const targetCoachUids =
-      filteredCoachUids.length > 0 ? filteredCoachUids : fallbackCreatedBy;
+    const targetCoachUids = isCompat
+      ? fallbackCreatedBy
+      : filteredCoachUids.length > 0
+        ? filteredCoachUids
+        : fallbackCreatedBy;
 
     const notifMemberName = `${safeFirstName} ${safeLastName}`
       .trim()
       .slice(0, 125);
-    targetCoachUids.forEach((targetCoachUid) => {
-      const notifRef = doc(collection(db, 'coachNotifications'));
-      batch.set(notifRef, {
-        coachUid: targetCoachUid,
-        type: 'new_registration',
-        eventId: params.event.id,
-        eventTitle: safeEventTitle,
-        eventStartAt: params.event.startAt,
-        registrationId: targetRegistrationId,
-        memberName:
-          notifMemberName.length >= 2 ? notifMemberName : email.slice(0, 125),
-        memberEmail: email,
-        ...(params.isGuest && params.invitedByName
-          ? { invitedByName: params.invitedByName.slice(0, 125) }
-          : {}),
-        read: false,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+    if (compatLevel < 2) {
+      const notifMemberDisplayName =
+        isCompat && params.isGuest
+          ? `${notifMemberName || 'Invité'} (invité)`.slice(0, 125)
+          : notifMemberName.length >= 2
+            ? notifMemberName
+            : email.slice(0, 125);
+      const notifMemberEmail =
+        isCompat && params.isGuest && params.invitedByEmail
+          ? params.invitedByEmail
+          : email;
+      targetCoachUids.forEach((targetCoachUid) => {
+        const notifRef = doc(collection(db, 'coachNotifications'));
+        batch.set(notifRef, {
+          coachUid: targetCoachUid,
+          type: 'new_registration',
+          eventId: params.event.id,
+          eventTitle: safeEventTitle,
+          eventStartAt: params.event.startAt,
+          registrationId: targetRegistrationId,
+          memberName: notifMemberDisplayName,
+          memberEmail: notifMemberEmail,
+          ...(!isCompat && params.isGuest && params.invitedByName
+            ? { invitedByName: params.invitedByName.slice(0, 125) }
+            : {}),
+          read: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
       });
-    });
+    }
 
     await batch.commit();
 
@@ -3547,7 +3703,11 @@ async function commitSingleParticipantRegistration(params: {
   try {
     existingReg = await findExistingRegistration();
   } catch (error) {
-    formatPermissionDeniedError(error);
+    formatPermissionDeniedError(
+      error,
+      params.bypassCutoffAsCoach ? OperationType.GET : OperationType.LIST,
+      params.bypassCutoffAsCoach ? `registrations/${registrationId}` : 'registrations'
+    );
   }
 
   try {
@@ -3561,6 +3721,7 @@ async function commitSingleParticipantRegistration(params: {
       throw error;
     }
 
+    let resolvedCandidate = existingReg;
     if (!existingReg && !params.bypassCutoffAsCoach && !params.isGuest) {
       try {
         const directSnap = await getDocFromServer(
@@ -3577,6 +3738,7 @@ async function commitSingleParticipantRegistration(params: {
             );
           }
           if (directCandidate.data.status === 'cancelled') {
+            resolvedCandidate = directCandidate;
             return await executeBookingBatch(directCandidate);
           }
         }
@@ -3631,6 +3793,9 @@ async function commitSingleParticipantRegistration(params: {
             : 'Cette adresse email est déjà inscrite à cette séance.'
         );
       }
+      if (latestReg) {
+        resolvedCandidate = latestReg;
+      }
     } catch (innerError) {
       if (
         innerError instanceof Error &&
@@ -3642,6 +3807,30 @@ async function commitSingleParticipantRegistration(params: {
           innerError.message.includes('déjà inscrit'))
       ) {
         throw innerError;
+      }
+    }
+
+    const errMsg = error instanceof Error ? error.message : String(error);
+    if (
+      errMsg.includes('permission-denied') ||
+      errMsg.includes('PERMISSION_DENIED')
+    ) {
+      try {
+        return await executeBookingBatch(resolvedCandidate, 1);
+      } catch (compatError1) {
+        const compat1Msg =
+          compatError1 instanceof Error ? compatError1.message : String(compatError1);
+        if (
+          compat1Msg.includes('permission-denied') ||
+          compat1Msg.includes('PERMISSION_DENIED')
+        ) {
+          try {
+            return await executeBookingBatch(resolvedCandidate, 2);
+          } catch (compatError2) {
+            return formatPermissionDeniedError(compatError2);
+          }
+        }
+        return formatPermissionDeniedError(compatError1);
       }
     }
 
@@ -3694,13 +3883,13 @@ export async function registerEventWithGuests(params: {
     );
   }
 
-  const normalizedGuests: GuestInput[] = [];
+  const normalizedGuests: Array<{ firstName: string; lastName: string; email: string }> = [];
   const seenGuestEmails = new Set<string>();
   for (let i = 0; i < rawGuests.length; i += 1) {
     const g = rawGuests[i];
     const gFirst = (g.firstName || '').trim().slice(0, VALIDATION_LIMITS.FIRST_NAME_MAX);
     const gLast = (g.lastName || '').trim().slice(0, VALIDATION_LIMITS.LAST_NAME_MAX);
-    const gEmail = (g.email || '')
+    const providedEmail = (g.email || '')
       .trim()
       .toLowerCase()
       .slice(0, VALIDATION_LIMITS.EMAIL_MAX);
@@ -3711,26 +3900,36 @@ export async function registerEventWithGuests(params: {
     if (gLast.length < VALIDATION_LIMITS.LAST_NAME_MIN) {
       throw new Error(`Veuillez saisir le nom de l’invité ${i + 1}.`);
     }
-    if (!VALIDATION_LIMITS.EMAIL_REGEX.test(gEmail)) {
-      throw new Error(
-        `Veuillez saisir une adresse email valide pour l’invité ${i + 1}.`
-      );
+
+    let resolvedEmail = providedEmail;
+    if (providedEmail) {
+      if (!VALIDATION_LIMITS.EMAIL_REGEX.test(providedEmail)) {
+        throw new Error(
+          `Veuillez saisir une adresse email valide pour l’invité ${i + 1}.`
+        );
+      }
+      if (providedEmail === email) {
+        throw new Error(
+          `L’invité ${i + 1} ne peut pas utiliser la même adresse email que vous (${providedEmail}).`
+        );
+      }
+      if (seenGuestEmails.has(providedEmail)) {
+        throw new Error(
+          `L’adresse email « ${providedEmail} » est saisie plusieurs fois dans vos invités.`
+        );
+      }
+    } else {
+      resolvedEmail = generateTechnicalGuestEmail(gFirst, gLast, i);
+      while (resolvedEmail === email || seenGuestEmails.has(resolvedEmail)) {
+        resolvedEmail = generateTechnicalGuestEmail(gFirst, gLast, i + seenGuestEmails.size + 1);
+      }
     }
-    if (gEmail === email) {
-      throw new Error(
-        `L’invité ${i + 1} ne peut pas utiliser la même adresse email que vous (${gEmail}).`
-      );
-    }
-    if (seenGuestEmails.has(gEmail)) {
-      throw new Error(
-        `L’adresse email « ${gEmail} » est saisie plusieurs fois dans vos invités.`
-      );
-    }
-    seenGuestEmails.add(gEmail);
+
+    seenGuestEmails.add(resolvedEmail);
     normalizedGuests.push({
       firstName: gFirst,
       lastName: gLast,
-      email: gEmail,
+      email: resolvedEmail,
     });
   }
 
@@ -4102,6 +4301,11 @@ export async function cancelMyRegistration(
       );
       if (matchedPay && matchedPay.data()?.status === 'paid') {
         shouldRefundPaymentDoc = true;
+      } else if (!matchedPay) {
+        const directPaySnap = await getDocFromServer(payRef).catch(() => null);
+        if (directPaySnap?.exists() && directPaySnap.data()?.status === 'paid') {
+          shouldRefundPaymentDoc = true;
+        }
       }
     }
 
@@ -5941,7 +6145,9 @@ export async function upsertEventReview(params: {
   const reviewRef = doc(db, 'eventReviews', reviewId);
 
   try {
-    const existingSnap = await getDoc(reviewRef);
+    const existingSnap = await getDocFromServer(reviewRef).catch(() =>
+      getDoc(reviewRef)
+    );
     if (existingSnap.exists()) {
       await updateDoc(reviewRef, {
         rating,
@@ -7254,6 +7460,7 @@ export async function rescheduleMemberSessionDay(params: {
       coachName,
       objective,
       isPaid: false,
+      priceCents: 0,
       createdByUid: resolvedUid,
       createdByRole: 'member',
       completed: false,
@@ -8070,6 +8277,14 @@ export async function acknowledgeMemberProgramNotification(params: {
       });
       return;
     } catch (error) {
+      const errCode = (error as { code?: string })?.code ?? '';
+      const errMsg = error instanceof Error ? error.message.toLowerCase() : '';
+      if (
+        errCode === 'permission-denied' ||
+        errMsg.includes('missing or insufficient permissions')
+      ) {
+        return;
+      }
       handleFirestoreError(
         error,
         OperationType.UPDATE,
@@ -8094,6 +8309,7 @@ export async function acknowledgeMemberProgramNotification(params: {
       coachName: '',
       objective,
       isPaid: false,
+      priceCents: 0,
       createdByUid: resolvedUid,
       createdByRole: 'member',
       completed: true,
@@ -8101,6 +8317,14 @@ export async function acknowledgeMemberProgramNotification(params: {
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
+    const errCode = (error as { code?: string })?.code ?? '';
+    const errMsg = error instanceof Error ? error.message.toLowerCase() : '';
+    if (
+      errCode === 'permission-denied' ||
+      errMsg.includes('missing or insufficient permissions')
+    ) {
+      return;
+    }
     handleFirestoreError(
       error,
       OperationType.CREATE,

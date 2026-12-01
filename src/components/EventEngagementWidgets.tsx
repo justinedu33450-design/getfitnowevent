@@ -378,6 +378,25 @@ export function EventReviewsSection({
   const canCompose = Boolean(eligibleRegistration && onSubmitReview);
   const showComposer = canCompose && (composerOpen || !myReview);
 
+  const formatReviewError = (err: unknown, fallback: string): string => {
+    if (err instanceof Error) {
+      const trimmed = err.message.trim();
+      if (trimmed.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(trimmed) as { error?: string };
+          if (parsed.error?.toLowerCase().includes('permission')) {
+            return 'Action non autorisée pour le moment. Vérifiez que la séance est terminée et validée.';
+          }
+          if (parsed.error) return parsed.error;
+        } catch {
+          return err.message;
+        }
+      }
+      return err.message;
+    }
+    return fallback;
+  };
+
   const handleComposerSubmit = async (rating: number, comment: string) => {
     if (!eligibleRegistration || !onSubmitReview) return;
     setSubmitError(null);
@@ -387,9 +406,7 @@ export function EventReviewsSection({
       setComposerOpen(false);
     } catch (err) {
       setSubmitError(
-        err instanceof Error
-          ? err.message
-          : 'Impossible d’enregistrer votre avis pour le moment.'
+        formatReviewError(err, 'Impossible d’enregistrer votre avis pour le moment.')
       );
     } finally {
       setSubmitting(false);
@@ -406,9 +423,7 @@ export function EventReviewsSection({
       setComposerOpen(false);
     } catch (err) {
       setDeleteError(
-        err instanceof Error
-          ? err.message
-          : 'Impossible de supprimer cet avis pour le moment.'
+        formatReviewError(err, 'Impossible de supprimer cet avis pour le moment.')
       );
     } finally {
       setDeletingId(null);

@@ -786,13 +786,20 @@ service cloud.firestore {
             incoming().email == existing().email &&
             incoming().status == existing().status &&
             (
-              ('eventEndAt' in existing())
-                ? request.time >= existing().eventEndAt - duration.value(2, 'm')
-                : (
-                    ('eventDurationMinutes' in existing())
-                      ? request.time >= existing().eventStartAt + duration.value(existing().eventDurationMinutes, 'm') - duration.value(2, 'm')
-                      : request.time >= existing().eventStartAt - duration.value(2, 'm')
-                  )
+              (
+                ('eventEndAt' in existing())
+                  ? request.time >= existing().eventEndAt - duration.value(2, 'm')
+                  : (
+                      ('eventDurationMinutes' in existing())
+                        ? request.time >= existing().eventStartAt + duration.value(existing().eventDurationMinutes, 'm') - duration.value(2, 'm')
+                        : request.time >= existing().eventStartAt - duration.value(2, 'm')
+                    )
+              ) ||
+              (
+                exists(/databases/$(database)/documents/events/$(existing().eventId)) &&
+                get(/databases/$(database)/documents/events/$(existing().eventId)).data.status == 'published' &&
+                request.time >= get(/databases/$(database)/documents/events/$(existing().eventId)).data.startAt + duration.value(get(/databases/$(database)/documents/events/$(existing().eventId)).data.durationMinutes, 'm') - duration.value(2, 'm')
+              )
             ) &&
             incoming().diff(existing()).affectedKeys().hasOnly(['attended', 'memberValidated', 'updatedAt'])
           ) ||
@@ -2115,12 +2122,23 @@ service cloud.firestore {
         incoming().createdByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        isAdmin() &&
-        (isBootstrappedAdmin() || incoming().coachUid == request.auth.uid) &&
-        incoming().createdByRole == 'coach' &&
         (
-          (incoming().get('isPaid', false) == false && incoming().get('priceCents', 0) == 0) ||
-          (incoming().get('isPaid', false) == true && incoming().get('priceCents', 0) >= 100)
+          (
+            isAdmin() &&
+            (isBootstrappedAdmin() || incoming().coachUid == request.auth.uid) &&
+            incoming().createdByRole == 'coach' &&
+            (
+              (incoming().get('isPaid', false) == false && incoming().get('priceCents', 0) == 0) ||
+              (incoming().get('isPaid', false) == true && incoming().get('priceCents', 0) >= 100)
+            )
+          ) ||
+          (
+            sessionId.matches('^(ack__|move__p__|move__s__|vma__p__).+') &&
+            incoming().memberEmail == request.auth.token.email.lower() &&
+            incoming().createdByRole == 'member' &&
+            incoming().get('isPaid', false) == false &&
+            incoming().get('priceCents', 0) == 0
+          )
         );
 
       allow update: if isValidId(sessionId) &&
@@ -2153,6 +2171,17 @@ service cloud.firestore {
                 incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
               ) ||
               (
+                sessionId.matches('^(ack__|move__p__|move__s__|vma__p__).+') &&
+                existing().createdByRole == 'member' &&
+                existing().createdByUid == request.auth.uid &&
+                incoming().get('isPaid', false) == false &&
+                incoming().get('priceCents', 0) == 0 &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'title', 'discipline', 'notes', 'startAt',
+                  'durationMinutes', 'objective', 'completed', 'updatedAt'
+                ])
+              ) ||
+              (
                 existing().createdByRole == 'coach' &&
                 existing().get('isPaid', false) == true &&
                 existing().get('paymentStatus', 'pending') == 'pending' &&
@@ -2182,7 +2211,16 @@ service cloud.firestore {
           )
         );
 
-      allow delete: if isValidId(sessionId) && isMyAttachedSchedule(existing());
+      allow delete: if isValidId(sessionId) && (
+        isMyAttachedSchedule(existing()) ||
+        (
+          hasAuthenticatedEmail() &&
+          sessionId.matches('^(ack__|move__p__|move__s__|vma__p__).+') &&
+          existing().memberEmail == request.auth.token.email.lower() &&
+          existing().createdByRole == 'member' &&
+          existing().createdByUid == request.auth.uid
+        )
+      );
     }
 
     // -------------------------------------------------------------------------

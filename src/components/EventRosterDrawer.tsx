@@ -43,6 +43,7 @@ import {
   formatTimeRange,
   getEventDurationMinutes,
   getRegistrationPaymentBadgeInfo,
+  isTechnicalGuestEmail,
 } from '../utils/dateAndValidation';
 import { EventReviewsSection } from './EventEngagementWidgets';
 
@@ -370,7 +371,7 @@ export function EventRosterDrawer({
         return [
           r.lastName,
           r.firstName,
-          r.email,
+          isTechnicalGuestEmail(r.email) ? '' : r.email,
           profileInfo.ageLabel,
           profileInfo.levelLabel,
           r.isGuest ? r.invitedByName || r.invitedByEmail || 'Oui' : '',
@@ -862,9 +863,11 @@ export function EventRosterDrawer({
                               </span>
                             )}
                           </div>
-                          <p className="truncate text-xs text-slate-500 dark:text-[#8E8E8E]">
-                            {reg.email}
-                          </p>
+                          {!isTechnicalGuestEmail(reg.email) && (
+                            <p className="truncate text-xs text-slate-500 dark:text-[#8E8E8E]">
+                              {reg.email}
+                            </p>
+                          )}
                           {(profileInfo.ageLabel || profileInfo.levelShortLabel) && (
                             <p className="mt-0.5 text-[11px] font-medium tabular-nums text-emerald-700 dark:text-[#4ADE80]">
                               {[profileInfo.ageLabel, profileInfo.levelShortLabel]
@@ -938,7 +941,10 @@ export function EventRosterDrawer({
                           {reg.attended ? 'Présent' : 'Pointer présent'}
                         </button>
 
-                        {onMessageParticipant && !participantIsCoach && reg.email && (
+                        {onMessageParticipant &&
+                          !participantIsCoach &&
+                          reg.email &&
+                          !isTechnicalGuestEmail(reg.email) && (
                           <button
                             type="button"
                             onClick={() => onMessageParticipant(reg, event)}
@@ -1020,9 +1026,11 @@ export function EventRosterDrawer({
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
-                              {reg.email}
-                            </p>
+                            {!isTechnicalGuestEmail(reg.email) && (
+                              <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+                                {reg.email}
+                              </p>
+                            )}
                             {(profileInfo.ageLabel || profileInfo.levelShortLabel) && (
                               <p className="mt-0.5 text-[11px] font-medium tabular-nums text-emerald-700 dark:text-[#4ADE80]">
                                 {[profileInfo.ageLabel, profileInfo.levelShortLabel]
@@ -1100,7 +1108,10 @@ export function EventRosterDrawer({
                                 {reg.attended ? 'Présent' : 'Pointer'}
                               </button>
 
-                              {onMessageParticipant && !participantIsCoach && reg.email && (
+                              {onMessageParticipant &&
+                                !participantIsCoach &&
+                                reg.email &&
+                                !isTechnicalGuestEmail(reg.email) && (
                                 <button
                                   type="button"
                                   onClick={() => onMessageParticipant(reg, event)}
