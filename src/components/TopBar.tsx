@@ -419,6 +419,62 @@ export function TopBar({
           {/* Zone 3: Primary Actions + Settings Dropdown */}
           <div className="relative flex items-center gap-2 shrink-0">
             <PWAInstallButton />
+
+            {isSignedIn &&
+              (isCoach ? (
+                <div className="flex items-center gap-2 shrink-0">
+                  {onToggleNotifications && (
+                    <button
+                      type="button"
+                      onClick={onToggleNotifications}
+                      aria-label={
+                        unreadCoachNotificationsCount > 0
+                          ? `${unreadCoachNotificationsCount} notification(s) d’inscription non lue(s)`
+                          : 'Ouvrir les notifications d’inscription'
+                      }
+                      className={`relative flex h-10 w-10 items-center justify-center rounded-[10px] border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616] ${
+                        notificationsOpen
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A] dark:hover:text-[#E5E5E5]'
+                      }`}
+                    >
+                      <Bell className="h-4 w-4" aria-hidden="true" />
+                      {unreadCoachNotificationsCount > 0 && (
+                        <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white tabular-nums ring-2 ring-white dark:ring-[#161616] shadow-xs">
+                          {unreadCoachNotificationsCount}
+                        </span>
+                      )}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 shrink-0">
+                  {onToggleNotifications && (
+                    <button
+                      type="button"
+                      onClick={onToggleNotifications}
+                      aria-label={
+                        unreadMemberNotificationsCount > 0
+                          ? `${unreadMemberNotificationsCount} notification(s) en attente`
+                          : 'Ouvrir les notifications'
+                      }
+                      className={`relative flex h-10 w-10 items-center justify-center rounded-[10px] border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616] ${
+                        notificationsOpen
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A] dark:hover:text-[#E5E5E5]'
+                      }`}
+                    >
+                      <Bell className="h-4 w-4" aria-hidden="true" />
+                      {unreadMemberNotificationsCount > 0 && (
+                        <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white tabular-nums ring-2 ring-white dark:ring-[#161616] shadow-xs">
+                          {unreadMemberNotificationsCount}
+                        </span>
+                      )}
+                    </button>
+                  )}
+                </div>
+              ))}
+
             {settingsButton}
 
             {settingsMenuOpen && (
@@ -590,61 +646,6 @@ export function TopBar({
                 </div>
               </div>
             )}
-
-            {isSignedIn &&
-              (isCoach ? (
-                <div className="flex items-center gap-2 shrink-0">
-                  {onToggleNotifications && (
-                    <button
-                      type="button"
-                      onClick={onToggleNotifications}
-                      aria-label={
-                        unreadCoachNotificationsCount > 0
-                          ? `${unreadCoachNotificationsCount} notification(s) d’inscription non lue(s)`
-                          : 'Ouvrir les notifications d’inscription'
-                      }
-                      className={`relative flex h-10 w-10 items-center justify-center rounded-[10px] border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616] ${
-                        notificationsOpen
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A] dark:hover:text-[#E5E5E5]'
-                      }`}
-                    >
-                      <Bell className="h-4 w-4" aria-hidden="true" />
-                      {unreadCoachNotificationsCount > 0 && (
-                        <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white tabular-nums ring-2 ring-white dark:ring-[#161616] shadow-xs">
-                          {unreadCoachNotificationsCount}
-                        </span>
-                      )}
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <div className="flex items-center gap-2 shrink-0">
-                  {onToggleNotifications && (
-                    <button
-                      type="button"
-                      onClick={onToggleNotifications}
-                      aria-label={
-                        unreadMemberNotificationsCount > 0
-                          ? `${unreadMemberNotificationsCount} notification(s) en attente`
-                          : 'Ouvrir les notifications'
-                      }
-                      className={`relative flex h-10 w-10 items-center justify-center rounded-[10px] border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616] ${
-                        notificationsOpen
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A] dark:hover:text-[#E5E5E5]'
-                      }`}
-                    >
-                      <Bell className="h-4 w-4" aria-hidden="true" />
-                      {unreadMemberNotificationsCount > 0 && (
-                        <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white tabular-nums ring-2 ring-white dark:ring-[#161616] shadow-xs">
-                          {unreadMemberNotificationsCount}
-                        </span>
-                      )}
-                    </button>
-                  )}
-                </div>
-              ))}
           </div>
         </div>
       </header>

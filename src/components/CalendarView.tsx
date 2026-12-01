@@ -963,9 +963,15 @@ export function CalendarView({
                           <span className="truncate">
                             {(() => {
                               const names = getEventCoachNames(ev);
-                              return names.length > 0
-                                ? `Créé par : ${names.join(', ')}`
-                                : 'Créé par';
+                              const creatorIdx =
+                                Array.isArray(ev.coachUids) && ev.createdBy
+                                  ? ev.coachUids.indexOf(ev.createdBy)
+                                  : -1;
+                              return (
+                                (creatorIdx >= 0 && names[creatorIdx]) ||
+                                names[0] ||
+                                'Coach'
+                              );
                             })()}
                           </span>
                         </div>
