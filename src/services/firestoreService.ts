@@ -124,6 +124,18 @@ import {
   sanitizeCoachPricing,
 } from '../utils/coachPricingHelpers';
 
+function isPermissionDeniedError(error: unknown): boolean {
+  const code = (error as { code?: string })?.code ?? '';
+  const msg = error instanceof Error ? error.message : String(error);
+  const lower = msg.toLowerCase();
+  return (
+    code === 'permission-denied' ||
+    lower.includes('permission-denied') ||
+    lower.includes('permission_denied') ||
+    lower.includes('missing or insufficient permissions')
+  );
+}
+
 export async function resolveCoachSession(user: User | null): Promise<{
   isCoach: boolean;
   status: CoachAccessResolution;
@@ -2898,12 +2910,7 @@ export async function validateMemberSession(
         await markNotifValidatedBestEffort();
         return;
       } catch (directErr) {
-        const directMsg =
-          directErr instanceof Error ? directErr.message : String(directErr);
-        const isPermDenied =
-          directMsg.includes('permission-denied') ||
-          directMsg.includes('PERMISSION_DENIED');
-        if (isPermDenied) {
+        if (isPermissionDeniedError(directErr)) {
           try {
             await updateDoc(regRef, {
               attended: true,
@@ -2923,12 +2930,7 @@ export async function validateMemberSession(
       }
     }
 
-    const batchMsg =
-      batchErr instanceof Error ? batchErr.message : String(batchErr);
-    const isPermDenied =
-      batchMsg.includes('permission-denied') ||
-      batchMsg.includes('PERMISSION_DENIED');
-    if (isPermDenied) {
+    if (isPermissionDeniedError(batchErr)) {
       try {
         await updateDoc(regRef, {
           attended: true,
@@ -3384,17 +3386,11 @@ async function commitSingleParticipantRegistration(params: {
   ): never => {
     const errInfo = buildFirestoreErrorInfo(error, operation, path);
     console.error('Firestore Error: ', JSON.stringify(errInfo));
-    const msg = error instanceof Error ? error.message : String(error);
-    if (msg.includes('permission-denied') || msg.includes('PERMISSION_DENIED')) {
+    if (isPermissionDeniedError(error)) {
       if (params.isGuest) {
-        if (!params.bypassCutoffAsCoach && auth.currentUser && !auth.currentUser.emailVerified) {
-          throw new Error(
-            'Impossible d’inscrire cet invité : votre adresse email n’est pas encore vérifiée ou les règles Firestore mises à jour doivent être publiées dans la console Firebase.'
-          );
-        }
         throw new Error(
           isTechnicalGuestEmail(email)
-            ? `Impossible d’inscrire l’invité(e) ${params.firstName} ${params.lastName} pour le moment (autorisation refusée — vérifiez que les règles Firestore à jour sont publiées).`
+            ? `Impossible d’inscrire l’invité(e) ${params.firstName} ${params.lastName} pour le moment (autorisation refusée — vérifiez que la séance est toujours ouverte et réessayez).`
             : `Impossible d’inscrire l’invité(e) ${params.firstName} ${params.lastName} (${email}) : cette adresse email est peut-être déjà inscrite à cette séance.`
         );
       }
@@ -3402,11 +3398,6 @@ async function commitSingleParticipantRegistration(params: {
       if (!params.bypassCutoffAsCoach && signedInEmail && signedInEmail !== email) {
         throw new Error(
           `L’adresse email saisie (${email}) doit correspondre à votre compte connecté (${signedInEmail}).`
-        );
-      }
-      if (!params.bypassCutoffAsCoach && auth.currentUser && !auth.currentUser.emailVerified) {
-        throw new Error(
-          'Impossible de valider votre inscription : vérifiez votre adresse email ou publiez les règles Firestore mises à jour dans la console Firebase.'
         );
       }
       throw new Error(
@@ -3789,7 +3780,9 @@ async function commitSingleParticipantRegistration(params: {
       if (latestReg && latestReg.data.status === 'confirmed') {
         throw new Error(
           params.isGuest
-            ? `L’invité(e) « ${email} » est déjà inscrit(e) à cette séance.`
+            ? isTechnicalGuestEmail(email)
+              ? `L’invité(e) ${safeFirstName} ${safeLastName} est déjà inscrit(e) à cette séance.`
+              : `L’invité(e) « ${email} » est déjà inscrit(e) à cette séance.`
             : 'Cette adresse email est déjà inscrite à cette séance.'
         );
       }
@@ -3810,20 +3803,11 @@ async function commitSingleParticipantRegistration(params: {
       }
     }
 
-    const errMsg = error instanceof Error ? error.message : String(error);
-    if (
-      errMsg.includes('permission-denied') ||
-      errMsg.includes('PERMISSION_DENIED')
-    ) {
+    if (isPermissionDeniedError(error)) {
       try {
         return await executeBookingBatch(resolvedCandidate, 1);
       } catch (compatError1) {
-        const compat1Msg =
-          compatError1 instanceof Error ? compatError1.message : String(compatError1);
-        if (
-          compat1Msg.includes('permission-denied') ||
-          compat1Msg.includes('PERMISSION_DENIED')
-        ) {
+        if (isPermissionDeniedError(compatError1)) {
           try {
             return await executeBookingBatch(resolvedCandidate, 2);
           } catch (compatError2) {
@@ -4170,10 +4154,24 @@ export async function registerEventWithGuests(params: {
         email: guest.email,
       });
     } catch (err) {
-      const detail =
-        err instanceof Error
-          ? err.message
-          : `Impossible d’inscrire l’invité(e) ${guest.firstName} ${guest.lastName}.`;
+      let detail = `Impossible d’inscrire l’invité(e) ${guest.firstName} ${guest.lastName}.`;
+      if (err instanceof Error) {
+        const trimmed = err.message.trim();
+        if (trimmed.startsWith('{')) {
+          try {
+            const parsed = JSON.parse(trimmed) as { error?: string };
+            if (parsed.error?.toLowerCase().includes('permission')) {
+              detail = `Autorisation refusée lors de l’inscription de ${guest.firstName} ${guest.lastName}.`;
+            } else if (parsed.error) {
+              detail = parsed.error;
+            }
+          } catch {
+            detail = err.message;
+          }
+        } else {
+          detail = err.message;
+        }
+      }
       if (primaryResult || guestResults.length > 0) {
         const doneParts: string[] = [];
         if (primaryResult) doneParts.push('votre inscription');

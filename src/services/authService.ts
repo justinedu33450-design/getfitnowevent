@@ -38,7 +38,7 @@ export function formatFirebaseAuthError(error: unknown): string {
     return 'La connexion par email et mot de passe doit être activée dans la console Firebase (Authentication > Sign-in method > E-mail/Mot de passe).';
   }
   if (code === 'auth/too-many-requests') {
-    return 'Trop de tentatives. Patientez quelques instants avant de réessayer.';
+    return 'Trop de tentatives. Patientez quelques instants avant de réessayayer.';
   }
   if (code === 'auth/requires-recent-login') {
     return 'Par sécurité, veuillez vous déconnecter puis vous reconnecter avant de modifier votre mot de passe.';

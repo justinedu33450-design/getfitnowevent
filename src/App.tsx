@@ -97,6 +97,7 @@ import {
   MemberBadgeItem,
 } from './utils/memberBadges';
 import { primeDeviceLocationFromGesture } from './utils/deviceGeolocation';
+import { clearAppCache } from './utils/pwaRefresh';
 import { TopBar } from './components/TopBar';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { CoachNotificationsBar } from './components/CoachNotificationsBar';
@@ -260,6 +261,8 @@ export default function App() {
   const endedNotifyAttemptedRef = useRef<Set<string>>(new Set());
   const memberNotifAttemptedRef = useRef<Set<string>>(new Set());
   const syncedEventCountsRef = useRef<Map<string, number>>(new Map());
+  const signingOutRef = useRef(false);
+  const hadSignedInUserRef = useRef(false);
 
   // Modals & Drawers
   const [selectedEventForBooking, setSelectedEventForBooking] =
@@ -379,6 +382,8 @@ export default function App() {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      const wasSignedIn = hadSignedInUserRef.current;
+      hadSignedInUserRef.current = Boolean(nextUser);
       setUser(nextUser);
       if (nextUser && nextUser.email) {
         const res = await resolveCoachSession(nextUser);
@@ -395,6 +400,14 @@ export default function App() {
         setMyAccessRequest(null);
         setMyMemberProfile(null);
         setMyRegistrations([]);
+        if (wasSignedIn && !signingOutRef.current) {
+          void clearAppCache({
+            unregisterServiceWorkers: true,
+            clearSessionStorage: true,
+            clearTransientLocalStorage: true,
+            reloadIfOnline: false,
+          });
+        }
       }
       setAuthLoading(false);
     });
@@ -1288,53 +1301,65 @@ export default function App() {
   };
 
   const handleSignOut = async () => {
-    await signOut(auth);
-    setUser(null);
-    setIsCoach(false);
-    setCoachGateIntent(false);
-    setMemberAuthReturnToCalendar(false);
-    setCoachStatus('none');
-    setCoachRole(null);
-    setMyAccessRequest(null);
-    setMyMemberProfile(null);
-    setMyRegistrations([]);
-    setRegistrations([]);
-    setRegistrationsLoaded(false);
-    setMemberProfiles([]);
-    setCoachAdmins([]);
-    setCoachRequests([]);
-    setCoachInvites([]);
-    setCoachNotifications([]);
-    setNotificationsPanelOpen(false);
-    setMemberNotifications([]);
-    setMemberNotificationsLoaded(false);
-    setMemberNotificationsPanelOpen(false);
-    setLocalProgramNotifAcks(new Map());
-    setSelectedEventForBooking(null);
-    setBookingMessageAuthStep(false);
-    setEventFormState({ open: false });
-    setRosterEventId(null);
-    setRosterInitialTab('roster');
-    setPendingReviewRegId(null);
-    setBadgeToast(null);
-    setPortalBadgesExpandNonce(0);
-    setPortalHighlightedBadgeIds([]);
-    setCoachDirectory([]);
-    setConversations([]);
-    setMemberSchedules([]);
-    setExercises([]);
-    setManageTab('events');
-    setSessionsDisplayModeRequest({ mode: 'list', nonce: 0 });
-    setPendingMessageTarget(null);
-    setPendingMemberTrackingKey(null);
-    setAuthError(null);
-    autoDeleteAttemptedRef.current.clear();
-    endedNotifyAttemptedRef.current.clear();
-    memberNotifAttemptedRef.current.clear();
-    syncedEventCountsRef.current.clear();
-    backfillDoneRef.current = null;
-    setSignOutNonce((prev) => prev + 1);
-    setActiveSection('calendar');
+    if (signingOutRef.current) return;
+    signingOutRef.current = true;
+    try {
+      await signOut(auth);
+      setUser(null);
+      setIsCoach(false);
+      setCoachGateIntent(false);
+      setMemberAuthReturnToCalendar(false);
+      setCoachStatus('none');
+      setCoachRole(null);
+      setMyAccessRequest(null);
+      setMyMemberProfile(null);
+      setMyRegistrations([]);
+      setRegistrations([]);
+      setRegistrationsLoaded(false);
+      setMemberProfiles([]);
+      setCoachAdmins([]);
+      setCoachRequests([]);
+      setCoachInvites([]);
+      setCoachNotifications([]);
+      setNotificationsPanelOpen(false);
+      setMemberNotifications([]);
+      setMemberNotificationsLoaded(false);
+      setMemberNotificationsPanelOpen(false);
+      setLocalProgramNotifAcks(new Map());
+      setSelectedEventForBooking(null);
+      setBookingMessageAuthStep(false);
+      setEventFormState({ open: false });
+      setRosterEventId(null);
+      setRosterInitialTab('roster');
+      setPendingReviewRegId(null);
+      setBadgeToast(null);
+      setPortalBadgesExpandNonce(0);
+      setPortalHighlightedBadgeIds([]);
+      setCoachDirectory([]);
+      setConversations([]);
+      setMemberSchedules([]);
+      setExercises([]);
+      setManageTab('events');
+      setSessionsDisplayModeRequest({ mode: 'list', nonce: 0 });
+      setPendingMessageTarget(null);
+      setPendingMemberTrackingKey(null);
+      setAuthError(null);
+      autoDeleteAttemptedRef.current.clear();
+      endedNotifyAttemptedRef.current.clear();
+      memberNotifAttemptedRef.current.clear();
+      syncedEventCountsRef.current.clear();
+      backfillDoneRef.current = null;
+      setSignOutNonce((prev) => prev + 1);
+      setActiveSection('calendar');
+      await clearAppCache({
+        unregisterServiceWorkers: true,
+        clearSessionStorage: true,
+        clearTransientLocalStorage: true,
+        reloadIfOnline: true,
+      });
+    } finally {
+      signingOutRef.current = false;
+    }
   };
 
   const currentBookingEvent = useMemo(() => {
