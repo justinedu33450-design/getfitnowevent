@@ -38,7 +38,6 @@ import {
   deleteEventReview,
   mergeRegistrationsWithArchivedStats,
   resolveDefaultPrimaryCoach,
-  updateMyReferentCoach,
   upsertEventReview,
   upsertMyMemberProfile,
 } from '../services/firestoreService';
@@ -66,7 +65,6 @@ import {
 } from '../utils/memberBadges';
 import { downloadPaymentReceipt } from '../utils/paymentHelpers';
 import { PhotoUploadField, ProfileAvatar } from './ProfileAvatar';
-import { PasswordSettingsCard } from './PasswordSettingsCard';
 import {
   EventRatingInline,
   EventReviewComposer,
@@ -104,6 +102,8 @@ interface MemberPortalViewProps {
   trainingPrograms?: TrainingProgram[];
   coachDirectory?: CoachDirectoryEntry[];
   onRequestCoachProgram?: (coach?: CoachDirectoryEntry) => void;
+  openProfileNonce?: number;
+  onClearOpenProfileNonce?: () => void;
   onSignOut: () => void;
 }
 
@@ -134,6 +134,8 @@ export function MemberPortalView({
   trainingPrograms = [],
   coachDirectory = [],
   onRequestCoachProgram,
+  openProfileNonce = 0,
+  onClearOpenProfileNonce,
   onSignOut,
 }: MemberPortalViewProps) {
   const defaultNames = useMemo(() => {
@@ -166,7 +168,7 @@ export function MemberPortalView({
   const [trackingTab, setTrackingTab] = useState<'upcoming' | 'history' | 'cancelled'>(
     'upcoming'
   );
-  const [profileExpanded, setProfileExpanded] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [trackingExpanded, setTrackingExpanded] = useState(false);
   const [validatingRegId, setValidatingRegId] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -194,14 +196,24 @@ export function MemberPortalView({
   const [highlightedBadgeIds, setHighlightedBadgeIds] = useState<string[]>(
     initialHighlightedBadgeIds
   );
-  const [selectedReferentCoachUid, setSelectedReferentCoachUid] = useState(
-    memberProfile?.referentCoachUid || ''
-  );
-  const [savingReferentCoach, setSavingReferentCoach] = useState(false);
-  const [referentCoachFeedback, setReferentCoachFeedback] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
+
+  useEffect(() => {
+    if (openProfileNonce > 0) {
+      setProfileModalOpen(true);
+      onClearOpenProfileNonce?.();
+    }
+  }, [openProfileNonce, onClearOpenProfileNonce]);
+
+  useEffect(() => {
+    if (!profileModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setProfileModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [profileModalOpen]);
 
   useEffect(() => {
     if (initialBadgesExpandNonce > 0) {
@@ -243,49 +255,10 @@ export function MemberPortalView({
     defaultNames.lastName,
   ]);
 
-  const activeCoaches = useMemo(
-    () =>
-      coachDirectory
-        .filter((c) => c.active && c.uid)
-        .slice()
-        .sort((a, b) => {
-          if (a.isPrimary && !b.isPrimary) return -1;
-          if (!a.isPrimary && b.isPrimary) return 1;
-          return (a.displayName || '').localeCompare(b.displayName || '', 'fr', {
-            sensitivity: 'base',
-          });
-        }),
-    [coachDirectory]
-  );
-
   const defaultPrimaryCoach = useMemo(
     () => resolveDefaultPrimaryCoach(coachDirectory),
     [coachDirectory]
   );
-
-  const effectiveCurrentCoachUid =
-    memberProfile?.referentCoachUid || defaultPrimaryCoach.uid || '';
-
-  const currentReferentCoachEntry = useMemo(
-    () =>
-      activeCoaches.find((c) => c.uid === effectiveCurrentCoachUid) ??
-      activeCoaches.find((c) => c.isPrimary) ??
-      null,
-    [activeCoaches, effectiveCurrentCoachUid]
-  );
-
-  useEffect(() => {
-    setSelectedReferentCoachUid(
-      memberProfile?.referentCoachUid ||
-        defaultPrimaryCoach.uid ||
-        activeCoaches[0]?.uid ||
-        ''
-    );
-  }, [
-    memberProfile?.referentCoachUid,
-    defaultPrimaryCoach.uid,
-    activeCoaches,
-  ]);
 
   const todayIso = useMemo(() => toLocalDateInputValue(new Date()), []);
   const computedAge = useMemo(
@@ -449,41 +422,6 @@ export function MemberPortalView({
     user.displayName ||
     user.email ||
     'Mon profil';
-
-  const handleSaveReferentCoach = async () => {
-    const chosen = activeCoaches.find((c) => c.uid === selectedReferentCoachUid);
-    if (!chosen) {
-      setReferentCoachFeedback({
-        type: 'error',
-        text: 'Veuillez sélectionner un coach dans la liste.',
-      });
-      return;
-    }
-    setSavingReferentCoach(true);
-    setReferentCoachFeedback(null);
-    try {
-      await updateMyReferentCoach({
-        user,
-        coachUid: chosen.uid,
-        coachName: chosen.displayName,
-        existingProfile: memberProfile,
-      });
-      setReferentCoachFeedback({
-        type: 'success',
-        text: `${chosen.displayName} est désormais votre coach référent.`,
-      });
-    } catch (err) {
-      setReferentCoachFeedback({
-        type: 'error',
-        text:
-          err instanceof Error
-            ? err.message
-            : 'Impossible de mettre à jour votre coach référent.',
-      });
-    } finally {
-      setSavingReferentCoach(false);
-    }
-  };
 
   const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
@@ -824,357 +762,8 @@ export function MemberPortalView({
         />
       </div>
 
-      {/* Main Split: Profile Editor + Personal Event Tracking & Badges */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        {/* Left Column: Referent Coach + Profile + Password */}
-        <div className="space-y-6 lg:col-span-5">
-          {/* Referent Coach Selection Card */}
-          <div className="rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#262626] dark:bg-[#161616] space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
-                  Mon coach référent
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
-                  Par défaut, vous êtes rattaché(e) au coach administrateur David Frosio. Vous pouvez choisir un autre coach enregistré à tout moment.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 rounded-[12px] border border-slate-200 bg-slate-50/80 p-3 dark:border-[#262626] dark:bg-[#1F1F1F]">
-              <ProfileAvatar
-                name={
-                  currentReferentCoachEntry?.displayName ||
-                  memberProfile?.referentCoachName ||
-                  defaultPrimaryCoach.displayName ||
-                  'David Frosio'
-                }
-                photoUrl={currentReferentCoachEntry?.photoUrl}
-                size="md"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
-                  {currentReferentCoachEntry?.displayName ||
-                    memberProfile?.referentCoachName ||
-                    defaultPrimaryCoach.displayName ||
-                    'David Frosio'}
-                </p>
-                <p className="truncate text-xs text-slate-500 dark:text-[#8E8E8E]">
-                  {currentReferentCoachEntry?.specialty ||
-                    (memberProfile?.referentCoachUid
-                      ? 'Coach référent sélectionné'
-                      : 'Coach principal par défaut')}
-                  {currentReferentCoachEntry?.city
-                    ? ` · ${currentReferentCoachEntry.city}`
-                    : ''}
-                </p>
-              </div>
-              {onRequestCoachProgram && currentReferentCoachEntry && (
-                <button
-                  type="button"
-                  onClick={() => onRequestCoachProgram(currentReferentCoachEntry)}
-                  className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[10px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
-                >
-                  <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                  Écrire
-                </button>
-              )}
-            </div>
-
-            {activeCoaches.length > 0 && (
-              <div className="space-y-2.5">
-                <label
-                  htmlFor="member-referent-coach"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
-                >
-                  Choisir mon coach référent
-                </label>
-                <select
-                  id="member-referent-coach"
-                  value={selectedReferentCoachUid}
-                  onChange={(e) => {
-                    setSelectedReferentCoachUid(e.target.value);
-                    setReferentCoachFeedback(null);
-                  }}
-                  className="min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
-                >
-                  {activeCoaches.map((c) => (
-                    <option key={c.uid} value={c.uid}>
-                      {c.displayName}
-                      {c.isPrimary ? ' (Coach principal)' : ''}
-                      {c.city ? ` · ${c.city}` : ''}
-                    </option>
-                  ))}
-                </select>
-
-                {referentCoachFeedback && (
-                  <p
-                    className={`rounded-[10px] border p-2.5 text-xs ${
-                      referentCoachFeedback.type === 'success'
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]'
-                        : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
-                    }`}
-                  >
-                    {referentCoachFeedback.text}
-                  </p>
-                )}
-
-                <button
-                  type="button"
-                  disabled={
-                    savingReferentCoach ||
-                    !selectedReferentCoachUid ||
-                    (Boolean(memberProfile?.referentCoachUid) &&
-                      selectedReferentCoachUid === memberProfile?.referentCoachUid)
-                  }
-                  onClick={() => void handleSaveReferentCoach()}
-                  className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-50 cursor-pointer"
-                >
-                  <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                  {savingReferentCoach
-                    ? 'Enregistrement...'
-                    : 'Enregistrer mon coach référent'}
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Profile Card */}
-          <div className="rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#262626] dark:bg-[#161616]">
-          <div
-            className={`flex items-start justify-between gap-3 ${
-              profileExpanded
-                ? 'border-b border-slate-100 pb-3.5 dark:border-[#262626]'
-                : ''
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => setProfileExpanded((prev) => !prev)}
-              aria-expanded={profileExpanded}
-              aria-controls="member-profile-details-form"
-              className="flex flex-1 items-start gap-3 text-left cursor-pointer"
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-slate-700 dark:bg-[#1F1F1F] dark:text-[#E5E5E5]">
-                <UserCheck className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
-                  Mon profil adhérent
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
-                  Ces informations pré-remplissent vos réservations et apparaissent sur votre suivi coach.
-                </p>
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => setProfileExpanded((prev) => !prev)}
-              aria-expanded={profileExpanded}
-              aria-controls="member-profile-details-form"
-              aria-label={
-                profileExpanded
-                  ? 'Replier les informations du profil'
-                  : 'Déplier les informations du profil'
-              }
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
-            >
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${
-                  profileExpanded ? 'rotate-180' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-          </div>
-
-          {profileExpanded && (
-          <form
-            id="member-profile-details-form"
-            onSubmit={handleSaveProfile}
-            className="mt-4 space-y-4"
-          >
-            <PhotoUploadField
-              label="Photo de profil"
-              name={fullName}
-              photoUrl={photoUrl}
-              onChange={setPhotoUrl}
-              stacked
-            />
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="my-member-firstname"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
-                >
-                  Prénom *
-                </label>
-                <input
-                  id="my-member-firstname"
-                  type="text"
-                  required
-                  minLength={VALIDATION_LIMITS.FIRST_NAME_MIN}
-                  maxLength={VALIDATION_LIMITS.FIRST_NAME_MAX}
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="my-member-lastname"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
-                >
-                  Nom *
-                </label>
-                <input
-                  id="my-member-lastname"
-                  type="text"
-                  required
-                  minLength={VALIDATION_LIMITS.LAST_NAME_MIN}
-                  maxLength={VALIDATION_LIMITS.LAST_NAME_MAX}
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="my-member-email"
-                className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
-              >
-                Adresse email connectée
-              </label>
-              <input
-                id="my-member-email"
-                type="email"
-                readOnly
-                value={user.email || ''}
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-sm text-slate-600 dark:border-[#262626] dark:bg-[#1F1F1F]/60 dark:text-[#A3A3A3]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="my-member-phone"
-                className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
-              >
-                Téléphone
-              </label>
-              <input
-                id="my-member-phone"
-                type="tel"
-                maxLength={VALIDATION_LIMITS.PHONE_MAX}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="06 12 34 56 78"
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-              <div className="sm:col-span-8">
-                <label
-                  htmlFor="my-member-birthdate"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
-                >
-                  Date de naissance
-                </label>
-                <input
-                  id="my-member-birthdate"
-                  type="date"
-                  min="1900-01-01"
-                  max={todayIso}
-                  value={birthDate}
-                  onChange={(e) => setBirthDate(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
-                />
-              </div>
-              <div className="sm:col-span-4">
-                <span className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]">
-                  Âge (auto)
-                </span>
-                <div className="mt-1 flex min-h-[44px] items-center rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-800 tabular-nums dark:border-[#262626] dark:bg-[#1F1F1F]/60 dark:text-[#E5E5E5]">
-                  {computedAge !== null ? `${computedAge} ans` : '—'}
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="my-member-fitness-level"
-                className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
-              >
-                Niveau sportif
-              </label>
-              <select
-                id="my-member-fitness-level"
-                value={fitnessLevel}
-                onChange={(e) =>
-                  setFitnessLevel(e.target.value as FitnessLevel | '')
-                }
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
-              >
-                <option value="">Sélectionner votre niveau</option>
-                {FITNESS_LEVEL_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="my-member-goal"
-                className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
-              >
-                Objectif sportif
-              </label>
-              <input
-                id="my-member-goal"
-                type="text"
-                maxLength={VALIDATION_LIMITS.GOAL_MAX}
-                value={goal}
-                onChange={(e) => setGoal(e.target.value)}
-                placeholder="Ex. Remise en forme, endurance, mobilité..."
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
-              />
-            </div>
-
-            {feedback && (
-              <div
-                className={`rounded-[10px] border p-3 text-xs ${
-                  feedback.type === 'success'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]'
-                    : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200'
-                }`}
-              >
-                {feedback.text}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
-            >
-              <Save className="h-4 w-4" aria-hidden="true" />
-              {saving ? 'Enregistrement...' : 'Enregistrer mon profil'}
-            </button>
-          </form>
-          )}
-          </div>
-
-          <PasswordSettingsCard user={user} stacked collapsible />
-        </div>
-
-        {/* Right Column: Personal Event Tracking + Member Badges */}
-        <div className="space-y-6 lg:col-span-7">
+      {/* Personal Event Tracking + Member Badges */}
+      <div className="mt-6 space-y-6">
           {/* Event Tracking Card */}
           <div className="rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#262626] dark:bg-[#161616]">
           <div
@@ -1878,8 +1467,240 @@ export function MemberPortalView({
               highlightedBadgeIds={highlightedBadgeIds}
             />
           </div>
-        </div>
       </div>
+
+      {profileModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="member-profile-modal-title"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs dark:bg-black/75 sm:items-center sm:p-4"
+          onClick={() => setProfileModalOpen(false)}
+        >
+          <div
+            id="member-profile-modal"
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[20px] border border-slate-200 bg-white shadow-2xl dark:border-[#262626] dark:bg-[#161616] sm:max-w-xl sm:rounded-[20px]"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-[#262626]">
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-slate-700 dark:bg-[#1F1F1F] dark:text-[#E5E5E5]">
+                  <UserCheck className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h3
+                    id="member-profile-modal-title"
+                    className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]"
+                  >
+                    Mon profil adhérent
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                    Ces informations pré-remplissent vos réservations et apparaissent sur votre suivi coach.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProfileModalOpen(false)}
+                aria-label="Fermer la fenêtre du profil"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto px-5 py-4">
+              <form
+                id="member-profile-details-form"
+                onSubmit={handleSaveProfile}
+                className="space-y-4"
+              >
+                <PhotoUploadField
+                  label="Photo de profil"
+                  name={fullName}
+                  photoUrl={photoUrl}
+                  onChange={setPhotoUrl}
+                  stacked
+                />
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="my-member-firstname"
+                      className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    >
+                      Prénom *
+                    </label>
+                    <input
+                      id="my-member-firstname"
+                      type="text"
+                      required
+                      minLength={VALIDATION_LIMITS.FIRST_NAME_MIN}
+                      maxLength={VALIDATION_LIMITS.FIRST_NAME_MAX}
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="my-member-lastname"
+                      className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    >
+                      Nom *
+                    </label>
+                    <input
+                      id="my-member-lastname"
+                      type="text"
+                      required
+                      minLength={VALIDATION_LIMITS.LAST_NAME_MIN}
+                      maxLength={VALIDATION_LIMITS.LAST_NAME_MAX}
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="my-member-email"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                  >
+                    Adresse email connectée
+                  </label>
+                  <input
+                    id="my-member-email"
+                    type="email"
+                    readOnly
+                    value={user.email || ''}
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-sm text-slate-600 dark:border-[#262626] dark:bg-[#1F1F1F]/60 dark:text-[#A3A3A3]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="my-member-phone"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                  >
+                    Téléphone
+                  </label>
+                  <input
+                    id="my-member-phone"
+                    type="tel"
+                    maxLength={VALIDATION_LIMITS.PHONE_MAX}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="06 12 34 56 78"
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                  <div className="sm:col-span-8">
+                    <label
+                      htmlFor="my-member-birthdate"
+                      className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    >
+                      Date de naissance
+                    </label>
+                    <input
+                      id="my-member-birthdate"
+                      type="date"
+                      min="1900-01-01"
+                      max={todayIso}
+                      value={birthDate}
+                      onChange={(e) => setBirthDate(e.target.value)}
+                      className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                    />
+                  </div>
+                  <div className="sm:col-span-4">
+                    <span className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                      Âge (auto)
+                    </span>
+                    <div className="mt-1 flex min-h-[44px] items-center rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-800 tabular-nums dark:border-[#262626] dark:bg-[#1F1F1F]/60 dark:text-[#E5E5E5]">
+                      {computedAge !== null ? `${computedAge} ans` : '—'}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="my-member-fitness-level"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                  >
+                    Niveau sportif
+                  </label>
+                  <select
+                    id="my-member-fitness-level"
+                    value={fitnessLevel}
+                    onChange={(e) =>
+                      setFitnessLevel(e.target.value as FitnessLevel | '')
+                    }
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                  >
+                    <option value="">Sélectionner votre niveau</option>
+                    {FITNESS_LEVEL_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="my-member-goal"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                  >
+                    Objectif sportif
+                  </label>
+                  <input
+                    id="my-member-goal"
+                    type="text"
+                    maxLength={VALIDATION_LIMITS.GOAL_MAX}
+                    value={goal}
+                    onChange={(e) => setGoal(e.target.value)}
+                    placeholder="Ex. Remise en forme, endurance, mobilité..."
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                  />
+                </div>
+
+                {feedback && (
+                  <div
+                    className={`rounded-[10px] border p-3 text-xs ${
+                      feedback.type === 'success'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]'
+                        : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200'
+                    }`}
+                  >
+                    {feedback.text}
+                  </div>
+                )}
+
+                <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setProfileModalOpen(false)}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                  >
+                    Fermer
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+                  >
+                    <Save className="h-4 w-4" aria-hidden="true" />
+                    {saving ? 'Enregistrement...' : 'Enregistrer mon profil'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

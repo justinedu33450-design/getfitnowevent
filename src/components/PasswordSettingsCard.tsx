@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { ChevronDown, Eye, EyeOff, KeyRound } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff, KeyRound, X } from 'lucide-react';
 import { User } from 'firebase/auth';
 import {
   setOrUpdateUserPassword,
@@ -11,6 +11,7 @@ interface PasswordSettingsCardProps {
   stacked?: boolean;
   collapsible?: boolean;
   defaultExpanded?: boolean;
+  onClose?: () => void;
 }
 
 export function PasswordSettingsCard({
@@ -18,6 +19,7 @@ export function PasswordSettingsCard({
   stacked = false,
   collapsible = false,
   defaultExpanded = false,
+  onClose,
 }: PasswordSettingsCardProps) {
   const hasPassword = userHasPasswordProvider(user);
   const [expanded, setExpanded] = useState(
@@ -90,7 +92,13 @@ export function PasswordSettingsCard({
   };
 
   return (
-    <div className="rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#262626] dark:bg-[#161616]">
+    <div
+      className={
+        onClose
+          ? 'max-h-[92vh] overflow-y-auto rounded-t-[20px] border border-slate-200 bg-white p-5 shadow-2xl dark:border-[#262626] dark:bg-[#161616] sm:rounded-[20px]'
+          : 'rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#262626] dark:bg-[#161616]'
+      }
+    >
       <div
         className={`flex items-start justify-between gap-3 ${
           isBodyVisible
@@ -155,6 +163,17 @@ export function PasswordSettingsCard({
               }`}
               aria-hidden="true"
             />
+          </button>
+        )}
+
+        {onClose && !collapsible && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer la fenêtre de modification du mot de passe"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>

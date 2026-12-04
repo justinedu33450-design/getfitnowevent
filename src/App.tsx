@@ -5,7 +5,7 @@ import {
   User,
 } from 'firebase/auth';
 import { APIProvider } from '@vis.gl/react-google-maps';
-import { BookOpen, Calendar, Sparkles, X } from 'lucide-react';
+import { BookOpen, Calendar, LogOut, Sparkles, X } from 'lucide-react';
 import { auth, BOOTSTRAPPED_COACH_EMAIL } from './firebase';
 import {
   acknowledgeAllMemberProgramNotifications,
@@ -98,6 +98,12 @@ import {
 } from './utils/memberBadges';
 import { primeDeviceLocationFromGesture } from './utils/deviceGeolocation';
 import { clearAppCache } from './utils/pwaRefresh';
+import {
+  getInitialSolarCoords,
+  getSolarSchedule,
+  resolveSolarCoords,
+  SolarCoordinates,
+} from './utils/solarTheme';
 import { TopBar } from './components/TopBar';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { CoachNotificationsBar } from './components/CoachNotificationsBar';
@@ -121,6 +127,8 @@ import { MemberAuthGate } from './components/MemberAuthGate';
 import { MemberPortalView } from './components/MemberPortalView';
 import { MessagesView } from './components/MessagesView';
 import { EventShareModal } from './components/EventShareModal';
+import { PasswordSettingsCard } from './components/PasswordSettingsCard';
+import { CoachProfileModal } from './components/CoachProfileModal';
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 const MAPS_LIBRARIES = ['places', 'marker'];
@@ -140,24 +148,11 @@ function getInitialTheme(): ThemePreference {
   return 'auto';
 }
 
-function getSystemPrefersDark(): boolean {
-  try {
-    return Boolean(
-      window.matchMedia &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches
-    );
-  } catch {
-    return false;
-  }
-}
-
 export default function App() {
   const [theme, setTheme] = useState<ThemePreference>(getInitialTheme);
-  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(
-    getSystemPrefersDark
+  const [solarCoords, setSolarCoords] = useState<SolarCoordinates>(
+    getInitialSolarCoords
   );
-  const resolvedTheme: 'light' | 'dark' =
-    theme === 'auto' ? (systemPrefersDark ? 'dark' : 'light') : theme;
   const [calendarViewMode, setCalendarViewMode] = useState<'month' | 'week'>(
     'month'
   );
@@ -229,7 +224,7 @@ export default function App() {
     mode: SessionsDisplayMode;
     nonce: number;
   }>({ mode: 'list', nonce: 0 });
-  const [openCoachProfileNonce, setOpenCoachProfileNonce] = useState(0);
+  const [openMemberProfileNonce, setOpenMemberProfileNonce] = useState(0);
   const [pendingMessageTarget, setPendingMessageTarget] =
     useState<PendingMessageTarget | null>(null);
   const [pendingMemberTrackingKey, setPendingMemberTrackingKey] = useState<
@@ -255,8 +250,22 @@ export default function App() {
     [customDisciplines]
   );
 
-  // Live clock updated every 15s so booking cutoffs and end-of-duration cleanup trigger promptly
+  // Live clock updated every 15s so booking cutoffs, end-of-duration cleanup, and sunrise/sunset theme trigger promptly
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const solarSchedule = useMemo(
+    () => getSolarSchedule(nowMs, solarCoords),
+    [nowMs, solarCoords]
+  );
+  const resolvedTheme: 'light' | 'dark' =
+    theme === 'auto' ? solarSchedule.theme : theme;
+  const solarScheduleLabel = useMemo(() => {
+    if (solarSchedule.sunriseLabel && solarSchedule.sunsetLabel) {
+      return `${solarSchedule.sunriseLabel} – ${solarSchedule.sunsetLabel}`;
+    }
+    if (solarSchedule.polarState === 'always-day') return 'Jour continu';
+    if (solarSchedule.polarState === 'always-night') return 'Nuit continue';
+    return null;
+  }, [solarSchedule]);
   const autoDeleteAttemptedRef = useRef<Set<string>>(new Set());
   const endedNotifyAttemptedRef = useRef<Set<string>>(new Set());
   const memberNotifAttemptedRef = useRef<Set<string>>(new Set());
@@ -290,6 +299,12 @@ export default function App() {
     string[]
   >([]);
   const [sharingEvent, setSharingEvent] = useState<SportEvent | null>(null);
+  const [coachProfileModalOpen, setCoachProfileModalOpen] = useState(false);
+  const [coachProfileExpandPricing, setCoachProfileExpandPricing] =
+    useState(false);
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const initialDeepLinkEventIdRef = useRef<string | null>(
     typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('event')
@@ -300,19 +315,44 @@ export default function App() {
   const isVerifiedUser = Boolean(user && user.email);
 
   useEffect(() => {
-    if (!window.matchMedia) return;
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (event: MediaQueryListEvent) => {
-      setSystemPrefersDark(event.matches);
+    if (!passwordModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPasswordModalOpen(false);
+      }
     };
-    setSystemPrefersDark(mediaQuery.matches);
-    if (typeof mediaQuery.addEventListener === 'function') {
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
-    }
-    mediaQuery.addListener(handleChange);
-    return () => mediaQuery.removeListener(handleChange);
-  }, []);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [passwordModalOpen]);
+
+  useEffect(() => {
+    if (!signOutConfirmOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSigningOut) {
+        setSignOutConfirmOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [signOutConfirmOpen, isSigningOut]);
+
+  useEffect(() => {
+    let active = true;
+    void resolveSolarCoords({ requestIpIfMissing: theme === 'auto' }).then(
+      (coords) => {
+        if (!active) return;
+        setSolarCoords((prev) =>
+          Math.abs(prev.lat - coords.lat) < 0.001 &&
+          Math.abs(prev.lng - coords.lng) < 0.001
+            ? prev
+            : coords
+        );
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [theme]);
 
   useEffect(() => {
     const isDark = resolvedTheme === 'dark';
@@ -1303,8 +1343,12 @@ export default function App() {
   const handleSignOut = async () => {
     if (signingOutRef.current) return;
     signingOutRef.current = true;
+    setIsSigningOut(true);
     try {
       await signOut(auth);
+      setSignOutConfirmOpen(false);
+      setCoachProfileModalOpen(false);
+      setPasswordModalOpen(false);
       setUser(null);
       setIsCoach(false);
       setCoachGateIntent(false);
@@ -1350,6 +1394,8 @@ export default function App() {
       syncedEventCountsRef.current.clear();
       backfillDoneRef.current = null;
       setSignOutNonce((prev) => prev + 1);
+      setCoachProfileExpandPricing(false);
+      setOpenMemberProfileNonce(0);
       setActiveSection('calendar');
       await clearAppCache({
         unregisterServiceWorkers: true,
@@ -1359,6 +1405,7 @@ export default function App() {
       });
     } finally {
       signingOutRef.current = false;
+      setIsSigningOut(false);
     }
   };
 
@@ -1600,6 +1647,24 @@ export default function App() {
     ? `${myMemberProfile.firstName} ${myMemberProfile.lastName}`.trim()
     : user?.displayName || user?.email || 'Mon profil';
 
+  const signOutFirstName = (() => {
+    if (isCoach) {
+      const rawCoachName = (
+        myAdminProfile?.displayName ||
+        user?.displayName ||
+        coachDisplayName ||
+        ''
+      ).trim();
+      if (!rawCoachName || rawCoachName.includes('@')) return '';
+      return rawCoachName.split(/\s+/)[0] || '';
+    }
+    const memberFirst = myMemberProfile?.firstName?.trim();
+    if (memberFirst) return memberFirst;
+    const fallbackName = (user?.displayName || '').trim();
+    if (!fallbackName || fallbackName.includes('@')) return '';
+    return fallbackName.split(/\s+/)[0] || '';
+  })();
+
   const isCoachRoute =
     activeSection === 'manage' ||
     activeSection === 'members' ||
@@ -1644,6 +1709,7 @@ export default function App() {
       <TopBar
         theme={theme}
         resolvedTheme={resolvedTheme}
+        solarScheduleLabel={solarScheduleLabel}
         onSelectTheme={(next) => setTheme(next)}
         calendarViewMode={calendarViewMode}
         onSelectCalendarViewMode={setCalendarViewMode}
@@ -1722,6 +1788,23 @@ export default function App() {
           if (!isCoach) return;
           setEventFormState({ open: true, initialDate: null, editingEvent: null });
         }}
+        onOpenProfile={() => {
+          if (!isVerifiedUser) return;
+          setCoachGateIntent(false);
+          setMemberAuthReturnToCalendar(false);
+          if (isCoach) {
+            setCoachProfileExpandPricing(false);
+            setCoachProfileModalOpen(true);
+          } else {
+            setOpenMemberProfileNonce((n) => n + 1);
+            setActiveSection('member-profile');
+          }
+        }}
+        onOpenPasswordSettings={() => {
+          if (!isVerifiedUser) return;
+          setPasswordModalOpen(true);
+        }}
+        onSignOut={() => setSignOutConfirmOpen(true)}
       />
 
       <main className="flex-1">
@@ -2147,6 +2230,8 @@ export default function App() {
                   }
                   setActiveSection('messages');
                 }}
+                openProfileNonce={openMemberProfileNonce}
+                onClearOpenProfileNonce={() => setOpenMemberProfileNonce(0)}
                 onSignOut={() => void handleSignOut()}
               />
             )}
@@ -2282,8 +2367,8 @@ export default function App() {
                         memberSchedules={memberSchedules}
                         nowMs={nowMs}
                         onOpenCoachPricing={() => {
-                          setOpenCoachProfileNonce((n) => n + 1);
-                          setActiveSection('coaches');
+                          setCoachProfileExpandPricing(true);
+                          setCoachProfileModalOpen(true);
                         }}
                       />
                     </section>
@@ -2378,13 +2463,11 @@ export default function App() {
                   myRegistrations={myRegistrations}
                   events={activeEvents}
                   nowMs={nowMs}
-                  openProfileNonce={openCoachProfileNonce}
                   onSelectEvent={(ev) => setSelectedEventForBooking(ev)}
                   onExploreCalendar={() => setActiveSection('calendar')}
                   onCancelRegistration={
                     isVerifiedUser ? (reg) => cancelMyRegistration(reg) : undefined
                   }
-                  onSignOut={() => void handleSignOut()}
                 />
               ) : coachGateIntent ? (
                 <CoachAuthGate
@@ -2666,6 +2749,108 @@ export default function App() {
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
+        </div>
+      )}
+
+      {coachProfileModalOpen && isCoach && isVerifiedUser && user && (
+        <CoachProfileModal
+          currentAdminUser={user}
+          myAdminRecord={myAdminProfile}
+          nowMs={nowMs}
+          initialExpandPricing={coachProfileExpandPricing}
+          onClose={() => {
+            setCoachProfileModalOpen(false);
+            setCoachProfileExpandPricing(false);
+          }}
+        />
+      )}
+
+      {passwordModalOpen && isVerifiedUser && user && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Modifier mon mot de passe"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs dark:bg-black/75 sm:items-center sm:p-4"
+          onClick={() => setPasswordModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full sm:max-w-lg"
+          >
+            <PasswordSettingsCard
+              user={user}
+              stacked
+              onClose={() => setPasswordModalOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {signOutConfirmOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="signout-confirm-modal-title"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs dark:bg-black/75 sm:items-center sm:p-4"
+          onClick={() => {
+            if (!isSigningOut) {
+              setSignOutConfirmOpen(false);
+            }
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full rounded-t-[20px] border border-slate-200 bg-white p-5 shadow-2xl dark:border-[#262626] dark:bg-[#161616] sm:max-w-md sm:rounded-[20px]"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
+                  <LogOut className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h3
+                    id="signout-confirm-modal-title"
+                    className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]"
+                  >
+                    Confirmer la déconnexion
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
+                    Voulez-vous vraiment vous déconnecter
+                    {signOutFirstName ? ` (${signOutFirstName})` : ''} ?
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={() => setSignOutConfirmOpen(false)}
+                aria-label="Fermer la fenêtre de confirmation"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] disabled:opacity-50 cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={() => setSignOutConfirmOpen(false)}
+                className="inline-flex min-h-[42px] items-center justify-center rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] disabled:opacity-50 cursor-pointer"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={() => void handleSignOut()}
+                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[10px] bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-600 disabled:opacity-60 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                {isSigningOut ? 'Déconnexion...' : 'Se déconnecter'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
