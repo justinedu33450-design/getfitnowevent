@@ -47,6 +47,7 @@ import {
   formatFitnessLevelLabel,
   formatFrenchDateShort,
   formatFrenchTime,
+  isBirthdayToday,
   toLocalDateInputValue,
 } from '../utils/dateAndValidation';
 import { PhotoUploadField, ProfileAvatar } from './ProfileAvatar';
@@ -1703,6 +1704,10 @@ function MemberDetailDrawer({
               name={`${member.firstName} ${member.lastName}`}
               photoUrl={photoUrl}
               size="lg"
+              isBirthday={isBirthdayToday(
+                member.profile?.birthDate,
+                new Date(nowMs)
+              )}
             />
             <div className="min-w-0">
               <h2

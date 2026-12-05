@@ -799,6 +799,21 @@ export function calculateAgeFromBirthDate(
   return age;
 }
 
+export function isBirthdayToday(
+  birthDate?: string | null,
+  referenceDate: Date = new Date()
+): boolean {
+  const clean = (birthDate ?? '').trim();
+  if (!isValidBirthDateString(clean)) return false;
+  const [, mStr, dStr] = clean.split('-');
+  const birthMonth = Number(mStr);
+  const birthDay = Number(dStr);
+  return (
+    referenceDate.getMonth() + 1 === birthMonth &&
+    referenceDate.getDate() === birthDay
+  );
+}
+
 export function formatBirthDateFrench(birthDate?: string | null): string {
   const clean = (birthDate ?? '').trim();
   if (!isValidBirthDateString(clean)) return '';

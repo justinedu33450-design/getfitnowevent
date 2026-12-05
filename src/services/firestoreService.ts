@@ -36,6 +36,8 @@ import {
   CoachAdminUser,
   CoachDirectoryEntry,
   CoachNotification,
+  CoachNotificationTargetSection,
+  CoachNotificationType,
   CoachPricing,
   CoachRole,
   Conversation,
@@ -98,6 +100,8 @@ import {
 import {
   buildRegistrationAckMessage,
   evaluateEventBooking,
+  formatFrenchDateShort,
+  formatFrenchTime,
   formatPriceEuros,
   formatPublicAuthorName,
   generateTechnicalGuestEmail,
@@ -2898,6 +2902,35 @@ export async function validateMemberSession(
 
   try {
     await batch.commit();
+    const evDate =
+      liveRegData?.eventStartAt ?? registration.eventStartAt ?? Timestamp.now();
+    const currentEmail = auth.currentUser?.email?.trim().toLowerCase() ?? '';
+    const regEmail = (liveRegData?.email || registration.email || '')
+      .trim()
+      .toLowerCase();
+    const guestLabel = `${liveRegData?.firstName || registration.firstName || ''} ${liveRegData?.lastName || registration.lastName || ''}`.trim();
+    const effectiveMemberEmail =
+      !regEmail || (currentEmail && regEmail !== currentEmail)
+        ? currentEmail || regEmail
+        : regEmail;
+    void notifyCoachesOfMemberActivityBestEffort({
+      type: 'session_validated',
+      eventId: registration.eventId,
+      eventTitle: liveRegData?.eventTitle || registration.eventTitle || 'Séance sportive',
+      eventStartAt: evDate,
+      registrationId: registration.id,
+      memberEmail: effectiveMemberEmail,
+      memberName:
+        regEmail === effectiveMemberEmail
+          ? guestLabel || undefined
+          : undefined,
+      details:
+        regEmail !== effectiveMemberEmail && guestLabel
+          ? `Participation validée pour l’invité(e) ${guestLabel}.`
+          : 'Participation à la séance confirmée par l’adhérent.',
+      targetSection: 'events',
+      includeReferentCoach: true,
+    });
     return;
   } catch (batchErr) {
     if (includedNotifInBatch) {
@@ -3132,6 +3165,188 @@ export async function deleteCoachNotification(
       OperationType.DELETE,
       `coachNotifications/${notificationId}`
     );
+  }
+}
+
+function sanitizeNotifId(
+  raw: string | undefined | null,
+  fallback: string,
+  minLength = 1
+): string {
+  const cleaned = (raw ?? '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_\-]/g, '_')
+    .slice(0, 128);
+  return cleaned.length >= minLength ? cleaned : fallback;
+}
+
+export async function notifyCoachesOfMemberActivityBestEffort(params: {
+  type: CoachNotificationType;
+  coachUids?: (string | undefined | null)[];
+  eventId?: string;
+  eventTitle: string;
+  eventStartAt?: Timestamp | Date | null;
+  registrationId?: string;
+  memberEmail?: string;
+  memberName?: string;
+  invitedByName?: string;
+  details?: string;
+  targetSection?: CoachNotificationTargetSection;
+  includeReferentCoach?: boolean;
+  skipEventCoachLookup?: boolean;
+}): Promise<void> {
+  try {
+    const actorUid = auth.currentUser?.uid ?? '';
+    if (!actorUid) return;
+
+    const cleanEmail = (params.memberEmail || auth.currentUser?.email || '')
+      .trim()
+      .toLowerCase()
+      .slice(0, VALIDATION_LIMITS.EMAIL_MAX);
+    if (!VALIDATION_LIMITS.EMAIL_REGEX.test(cleanEmail)) return;
+
+    const validCoachIdRegex = /^[a-zA-Z0-9_\-]+$/;
+    const targetCoachSet = new Set<string>();
+    (params.coachUids ?? []).forEach((uid) => {
+      const clean = (uid ?? '').trim().slice(0, 128);
+      if (clean && validCoachIdRegex.test(clean)) {
+        targetCoachSet.add(clean);
+      }
+    });
+
+    const emailKey = await hashEmailKey(cleanEmail);
+    let resolvedMemberName = (params.memberName ?? '').trim();
+    let referentCoachUid = '';
+
+    const needsMemberLookup =
+      resolvedMemberName.length < 2 || params.includeReferentCoach !== false;
+    if (needsMemberLookup) {
+      try {
+        const memberSnap = await getDoc(doc(db, 'members', emailKey));
+        if (memberSnap.exists()) {
+          const data = memberSnap.data() as Partial<MemberProfile>;
+          if (resolvedMemberName.length < 2) {
+            const full = `${data.firstName ?? ''} ${data.lastName ?? ''}`.trim();
+            if (full.length >= 2) {
+              resolvedMemberName = full;
+            }
+          }
+          if (
+            params.includeReferentCoach !== false &&
+            typeof data.referentCoachUid === 'string'
+          ) {
+            const cleanRef = data.referentCoachUid.trim().slice(0, 128);
+            if (cleanRef && validCoachIdRegex.test(cleanRef)) {
+              referentCoachUid = cleanRef;
+            }
+          }
+        }
+      } catch {
+        // Non-blocking fallback
+      }
+    }
+
+    if (params.includeReferentCoach !== false && referentCoachUid) {
+      targetCoachSet.add(referentCoachUid);
+    }
+
+    if (
+      !params.skipEventCoachLookup &&
+      targetCoachSet.size === 0 &&
+      params.eventId &&
+      params.eventId !== 'none'
+    ) {
+      try {
+        const evSnap = await getDoc(doc(db, 'events', params.eventId));
+        if (evSnap.exists()) {
+          const evData = evSnap.data() as Partial<SportEvent>;
+          const evCoaches =
+            Array.isArray(evData.coachUids) && evData.coachUids.length > 0
+              ? evData.coachUids
+              : [evData.createdBy];
+          evCoaches.forEach((uid) => {
+            const clean = typeof uid === 'string' ? uid.trim().slice(0, 128) : '';
+            if (clean && validCoachIdRegex.test(clean)) {
+              targetCoachSet.add(clean);
+            }
+          });
+        }
+      } catch {
+        // Non-blocking fallback
+      }
+    }
+
+    if (targetCoachSet.size === 0) {
+      const fallbackCoach = await fetchDefaultPrimaryCoachFromDirectory();
+      if (
+        fallbackCoach.uid &&
+        validCoachIdRegex.test(fallbackCoach.uid.trim())
+      ) {
+        targetCoachSet.add(fallbackCoach.uid.trim());
+      }
+    }
+
+    // Never send an internal alert back to the same signed-in uid acting
+    targetCoachSet.delete(actorUid);
+
+    if (targetCoachSet.size === 0) return;
+
+    if (resolvedMemberName.length < 2) {
+      const authName = (auth.currentUser?.displayName ?? '').trim();
+      resolvedMemberName =
+        authName.length >= 2
+          ? authName
+          : cleanEmail.split('@')[0]?.trim() || 'Adhérent';
+    }
+    const safeMemberName =
+      resolvedMemberName.slice(0, 125).length >= 2
+        ? resolvedMemberName.slice(0, 125)
+        : 'Adhérent';
+
+    const rawTitle = params.eventTitle.trim().slice(0, 100);
+    const safeTitle = rawTitle.length >= 2 ? rawTitle : 'Activité adhérent';
+    const safeEventId = sanitizeNotifId(params.eventId, 'member_activity', 1);
+    const safeRegistrationId = sanitizeNotifId(
+      params.registrationId,
+      `act_${emailKey}`.slice(0, 128),
+      4
+    );
+    const safeEventStartAt =
+      params.eventStartAt instanceof Date
+        ? Timestamp.fromDate(params.eventStartAt)
+        : params.eventStartAt || Timestamp.now();
+    const cleanInvitedByName = (params.invitedByName ?? '').trim().slice(0, 125);
+    const cleanDetails = (params.details ?? '').trim().slice(0, 300);
+
+    const coachList = Array.from(targetCoachSet).slice(
+      0,
+      VALIDATION_LIMITS.COACHES_PER_EVENT_MAX
+    );
+
+    const batch = writeBatch(db);
+    coachList.forEach((targetCoachUid) => {
+      const notifRef = doc(collection(db, 'coachNotifications'));
+      batch.set(notifRef, {
+        coachUid: targetCoachUid,
+        type: params.type,
+        eventId: safeEventId,
+        eventTitle: safeTitle,
+        eventStartAt: safeEventStartAt,
+        registrationId: safeRegistrationId,
+        memberName: safeMemberName,
+        memberEmail: cleanEmail,
+        ...(cleanInvitedByName ? { invitedByName: cleanInvitedByName } : {}),
+        ...(cleanDetails ? { details: cleanDetails } : {}),
+        ...(params.targetSection ? { targetSection: params.targetSection } : {}),
+        read: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    });
+
+    await batch.commit();
+  } catch (error) {
+    console.warn('Notification coach non bloquante ignorée:', error);
   }
 }
 
@@ -4336,6 +4551,34 @@ export async function cancelMyRegistration(
 
     await batch.commit();
     void deleteEventAttendeeCardBestEffort(registration.id);
+    const eventCoachUids =
+      eventData && Array.isArray(eventData.coachUids) && eventData.coachUids.length > 0
+        ? eventData.coachUids
+        : eventData?.createdBy
+          ? [eventData.createdBy]
+          : [];
+    const cancelledMemberName = `${liveReg.firstName || registration.firstName || ''} ${liveReg.lastName || registration.lastName || ''}`.trim();
+    const isHostedGuest = Boolean(liveReg.isGuest ?? registration.isGuest);
+    void notifyCoachesOfMemberActivityBestEffort({
+      type: 'registration_cancelled',
+      coachUids: eventCoachUids,
+      eventId: registration.eventId,
+      eventTitle:
+        eventData?.title || liveReg.eventTitle || registration.eventTitle || 'Séance sportive',
+      eventStartAt:
+        eventData?.startAt || liveReg.eventStartAt || registration.eventStartAt,
+      registrationId: registration.id,
+      memberEmail: (liveReg.email || registration.email).trim().toLowerCase(),
+      memberName: cancelledMemberName || undefined,
+      invitedByName: isHostedGuest
+        ? liveReg.invitedByName || registration.invitedByName || undefined
+        : undefined,
+      details: isPaid
+        ? 'Désinscription avant la séance (remboursement déclenché).'
+        : 'Désinscription effectuée par l’adhérent avant la séance.',
+      targetSection: 'events',
+      includeReferentCoach: true,
+    });
   } catch (error) {
     if (
       error instanceof Error &&
@@ -5050,6 +5293,26 @@ export async function updateMyReferentCoach(params: {
         updatedAt: serverTimestamp(),
       });
     }
+    const previousCoachUid = (params.existingProfile?.referentCoachUid ?? '').trim();
+    const memberFullName = params.existingProfile
+      ? `${params.existingProfile.firstName ?? ''} ${params.existingProfile.lastName ?? ''}`.trim()
+      : (params.user.displayName ?? '').trim();
+    void notifyCoachesOfMemberActivityBestEffort({
+      type: 'referent_coach_changed',
+      coachUids: [cleanUid],
+      eventId: 'referent_coach',
+      eventTitle: `Coach référent : ${cleanCoachName}`,
+      eventStartAt: Timestamp.now(),
+      registrationId: `ref_${cleanUid}`.slice(0, 128),
+      memberEmail: email,
+      memberName: memberFullName || undefined,
+      details: previousCoachUid && previousCoachUid !== cleanUid
+        ? `Nouveau coach référent sélectionné : ${cleanCoachName}.`
+        : `Vous avez été choisi(e) comme coach référent par ${memberFullName || email}.`,
+      targetSection: 'members',
+      includeReferentCoach: false,
+      skipEventCoachLookup: true,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `members/${email}`);
   }
@@ -5282,6 +5545,54 @@ export async function upsertMyMemberProfile(params: {
       firstName,
       lastName,
       photoUrl: params.photoUrl,
+    });
+    const prev = params.existingProfile;
+    const changedLabels: string[] = [];
+    if (!prev) {
+      changedLabels.push('Création de la fiche profil');
+    } else {
+      if (prev.firstName !== firstName || prev.lastName !== lastName) {
+        changedLabels.push('identité');
+      }
+      if ((prev.phone ?? '') !== params.phone.trim().slice(0, VALIDATION_LIMITS.PHONE_MAX)) {
+        changedLabels.push('téléphone');
+      }
+      if ((prev.goal ?? '') !== params.goal.trim().slice(0, VALIDATION_LIMITS.GOAL_MAX)) {
+        changedLabels.push('objectif');
+      }
+      if ((prev.birthDate ?? '') !== birthDate) {
+        changedLabels.push('date de naissance');
+      }
+      if ((prev.fitnessLevel ?? '') !== fitnessLevel) {
+        changedLabels.push('niveau');
+      }
+      if ((prev.photoUrl ?? '') !== params.photoUrl.trim().slice(0, VALIDATION_LIMITS.PHOTO_URL_MAX)) {
+        changedLabels.push('photo');
+      }
+      if (
+        coachFields &&
+        (prev.referentCoachUid ?? '') !== coachFields.referentCoachUid
+      ) {
+        changedLabels.push(`coach référent (${coachFields.referentCoachName})`);
+      }
+    }
+    const targetCoach = coachFields?.referentCoachUid || prev?.referentCoachUid || '';
+    void notifyCoachesOfMemberActivityBestEffort({
+      type: 'profile_updated',
+      coachUids: targetCoach ? [targetCoach] : [],
+      eventId: 'member_profile',
+      eventTitle: 'Mise à jour du profil adhérent',
+      eventStartAt: Timestamp.now(),
+      registrationId: `prof_${await hashEmailKey(email)}`.slice(0, 128),
+      memberEmail: email,
+      memberName: `${firstName} ${lastName}`.trim(),
+      details:
+        changedLabels.length > 0
+          ? `Champs modifiés : ${changedLabels.join(', ')}.`
+          : 'Informations personnelles mises à jour.',
+      targetSection: 'members',
+      includeReferentCoach: true,
+      skipEventCoachLookup: true,
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `members/${email}`);
@@ -6046,6 +6357,21 @@ export async function toggleEventLike(
       updatedAt: serverTimestamp(),
     });
     await batch.commit();
+    const likeCoachUids =
+      Array.isArray(liveEvent.coachUids) && liveEvent.coachUids.length > 0
+        ? liveEvent.coachUids
+        : [liveEvent.createdBy];
+    void notifyCoachesOfMemberActivityBestEffort({
+      type: 'event_liked',
+      coachUids: likeCoachUids,
+      eventId: event.id,
+      eventTitle: liveEvent.title || event.title || 'Séance sportive',
+      eventStartAt: liveEvent.startAt || event.startAt,
+      registrationId: `like_${event.id}`.slice(0, 128),
+      details: `A ajouté un « J’aime » sur l’événement (${currentLikes + 1} au total).`,
+      targetSection: 'events',
+      includeReferentCoach: false,
+    });
     return true;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `eventLikes/${likeId}`);
@@ -6146,12 +6472,40 @@ export async function upsertEventReview(params: {
     const existingSnap = await getDocFromServer(reviewRef).catch(() =>
       getDoc(reviewRef)
     );
-    if (existingSnap.exists()) {
+      if (existingSnap.exists()) {
       await updateDoc(reviewRef, {
         rating,
         comment,
         authorName,
         updatedAt: serverTimestamp(),
+      });
+      const reviewCoachUids =
+        matchedEvent &&
+        Array.isArray(matchedEvent.coachUids) &&
+        matchedEvent.coachUids.length > 0
+          ? matchedEvent.coachUids
+          : matchedEvent?.createdBy
+            ? [matchedEvent.createdBy]
+            : [];
+      const currentEmail = auth.currentUser?.email?.trim().toLowerCase() ?? '';
+      const regEmail = registration.email.trim().toLowerCase();
+      const reviewMemberName = `${registration.firstName} ${registration.lastName}`.trim();
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'event_review',
+        coachUids: reviewCoachUids,
+        eventId: registration.eventId,
+        eventTitle:
+          matchedEvent?.title || registration.eventTitle || 'Séance sportive',
+        eventStartAt: matchedEvent?.startAt || registration.eventStartAt,
+        registrationId: registration.id,
+        memberEmail:
+          regEmail && (!currentEmail || regEmail === currentEmail)
+            ? regEmail
+            : currentEmail || regEmail,
+        memberName: reviewMemberName || authorName,
+        details: `Avis modifié (${rating}/5★) : « ${comment.slice(0, 160)} »`,
+        targetSection: 'events',
+        includeReferentCoach: true,
       });
       return;
     }
@@ -6190,6 +6544,33 @@ export async function upsertEventReview(params: {
       status: 'published',
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
+    });
+    const reviewCoachUids =
+      matchedEvent &&
+      Array.isArray(matchedEvent.coachUids) &&
+      matchedEvent.coachUids.length > 0
+        ? matchedEvent.coachUids
+        : matchedEvent?.createdBy
+          ? [matchedEvent.createdBy]
+          : [];
+    const currentEmail = auth.currentUser?.email?.trim().toLowerCase() ?? '';
+    const regEmail = registration.email.trim().toLowerCase();
+    const reviewMemberName = `${registration.firstName} ${registration.lastName}`.trim();
+    void notifyCoachesOfMemberActivityBestEffort({
+      type: 'event_review',
+      coachUids: reviewCoachUids,
+      eventId: registration.eventId,
+      eventTitle,
+      eventStartAt: matchedEvent?.startAt || registration.eventStartAt,
+      registrationId: registration.id,
+      memberEmail:
+        regEmail && (!currentEmail || regEmail === currentEmail)
+          ? regEmail
+          : currentEmail || regEmail,
+      memberName: reviewMemberName || authorName,
+      details: `Nouvel avis (${rating}/5★) : « ${comment.slice(0, 160)} »`,
+      targetSection: 'events',
+      includeReferentCoach: true,
     });
   } catch (error) {
     handleFirestoreError(
@@ -6590,6 +6971,26 @@ export async function sendDirectMessage(params: {
     });
 
     await batch.commit();
+    if (params.senderRole === 'member') {
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'member_message',
+        coachUids: [params.coachUid],
+        eventId: includeEventContext
+          ? params.contextEventId!.trim()
+          : 'direct_message',
+        eventTitle: includeEventContext
+          ? cleanContextTitle
+          : 'Message direct adhérent',
+        eventStartAt: Timestamp.now(),
+        registrationId: sanitizeNotifId(`msg_${msgRef.id}`, 'msg_direct', 4),
+        memberEmail: cleanMemberEmail,
+        memberName,
+        details: `Message : « ${previewText} »`,
+        targetSection: 'messages',
+        includeReferentCoach: false,
+        skipEventCoachLookup: true,
+      });
+    }
     return conversationId;
   } catch (error) {
     handleFirestoreError(
@@ -7236,6 +7637,23 @@ export async function payMemberScheduleSession(params: {
         updatedAt: serverTimestamp(),
       });
     }
+    void notifyCoachesOfMemberActivityBestEffort({
+      type: 'custom_session_paid',
+      coachUids: params.session.coachUid ? [params.session.coachUid] : [],
+      eventId: params.session.id,
+      eventTitle: params.session.title || 'Séance personnalisée',
+      eventStartAt: params.session.startAt,
+      registrationId: params.session.id,
+      memberEmail: params.session.memberEmail,
+      memberName: params.session.memberName,
+      details:
+        params.method === 'card'
+          ? `Règlement en ligne confirmé (${formatPriceEuros(params.session.priceCents ?? 0)} · Réf. ${reference}).`
+          : `Demande de règlement sur place enregistrée (${formatPriceEuros(params.session.priceCents ?? 0)} · Réf. ${reference}).`,
+      targetSection: 'members',
+      includeReferentCoach: true,
+      skipEventCoachLookup: true,
+    });
     return reference;
   } catch (error) {
     handleFirestoreError(
@@ -7248,13 +7666,36 @@ export async function payMemberScheduleSession(params: {
 
 export async function toggleMemberScheduleCompleted(
   sessionId: string,
-  completed: boolean
+  completed: boolean,
+  options?: {
+    actorRole?: 'coach' | 'member';
+    session?: MemberScheduleSession;
+  }
 ): Promise<void> {
   try {
     await updateDoc(doc(db, 'memberSchedules', sessionId), {
       completed,
       updatedAt: serverTimestamp(),
     });
+    if (options?.actorRole === 'member' && options.session) {
+      const sess = options.session;
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'custom_session_completed',
+        coachUids: sess.coachUid ? [sess.coachUid] : [],
+        eventId: sess.id,
+        eventTitle: sess.title || 'Séance personnalisée',
+        eventStartAt: sess.startAt,
+        registrationId: sess.id,
+        memberEmail: sess.memberEmail,
+        memberName: sess.memberName,
+        details: completed
+          ? `Séance personnalisée marquée comme réalisée (${sess.discipline}).`
+          : `Validation de séance personnalisée retirée (${sess.discipline}).`,
+        targetSection: 'members',
+        includeReferentCoach: true,
+        skipEventCoachLookup: true,
+      });
+    }
   } catch (error) {
     handleFirestoreError(
       error,
@@ -7432,6 +7873,20 @@ export async function rescheduleMemberSessionDay(params: {
         objective,
         updatedAt: serverTimestamp(),
       });
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'session_rescheduled',
+        coachUids: coachUid ? [coachUid] : [],
+        eventId: overrideId,
+        eventTitle: title,
+        eventStartAt: Timestamp.fromDate(params.newStartDate),
+        registrationId: overrideId,
+        memberEmail: cleanEmail,
+        memberName,
+        details: `Séance replanifiée au ${formatFrenchDateShort(params.newStartDate)} à ${formatFrenchTime(params.newStartDate)}.`,
+        targetSection: 'members',
+        includeReferentCoach: true,
+        skipEventCoachLookup: true,
+      });
       return overrideId;
     } catch (error) {
       handleFirestoreError(
@@ -7464,6 +7919,20 @@ export async function rescheduleMemberSessionDay(params: {
       completed: false,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
+    });
+    void notifyCoachesOfMemberActivityBestEffort({
+      type: 'session_rescheduled',
+      coachUids: coachUid ? [coachUid] : [],
+      eventId: overrideId,
+      eventTitle: title,
+      eventStartAt: Timestamp.fromDate(params.newStartDate),
+      registrationId: overrideId,
+      memberEmail: cleanEmail,
+      memberName,
+      details: `Séance déplacée au ${formatFrenchDateShort(params.newStartDate)} à ${formatFrenchTime(params.newStartDate)}.`,
+      targetSection: 'members',
+      includeReferentCoach: true,
+      skipEventCoachLookup: true,
     });
     return overrideId;
   } catch (error) {
@@ -7749,15 +8218,20 @@ export function mergeRegistrationsWithArchivedStats(
     }
 
     const isAdminCancelled =
+      reg.cancelledBy === 'admin' ||
+      Boolean(reg.eventCancelled) ||
       statMeta?.cancelledBy === 'admin' ||
+      Boolean(statMeta?.eventCancelled) ||
       adminCancelNotifRegIds.has(reg.id) ||
-      (reg.status === 'confirmed' && isEventCancelled);
+      isEventCancelled;
 
     return {
       ...reg,
       attended: reg.attended || Boolean(statMeta?.attended),
       cancelledBy: isAdminCancelled ? ('admin' as const) : ('member' as const),
-      eventCancelled: Boolean(statMeta?.eventCancelled || isEventCancelled),
+      eventCancelled: Boolean(
+        reg.eventCancelled || statMeta?.eventCancelled || isEventCancelled
+      ),
     };
   });
 
@@ -9158,6 +9632,23 @@ export async function payTrainingProgram(params: {
         updatedAt: serverTimestamp(),
       });
     }
+    void notifyCoachesOfMemberActivityBestEffort({
+      type: 'program_paid',
+      coachUids: params.program.coachUid ? [params.program.coachUid] : [],
+      eventId: params.program.id,
+      eventTitle: params.program.title || `Programme ${params.program.distance}`,
+      eventStartAt: params.program.startAt ?? Timestamp.now(),
+      registrationId: params.program.id,
+      memberEmail: params.program.memberEmail,
+      memberName: params.program.memberName,
+      details:
+        params.method === 'card'
+          ? `Programme payé par carte (${formatPriceEuros(params.program.priceCents ?? 0)} · Réf. ${reference}).`
+          : `Demande de règlement sur place pour le programme (${formatPriceEuros(params.program.priceCents ?? 0)} · Réf. ${reference}).`,
+      targetSection: 'members',
+      includeReferentCoach: true,
+      skipEventCoachLookup: true,
+    });
     return reference;
   } catch (error) {
     handleFirestoreError(
@@ -9173,6 +9664,7 @@ export async function submitTrainingProgramVmaTest(params: {
   distanceMeters?: number;
   durationSeconds?: number;
   directVmaKmh?: number;
+  isCoach?: boolean;
 }): Promise<number> {
   let vmaKmh = 0;
   let distanceMeters = Math.max(
@@ -9217,6 +9709,22 @@ export async function submitTrainingProgramVmaTest(params: {
       status: 'active' as TrainingProgramStatus,
       updatedAt: serverTimestamp(),
     });
+    if (!params.isCoach) {
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'vma_submitted',
+        coachUids: params.program.coachUid ? [params.program.coachUid] : [],
+        eventId: params.program.id,
+        eventTitle: params.program.title || `Programme ${params.program.distance}`,
+        eventStartAt: Timestamp.now(),
+        registrationId: params.program.id,
+        memberEmail: params.program.memberEmail,
+        memberName: params.program.memberName,
+        details: `Test VMA validé : ${vmaKmh.toFixed(1)} km/h (${distanceMeters} m en ${durationSeconds} s).`,
+        targetSection: 'members',
+        includeReferentCoach: true,
+        skipEventCoachLookup: true,
+      });
+    }
     return vmaKmh;
   } catch (error) {
     const errCode = (error as { code?: string })?.code ?? '';
@@ -9260,6 +9768,22 @@ export async function submitTrainingProgramVmaTest(params: {
             completed: true,
             updatedAt: serverTimestamp(),
           });
+          if (!params.isCoach) {
+            void notifyCoachesOfMemberActivityBestEffort({
+              type: 'vma_submitted',
+              coachUids: params.program.coachUid ? [params.program.coachUid] : [],
+              eventId: params.program.id,
+              eventTitle: params.program.title || `Programme ${params.program.distance}`,
+              eventStartAt: testedTimestamp,
+              registrationId: params.program.id,
+              memberEmail: currentEmail,
+              memberName: params.program.memberName,
+              details: `Test VMA mis à jour : ${vmaKmh.toFixed(1)} km/h (${distanceMeters} m en ${durationSeconds} s).`,
+              targetSection: 'members',
+              includeReferentCoach: true,
+              skipEventCoachLookup: true,
+            });
+          }
           return vmaKmh;
         }
         const memberEmailKey = await hashEmailKey(currentEmail);
@@ -9294,6 +9818,22 @@ export async function submitTrainingProgramVmaTest(params: {
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
+        if (!params.isCoach) {
+          void notifyCoachesOfMemberActivityBestEffort({
+            type: 'vma_submitted',
+            coachUids: coachUid ? [coachUid] : [],
+            eventId: params.program.id,
+            eventTitle: params.program.title || `Programme ${params.program.distance}`,
+            eventStartAt: testedTimestamp,
+            registrationId: params.program.id,
+            memberEmail: currentEmail,
+            memberName,
+            details: `Test VMA validé : ${vmaKmh.toFixed(1)} km/h (${distanceMeters} m en ${durationSeconds} s).`,
+            targetSection: 'members',
+            includeReferentCoach: true,
+            skipEventCoachLookup: true,
+          });
+        }
         return vmaKmh;
       } catch (fallbackError) {
         handleFirestoreError(
@@ -9315,7 +9855,10 @@ export async function submitTrainingProgramVmaTest(params: {
 export async function toggleTrainingProgramSessionCompleted(
   program: TrainingProgram,
   sessionKey: string,
-  completed: boolean
+  completed: boolean,
+  options?: {
+    actorRole?: 'coach' | 'member';
+  }
 ): Promise<void> {
   const cleanKey = sessionKey.trim().slice(0, 32);
   if (cleanKey.length < 3 || cleanKey === 'vma-test') return;
@@ -9355,6 +9898,28 @@ export async function toggleTrainingProgramSessionCompleted(
       status: nextStatus,
       updatedAt: serverTimestamp(),
     });
+    if (options?.actorRole === 'member') {
+      const match = /^w(\d+)-s(\d+)$/i.exec(cleanKey);
+      const sessionHumanLabel = match
+        ? `Semaine ${match[1]} · Séance ${match[2]}`
+        : cleanKey;
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'program_session_completed',
+        coachUids: program.coachUid ? [program.coachUid] : [],
+        eventId: program.id,
+        eventTitle: program.title || `Programme ${program.distance}`,
+        eventStartAt: Timestamp.now(),
+        registrationId: sanitizeNotifId(`${program.id}_${cleanKey}`, program.id, 4),
+        memberEmail: program.memberEmail,
+        memberName: program.memberName,
+        details: completed
+          ? `${sessionHumanLabel} validée (${nextKeys.length}/${totalSessions}).`
+          : `Validation retirée sur ${sessionHumanLabel} (${nextKeys.length}/${totalSessions}).`,
+        targetSection: 'members',
+        includeReferentCoach: true,
+        skipEventCoachLookup: true,
+      });
+    }
   } catch (error) {
     handleFirestoreError(
       error,

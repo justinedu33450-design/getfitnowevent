@@ -1,4 +1,12 @@
-import { FormEvent, useMemo, useRef, useState } from 'react';
+import {
+  FormEvent,
+  MouseEvent as ReactMouseEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   BellRing,
   BookOpen,
@@ -245,6 +253,22 @@ export function MemberWeeklyScheduleCard({
   } | null>(null);
   const [ackVersion, setAckVersion] = useState(0);
 
+  const dayCarouselRef = useRef<HTMLDivElement | null>(null);
+  const dayDragStateRef = useRef<{
+    active: boolean;
+    startX: number;
+    startScrollLeft: number;
+    hasDragged: boolean;
+  }>({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+    hasDragged: false,
+  });
+  const daySuppressClickRef = useRef(false);
+  const [isDraggingDayCarousel, setIsDraggingDayCarousel] = useState(false);
+  const [activeDaySlideIndex, setActiveDaySlideIndex] = useState(0);
+
   const memberEmailLower = memberEmail.trim().toLowerCase();
   const weekDays = useMemo(() => getWeekDays(weekAnchor), [weekAnchor]);
   const weekStartMs = weekDays[0].getTime();
@@ -263,6 +287,163 @@ export function MemberWeeklyScheduleCard({
   );
 
   const today = useMemo(() => new Date(nowMs), [nowMs]);
+  const todayDayIndexInWeek = useMemo(
+    () => weekDays.findIndex((day) => isSameCalendarDay(day, today)),
+    [weekDays, today]
+  );
+
+  const updateDayCarouselState = useCallback(() => {
+    const track = dayCarouselRef.current;
+    if (!track) {
+      return;
+    }
+
+    const children = Array.from(track.children) as HTMLElement[];
+    if (children.length === 0) {
+      setActiveDaySlideIndex(0);
+      return;
+    }
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    for (let i = 0; i < children.length; i += 1) {
+      const dist = Math.abs(children[i].offsetLeft - track.scrollLeft);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = i;
+      }
+    }
+    setActiveDaySlideIndex(closestIdx);
+  }, []);
+
+  const scrollToDaySlide = useCallback(
+    (index: number, behavior: ScrollBehavior = 'smooth') => {
+      const track = dayCarouselRef.current;
+      if (!track) return;
+      const children = Array.from(track.children) as HTMLElement[];
+      if (children.length === 0) return;
+      const clamped = Math.max(0, Math.min(index, children.length - 1));
+      const target = children[clamped];
+      if (target) {
+        track.scrollTo({ left: target.offsetLeft, behavior });
+      }
+    },
+    []
+  );
+
+  const scrollByDaySlide = useCallback(
+    (delta: number) => {
+      const track = dayCarouselRef.current;
+      if (!track) return;
+      const children = Array.from(track.children) as HTMLElement[];
+      if (children.length === 0) return;
+      const nextIndex = Math.max(
+        0,
+        Math.min(activeDaySlideIndex + delta, children.length - 1)
+      );
+      scrollToDaySlide(nextIndex);
+    },
+    [activeDaySlideIndex, scrollToDaySlide]
+  );
+
+  useEffect(() => {
+    if (compact || !expanded) return;
+    const initialIdx = todayDayIndexInWeek >= 0 ? todayDayIndexInWeek : 0;
+    const frame = window.requestAnimationFrame(() => {
+      scrollToDaySlide(initialIdx, 'auto');
+      updateDayCarouselState();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [
+    compact,
+    expanded,
+    weekStartMs,
+    todayDayIndexInWeek,
+    scrollToDaySlide,
+    updateDayCarouselState,
+  ]);
+
+  useEffect(() => {
+    const handleResize = () => updateDayCarouselState();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [updateDayCarouselState]);
+
+  useEffect(() => {
+    const handleWindowMouseMove = (e: MouseEvent) => {
+      const drag = dayDragStateRef.current;
+      const track = dayCarouselRef.current;
+      if (!drag.active || !track) return;
+      const dx = e.clientX - drag.startX;
+      if (!drag.hasDragged && Math.abs(dx) > 6) {
+        drag.hasDragged = true;
+        setIsDraggingDayCarousel(true);
+      }
+      if (drag.hasDragged) {
+        e.preventDefault();
+        track.scrollLeft = drag.startScrollLeft - dx;
+      }
+    };
+
+    const handleWindowMouseUp = () => {
+      const drag = dayDragStateRef.current;
+      if (!drag.active) return;
+      const didDrag = drag.hasDragged;
+      drag.active = false;
+      drag.hasDragged = false;
+      setIsDraggingDayCarousel(false);
+
+      if (didDrag) {
+        daySuppressClickRef.current = true;
+        window.setTimeout(() => {
+          daySuppressClickRef.current = false;
+        }, 80);
+        const track = dayCarouselRef.current;
+        if (track) {
+          const children = Array.from(track.children) as HTMLElement[];
+          let closestIdx = 0;
+          let closestDist = Infinity;
+          for (let i = 0; i < children.length; i += 1) {
+            const dist = Math.abs(children[i].offsetLeft - track.scrollLeft);
+            if (dist < closestDist) {
+              closestDist = dist;
+              closestIdx = i;
+            }
+          }
+          const target = children[closestIdx];
+          if (target) {
+            track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+          }
+        }
+      }
+    };
+
+    window.addEventListener('mousemove', handleWindowMouseMove);
+    window.addEventListener('mouseup', handleWindowMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleWindowMouseMove);
+      window.removeEventListener('mouseup', handleWindowMouseUp);
+    };
+  }, []);
+
+  const handleDayTrackMouseDown = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const targetEl = e.target as HTMLElement | null;
+    if (
+      targetEl?.closest(
+        'button, a, input, select, textarea, label, [role="button"]'
+      )
+    ) {
+      return;
+    }
+    const track = dayCarouselRef.current;
+    if (!track) return;
+    dayDragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: track.scrollLeft,
+      hasDragged: false,
+    };
+  };
 
   const eventsById = useMemo(
     () => new Map(events.map((ev) => [ev.id, ev])),
@@ -292,6 +473,7 @@ export function MemberWeeklyScheduleCard({
 
     registrations.forEach((reg) => {
       if (reg.status !== 'confirmed') return;
+      if (reg.cancelledBy === 'admin' || Boolean(reg.eventCancelled)) return;
       if (reg.isGuest) return;
       if (reg.email.trim().toLowerCase() !== memberEmailLower) return;
 
@@ -763,7 +945,10 @@ export function MemberWeeklyScheduleCard({
     setActionFeedback(null);
     setTogglingId(session.id);
     try {
-      await toggleMemberScheduleCompleted(session.id, !session.completed);
+      await toggleMemberScheduleCompleted(session.id, !session.completed, {
+        actorRole: mode,
+        session,
+      });
     } catch (err) {
       setActionFeedback({
         type: 'error',
@@ -794,7 +979,8 @@ export function MemberWeeklyScheduleCard({
       await toggleTrainingProgramSessionCompleted(
         program,
         sessionKey,
-        !currentlyCompleted
+        !currentlyCompleted,
+        { actorRole: mode }
       );
     } catch (err) {
       setActionFeedback({
@@ -2458,81 +2644,165 @@ export function MemberWeeklyScheduleCard({
               </div>
             </div>
           ) : (
-            /* Full 7-Column Desktop Weekly Planner (Mon–Sun) */
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
-              {weekDays.map((day) => {
-                const iso = toLocalDateInputValue(day);
-                const items = entriesByDayIso.get(iso) ?? [];
-                const isToday = isSameCalendarDay(day, today);
-                const weekdayLabel = new Intl.DateTimeFormat('fr-FR', {
-                  weekday: 'short',
-                })
-                  .format(day)
-                  .replace('.', '');
-                const monthLabel = new Intl.DateTimeFormat('fr-FR', {
-                  month: 'short',
-                }).format(day);
+            /* Swipeable 7-Day Weekly Carousel (Mon–Sun) */
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E]">
+                  Semaine {weekNumber} · Glissez de gauche à droite pour parcourir les jours
+                </p>
+              </div>
 
-                return (
-                  <div
-                    key={iso}
-                    className={`flex min-h-[190px] flex-col rounded-[12px] border p-2.5 ${
-                      isToday
-                        ? 'border-emerald-300 bg-emerald-50/25 dark:border-[#4ADE80]/35 dark:bg-[#4ADE80]/10'
-                        : 'border-slate-200 bg-slate-50/60 dark:border-[#262626] dark:bg-[#1F1F1F]/60'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1 border-b border-slate-200/80 pb-2 dark:border-[#262626]">
-                      <div className="min-w-0">
-                        <p
-                          className={`text-[11px] font-bold uppercase tracking-wide ${
-                            isToday
-                              ? 'text-emerald-700 dark:text-[#4ADE80]'
-                              : 'text-slate-500 dark:text-[#8E8E8E]'
-                          }`}
-                        >
-                          {weekdayLabel}
-                          {isToday ? ' · Auj.' : ''}
-                        </p>
-                        <p className="text-sm font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
-                          {day.getDate()}{' '}
-                          <span className="text-[11px] font-medium text-slate-500 dark:text-[#8E8E8E]">
-                            {monthLabel}
-                          </span>
-                        </p>
-                      </div>
+              <div
+                ref={dayCarouselRef}
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Carrousel du planning hebdomadaire"
+                tabIndex={0}
+                onScroll={updateDayCarouselState}
+                onMouseDown={handleDayTrackMouseDown}
+                onClickCapture={(e) => {
+                  if (daySuppressClickRef.current) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    scrollByDaySlide(1);
+                  } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    scrollByDaySlide(-1);
+                  }
+                }}
+                className={`relative flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1 focus:outline-none ${
+                  isDraggingDayCarousel
+                    ? 'cursor-grabbing select-none snap-none scroll-auto'
+                    : 'cursor-grab snap-x snap-mandatory scroll-smooth'
+                }`}
+              >
+                {weekDays.map((day) => {
+                  const iso = toLocalDateInputValue(day);
+                  const items = entriesByDayIso.get(iso) ?? [];
+                  const isToday = isSameCalendarDay(day, today);
+                  const weekdayLabel = new Intl.DateTimeFormat('fr-FR', {
+                    weekday: 'short',
+                  })
+                    .format(day)
+                    .replace('.', '');
+                  const monthLabel = new Intl.DateTimeFormat('fr-FR', {
+                    month: 'short',
+                  }).format(day);
 
-                      {mode === 'coach' && (
-                        <button
-                          type="button"
-                          onClick={() => openCreateForm(day)}
-                          aria-label={`Ajouter une séance le ${formatFrenchDateShort(day)}`}
-                          title={`Ajouter le ${formatFrenchDateShort(day)}`}
-                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-500 hover:border-emerald-300 hover:text-emerald-700 dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:border-[#4ADE80]/40 dark:hover:text-[#4ADE80] cursor-pointer"
-                        >
-                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="mt-2.5 flex-1 space-y-2">
-                      {items.length === 0 ? (
-                        <div className="flex h-full min-h-[92px] flex-col items-center justify-center rounded-[10px] border border-dashed border-slate-200/90 px-2 py-4 text-center dark:border-[#262626]">
-                          <Clock
-                            className="h-4 w-4 text-slate-300 dark:text-[#525252]"
-                            aria-hidden="true"
-                          />
-                          <p className="mt-1 text-[11px] text-slate-400 dark:text-[#525252]">
-                            Repos / libre
+                  return (
+                    <div
+                      key={iso}
+                      className={`flex-none w-[86%] sm:w-[calc((100%-0.75rem)/2)] md:w-[calc((100%-1.5rem)/3)] xl:w-[calc((100%-2.25rem)/4)] snap-start flex min-h-[210px] flex-col rounded-[12px] border p-3 ${
+                        isToday
+                          ? 'border-emerald-300 bg-emerald-50/25 dark:border-[#4ADE80]/35 dark:bg-[#4ADE80]/10'
+                          : 'border-slate-200 bg-slate-50/60 dark:border-[#262626] dark:bg-[#1F1F1F]/60'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 border-b border-slate-200/80 pb-2 dark:border-[#262626]">
+                        <div className="min-w-0">
+                          <p
+                            className={`text-[11px] font-bold uppercase tracking-wide ${
+                              isToday
+                                ? 'text-emerald-700 dark:text-[#4ADE80]'
+                                : 'text-slate-500 dark:text-[#8E8E8E]'
+                            }`}
+                          >
+                            {weekdayLabel}
+                            {isToday ? ' · Auj.' : ''}
+                          </p>
+                          <p className="text-sm font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                            {day.getDate()}{' '}
+                            <span className="text-[11px] font-medium text-slate-500 dark:text-[#8E8E8E]">
+                              {monthLabel}
+                            </span>
                           </p>
                         </div>
-                      ) : (
-                        items.map((item) => renderEntryCard(item, false))
-                      )}
+
+                        {mode === 'coach' && (
+                          <button
+                            type="button"
+                            onClick={() => openCreateForm(day)}
+                            aria-label={`Ajouter une séance le ${formatFrenchDateShort(day)}`}
+                            title={`Ajouter le ${formatFrenchDateShort(day)}`}
+                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-500 hover:border-emerald-300 hover:text-emerald-700 dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:border-[#4ADE80]/40 dark:hover:text-[#4ADE80] cursor-pointer"
+                          >
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="mt-2.5 flex-1 space-y-2">
+                        {items.length === 0 ? (
+                          <div className="flex h-full min-h-[110px] flex-col items-center justify-center rounded-[10px] border border-dashed border-slate-200/90 px-2 py-4 text-center dark:border-[#262626]">
+                            <Clock
+                              className="h-4 w-4 text-slate-300 dark:text-[#525252]"
+                              aria-hidden="true"
+                            />
+                            <p className="mt-1 text-[11px] text-slate-400 dark:text-[#525252]">
+                              Repos / libre
+                            </p>
+                          </div>
+                        ) : (
+                          items.map((item) => renderEntryCard(item, false))
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Jours de la semaine dans le carrousel"
+                className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5"
+              >
+                {weekDays.map((day, idx) => {
+                  const iso = toLocalDateInputValue(day);
+                  const count = (entriesByDayIso.get(iso) ?? []).length;
+                  const isToday = isSameCalendarDay(day, today);
+                  const isCurrent = idx === activeDaySlideIndex;
+                  const weekdayShort = new Intl.DateTimeFormat('fr-FR', {
+                    weekday: 'short',
+                  })
+                    .format(day)
+                    .replace('.', '');
+                  return (
+                    <button
+                      key={`dot-${iso}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isCurrent}
+                      aria-label={`Aller au ${formatFrenchDateShort(day)}`}
+                      onClick={() => scrollToDaySlide(idx)}
+                      className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                        isCurrent
+                          ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                          : isToday
+                            ? 'border-emerald-300 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/70 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                      }`}
+                    >
+                      <span className="capitalize">{weekdayShort}</span>
+                      <span>{day.getDate()}</span>
+                      {count > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            isCurrent
+                              ? 'bg-white dark:bg-[#0A0A0A]'
+                              : 'bg-emerald-600 dark:bg-[#4ADE80]'
+                          }`}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 

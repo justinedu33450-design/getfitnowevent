@@ -1,6 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import {
+  MouseEvent as ReactMouseEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   ExternalLink,
   List,
@@ -97,6 +106,23 @@ export function SessionsListView({
     src: string;
     title: string;
   } | null>(null);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    startX: number;
+    startScrollLeft: number;
+    hasDragged: boolean;
+  }>({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+    hasDragged: false,
+  });
+  const suppressClickRef = useRef(false);
+  const [isDraggingCarousel, setIsDraggingCarousel] = useState(false);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
 
   useEffect(() => {
     if (displayModeNonce > 0) {
@@ -208,6 +234,153 @@ export function SessionsListView({
       return true;
     });
   }, [events, search, statusFilter, disciplineFilter, nowMs, isCoach]);
+
+  const updateCarouselState = useCallback(() => {
+    const track = carouselRef.current;
+    if (!track) {
+      setCanScrollPrev(false);
+      setCanScrollNext(false);
+      return;
+    }
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    setCanScrollPrev(track.scrollLeft > 4);
+    setCanScrollNext(track.scrollLeft < maxScroll - 4);
+
+    const children = Array.from(track.children) as HTMLElement[];
+    if (children.length === 0) {
+      setActiveSlideIndex(0);
+      return;
+    }
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    for (let i = 0; i < children.length; i += 1) {
+      const dist = Math.abs(children[i].offsetLeft - track.scrollLeft);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = i;
+      }
+    }
+    setActiveSlideIndex(closestIdx);
+  }, []);
+
+  const scrollToSlide = useCallback((index: number) => {
+    const track = carouselRef.current;
+    if (!track) return;
+    const children = Array.from(track.children) as HTMLElement[];
+    if (children.length === 0) return;
+    const clamped = Math.max(0, Math.min(index, children.length - 1));
+    const target = children[clamped];
+    if (target) {
+      track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+    }
+  }, []);
+
+  const scrollBySlide = useCallback(
+    (delta: number) => {
+      const track = carouselRef.current;
+      if (!track) return;
+      const children = Array.from(track.children) as HTMLElement[];
+      if (children.length === 0) return;
+      const nextIndex = Math.max(
+        0,
+        Math.min(activeSlideIndex + delta, children.length - 1)
+      );
+      scrollToSlide(nextIndex);
+    },
+    [activeSlideIndex, scrollToSlide]
+  );
+
+  const filteredKey = useMemo(
+    () => filtered.map((ev) => ev.id).join(','),
+    [filtered]
+  );
+
+  useEffect(() => {
+    const track = carouselRef.current;
+    if (track) {
+      track.scrollTo({ left: 0, behavior: 'auto' });
+    }
+    setActiveSlideIndex(0);
+    const frame = window.requestAnimationFrame(() => {
+      updateCarouselState();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [filteredKey, displayMode, updateCarouselState]);
+
+  useEffect(() => {
+    const handleResize = () => updateCarouselState();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [updateCarouselState]);
+
+  useEffect(() => {
+    const handleWindowMouseMove = (e: MouseEvent) => {
+      const drag = dragStateRef.current;
+      const track = carouselRef.current;
+      if (!drag.active || !track) return;
+      const dx = e.clientX - drag.startX;
+      if (!drag.hasDragged && Math.abs(dx) > 6) {
+        drag.hasDragged = true;
+        setIsDraggingCarousel(true);
+      }
+      if (drag.hasDragged) {
+        e.preventDefault();
+        track.scrollLeft = drag.startScrollLeft - dx;
+      }
+    };
+
+    const handleWindowMouseUp = () => {
+      const drag = dragStateRef.current;
+      if (!drag.active) return;
+      const didDrag = drag.hasDragged;
+      drag.active = false;
+      drag.hasDragged = false;
+      setIsDraggingCarousel(false);
+
+      if (didDrag) {
+        suppressClickRef.current = true;
+        window.setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 80);
+        const track = carouselRef.current;
+        if (track) {
+          const children = Array.from(track.children) as HTMLElement[];
+          let closestIdx = 0;
+          let closestDist = Infinity;
+          for (let i = 0; i < children.length; i += 1) {
+            const dist = Math.abs(children[i].offsetLeft - track.scrollLeft);
+            if (dist < closestDist) {
+              closestDist = dist;
+              closestIdx = i;
+            }
+          }
+          const target = children[closestIdx];
+          if (target) {
+            track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+          }
+        }
+      }
+    };
+
+    window.addEventListener('mousemove', handleWindowMouseMove);
+    window.addEventListener('mouseup', handleWindowMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleWindowMouseMove);
+      window.removeEventListener('mouseup', handleWindowMouseUp);
+    };
+  }, []);
+
+  const handleTrackMouseDown = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const track = carouselRef.current;
+    if (!track) return;
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: track.scrollLeft,
+      hasDragged: false,
+    };
+  };
 
   return (
     <section
@@ -475,23 +648,80 @@ export function SessionsListView({
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((ev) => {
-            const evalInfo = evaluateEventBooking(ev, nowMs, {
-              hideRegisteredCount: !isCoach,
-            });
-            const discStyle = getDisciplineStyle(ev.discipline, disciplines);
-            const startDate = ev.startAt.toDate();
-            const coverImageSrc = getSafeEventCoverImageSrc(ev.coverImageUrl);
-            const coverImagePosition = normalizeCoverImagePosition(
-              ev.coverImagePosition
-            );
+        <div className="mt-6 space-y-3">
+          {filtered.length > 1 && (
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                {filtered.length} séances · Glissez de droite à gauche pour parcourir
+              </p>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => scrollBySlide(-1)}
+                  disabled={!canScrollPrev}
+                  aria-label="Séance précédente"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F] cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollBySlide(1)}
+                  disabled={!canScrollNext}
+                  aria-label="Séance suivante"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F] cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
 
-            return (
-              <article
-                key={ev.id}
-                className={`flex flex-col justify-between overflow-hidden rounded-[16px] border border-slate-200 border-l-4 ${discStyle.leftBorder} bg-white shadow-xs transition-colors hover:border-slate-300 dark:border-[#262626] dark:bg-[#161616] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)] dark:hover:border-[#333333]`}
-              >
+          <div
+            ref={carouselRef}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Carrousel des séances sportives"
+            tabIndex={0}
+            onScroll={updateCarouselState}
+            onMouseDown={handleTrackMouseDown}
+            onClickCapture={(e) => {
+              if (suppressClickRef.current) {
+                e.preventDefault();
+                e.stopPropagation();
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                scrollBySlide(1);
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                scrollBySlide(-1);
+              }
+            }}
+            className={`relative flex items-stretch gap-4 overflow-x-auto no-scrollbar pb-1 focus:outline-none ${
+              isDraggingCarousel
+                ? 'cursor-grabbing select-none snap-none scroll-auto'
+                : 'cursor-grab snap-x snap-mandatory scroll-smooth'
+            }`}
+          >
+            {filtered.map((ev) => {
+              const evalInfo = evaluateEventBooking(ev, nowMs, {
+                hideRegisteredCount: !isCoach,
+              });
+              const discStyle = getDisciplineStyle(ev.discipline, disciplines);
+              const startDate = ev.startAt.toDate();
+              const coverImageSrc = getSafeEventCoverImageSrc(ev.coverImageUrl);
+              const coverImagePosition = normalizeCoverImagePosition(
+                ev.coverImagePosition
+              );
+
+              return (
+                <article
+                  key={ev.id}
+                  className={`flex-none w-[86%] sm:w-[360px] md:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] snap-start flex flex-col justify-between overflow-hidden rounded-[16px] border border-slate-200 border-l-4 ${discStyle.leftBorder} bg-white shadow-xs transition-colors hover:border-slate-300 dark:border-[#262626] dark:bg-[#161616] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)] dark:hover:border-[#333333]`}
+                >
                 <div>
                   {coverImageSrc && (
                     <button
@@ -505,6 +735,7 @@ export function SessionsListView({
                       <img
                         src={coverImageSrc}
                         alt={ev.title}
+                        draggable={false}
                         className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
                         style={{ objectPosition: coverImagePosition }}
                         loading="lazy"
@@ -714,6 +945,42 @@ export function SessionsListView({
               </article>
             );
           })}
+          </div>
+
+          {filtered.length > 1 && (
+            <div className="flex items-center justify-center gap-2 pt-1">
+              {filtered.length <= 12 ? (
+                <div
+                  role="tablist"
+                  aria-label="Position dans le carrousel"
+                  className="flex items-center gap-1.5"
+                >
+                  {filtered.map((ev, idx) => {
+                    const isCurrent = idx === activeSlideIndex;
+                    return (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isCurrent}
+                        aria-label={`Aller à la séance ${idx + 1} sur ${filtered.length} : ${ev.title}`}
+                        onClick={() => scrollToSlide(idx)}
+                        className={`h-2 rounded-full transition-all cursor-pointer ${
+                          isCurrent
+                            ? 'w-6 bg-emerald-700 dark:bg-[#4ADE80]'
+                            : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-[#333333] dark:hover:bg-[#525252]'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              ) : (
+                <span className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                  {activeSlideIndex + 1} / {filtered.length}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       )}
 

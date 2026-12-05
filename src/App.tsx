@@ -89,6 +89,7 @@ import {
   evaluateEventBooking,
   getEventEndMs,
   getRegistrationEndMs,
+  hashEmailKey,
   isRegistrationAckMessage,
 } from './utils/dateAndValidation';
 import {
@@ -1875,8 +1876,49 @@ export default function App() {
                 }
                 onDelete={(id) => void deleteCoachNotification(id)}
                 onOpenEventRoster={(eventId) => {
+                  setNotificationsPanelOpen(false);
                   setRosterInitialTab('roster');
                   setRosterEventId(eventId);
+                }}
+                onOpenMemberProfile={(notif) => {
+                  void (async () => {
+                    const cleanEmail = notif.memberEmail.trim().toLowerCase();
+                    const matched = memberProfiles.find(
+                      (m) => m.email.trim().toLowerCase() === cleanEmail
+                    );
+                    const key =
+                      matched?.emailKey ||
+                      (cleanEmail ? await hashEmailKey(cleanEmail) : '');
+                    setNotificationsPanelOpen(false);
+                    if (key) {
+                      setPendingMemberTrackingKey(key);
+                    }
+                    setActiveSection('members');
+                  })();
+                }}
+                onOpenMemberConversation={(notif) => {
+                  void (async () => {
+                    const cleanEmail = notif.memberEmail.trim().toLowerCase();
+                    const matched = memberProfiles.find(
+                      (m) => m.email.trim().toLowerCase() === cleanEmail
+                    );
+                    const key =
+                      matched?.emailKey ||
+                      (cleanEmail ? await hashEmailKey(cleanEmail) : '');
+                    setNotificationsPanelOpen(false);
+                    if (cleanEmail && key) {
+                      setPendingMessageTarget({
+                        coachUid: user.uid,
+                        coachName: coachDisplayName,
+                        coachPhotoUrl: myAdminProfile?.photoUrl,
+                        memberEmail: cleanEmail,
+                        memberEmailKey: key,
+                        memberName: notif.memberName || cleanEmail,
+                        memberPhotoUrl: matched?.photoUrl,
+                      });
+                    }
+                    setActiveSection('messages');
+                  })();
                 }}
               />
             )}
@@ -2232,7 +2274,6 @@ export default function App() {
                 }}
                 openProfileNonce={openMemberProfileNonce}
                 onClearOpenProfileNonce={() => setOpenMemberProfileNonce(0)}
-                onSignOut={() => void handleSignOut()}
               />
             )}
 
@@ -2322,7 +2363,6 @@ export default function App() {
                       isCoachAdmin={isCoachAdmin}
                       pendingCoachRequestsCount={pendingCoachRequestsCount}
                       onOpenCoachesAdmin={() => setActiveSection('coaches')}
-                      onSignOut={() => void handleSignOut()}
                       onCreateEvent={() =>
                         setEventFormState({
                           open: true,

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Ban,
   BellRing,
@@ -67,6 +67,21 @@ export function MemberNotificationsBar({
   const [validatingId, setValidatingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!panelOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClosePanel();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [panelOpen, onClosePanel]);
+
+  if (!panelOpen) {
+    return null;
+  }
+
   const unread = notifications.filter((n) =>
     n.type === 'event_cancelled' ? !n.read : !n.read && !n.validated
   );
@@ -78,17 +93,8 @@ export function MemberNotificationsBar({
   );
   const unreadPrograms = programNotifications.filter((n) => !n.read);
 
-  const itemsToShow = panelOpen ? notifications : unread;
-  const programItemsToShow = panelOpen ? programNotifications : unreadPrograms;
-
-  if (
-    itemsToShow.length === 0 &&
-    programItemsToShow.length === 0 &&
-    coachAckNotifications.length === 0 &&
-    !panelOpen
-  ) {
-    return null;
-  }
+  const itemsToShow = notifications;
+  const programItemsToShow = programNotifications;
 
   const isCancellationAlert =
     unreadCancelled.length > 0 &&
@@ -190,23 +196,28 @@ export function MemberNotificationsBar({
 
   return (
     <div
-      role="status"
-      aria-live="polite"
-      className={`border-b ${
-        isCancellationAlert
-          ? 'border-rose-200 bg-rose-50/90 dark:border-rose-800/60 dark:bg-[#161616]'
-          : isProgramFocused
-            ? 'border-emerald-200 bg-emerald-50/90 dark:border-[#262626] dark:bg-[#161616]'
-            : isAckFocused
-              ? 'border-emerald-200 bg-emerald-50/90 dark:border-[#262626] dark:bg-[#161616]'
-              : 'border-amber-200 bg-amber-50/90 dark:border-[#262626] dark:bg-[#161616]'
-      }`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="member-notifications-modal-title"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs dark:bg-black/75 sm:items-center sm:p-4"
+      onClick={onClosePanel}
     >
-      <div className="mx-auto max-w-7xl px-4 py-3.5 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[20px] border border-slate-200 bg-white shadow-2xl dark:border-[#262626] dark:bg-[#161616] sm:max-w-2xl sm:rounded-[20px]"
+      >
+        <div
+          className={`flex flex-col gap-3 border-b px-5 py-4 sm:flex-row sm:items-start sm:justify-between ${
+            isCancellationAlert
+              ? 'border-rose-200 bg-rose-50/80 dark:border-rose-800/60 dark:bg-[#1A1A1A]'
+              : isProgramFocused || isAckFocused
+                ? 'border-emerald-200 bg-emerald-50/75 dark:border-[#262626] dark:bg-[#1A1A1A]'
+                : 'border-slate-100 bg-amber-50/65 dark:border-[#262626] dark:bg-[#1A1A1A]'
+          }`}
+        >
           <div className="flex items-start gap-3 min-w-0">
             <div
-              className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${
+              className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${
                 isCancellationAlert
                   ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                   : isProgramFocused
@@ -227,28 +238,21 @@ export function MemberNotificationsBar({
               )}
             </div>
             <div className="min-w-0">
-              <p
-                className={`font-display text-sm font-bold ${
+              <h2
+                id="member-notifications-modal-title"
+                className={`font-display text-base font-bold ${
                   isCancellationAlert
                     ? 'text-rose-950 dark:text-rose-200'
-                    : isProgramFocused
-                      ? 'text-emerald-950 dark:text-[#E5E5E5]'
-                      : isAckFocused
-                        ? 'text-emerald-950 dark:text-[#E5E5E5]'
-                        : 'text-amber-950 dark:text-[#E5E5E5]'
+                    : 'text-slate-900 dark:text-[#E5E5E5]'
                 }`}
               >
                 {headerTitle}
-              </p>
+              </h2>
               <p
                 className={`mt-0.5 text-xs ${
                   isCancellationAlert
                     ? 'text-rose-900/85 dark:text-rose-300/85'
-                    : isProgramFocused
-                      ? 'text-emerald-900/85 dark:text-[#A3A3A3]'
-                      : isAckFocused
-                        ? 'text-emerald-900/85 dark:text-[#A3A3A3]'
-                        : 'text-amber-900/80 dark:text-[#A3A3A3]'
+                    : 'text-slate-600 dark:text-[#A3A3A3]'
                 }`}
               >
                 {headerSubtitle}
@@ -256,19 +260,11 @@ export function MemberNotificationsBar({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
             <button
               type="button"
               onClick={onOpenMyTracking}
-              className={`inline-flex min-h-[36px] items-center rounded-[10px] border bg-white px-3 py-1.5 text-xs font-semibold dark:bg-[#1F1F1F] whitespace-nowrap cursor-pointer ${
-                isCancellationAlert
-                  ? 'border-rose-200 text-rose-950 hover:bg-rose-100/60 dark:border-rose-800/60 dark:text-rose-200 dark:hover:bg-[#262626]'
-                  : isProgramFocused
-                    ? 'border-emerald-200 text-emerald-950 hover:bg-emerald-100/60 dark:border-[#262626] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
-                    : isAckFocused
-                      ? 'border-emerald-200 text-emerald-950 hover:bg-emerald-100/60 dark:border-[#262626] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
-                      : 'border-amber-200 text-amber-950 hover:bg-amber-100/60 dark:border-[#262626] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
-              }`}
+              className="inline-flex min-h-[36px] items-center rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] whitespace-nowrap cursor-pointer"
             >
               Voir mon suivi
             </button>
@@ -276,47 +272,38 @@ export function MemberNotificationsBar({
               <button
                 type="button"
                 onClick={onMarkAllRead}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border bg-white px-3 py-1.5 text-xs font-semibold dark:bg-[#1F1F1F] whitespace-nowrap cursor-pointer ${
-                  isCancellationAlert
-                    ? 'border-rose-200 text-rose-950 hover:bg-rose-100/60 dark:border-rose-800/60 dark:text-rose-200 dark:hover:bg-[#262626]'
-                    : isProgramFocused
-                      ? 'border-emerald-200 text-emerald-950 hover:bg-emerald-100/60 dark:border-[#262626] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
-                      : isAckFocused
-                        ? 'border-emerald-200 text-emerald-950 hover:bg-emerald-100/60 dark:border-[#262626] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
-                        : 'border-amber-200 text-amber-950 hover:bg-amber-100/60 dark:border-[#262626] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
-                }`}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] whitespace-nowrap cursor-pointer"
               >
                 <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Tout marquer comme lu
               </button>
             )}
-            {panelOpen && (
-              <button
-                type="button"
-                onClick={onClosePanel}
-                aria-label="Fermer le panneau des notifications"
-                className="inline-flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={onClosePanel}
+              aria-label="Fermer les notifications"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
 
-        {errorMsg && (
-          <div className="mt-2.5 rounded-[10px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200">
-            {errorMsg}
-          </div>
-        )}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+          {errorMsg && (
+            <div className="mb-3 rounded-[10px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200">
+              {errorMsg}
+            </div>
+          )}
 
-        {itemsToShow.length === 0 &&
-        programItemsToShow.length === 0 &&
-        coachAckNotifications.length === 0 ? (
-          <div className="mt-3 rounded-[12px] border border-slate-200/80 bg-white px-4 py-4 text-center text-xs text-slate-500 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#8E8E8E]">
-            Aucune notification pour le moment.
-          </div>
-        ) : (
-          <div className="mt-3 space-y-2 max-h-[360px] overflow-y-auto pr-0.5">
+          {itemsToShow.length === 0 &&
+          programItemsToShow.length === 0 &&
+          coachAckNotifications.length === 0 ? (
+            <div className="rounded-[12px] border border-slate-200/80 bg-slate-50/70 px-4 py-8 text-center text-xs text-slate-500 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#8E8E8E]">
+              Aucune notification pour le moment.
+            </div>
+          ) : (
+            <div className="space-y-2.5">
             {coachAckNotifications.map((ack) => (
               <div
                 key={ack.id}
@@ -599,8 +586,9 @@ export function MemberNotificationsBar({
                 </div>
               );
             })}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

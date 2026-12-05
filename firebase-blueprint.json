@@ -761,7 +761,7 @@
     },
     "CoachNotification": {
       "title": "CoachNotification",
-      "description": "Notification en temps réel envoyée au coach concerné lors de chaque inscription d'un adhérent à un événement.",
+      "description": "Notification en temps réel envoyée au coach concerné lors de toute action, événement ou modification d'un adhérent.",
       "type": "object",
       "properties": {
         "coachUid": {
@@ -772,7 +772,22 @@
         },
         "type": {
           "type": "string",
-          "enum": ["new_registration"]
+          "enum": [
+            "new_registration",
+            "registration_cancelled",
+            "session_validated",
+            "event_review",
+            "event_liked",
+            "member_message",
+            "profile_updated",
+            "referent_coach_changed",
+            "custom_session_completed",
+            "custom_session_paid",
+            "program_paid",
+            "vma_submitted",
+            "program_session_completed",
+            "session_rescheduled"
+          ]
         },
         "eventId": {
           "type": "string",
@@ -810,6 +825,16 @@
           "type": "string",
           "maxLength": 125,
           "description": "Nom de l'adhérent hôte s'il s'agit d'un invité."
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Détail synthétique de l'action ou de la modification effectuée par l'adhérent."
+        },
+        "targetSection": {
+          "type": "string",
+          "enum": ["events", "members", "messages"],
+          "description": "Section cible à ouvrir depuis la notification."
         },
         "read": {
           "type": "boolean"

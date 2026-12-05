@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   BellRing,
+  Cake,
   CalendarDays,
   CalendarPlus,
   CheckCircle2,
@@ -8,7 +9,6 @@ import {
   Clock,
   FileText,
   LocateFixed,
-  LogOut,
   MapPin,
   MessageSquare,
   Save,
@@ -47,13 +47,14 @@ import {
   downloadEventIcs,
   formatFrenchDateLong,
   formatFrenchDateShort,
-  isTechnicalGuestEmail,
   formatFrenchTime,
   formatPriceEuros,
   formatTimeRange,
   getEventDurationMinutes,
   getRegistrationEndMs,
   getRegistrationPaymentBadgeInfo,
+  isBirthdayToday,
+  isTechnicalGuestEmail,
   toLocalDateInputValue,
 } from '../utils/dateAndValidation';
 import { getDisciplineStyle } from '../utils/disciplineColors';
@@ -104,7 +105,6 @@ interface MemberPortalViewProps {
   onRequestCoachProgram?: (coach?: CoachDirectoryEntry) => void;
   openProfileNonce?: number;
   onClearOpenProfileNonce?: () => void;
-  onSignOut: () => void;
 }
 
 export function MemberPortalView({
@@ -126,9 +126,6 @@ export function MemberPortalView({
   onSelectEvent,
   onExploreCalendar,
   onExploreNearby,
-  unreadMessagesCount = 0,
-  recentConversations = [],
-  onOpenMessages,
   customScheduleSessions = [],
   memberNotifications = [],
   trainingPrograms = [],
@@ -136,7 +133,6 @@ export function MemberPortalView({
   onRequestCoachProgram,
   openProfileNonce = 0,
   onClearOpenProfileNonce,
-  onSignOut,
 }: MemberPortalViewProps) {
   const defaultNames = useMemo(() => {
     const parts = (user.displayName || '').trim().split(/\s+/).filter(Boolean);
@@ -260,10 +256,36 @@ export function MemberPortalView({
     [coachDirectory]
   );
 
+  const referentCoachName = useMemo(() => {
+    const uid = (memberProfile?.referentCoachUid || '').trim();
+    if (uid) {
+      const matched = coachDirectory.find((c) => c.uid === uid);
+      if (matched?.displayName?.trim()) {
+        return matched.displayName.trim();
+      }
+    }
+    const savedName = (memberProfile?.referentCoachName || '').trim();
+    if (savedName) return savedName;
+    return defaultPrimaryCoach.displayName;
+  }, [
+    coachDirectory,
+    defaultPrimaryCoach.displayName,
+    memberProfile?.referentCoachName,
+    memberProfile?.referentCoachUid,
+  ]);
+
   const todayIso = useMemo(() => toLocalDateInputValue(new Date()), []);
   const computedAge = useMemo(
     () => calculateAgeFromBirthDate(birthDate),
     [birthDate]
+  );
+  const isMemberBirthday = useMemo(
+    () =>
+      isBirthdayToday(
+        birthDate || memberProfile?.birthDate,
+        new Date(nowMs)
+      ),
+    [birthDate, memberProfile?.birthDate, nowMs]
   );
 
   const eventsById = useMemo(
@@ -289,7 +311,11 @@ export function MemberPortalView({
       statsRegistrations.filter((r) => {
         if (r.isArchivedStat || r.status !== 'confirmed') return false;
         const matchedEvent = eventsById.get(r.eventId) ?? null;
-        return r.cancelledBy !== 'admin' && matchedEvent?.status !== 'cancelled';
+        return (
+          r.cancelledBy !== 'admin' &&
+          !r.eventCancelled &&
+          matchedEvent?.status !== 'cancelled'
+        );
       }),
     [statsRegistrations, eventsById]
   );
@@ -298,12 +324,13 @@ export function MemberPortalView({
     () =>
       statsRegistrations
         .filter((r) => {
+          if (r.isArchivedStat || r.status !== 'cancelled') return false;
           const matchedEvent = eventsById.get(r.eventId) ?? null;
-          return (
-            r.status === 'cancelled' ||
+          const isAdminCancelled =
             r.cancelledBy === 'admin' ||
-            matchedEvent?.status === 'cancelled'
-          );
+            Boolean(r.eventCancelled) ||
+            matchedEvent?.status === 'cancelled';
+          return !isAdminCancelled;
         })
         .slice()
         .sort((a, b) => {
@@ -313,6 +340,12 @@ export function MemberPortalView({
         }),
     [statsRegistrations, eventsById]
   );
+
+  useEffect(() => {
+    if (trackingTab === 'cancelled' && cancelledRegistrations.length === 0) {
+      setTrackingTab('upcoming');
+    }
+  }, [trackingTab, cancelledRegistrations.length]);
 
   const upcomingRegistrations = useMemo(
     () =>
@@ -570,93 +603,31 @@ export function MemberPortalView({
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 dark:border-[#262626] sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <ProfileAvatar name={fullName} photoUrl={photoUrl} size="lg" />
+        <div className="flex items-center gap-4 min-w-0">
+          <ProfileAvatar
+            name={fullName}
+            photoUrl={photoUrl}
+            size="lg"
+            isBirthday={isMemberBirthday}
+          />
           <div className="min-w-0">
-            <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-[#E5E5E5] sm:text-2xl truncate">
-              {fullName}
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-[#E5E5E5] sm:text-2xl truncate">
+                {fullName}
+              </h2>
+              {isMemberBirthday && (
+                <span className="inline-flex items-center gap-1 rounded-[6px] border border-amber-200 bg-gradient-to-r from-amber-50 to-rose-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-700/50 dark:from-amber-950/50 dark:to-rose-950/40 dark:text-amber-300">
+                  <Cake className="h-3 w-3 shrink-0 text-rose-500 dark:text-amber-300" aria-hidden="true" />
+                  Joyeux anniversaire !
+                </span>
+              )}
+            </div>
             <p className="mt-0.5 text-sm text-slate-500 dark:text-[#8E8E8E] truncate">
-              {user.email} · Mon profil adhérent & suivi des événements
+              Coach référent : {referentCoachName}
             </p>
           </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          {onOpenMessages && (
-            <button
-              type="button"
-              onClick={() => onOpenMessages()}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F] whitespace-nowrap cursor-pointer"
-            >
-              <MessageSquare className="h-4 w-4 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
-              <span>Messagerie</span>
-              {unreadMessagesCount > 0 && (
-                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white tabular-nums">
-                  {unreadMessagesCount}
-                </span>
-              )}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onExploreCalendar}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] whitespace-nowrap cursor-pointer"
-          >
-            <CalendarDays className="h-4 w-4" aria-hidden="true" />
-            Voir le calendrier
-          </button>
-          {onExploreNearby && (
-            <button
-              type="button"
-              onClick={onExploreNearby}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 whitespace-nowrap cursor-pointer"
-            >
-              <LocateFixed className="h-4 w-4" aria-hidden="true" />
-              Autour de moi
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5] whitespace-nowrap cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-            Déconnexion
-          </button>
-        </div>
       </div>
-
-      {onOpenMessages && (
-        <div className="mt-5 flex flex-col gap-3 rounded-[16px] border border-slate-200 bg-white p-4 dark:border-[#262626] dark:bg-[#161616] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-emerald-50 text-emerald-700 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]">
-              <MessageSquare className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div className="min-w-0 text-xs">
-              <p className="font-semibold text-slate-900 dark:text-[#E5E5E5]">
-                {unreadMessagesCount > 0
-                  ? `${unreadMessagesCount} nouveau${unreadMessagesCount > 1 ? 'x' : ''} message${unreadMessagesCount > 1 ? 's' : ''} de votre coach`
-                  : 'Échanger avec un coach'}
-              </p>
-              <p className="mt-0.5 truncate text-slate-500 dark:text-[#8E8E8E]">
-                {recentConversations.length > 0
-                  ? `${recentConversations[0].coachName} : « ${recentConversations[0].lastMessageText} »`
-                  : 'Posez vos questions sur les séances ou faites le point sur votre progression.'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenMessages(recentConversations[0])}
-            className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] whitespace-nowrap cursor-pointer"
-          >
-            {recentConversations.length > 0
-              ? 'Ouvrir la discussion'
-              : 'Contacter un coach'}
-          </button>
-        </div>
-      )}
 
       {/* 4-Column Personal KPI Strip */}
       <div className="mt-6 grid grid-cols-2 divide-y divide-slate-200 rounded-[16px] border border-slate-200 bg-white dark:divide-[#262626] dark:border-[#262626] dark:bg-[#161616] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
@@ -846,7 +817,7 @@ export function MemberPortalView({
                       </span>
                     )}
                   </button>
-                  {(cancelledRegistrations.length > 0 || trackingTab === 'cancelled') && (
+                  {cancelledRegistrations.length > 0 && (
                     <button
                       type="button"
                       onClick={() => {
@@ -1050,11 +1021,7 @@ export function MemberPortalView({
 
                           {isCancelled ? (
                             <span className="inline-flex flex-wrap items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400">
-                              <span>
-                                {isAdminCancelled
-                                  ? 'Annulé par l’administrateur'
-                                  : 'Annulé par vous-même'}
-                              </span>
+                              <span>Annulé par vous-même</span>
                             </span>
                           ) : reg.attended ? (
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#4ADE80]">

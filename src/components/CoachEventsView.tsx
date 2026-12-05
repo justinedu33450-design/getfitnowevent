@@ -8,7 +8,6 @@ import {
   Edit3,
   ExternalLink,
   History,
-  LogOut,
   MapPin,
   Maximize2,
   MessageSquare,
@@ -80,7 +79,6 @@ interface CoachEventsViewProps {
   isCoachAdmin?: boolean;
   pendingCoachRequestsCount?: number;
   onOpenCoachesAdmin?: () => void;
-  onSignOut: () => void;
   onCreateEvent: () => void;
   onEditEvent: (event: SportEvent) => void;
   onDuplicateEvent: (event: SportEvent) => void;
@@ -100,7 +98,6 @@ export function CoachEventsView({
   isCoachAdmin = false,
   pendingCoachRequestsCount = 0,
   onOpenCoachesAdmin,
-  onSignOut,
   onCreateEvent,
   onEditEvent,
   onDuplicateEvent,
@@ -831,15 +828,6 @@ export function CoachEventsView({
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Nouvel événement
-          </button>
-
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5] cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-            Déconnexion
           </button>
         </div>
       </div>

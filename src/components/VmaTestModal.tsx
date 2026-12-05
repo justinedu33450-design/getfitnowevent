@@ -23,6 +23,7 @@ interface VmaTestModalProps {
 
 export function VmaTestModal({
   program,
+  isCoach,
   onClose,
   onSubmitted,
 }: VmaTestModalProps) {
@@ -90,6 +91,7 @@ export function VmaTestModal({
         durationSeconds:
           inputMode === 'demicooper' ? durationSeconds : undefined,
         directVmaKmh: inputMode === 'direct' ? computedVma : undefined,
+        isCoach: Boolean(isCoach),
       });
       onSubmitted?.(savedVma);
       onClose();

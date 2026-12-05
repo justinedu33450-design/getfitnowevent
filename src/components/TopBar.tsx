@@ -439,10 +439,18 @@ export function TopBar({
                     <button
                       type="button"
                       onClick={onToggleNotifications}
+                      aria-expanded={notificationsOpen}
                       aria-label={
-                        unreadCoachNotificationsCount > 0
-                          ? `${unreadCoachNotificationsCount} notification(s) d’inscription non lue(s)`
-                          : 'Ouvrir les notifications d’inscription'
+                        notificationsOpen
+                          ? 'Fermer les notifications'
+                          : unreadCoachNotificationsCount > 0
+                            ? `${unreadCoachNotificationsCount} notification(s) d’activité adhérent non lue(s)`
+                            : 'Ouvrir les notifications d’activité adhérent'
+                      }
+                      title={
+                        notificationsOpen
+                          ? 'Fermer les notifications'
+                          : 'Ouvrir les notifications'
                       }
                       className={`relative flex h-10 w-10 items-center justify-center rounded-[10px] border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616] ${
                         notificationsOpen
@@ -465,9 +473,17 @@ export function TopBar({
                     <button
                       type="button"
                       onClick={onToggleNotifications}
+                      aria-expanded={notificationsOpen}
                       aria-label={
-                        unreadMemberNotificationsCount > 0
-                          ? `${unreadMemberNotificationsCount} notification(s) en attente`
+                        notificationsOpen
+                          ? 'Fermer les notifications'
+                          : unreadMemberNotificationsCount > 0
+                            ? `${unreadMemberNotificationsCount} notification(s) en attente`
+                            : 'Ouvrir les notifications'
+                      }
+                      title={
+                        notificationsOpen
+                          ? 'Fermer les notifications'
                           : 'Ouvrir les notifications'
                       }
                       className={`relative flex h-10 w-10 items-center justify-center rounded-[10px] border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616] ${

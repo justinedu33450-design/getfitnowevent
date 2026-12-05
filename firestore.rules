@@ -559,11 +559,27 @@ service cloud.firestore {
       ]) &&
       data.keys().hasOnly([
         'coachUid', 'type', 'eventId', 'eventTitle', 'eventStartAt',
-        'registrationId', 'memberName', 'memberEmail', 'invitedByName', 'read',
+        'registrationId', 'memberName', 'memberEmail', 'invitedByName',
+        'details', 'targetSection', 'read',
         'createdAt', 'updatedAt'
       ]) &&
       isValidId(data.coachUid) &&
-      data.type == 'new_registration' &&
+      data.type in [
+        'new_registration',
+        'registration_cancelled',
+        'session_validated',
+        'event_review',
+        'event_liked',
+        'member_message',
+        'profile_updated',
+        'referent_coach_changed',
+        'custom_session_completed',
+        'custom_session_paid',
+        'program_paid',
+        'vma_submitted',
+        'program_session_completed',
+        'session_rescheduled'
+      ] &&
       isValidId(data.eventId) &&
       data.eventTitle is string && data.eventTitle.size() >= 2 && data.eventTitle.size() <= 100 &&
       data.eventStartAt is timestamp &&
@@ -571,6 +587,8 @@ service cloud.firestore {
       data.memberName is string && data.memberName.size() >= 2 && data.memberName.size() <= 125 &&
       isValidEmail(data.memberEmail) &&
       (!('invitedByName' in data) || (data.invitedByName is string && data.invitedByName.size() <= 125)) &&
+      (!('details' in data) || (data.details is string && data.details.size() <= 300)) &&
+      (!('targetSection' in data) || data.targetSection in ['events', 'members', 'messages']) &&
       data.read is bool &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;
@@ -1344,7 +1362,7 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // /coachNotifications/{notificationId} (Atomic registration alerts to event's coach)
+    // /coachNotifications/{notificationId} (Real-time member activity alerts to coaches)
     // -------------------------------------------------------------------------
     match /coachNotifications/{notificationId} {
       allow get: if isAdmin() && isValidId(notificationId);
@@ -1358,18 +1376,40 @@ service cloud.firestore {
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
         (
-          incoming().memberEmail == request.auth.token.email.lower() ||
           (
-            getAfter(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.get('isGuest', false) == true &&
-            getAfter(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.get('invitedByEmail', '') == request.auth.token.email.lower()
+            incoming().type == 'new_registration' &&
+            (
+              incoming().memberEmail == request.auth.token.email.lower() ||
+              (
+                getAfter(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.get('isGuest', false) == true &&
+                getAfter(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.get('invitedByEmail', '') == request.auth.token.email.lower()
+              ) ||
+              isAdmin()
+            ) &&
+            isCoachOnEvent(
+              incoming().coachUid,
+              get(/databases/$(database)/documents/events/$(incoming().eventId)).data
+            ) &&
+            getAfter(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.status == 'confirmed'
           ) ||
-          isAdmin()
-        ) &&
-        isCoachOnEvent(
-          incoming().coachUid,
-          get(/databases/$(database)/documents/events/$(incoming().eventId)).data
-        ) &&
-        getAfter(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.status == 'confirmed';
+          (
+            incoming().type != 'new_registration' &&
+            (
+              exists(/databases/$(database)/documents/admins/$(incoming().coachUid)) ||
+              exists(/databases/$(database)/documents/coachDirectory/$(incoming().coachUid))
+            ) &&
+            (
+              incoming().memberEmail == request.auth.token.email.lower() ||
+              (
+                incoming().type == 'registration_cancelled' &&
+                exists(/databases/$(database)/documents/registrations/$(incoming().registrationId)) &&
+                get(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.get('isGuest', false) == true &&
+                get(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.get('invitedByEmail', '') == request.auth.token.email.lower()
+              ) ||
+              isAdmin()
+            )
+          )
+        );
 
       allow update: if isAdmin() &&
         isValidId(notificationId) &&
@@ -1384,6 +1424,8 @@ service cloud.firestore {
         incoming().memberName == existing().memberName &&
         incoming().memberEmail == existing().memberEmail &&
         incoming().get('invitedByName', '') == existing().get('invitedByName', '') &&
+        incoming().get('details', '') == existing().get('details', '') &&
+        incoming().get('targetSection', '') == existing().get('targetSection', '') &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);

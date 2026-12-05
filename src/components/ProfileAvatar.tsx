@@ -1,5 +1,5 @@
-import { ChangeEvent, useEffect, useId, useRef, useState } from 'react';
-import { Camera, Trash2 } from 'lucide-react';
+import { ChangeEvent, CSSProperties, useEffect, useId, useRef, useState } from 'react';
+import { Cake, Camera, Trash2 } from 'lucide-react';
 import { processProfilePhotoFile } from '../utils/imageUpload';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -11,6 +11,45 @@ const SIZE_CLASSES: Record<AvatarSize, string> = {
   lg: 'h-14 w-14 text-base',
   xl: 'h-20 w-20 text-xl',
 };
+
+const FIREWORK_BURSTS: {
+  id: string;
+  positionClass: string;
+  delay: string;
+  dist: string;
+  colors: [string, string];
+}[] = [
+  {
+    id: 'tl',
+    positionClass: '-left-2 -top-2',
+    delay: '0s',
+    dist: '13px',
+    colors: ['#fbbf24', '#fb7185'],
+  },
+  {
+    id: 'tr',
+    positionClass: '-right-2 -top-2',
+    delay: '0.65s',
+    dist: '14px',
+    colors: ['#38bdf8', '#c084fc'],
+  },
+  {
+    id: 'bl',
+    positionClass: '-bottom-2 -left-2',
+    delay: '1.3s',
+    dist: '13px',
+    colors: ['#34d399', '#fbbf24'],
+  },
+  {
+    id: 'tc',
+    positionClass: '-top-3 left-1/2',
+    delay: '1.95s',
+    dist: '12px',
+    colors: ['#fb7185', '#f59e0b'],
+  },
+];
+
+const SPARK_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315] as const;
 
 function computeInitials(name: string): string {
   const parts = name
@@ -28,6 +67,7 @@ interface ProfileAvatarProps {
   fallbackImage?: string;
   size?: AvatarSize;
   variant?: 'neutral' | 'emerald' | 'dark';
+  isBirthday?: boolean;
   className?: string;
 }
 
@@ -37,6 +77,7 @@ export function ProfileAvatar({
   fallbackImage,
   size = 'md',
   variant = 'emerald',
+  isBirthday = false,
   className = '',
 }: ProfileAvatarProps) {
   const resolvedSrc =
@@ -58,24 +99,80 @@ export function ProfileAvatar({
         ? 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:border-[#262626]'
         : 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:border-[#4ADE80]/30';
 
-  if (showImage) {
-    return (
-      <img
-        src={resolvedSrc}
-        alt={`Photo de profil de ${name}`}
-        referrerPolicy="no-referrer"
-        onError={() => setFailedSrc(resolvedSrc)}
-        className={`${SIZE_CLASSES[size]} shrink-0 rounded-[10px] border border-slate-200 dark:border-[#262626] object-cover ${className}`}
-      />
-    );
+  const avatarNode = showImage ? (
+    <img
+      src={resolvedSrc}
+      alt={`Photo de profil de ${name}`}
+      referrerPolicy="no-referrer"
+      onError={() => setFailedSrc(resolvedSrc)}
+      className={`${SIZE_CLASSES[size]} shrink-0 rounded-[10px] ${
+        isBirthday
+          ? 'border-0'
+          : 'border border-slate-200 dark:border-[#262626]'
+      } object-cover ${className}`}
+    />
+  ) : (
+    <div
+      aria-label={name}
+      className={`${SIZE_CLASSES[size]} inline-flex shrink-0 items-center justify-center rounded-[10px] ${
+        isBirthday ? 'border-0' : 'border'
+      } font-display font-bold select-none ${bgClasses} ${className}`}
+    >
+      {computeInitials(name)}
+    </div>
+  );
+
+  if (!isBirthday) {
+    return avatarNode;
   }
 
   return (
     <div
-      aria-label={name}
-      className={`${SIZE_CLASSES[size]} inline-flex shrink-0 items-center justify-center rounded-[10px] border font-display font-bold select-none ${bgClasses} ${className}`}
+      className="relative inline-flex shrink-0"
+      title="Joyeux anniversaire !"
     >
-      {computeInitials(name)}
+      {/* Surrounding Firework Bursts */}
+      {FIREWORK_BURSTS.map((burst) => (
+        <span
+          key={burst.id}
+          aria-hidden="true"
+          className={`pointer-events-none absolute z-20 h-1 w-1 ${burst.positionClass}`}
+        >
+          <span
+            className="birthday-fw-core"
+            style={{ '--fw-delay': burst.delay } as CSSProperties}
+          />
+          {SPARK_ANGLES.map((angle, idx) => (
+            <span
+              key={angle}
+              className="birthday-fw-spark"
+              style={
+                {
+                  '--fw-angle': `${angle}deg`,
+                  '--fw-dist': burst.dist,
+                  '--fw-delay': burst.delay,
+                  '--fw-color': burst.colors[idx % 2],
+                } as CSSProperties
+              }
+            />
+          ))}
+        </span>
+      ))}
+
+      {/* Special Birthday Gradient Frame */}
+      <div className="birthday-avatar-frame relative z-10 rounded-[14px] p-[3px]">
+        <div className="rounded-[11px] bg-white p-[1.5px] dark:bg-[#161616]">
+          {avatarNode}
+        </div>
+      </div>
+
+      {/* Birthday Cake Badge */}
+      <span
+        aria-label="Joyeux anniversaire !"
+        className="pointer-events-none absolute -bottom-1.5 -right-1.5 z-20 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-amber-400 via-rose-500 to-amber-500 text-white shadow-sm dark:border-[#161616]"
+      >
+        <Cake className="h-2.5 w-2.5" aria-hidden="true" />
+      </span>
     </div>
   );
 }

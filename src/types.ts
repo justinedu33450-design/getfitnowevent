@@ -399,10 +399,28 @@ export interface EventAttendeeCard {
   updatedAt: Timestamp;
 }
 
+export type CoachNotificationType =
+  | 'new_registration'
+  | 'registration_cancelled'
+  | 'session_validated'
+  | 'event_review'
+  | 'event_liked'
+  | 'member_message'
+  | 'profile_updated'
+  | 'referent_coach_changed'
+  | 'custom_session_completed'
+  | 'custom_session_paid'
+  | 'program_paid'
+  | 'vma_submitted'
+  | 'program_session_completed'
+  | 'session_rescheduled';
+
+export type CoachNotificationTargetSection = 'events' | 'members' | 'messages';
+
 export interface CoachNotification {
   id: string;
   coachUid: string;
-  type: 'new_registration';
+  type: CoachNotificationType;
   eventId: string;
   eventTitle: string;
   eventStartAt: Timestamp;
@@ -410,6 +428,8 @@ export interface CoachNotification {
   memberName: string;
   memberEmail: string;
   invitedByName?: string;
+  details?: string;
+  targetSection?: CoachNotificationTargetSection;
   read: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;
