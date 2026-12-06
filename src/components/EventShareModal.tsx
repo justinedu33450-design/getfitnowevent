@@ -18,6 +18,7 @@ import {
   formatFrenchDateShort,
   formatTimeRange,
   getSafeEventCoverImageSrc,
+  isPermanentGeneralEvent,
   normalizeCoverImagePosition,
 } from '../utils/dateAndValidation';
 import {
@@ -103,6 +104,7 @@ export function EventShareModal({
   const shareContent = useMemo(() => buildEventShareContent(event), [event]);
   const targets = useMemo(() => buildSocialShareTargets(event), [event]);
   const discStyle = getDisciplineStyle(event.discipline, disciplines);
+  const isPermanent = isPermanentGeneralEvent(event);
   const startDate = event.startAt.toDate();
 
   const canUseNativeShare =
@@ -257,14 +259,20 @@ export function EventShareModal({
               {event.title}
             </h3>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-[#A3A3A3]">
-              <span className="inline-flex items-center gap-1 tabular-nums capitalize">
+              <span className="inline-flex items-center gap-1 tabular-nums">
                 <Calendar className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E]" aria-hidden="true" />
-                {formatFrenchDateShort(startDate)} ·{' '}
-                {formatTimeRange(startDate, event.durationMinutes)}
+                {isPermanent ? (
+                  'Accès permanent · Sans date'
+                ) : (
+                  <span className="capitalize">
+                    {formatFrenchDateShort(startDate)} ·{' '}
+                    {formatTimeRange(startDate, event.durationMinutes)}
+                  </span>
+                )}
               </span>
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E]" aria-hidden="true" />
-                {event.city}
+                {isPermanent ? 'Accessible partout' : event.city}
               </span>
             </div>
             </div>

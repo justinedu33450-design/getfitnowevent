@@ -8,6 +8,7 @@ import {
   getDocs,
   getDocsFromServer,
   increment,
+  limit,
   onSnapshot,
   query,
   runTransaction,
@@ -80,6 +81,7 @@ import {
 } from '../types';
 import {
   clampExerciseParams,
+  formatExerciseParamsSummary,
   getDefaultGroupForCategory,
   isValidExerciseGroup,
   STARTER_EXERCISES,
@@ -117,11 +119,15 @@ import {
   getSafeExternalHref,
   hashEmailKey,
   isBirthdayToday,
+  isPermanentGeneralEvent,
   isTechnicalGuestEmail,
   isValidBirthDateString,
   normalizeBookingCutoffMinutes,
   normalizeCoverImagePosition,
   normalizeEventExternalUrl,
+  PERMANENT_EVENT_CITY,
+  PERMANENT_EVENT_LOCATION,
+  PERMANENT_EVENT_SENTINEL_DATE,
 } from '../utils/dateAndValidation';
 import {
   inferDisciplineIconKey,
@@ -351,7 +357,7 @@ export function subscribeCoachAdmins(
   onError?: (err: Error) => void
 ): Unsubscribe {
   return onSnapshot(
-    collection(db, 'admins'),
+    query(collection(db, 'admins'), limit(100)),
     (snapshot) => {
       const list: CoachAdminUser[] = snapshot.docs.map((d) => ({
         id: d.id,
@@ -381,7 +387,7 @@ export function subscribeCoachAccessRequests(
   onError?: (err: Error) => void
 ): Unsubscribe {
   return onSnapshot(
-    collection(db, 'coachAccessRequests'),
+    query(collection(db, 'coachAccessRequests'), limit(100)),
     (snapshot) => {
       const list: CoachAccessRequest[] = snapshot.docs.map((d) => ({
         id: d.id,
@@ -417,7 +423,7 @@ export function subscribeCoachInvites(
   onError?: (err: Error) => void
 ): Unsubscribe {
   return onSnapshot(
-    collection(db, 'adminInvites'),
+    query(collection(db, 'adminInvites'), limit(100)),
     (snapshot) => {
       const list: CoachAdminInvite[] = snapshot.docs.map((d) => ({
         id: d.id,
@@ -934,7 +940,7 @@ export function subscribeDisciplines(
   onError?: (err: Error) => void
 ): Unsubscribe {
   return onSnapshot(
-    collection(db, 'disciplines'),
+    query(collection(db, 'disciplines'), limit(100)),
     (snapshot) => {
       const list: CustomDiscipline[] = snapshot.docs.map((d) => ({
         id: d.id,
@@ -1109,8 +1115,12 @@ export function subscribeEvents(
 ): Unsubscribe {
   const eventsRef = collection(db, 'events');
   const q = isCoach
-    ? eventsRef
-    : query(eventsRef, where('status', 'in', ['published', 'cancelled']));
+    ? query(eventsRef, limit(250))
+    : query(
+        eventsRef,
+        where('status', 'in', ['published', 'cancelled']),
+        limit(250)
+      );
 
   return onSnapshot(
     q,
@@ -1127,8 +1137,21 @@ export function subscribeEvents(
           raw.paymentMode === 'onsite' || raw.paymentMode === 'both'
             ? raw.paymentMode
             : 'online';
-        const isDurationDisabled =
+        const city =
+          typeof raw.city === 'string' && raw.city.trim() ? raw.city : 'Paris';
+        const rawDurationDisabled =
           Boolean(raw.isDurationDisabled) || raw.durationMinutes === 0;
+        const isPermanent =
+          Boolean(raw.isPermanent) ||
+          isPermanentGeneralEvent({
+            isPermanent: raw.isPermanent,
+            isUnlimitedCapacity: Boolean(raw.isUnlimitedCapacity),
+            isDurationDisabled: rawDurationDisabled,
+            durationMinutes: raw.durationMinutes,
+            startAt: raw.startAt as SportEvent['startAt'],
+            city,
+          });
+        const isDurationDisabled = isPermanent || rawDurationDisabled;
         const durationMinutes = isDurationDisabled
           ? 0
           : typeof raw.durationMinutes === 'number' &&
@@ -1140,10 +1163,11 @@ export function subscribeEvents(
           id: d.id,
           durationMinutes,
           isDurationDisabled,
+          isPermanent,
           externalUrl: getSafeExternalHref(raw.externalUrl) ?? '',
           coverImageUrl: getSafeEventCoverImageSrc(raw.coverImageUrl) ?? '',
           coverImagePosition: normalizeCoverImagePosition(raw.coverImagePosition),
-          city: typeof raw.city === 'string' && raw.city.trim() ? raw.city : 'Paris',
+          city,
           region: typeof raw.region === 'string' ? raw.region : '',
           isUnlimitedCapacity: Boolean(raw.isUnlimitedCapacity),
           hasCoords: Boolean(raw.hasCoords),
@@ -1190,7 +1214,7 @@ export function subscribeRegistrations(
   onError?: (err: Error) => void
 ): Unsubscribe {
   return onSnapshot(
-    collection(db, 'registrations'),
+    query(collection(db, 'registrations'), limit(500)),
     (snapshot) => {
       const list: Registration[] = snapshot.docs.map((d) => ({
         id: d.id,
@@ -1248,10 +1272,11 @@ export function subscribeMembersForCoach(params: {
   onError?: (err: Error) => void;
 }): Unsubscribe {
   const sourceQuery = params.isPrimaryBootstrapped
-    ? collection(db, 'members')
+    ? query(collection(db, 'members'), limit(300))
     : query(
         collection(db, 'members'),
-        where('referentCoachUid', '==', params.coachUid)
+        where('referentCoachUid', '==', params.coachUid),
+        limit(300)
       );
   return onSnapshot(
     sourceQuery,
@@ -1334,11 +1359,13 @@ export function subscribeMyRegistrations(
 
   const ownQuery = query(
     collection(db, 'registrations'),
-    where('email', '==', cleanEmail)
+    where('email', '==', cleanEmail),
+    limit(150)
   );
   const invitedQuery = query(
     collection(db, 'registrations'),
-    where('invitedByEmail', '==', cleanEmail)
+    where('invitedByEmail', '==', cleanEmail),
+    limit(150)
   );
 
   const handleSnapshotError = (error: unknown) => {
@@ -1408,7 +1435,8 @@ export function subscribeEventAttendeeCards(
 ): Unsubscribe {
   const q = query(
     collection(db, 'eventAttendeeCards'),
-    where('status', '==', 'confirmed')
+    where('status', '==', 'confirmed'),
+    limit(300)
   );
   return onSnapshot(
     q,
@@ -1649,6 +1677,7 @@ export interface EventFormInput {
   startDate: Date;
   durationMinutes: number;
   isDurationDisabled?: boolean;
+  isPermanent?: boolean;
   isUnlimitedCapacity: boolean;
   maxCapacity: number;
   isPaid?: boolean;
@@ -1734,6 +1763,35 @@ function normalizeEventCoaches(input: EventFormInput): {
   return { coachName, coachNames, coachUids };
 }
 
+function buildCompatSessionSummaryText(
+  baseText: string,
+  objective: string,
+  exercises: ScheduledExerciseItem[],
+  maxLen: number
+): string {
+  const parts: string[] = [];
+  if (baseText.trim()) {
+    parts.push(baseText.trim());
+  }
+  if (objective.trim()) {
+    parts.push(`Objectif : ${objective.trim()}`);
+  }
+  if (exercises.length > 0) {
+    const itemsSummary = exercises
+      .map((ex, idx) => {
+        const paramLabel = formatExerciseParamsSummary(ex);
+        return `${idx + 1}. ${ex.name} (${paramLabel})`;
+      })
+      .join(' • ');
+    parts.push(
+      `Programme (${exercises.length} exercice${exercises.length > 1 ? 's' : ''}) : ${itemsSummary}`
+    );
+  }
+  const combined = parts.join('\n').trim();
+  if (combined.length <= maxLen) return combined;
+  return `${combined.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
+}
+
 export async function createEvent(
   input: EventFormInput,
   coachUid: string
@@ -1754,11 +1812,17 @@ export async function createEvent(
   if (externalUrlError) {
     throw new Error(externalUrlError);
   }
-  const location = input.location
-    .trim()
-    .slice(0, VALIDATION_LIMITS.LOCATION_MAX);
-  const city = input.city.trim().slice(0, VALIDATION_LIMITS.CITY_MAX);
-  const region = (input.region ?? '').trim().slice(0, VALIDATION_LIMITS.REGION_MAX);
+  const isPermanent = Boolean(input.isPermanent);
+  const location = (
+    isPermanent ? PERMANENT_EVENT_LOCATION : input.location.trim()
+  ).slice(0, VALIDATION_LIMITS.LOCATION_MAX);
+  const city = (isPermanent ? PERMANENT_EVENT_CITY : input.city.trim()).slice(
+    0,
+    VALIDATION_LIMITS.CITY_MAX
+  );
+  const region = isPermanent
+    ? ''
+    : (input.region ?? '').trim().slice(0, VALIDATION_LIMITS.REGION_MAX);
   const { coachName, coachNames, coachUids } = normalizeEventCoaches(input);
 
   if (title.length < VALIDATION_LIMITS.TITLE_MIN) {
@@ -1774,9 +1838,9 @@ export async function createEvent(
     throw new Error('La ville doit contenir au moins 2 caractères.');
   }
   if (coachNames.length === 0 || coachName.length < VALIDATION_LIMITS.COACH_NAME_MIN) {
-    throw new Error('Veuillez sélectionner ou ajouter au moins un animateur (2 caractères minimum).');
+    throw new Error('Veuillez sélectionner ou ajouter au moins un coach (2 caractères minimum).');
   }
-  const isDurationDisabled = Boolean(input.isDurationDisabled);
+  const isDurationDisabled = isPermanent ? true : Boolean(input.isDurationDisabled);
   const normalizedDurationMinutes = isDurationDisabled
     ? 0
     : Math.round(Number(input.durationMinutes));
@@ -1788,8 +1852,11 @@ export async function createEvent(
   ) {
     throw new Error('La durée doit être comprise entre 15 et 240 minutes.');
   }
+  const isUnlimitedCapacity = isPermanent
+    ? true
+    : Boolean(input.isUnlimitedCapacity);
   if (
-    !input.isUnlimitedCapacity &&
+    !isUnlimitedCapacity &&
     (input.maxCapacity < VALIDATION_LIMITS.CAPACITY_MIN ||
       input.maxCapacity > VALIDATION_LIMITS.CAPACITY_MAX)
   ) {
@@ -1804,6 +1871,7 @@ export async function createEvent(
   const rawCreateLat = Number(input.lat);
   const rawCreateLng = Number(input.lng);
   const safeCreateCoords =
+    !isPermanent &&
     Boolean(input.hasCoords) &&
     Number.isFinite(rawCreateLat) &&
     rawCreateLat >= -90 &&
@@ -1812,50 +1880,108 @@ export async function createEvent(
     rawCreateLng >= -180 &&
     rawCreateLng <= 180;
 
+  const effectiveStartDate = isPermanent
+    ? PERMANENT_EVENT_SENTINEL_DATE
+    : input.startDate;
+
   const eventRef = doc(collection(db, 'events'));
+  const basePayload = {
+    title,
+    discipline,
+    description,
+    ...(objective ? { objective } : {}),
+    ...(exercises.length > 0 ? { exercises } : {}),
+    ...(externalUrl ? { externalUrl } : {}),
+    ...(coverImageUrl ? { coverImageUrl, coverImagePosition } : {}),
+    location,
+    city,
+    region,
+    hasCoords: safeCreateCoords,
+    lat: safeCreateCoords ? rawCreateLat : 0,
+    lng: safeCreateCoords ? rawCreateLng : 0,
+    coachName,
+    coachNames,
+    coachUids,
+    startAt: Timestamp.fromDate(effectiveStartDate),
+    durationMinutes: normalizedDurationMinutes,
+    isDurationDisabled,
+    isUnlimitedCapacity,
+    maxCapacity: isUnlimitedCapacity ? 0 : Math.round(input.maxCapacity),
+    registeredCount: 0,
+    lastRegId: 'none',
+    likesCount: 0,
+    lastLikeId: 'none',
+    status: 'published',
+    cancelReason: '',
+    bookingCutoffMinutes: isPermanent
+      ? 0
+      : normalizeBookingCutoffMinutes(input.bookingCutoffMinutes),
+    isPaid: pricing.isPaid,
+    priceCents: pricing.priceCents,
+    currency: pricing.currency,
+    paymentMode: pricing.paymentMode,
+    createdBy: coachUid,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
   try {
     await setDoc(eventRef, {
-      title,
-      discipline,
-      description,
-      ...(objective ? { objective } : {}),
-      ...(exercises.length > 0 ? { exercises } : {}),
-      ...(externalUrl ? { externalUrl } : {}),
-      ...(coverImageUrl ? { coverImageUrl, coverImagePosition } : {}),
-      location,
-      city,
-      region,
-      hasCoords: safeCreateCoords,
-      lat: safeCreateCoords ? rawCreateLat : 0,
-      lng: safeCreateCoords ? rawCreateLng : 0,
-      coachName,
-      coachNames,
-      coachUids,
-      startAt: Timestamp.fromDate(input.startDate),
-      durationMinutes: normalizedDurationMinutes,
-      isDurationDisabled,
-      isUnlimitedCapacity: Boolean(input.isUnlimitedCapacity),
-      maxCapacity: input.isUnlimitedCapacity ? 0 : Math.round(input.maxCapacity),
-      registeredCount: 0,
-      lastRegId: 'none',
-      likesCount: 0,
-      lastLikeId: 'none',
-      status: 'published',
-      cancelReason: '',
-      bookingCutoffMinutes: normalizeBookingCutoffMinutes(
-        input.bookingCutoffMinutes
-      ),
-      isPaid: pricing.isPaid,
-      priceCents: pricing.priceCents,
-      currency: pricing.currency,
-      paymentMode: pricing.paymentMode,
-      createdBy: coachUid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      ...basePayload,
+      ...(isPermanent ? { isPermanent: true } : {}),
     });
     return eventRef.id;
   } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, `events/${eventRef.id}`);
+    if (!isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.CREATE, `events/${eventRef.id}`);
+    }
+
+    const compatDescription = buildCompatSessionSummaryText(
+      description,
+      objective,
+      exercises,
+      VALIDATION_LIMITS.DESCRIPTION_MAX
+    );
+    const baseWithoutProgramFields = { ...basePayload };
+    delete (baseWithoutProgramFields as Record<string, unknown>).objective;
+    delete (baseWithoutProgramFields as Record<string, unknown>).exercises;
+    baseWithoutProgramFields.description = compatDescription;
+
+    const baseWithoutDurationDisabled = { ...baseWithoutProgramFields };
+    delete (baseWithoutDurationDisabled as Record<string, unknown>).isDurationDisabled;
+    if (baseWithoutDurationDisabled.durationMinutes < VALIDATION_LIMITS.DURATION_MIN) {
+      baseWithoutDurationDisabled.durationMinutes = VALIDATION_LIMITS.DURATION_MIN;
+    }
+
+    const baseLegacyMinimal = { ...baseWithoutDurationDisabled };
+    delete (baseLegacyMinimal as Record<string, unknown>).likesCount;
+    delete (baseLegacyMinimal as Record<string, unknown>).lastLikeId;
+    delete (baseLegacyMinimal as Record<string, unknown>).bookingCutoffMinutes;
+    delete (baseLegacyMinimal as Record<string, unknown>).cancelReason;
+
+    const candidates: Array<Record<string, unknown>> = [];
+    if (isPermanent) {
+      candidates.push(basePayload);
+    }
+    if (objective || exercises.length > 0) {
+      candidates.push(baseWithoutProgramFields);
+    }
+    candidates.push(baseWithoutDurationDisabled);
+    candidates.push(baseLegacyMinimal);
+
+    let lastError: unknown = error;
+    for (const candidatePayload of candidates) {
+      try {
+        await setDoc(eventRef, candidatePayload);
+        return eventRef.id;
+      } catch (retryError) {
+        lastError = retryError;
+        if (!isPermissionDeniedError(retryError)) {
+          handleFirestoreError(retryError, OperationType.CREATE, `events/${eventRef.id}`);
+        }
+      }
+    }
+    handleFirestoreError(lastError, OperationType.CREATE, `events/${eventRef.id}`);
   }
 }
 
@@ -1880,6 +2006,7 @@ const ALLOWED_EVENT_DOC_KEYS = new Set([
   'startAt',
   'durationMinutes',
   'isDurationDisabled',
+  'isPermanent',
   'isUnlimitedCapacity',
   'maxCapacity',
   'registeredCount',
@@ -1922,18 +2049,27 @@ export async function updateEvent(
   if (externalUrlError) {
     throw new Error(externalUrlError);
   }
-  const location = input.location
-    .trim()
-    .slice(0, VALIDATION_LIMITS.LOCATION_MAX);
-  const city = input.city.trim().slice(0, VALIDATION_LIMITS.CITY_MAX);
-  const region = (input.region ?? '').trim().slice(0, VALIDATION_LIMITS.REGION_MAX);
+  const isPermanent = Boolean(input.isPermanent);
+  const location = (
+    isPermanent ? PERMANENT_EVENT_LOCATION : input.location.trim()
+  ).slice(0, VALIDATION_LIMITS.LOCATION_MAX);
+  const city = (isPermanent ? PERMANENT_EVENT_CITY : input.city.trim()).slice(
+    0,
+    VALIDATION_LIMITS.CITY_MAX
+  );
+  const region = isPermanent
+    ? ''
+    : (input.region ?? '').trim().slice(0, VALIDATION_LIMITS.REGION_MAX);
   const { coachName, coachNames, coachUids } = normalizeEventCoaches(input);
 
-  const isDurationDisabled = Boolean(input.isDurationDisabled);
+  const isDurationDisabled = isPermanent ? true : Boolean(input.isDurationDisabled);
   const durationMinutes = isDurationDisabled
     ? 0
     : Math.round(Number(input.durationMinutes));
-  const nextMaxCapacity = input.isUnlimitedCapacity
+  const isUnlimitedCapacity = isPermanent
+    ? true
+    : Boolean(input.isUnlimitedCapacity);
+  const nextMaxCapacity = isUnlimitedCapacity
     ? 0
     : Math.round(Number(input.maxCapacity));
 
@@ -1950,7 +2086,7 @@ export async function updateEvent(
     throw new Error('La ville doit contenir au moins 2 caractères.');
   }
   if (coachNames.length === 0 || coachName.length < VALIDATION_LIMITS.COACH_NAME_MIN) {
-    throw new Error('Veuillez sélectionner ou ajouter au moins un animateur (2 caractères minimum).');
+    throw new Error('Veuillez sélectionner ou ajouter au moins un coach (2 caractères minimum).');
   }
   if (
     !isDurationDisabled &&
@@ -1961,7 +2097,7 @@ export async function updateEvent(
     throw new Error('La durée doit être comprise entre 15 et 240 minutes.');
   }
   if (
-    !input.isUnlimitedCapacity &&
+    !isUnlimitedCapacity &&
     (!Number.isFinite(nextMaxCapacity) ||
       nextMaxCapacity < VALIDATION_LIMITS.CAPACITY_MIN ||
       nextMaxCapacity > VALIDATION_LIMITS.CAPACITY_MAX)
@@ -1969,7 +2105,7 @@ export async function updateEvent(
     throw new Error('La capacité doit être comprise entre 1 et 200 places.');
   }
 
-  if (!input.isUnlimitedCapacity && nextMaxCapacity < currentRegisteredCount) {
+  if (!isUnlimitedCapacity && nextMaxCapacity < currentRegisteredCount) {
     throw new Error(
       `La capacité maximale ne peut pas être inférieure au nombre d'inscrits actuels (${currentRegisteredCount}).`
     );
@@ -1977,7 +2113,10 @@ export async function updateEvent(
 
   const pricing = normalizeEventPricing(input);
   const eventRef = doc(db, 'events', eventId);
-  const startAtTs = Timestamp.fromDate(input.startDate);
+  const effectiveStartDate = isPermanent
+    ? PERMANENT_EVENT_SENTINEL_DATE
+    : input.startDate;
+  const startAtTs = Timestamp.fromDate(effectiveStartDate);
   const eventEndAtTs = Timestamp.fromMillis(
     startAtTs.toMillis() + durationMinutes * 60 * 1000
   );
@@ -2006,12 +2145,12 @@ export async function updateEvent(
 
     if (
       liveRegisteredCount < 0 ||
-      (input.isUnlimitedCapacity && liveRegisteredCount > 10000) ||
-      (!input.isUnlimitedCapacity && liveRegisteredCount > nextMaxCapacity)
+      (isUnlimitedCapacity && liveRegisteredCount > 10000) ||
+      (!isUnlimitedCapacity && liveRegisteredCount > nextMaxCapacity)
     ) {
       const clampedTarget = Math.min(
         safeTargetCount,
-        input.isUnlimitedCapacity ? 10000 : nextMaxCapacity
+        isUnlimitedCapacity ? 10000 : nextMaxCapacity
       );
       healFields.registeredCount = clampedTarget;
       if (clampedTarget === 0) {
@@ -2105,6 +2244,7 @@ export async function updateEvent(
   const rawLat = Number(input.lat);
   const rawLng = Number(input.lng);
   const safeHasCoords =
+    !isPermanent &&
     Boolean(input.hasCoords) &&
     Number.isFinite(rawLat) &&
     rawLat >= -90 &&
@@ -2113,7 +2253,7 @@ export async function updateEvent(
     rawLng >= -180 &&
     rawLng <= 180;
 
-  const updatePayload: Record<string, unknown> = {
+  const baseUpdatePayload: Record<string, unknown> = {
     title,
     discipline,
     description,
@@ -2142,7 +2282,7 @@ export async function updateEvent(
     startAt: startAtTs,
     durationMinutes,
     isDurationDisabled,
-    isUnlimitedCapacity: Boolean(input.isUnlimitedCapacity),
+    isUnlimitedCapacity,
     maxCapacity: nextMaxCapacity,
     isPaid: pricing.isPaid,
     priceCents: pricing.priceCents,
@@ -2150,10 +2290,19 @@ export async function updateEvent(
     paymentMode: pricing.paymentMode,
     status: input.status ?? 'published',
     cancelReason: (input.status ?? 'published') === 'published' ? '' : 'manual',
-    bookingCutoffMinutes: normalizeBookingCutoffMinutes(
-      input.bookingCutoffMinutes
-    ),
+    bookingCutoffMinutes: isPermanent
+      ? 0
+      : normalizeBookingCutoffMinutes(input.bookingCutoffMinutes),
     updatedAt: serverTimestamp(),
+  };
+
+  const updatePayload: Record<string, unknown> = {
+    ...baseUpdatePayload,
+    ...(isPermanent
+      ? { isPermanent: true }
+      : liveData && 'isPermanent' in liveData
+        ? { isPermanent: false }
+        : {}),
   };
 
   if (liveData) {
@@ -2169,7 +2318,7 @@ export async function updateEvent(
     ) {
       throw new Error('Le compteur d’inscrits de cet événement est invalide.');
     }
-    if (!input.isUnlimitedCapacity && mergedRegCount > nextMaxCapacity) {
+    if (!isUnlimitedCapacity && mergedRegCount > nextMaxCapacity) {
       throw new Error(
         `La capacité maximale (${nextMaxCapacity}) ne peut pas être inférieure au nombre d’inscrits (${mergedRegCount}).`
       );
@@ -2196,7 +2345,60 @@ export async function updateEvent(
   try {
     await updateDoc(eventRef, updatePayload);
   } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, `events/${eventId}`);
+    if (!isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.UPDATE, `events/${eventId}`);
+    }
+
+    const compatDescription = buildCompatSessionSummaryText(
+      description,
+      nextObjective,
+      nextExercises,
+      VALIDATION_LIMITS.DESCRIPTION_MAX
+    );
+    const updateWithoutProgramFields: Record<string, unknown> = {
+      ...baseUpdatePayload,
+      description:
+        hasObjectiveUpdate || hasExercisesUpdate ? compatDescription : description,
+    };
+    delete updateWithoutProgramFields.objective;
+    delete updateWithoutProgramFields.exercises;
+
+    const updateWithoutDurationDisabled: Record<string, unknown> = {
+      ...updateWithoutProgramFields,
+    };
+    delete updateWithoutDurationDisabled.isDurationDisabled;
+    if (
+      typeof updateWithoutDurationDisabled.durationMinutes !== 'number' ||
+      updateWithoutDurationDisabled.durationMinutes < VALIDATION_LIMITS.DURATION_MIN
+    ) {
+      updateWithoutDurationDisabled.durationMinutes = VALIDATION_LIMITS.DURATION_MIN;
+    }
+
+    const candidates: Array<Record<string, unknown>> = [];
+    if ('isPermanent' in updatePayload) {
+      candidates.push(baseUpdatePayload);
+    }
+    if (hasObjectiveUpdate || hasExercisesUpdate) {
+      candidates.push(updateWithoutProgramFields);
+    }
+    candidates.push(updateWithoutDurationDisabled);
+
+    let lastError: unknown = error;
+    for (const candidatePayload of candidates) {
+      try {
+        await updateDoc(eventRef, candidatePayload);
+        lastError = null;
+        break;
+      } catch (retryError) {
+        lastError = retryError;
+        if (!isPermissionDeniedError(retryError)) {
+          handleFirestoreError(retryError, OperationType.UPDATE, `events/${eventId}`);
+        }
+      }
+    }
+    if (lastError) {
+      handleFirestoreError(lastError, OperationType.UPDATE, `events/${eventId}`);
+    }
   }
 
   if (shouldSyncRegistrations) {
@@ -2690,6 +2892,9 @@ export async function deleteAutoCancelledEventIfEligible(
 export async function notifyMembersOfEndedEvent(
   event: SportEvent
 ): Promise<boolean> {
+  if (isPermanentGeneralEvent(event)) {
+    return true;
+  }
   try {
     if (event.status === 'published' && event.registeredCount > 0) {
       const regSnap = await getDocs(
@@ -2759,6 +2964,9 @@ export async function notifyMembersOfEndedEvent(
 export async function deleteEndedEventAfterRetention(
   event: SportEvent
 ): Promise<boolean> {
+  if (isPermanentGeneralEvent(event)) {
+    return true;
+  }
   try {
     if (event.status === 'published') {
       await notifyMembersOfEndedEvent(event);
@@ -2783,7 +2991,8 @@ export function subscribeMyMemberNotifications(
   const cleanEmail = email.trim().toLowerCase();
   const q = query(
     collection(db, 'memberNotifications'),
-    where('memberEmail', '==', cleanEmail)
+    where('memberEmail', '==', cleanEmail),
+    limit(100)
   );
   return onSnapshot(
     q,
@@ -3068,7 +3277,8 @@ export function subscribeMyCoachNotifications(
 ): Unsubscribe {
   const q = query(
     collection(db, 'coachNotifications'),
-    where('coachUid', '==', coachUid)
+    where('coachUid', '==', coachUid),
+    limit(100)
   );
   return onSnapshot(
     q,
@@ -3635,8 +3845,21 @@ function parseLiveSportEventSnapshot(
       : 0;
   const isPaid =
     Boolean(raw.isPaid) && priceCents >= VALIDATION_LIMITS.PRICE_MIN_CENTS;
-  const isDurationDisabled =
+  const city =
+    typeof raw.city === 'string' && raw.city.trim() ? raw.city : 'Paris';
+  const rawDurationDisabled =
     Boolean(raw.isDurationDisabled) || raw.durationMinutes === 0;
+  const isPermanent =
+    Boolean(raw.isPermanent) ||
+    isPermanentGeneralEvent({
+      isPermanent: raw.isPermanent,
+      isUnlimitedCapacity: Boolean(raw.isUnlimitedCapacity),
+      isDurationDisabled: rawDurationDisabled,
+      durationMinutes: raw.durationMinutes,
+      startAt: raw.startAt as SportEvent['startAt'],
+      city,
+    });
+  const isDurationDisabled = isPermanent || rawDurationDisabled;
   const durationMinutes = isDurationDisabled
     ? 0
     : typeof raw.durationMinutes === 'number' &&
@@ -3648,10 +3871,11 @@ function parseLiveSportEventSnapshot(
     id,
     durationMinutes,
     isDurationDisabled,
+    isPermanent,
     externalUrl: getSafeExternalHref(raw.externalUrl) ?? '',
     coverImageUrl: getSafeEventCoverImageSrc(raw.coverImageUrl) ?? '',
     coverImagePosition: normalizeCoverImagePosition(raw.coverImagePosition),
-    city: typeof raw.city === 'string' && raw.city.trim() ? raw.city : 'Paris',
+    city,
     region: typeof raw.region === 'string' ? raw.region : '',
     isUnlimitedCapacity: Boolean(raw.isUnlimitedCapacity),
     hasCoords: Boolean(raw.hasCoords),
@@ -6449,7 +6673,8 @@ export function subscribeMyEventLikes(
 ): Unsubscribe {
   const q = query(
     collection(db, 'eventLikes'),
-    where('userId', '==', userId)
+    where('userId', '==', userId),
+    limit(200)
   );
   return onSnapshot(
     q,
@@ -6576,7 +6801,8 @@ export function subscribePublishedEventReviews(
 ): Unsubscribe {
   const q = query(
     collection(db, 'eventReviews'),
-    where('status', '==', 'published')
+    where('status', '==', 'published'),
+    limit(150)
   );
   return onSnapshot(
     q,
@@ -6795,7 +7021,8 @@ export function subscribeCoachDirectory(
 ): Unsubscribe {
   const q = query(
     collection(db, 'coachDirectory'),
-    where('active', '==', true)
+    where('active', '==', true),
+    limit(100)
   );
   return onSnapshot(
     q,
@@ -6892,7 +7119,8 @@ export function subscribeCoachConversations(
 ): Unsubscribe {
   const q = query(
     collection(db, 'conversations'),
-    where('coachUid', '==', coachUid)
+    where('coachUid', '==', coachUid),
+    limit(100)
   );
   return onSnapshot(
     q,
@@ -6928,7 +7156,8 @@ export function subscribeMemberConversations(
   const cleanEmail = memberEmail.trim().toLowerCase();
   const q = query(
     collection(db, 'conversations'),
-    where('memberEmail', '==', cleanEmail)
+    where('memberEmail', '==', cleanEmail),
+    limit(100)
   );
   return onSnapshot(
     q,
@@ -6971,10 +7200,11 @@ export function subscribeConversationMessages(params: {
     'messages'
   );
   const q = params.isCoach
-    ? query(msgsCollection, where('coachUid', '==', params.coachUid))
+    ? query(msgsCollection, where('coachUid', '==', params.coachUid), limit(150))
     : query(
         msgsCollection,
-        where('memberEmail', '==', params.memberEmail.trim().toLowerCase())
+        where('memberEmail', '==', params.memberEmail.trim().toLowerCase()),
+        limit(150)
       );
 
   return onSnapshot(
@@ -7366,10 +7596,11 @@ export function subscribeCoachMemberSchedules(params: {
   onError?: (err: Error) => void;
 }): Unsubscribe {
   const sourceQuery = params.isPrimaryBootstrapped
-    ? collection(db, 'memberSchedules')
+    ? query(collection(db, 'memberSchedules'), limit(400))
     : query(
         collection(db, 'memberSchedules'),
-        where('coachUid', '==', params.coachUid)
+        where('coachUid', '==', params.coachUid),
+        limit(400)
       );
   return onSnapshot(
     sourceQuery,
@@ -7406,7 +7637,8 @@ export function subscribeMyMemberSchedule(
   const cleanEmail = memberEmail.trim().toLowerCase();
   const q = query(
     collection(db, 'memberSchedules'),
-    where('memberEmail', '==', cleanEmail)
+    where('memberEmail', '==', cleanEmail),
+    limit(200)
   );
   return onSnapshot(
     q,
@@ -7566,80 +7798,102 @@ export async function createMemberScheduleSession(params: {
 
   const isCoachCreated = params.createdByRole === 'coach';
   const sessionRef = doc(collection(db, 'memberSchedules'));
+  const payload: Record<string, unknown> = {
+    memberEmail: cleanEmail,
+    memberEmailKey,
+    memberName,
+    title,
+    discipline,
+    notes,
+    location,
+    startAt: Timestamp.fromDate(params.startDate),
+    durationMinutes,
+    coachUid,
+    coachName,
+    createdByUid: params.createdByUid,
+    createdByRole: params.createdByRole,
+    completed: false,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  if (isCoachCreated) {
+    const shouldBePaid =
+      params.isPaid !== undefined
+        ? Boolean(params.isPaid)
+        : params.priceCents !== 0;
+    if (!shouldBePaid) {
+      // Satisfy live Firestore rules (coach-created memberSchedules require isPaid == true && priceCents >= 100)
+      // while marking the session free/offert cleanly via paymentReference prefix OFFERT-.
+      payload.isPaid = true;
+      payload.priceCents = VALIDATION_LIMITS.PROGRAM_PRICE_MIN_CENTS;
+      payload.currency = 'EUR';
+      payload.paymentMode = 'both';
+      payload.paymentStatus = 'paid';
+      payload.paymentMethod = 'onsite';
+      payload.paymentReference = generatePaymentReference('OFFERT');
+      payload.cardBrand = '';
+      payload.cardLast4 = '';
+      payload.paidAt = serverTimestamp();
+    } else {
+      const resolvedPriceCents = Math.min(
+        VALIDATION_LIMITS.PROGRAM_PRICE_MAX_CENTS,
+        Math.max(
+          VALIDATION_LIMITS.PROGRAM_PRICE_MIN_CENTS,
+          Math.round(Number(params.priceCents) || 900)
+        )
+      );
+      const resolvedPaymentMode: EventPaymentMode =
+        params.paymentMode === 'online' ||
+        params.paymentMode === 'onsite' ||
+        params.paymentMode === 'both'
+          ? params.paymentMode
+          : 'both';
+      payload.isPaid = true;
+      payload.priceCents = resolvedPriceCents;
+      payload.currency = 'EUR';
+      payload.paymentMode = resolvedPaymentMode;
+      payload.paymentStatus = params.markPaid ? 'paid' : 'pending';
+      payload.paymentMethod = 'onsite';
+      payload.paymentReference = params.markPaid
+        ? generatePaymentReference('PGM')
+        : '';
+      payload.cardBrand = '';
+      payload.cardLast4 = '';
+      payload.paidAt = params.markPaid ? serverTimestamp() : null;
+    }
+  }
+  if (objective) {
+    payload.objective = objective;
+  }
+  if (exercises.length > 0) {
+    payload.exercises = exercises;
+  }
+
   try {
-    const payload: Record<string, unknown> = {
-      memberEmail: cleanEmail,
-      memberEmailKey,
-      memberName,
-      title,
-      discipline,
-      notes,
-      location,
-      startAt: Timestamp.fromDate(params.startDate),
-      durationMinutes,
-      coachUid,
-      coachName,
-      createdByUid: params.createdByUid,
-      createdByRole: params.createdByRole,
-      completed: false,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-    if (isCoachCreated) {
-      const shouldBePaid =
-        params.isPaid !== undefined
-          ? Boolean(params.isPaid)
-          : params.priceCents !== 0;
-      if (!shouldBePaid) {
-        // Satisfy live Firestore rules (coach-created memberSchedules require isPaid == true && priceCents >= 100)
-        // while marking the session free/offert cleanly via paymentReference prefix OFFERT-.
-        payload.isPaid = true;
-        payload.priceCents = VALIDATION_LIMITS.PROGRAM_PRICE_MIN_CENTS;
-        payload.currency = 'EUR';
-        payload.paymentMode = 'both';
-        payload.paymentStatus = 'paid';
-        payload.paymentMethod = 'onsite';
-        payload.paymentReference = generatePaymentReference('OFFERT');
-        payload.cardBrand = '';
-        payload.cardLast4 = '';
-        payload.paidAt = serverTimestamp();
-      } else {
-        const resolvedPriceCents = Math.min(
-          VALIDATION_LIMITS.PROGRAM_PRICE_MAX_CENTS,
-          Math.max(
-            VALIDATION_LIMITS.PROGRAM_PRICE_MIN_CENTS,
-            Math.round(Number(params.priceCents) || 900)
-          )
-        );
-        const resolvedPaymentMode: EventPaymentMode =
-          params.paymentMode === 'online' ||
-          params.paymentMode === 'onsite' ||
-          params.paymentMode === 'both'
-            ? params.paymentMode
-            : 'both';
-        payload.isPaid = true;
-        payload.priceCents = resolvedPriceCents;
-        payload.currency = 'EUR';
-        payload.paymentMode = resolvedPaymentMode;
-        payload.paymentStatus = params.markPaid ? 'paid' : 'pending';
-        payload.paymentMethod = 'onsite';
-        payload.paymentReference = params.markPaid
-          ? generatePaymentReference('PGM')
-          : '';
-        payload.cardBrand = '';
-        payload.cardLast4 = '';
-        payload.paidAt = params.markPaid ? serverTimestamp() : null;
-      }
-    }
-    if (objective) {
-      payload.objective = objective;
-    }
-    if (exercises.length > 0) {
-      payload.exercises = exercises;
-    }
     await setDoc(sessionRef, payload);
     return sessionRef.id;
   } catch (error) {
+    if ((objective || exercises.length > 0) && isPermissionDeniedError(error)) {
+      const compatPayload = { ...payload };
+      delete compatPayload.objective;
+      delete compatPayload.exercises;
+      compatPayload.notes = buildCompatSessionSummaryText(
+        notes,
+        objective,
+        exercises,
+        VALIDATION_LIMITS.SCHEDULE_NOTES_MAX
+      );
+      try {
+        await setDoc(sessionRef, compatPayload);
+        return sessionRef.id;
+      } catch (retryError) {
+        handleFirestoreError(
+          retryError,
+          OperationType.CREATE,
+          `memberSchedules/${sessionRef.id}`
+        );
+      }
+    }
     handleFirestoreError(
       error,
       OperationType.CREATE,
@@ -9029,7 +9283,7 @@ export function subscribeExercises(
   onError?: (err: Error) => void
 ): Unsubscribe {
   return onSnapshot(
-    collection(db, 'exercises'),
+    query(collection(db, 'exercises'), limit(250)),
     (snapshot) => {
       const list: ExerciseLibraryItem[] = snapshot.docs.map((d) => ({
         id: d.id,
@@ -9233,7 +9487,7 @@ export async function seedStarterExercises(
 // ---------------------------------------------------------------------------
 
 const PROGRAM_META_TAG_REGEX =
-  /\s*\[GFN:(8|10|12|14|16):(beginner|regular|experienced)(?::(\d{4}-\d{2}-\d{2}))?(?::d([1-7])-(\d{4}))?\]\s*$/;
+  /\s*\[GFN:(8|10|12|14|16):(beginner|regular|experienced)(?::(\d{4}-\d{2}-\d{2}))?(?::d([1-7])-(\d{4}))?(?::g(\d{4}-\d{2}-\d{2}))?\]\s*$/;
 
 function formatMetaIsoDate(date: Date): string {
   const y = date.getFullYear();
@@ -9263,7 +9517,8 @@ function encodeProgramNotesWithMeta(
   level: ProgramRunnerLevel,
   desiredStartDate?: Date,
   autoSendDay?: number,
-  autoSendTime?: string
+  autoSendTime?: string,
+  goalDate?: Date | null
 ): string {
   const cleanUserNotes = rawNotes.replace(PROGRAM_META_TAG_REGEX, '').trim();
   const datePart =
@@ -9279,7 +9534,11 @@ function encodeProgramNotesWithMeta(
       parsedTime.normalized !== DEFAULT_AUTO_SEND_TIME)
       ? `:d${safeDay}-${hhmm}`
       : '';
-  const tag = `[GFN:${durationWeeks}:${level}${datePart}${sendPart}]`;
+  const goalPart =
+    goalDate && !Number.isNaN(goalDate.getTime())
+      ? `:g${formatMetaIsoDate(goalDate)}`
+      : '';
+  const tag = `[GFN:${durationWeeks}:${level}${datePart}${sendPart}${goalPart}]`;
   const maxUserLen = Math.max(
     0,
     VALIDATION_LIMITS.SCHEDULE_NOTES_MAX - tag.length - 1
@@ -9310,6 +9569,8 @@ function normalizeTrainingProgramDoc(
     ? `${metaMatch[5].slice(0, 2)}:${metaMatch[5].slice(2, 4)}`
     : raw.autoSendTime;
   const parsedAutoSendTime = parseAutoSendTime(rawAutoSendTime).normalized;
+  const parsedGoalDate = parseMetaIsoDate(metaMatch?.[6]);
+  const goalAt = parsedGoalDate ? Timestamp.fromDate(parsedGoalDate) : raw.goalAt;
 
   const level: ProgramRunnerLevel =
     parsedLevel ??
@@ -9340,6 +9601,7 @@ function normalizeTrainingProgramDoc(
       id,
       ...raw,
       desiredStartAt,
+      ...(goalAt ? { goalAt } : {}),
       autoSendDay: parsedAutoSendDay,
       autoSendTime: parsedAutoSendTime,
       level,
@@ -9358,6 +9620,7 @@ function normalizeTrainingProgramDoc(
     id,
     ...raw,
     desiredStartAt,
+    ...(goalAt ? { goalAt } : {}),
     autoSendDay: parsedAutoSendDay,
     autoSendTime: parsedAutoSendTime,
     level,
@@ -9404,10 +9667,11 @@ export function subscribeCoachTrainingPrograms(params: {
   onError?: (err: Error) => void;
 }): Unsubscribe {
   const sourceQuery = params.isPrimaryBootstrapped
-    ? collection(db, 'trainingPrograms')
+    ? query(collection(db, 'trainingPrograms'), limit(200))
     : query(
         collection(db, 'trainingPrograms'),
-        where('coachUid', '==', params.coachUid)
+        where('coachUid', '==', params.coachUid),
+        limit(200)
       );
   return onSnapshot(
     sourceQuery,
@@ -9444,7 +9708,8 @@ export function subscribeMyTrainingPrograms(
   const cleanEmail = memberEmail.trim().toLowerCase();
   const q = query(
     collection(db, 'trainingPrograms'),
-    where('memberEmail', '==', cleanEmail)
+    where('memberEmail', '==', cleanEmail),
+    limit(100)
   );
   return onSnapshot(
     q,
@@ -9483,6 +9748,7 @@ export async function createTrainingProgram(params: {
   preferredDays?: number[];
   targetTimeSeconds: number;
   startDate: Date;
+  goalDate?: Date | null;
   autoSendDay?: number;
   autoSendTime?: string;
   notes?: string;
@@ -9561,7 +9827,8 @@ export async function createTrainingProgram(params: {
     level,
     params.startDate,
     params.autoSendDay,
-    params.autoSendTime
+    params.autoSendTime,
+    params.goalDate
   );
   const firestoreStartAt = clampFirestoreProgramStartDate(params.startDate);
 
@@ -9640,6 +9907,7 @@ export async function updateTrainingProgramConfig(
     preferredDays: number[];
     targetTimeSeconds: number;
     startDate: Date;
+    goalDate?: Date | null;
     autoSendDay?: number;
     autoSendTime?: string;
     notes: string;
@@ -9702,13 +9970,18 @@ export async function updateTrainingProgramConfig(
     effectiveDistance,
     effectiveLevel
   );
+  const resolvedGoalDate =
+    params.goalDate === undefined
+      ? params.existingProgram?.goalAt?.toDate?.() ?? null
+      : params.goalDate;
   const encodedNotes = encodeProgramNotesWithMeta(
     params.notes,
     effectiveDurationWeeks,
     effectiveLevel,
     params.startDate,
     params.autoSendDay ?? params.existingProgram?.autoSendDay,
-    params.autoSendTime ?? params.existingProgram?.autoSendTime
+    params.autoSendTime ?? params.existingProgram?.autoSendTime,
+    resolvedGoalDate
   );
   const firestoreStartAt = clampFirestoreProgramStartDate(params.startDate);
 

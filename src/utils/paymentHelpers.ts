@@ -1,5 +1,11 @@
 import { SportEvent } from '../types';
-import { formatFrenchDateLong, formatFrenchTime, formatPriceEuros } from './dateAndValidation';
+import {
+  formatEventCoachesLabel,
+  formatFrenchDateLong,
+  formatFrenchTime,
+  formatPriceEuros,
+  isPermanentGeneralEvent,
+} from './dateAndValidation';
 
 export type CardBrand = 'Visa' | 'Mastercard' | 'Amex' | 'CB';
 
@@ -111,7 +117,17 @@ function escapeHtml(text: string): string {
 }
 
 export function downloadPaymentReceipt(params: {
-  event: Pick<SportEvent, 'id' | 'title' | 'discipline' | 'location' | 'city' | 'startAt' | 'coachName'>;
+  event: Pick<SportEvent, 'id' | 'title' | 'discipline' | 'location' | 'city' | 'startAt' | 'coachName'> &
+    Partial<
+      Pick<
+        SportEvent,
+        | 'coachNames'
+        | 'isPermanent'
+        | 'isUnlimitedCapacity'
+        | 'isDurationDisabled'
+        | 'durationMinutes'
+      >
+    >;
   memberName: string;
   memberEmail: string;
   amountCents: number;
@@ -121,10 +137,15 @@ export function downloadPaymentReceipt(params: {
   cardBrand?: string;
   cardLast4?: string;
 }): void {
+  const isPermanent = isPermanentGeneralEvent(params.event);
   const startDate = params.event.startAt.toDate();
   const dateLabel = formatFrenchDateLong(startDate);
   const timeLabel = formatFrenchTime(startDate);
+  const coachLabel = formatEventCoachesLabel(params.event);
   const amountLabel = formatPriceEuros(params.amountCents);
+  const metaLine = isPermanent
+    ? `${params.event.discipline} · Accès permanent · Sans date · Accessible partout`
+    : `${params.event.discipline} · ${dateLabel} à ${timeLabel} · ${params.event.location}, ${params.event.city}`;
   const statusLabel =
     params.status === 'paid'
       ? 'Payé'
@@ -134,7 +155,7 @@ export function downloadPaymentReceipt(params: {
   const methodLabel =
     params.method === 'card'
       ? `Carte bancaire${params.cardBrand ? ` ${params.cardBrand}` : ''}${params.cardLast4 ? ` •••• ${params.cardLast4}` : ''}`
-      : 'Règlement sur place auprès de l’animateur';
+      : 'Règlement sur place auprès du coach';
 
   const html = `<!doctype html>
 <html lang="fr">
@@ -167,10 +188,10 @@ export function downloadPaymentReceipt(params: {
       <div class="ref">Réf. ${escapeHtml(params.reference)}</div>
     </div>
     <h1>${escapeHtml(params.event.title)}</h1>
-    <p class="meta">${escapeHtml(params.event.discipline)} · ${escapeHtml(dateLabel)} à ${escapeHtml(timeLabel)} · ${escapeHtml(params.event.location)}, ${escapeHtml(params.event.city)}</p>
+    <p class="meta">${escapeHtml(metaLine)}</p>
     <table>
       <tr><th>Adhérent</th><td>${escapeHtml(params.memberName)} (${escapeHtml(params.memberEmail)})</td></tr>
-      <tr><th>Animateur(s)</th><td>${escapeHtml(params.event.coachName)}</td></tr>
+      <tr><th>Coach(s)</th><td>${escapeHtml(coachLabel)}</td></tr>
       <tr><th>Mode de règlement</th><td>${escapeHtml(methodLabel)}</td></tr>
       <tr><th>Statut du paiement</th><td>${escapeHtml(statusLabel)}</td></tr>
       <tr><th>Montant</th><td class="total">${escapeHtml(amountLabel)}</td></tr>

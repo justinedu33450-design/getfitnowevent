@@ -1,10 +1,14 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
+  Calendar,
   CalendarPlus,
+  Check,
   Clock,
   CreditCard,
   Footprints,
   Gauge,
+  Sparkles,
   Timer,
   UserCheck,
   X,
@@ -22,6 +26,8 @@ import {
   updateTrainingProgramConfig,
 } from '../services/firestoreService';
 import {
+  formatFrenchDateLong,
+  formatFrenchDateShort,
   formatPriceEuros,
   toLocalDateInputValue,
 } from '../utils/dateAndValidation';
@@ -31,6 +37,7 @@ import {
 } from '../utils/coachPricingHelpers';
 import {
   AUTO_SEND_WEEKDAY_OPTIONS,
+  computeIdealProgramStartDate,
   computeTargetRacePaceSecPerKm,
   DEFAULT_AUTO_SEND_DAY,
   DEFAULT_AUTO_SEND_TIME,
@@ -207,12 +214,20 @@ export function RunningProgramBuilderModal({
   const [targetMinutes, setTargetMinutes] = useState<number>(initialHMS.m);
   const [targetSeconds, setTargetSeconds] = useState<number>(initialHMS.s);
 
+  const [goalDateStr, setGoalDateStr] = useState<string>(() =>
+    editingProgram?.goalAt
+      ? toLocalDateInputValue(editingProgram.goalAt.toDate())
+      : ''
+  );
   const [startDateStr, setStartDateStr] = useState<string>(() =>
     editingProgram
       ? toLocalDateInputValue(
           (editingProgram.desiredStartAt ?? editingProgram.startAt).toDate()
         )
       : toLocalDateInputValue(new Date())
+  );
+  const [startDateTouched, setStartDateTouched] = useState<boolean>(
+    Boolean(editingProgram)
   );
   const [autoSendDay, setAutoSendDay] = useState<number>(
     () => editingProgram?.autoSendDay ?? DEFAULT_AUTO_SEND_DAY
@@ -221,6 +236,30 @@ export function RunningProgramBuilderModal({
     () => editingProgram?.autoSendTime ?? DEFAULT_AUTO_SEND_TIME
   );
   const autoSendLabel = formatAutoSendLabel(autoSendDay, autoSendTime);
+
+  const parsedGoalDate = useMemo(() => {
+    if (!goalDateStr) return null;
+    const parts = goalDateStr.split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) {
+      return null;
+    }
+    const [gy, gm, gd] = parts;
+    const d = new Date(gy, gm - 1, gd, 0, 0, 0, 0);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }, [goalDateStr]);
+
+  const idealStartInfo = useMemo(() => {
+    if (!parsedGoalDate) return null;
+    return computeIdealProgramStartDate({
+      goalDate: parsedGoalDate,
+      durationWeeks,
+    });
+  }, [parsedGoalDate, durationWeeks]);
+
+  useEffect(() => {
+    if (!idealStartInfo || editingProgram || startDateTouched) return;
+    setStartDateStr(toLocalDateInputValue(idealStartInfo.recommendedStartDate));
+  }, [idealStartInfo, editingProgram, startDateTouched]);
 
   const [coachRefUid, setCoachRefUid] = useState<string>(
     editingProgram?.coachUid || coachUid
@@ -405,6 +444,19 @@ export function RunningProgramBuilderModal({
       return;
     }
 
+    if (goalDateStr) {
+      if (!parsedGoalDate) {
+        setError('Date de l’objectif invalide.');
+        return;
+      }
+      if (parsedGoalDate.getTime() < startDate.getTime()) {
+        setError(
+          'La date de l’objectif doit être postérieure ou égale à la date de démarrage du programme.'
+        );
+        return;
+      }
+    }
+
     const normalizedDays = normalizePreferredDays(
       preferredDays,
       sessionsPerWeek
@@ -428,6 +480,7 @@ export function RunningProgramBuilderModal({
           preferredDays: normalizedDays,
           targetTimeSeconds: targetTotalSeconds,
           startDate,
+          goalDate: parsedGoalDate,
           autoSendDay,
           autoSendTime,
           notes,
@@ -453,6 +506,7 @@ export function RunningProgramBuilderModal({
           preferredDays: normalizedDays,
           targetTimeSeconds: targetTotalSeconds,
           startDate,
+          goalDate: parsedGoalDate,
           autoSendDay,
           autoSendTime,
           notes,
@@ -674,95 +728,230 @@ export function RunningProgramBuilderModal({
               </div>
             </div>
 
-            {/* Objectif temps + Start date (Day 1 VMA) */}
+            {/* Objectif temps + Date de l'objectif + Démarrage souhaité & Date idéale */}
             <div className="grid grid-cols-1 gap-4 rounded-[12px] border border-slate-200 bg-slate-50/70 p-4 dark:border-[#262626] dark:bg-[#1F1F1F] sm:grid-cols-2">
-              <div>
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]">
-                  <Timer className="h-3.5 w-3.5 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
-                  Objectif temps de l’adhérent ({tpl.shortLabel}) *
-                </span>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  <div>
-                    <label
-                      htmlFor="rp-hours"
-                      className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-[#8E8E8E]"
-                    >
-                      Heures
-                    </label>
-                    <input
-                      id="rp-hours"
-                      type="number"
-                      min={0}
-                      max={9}
-                      value={targetHours}
-                      onChange={(e) =>
-                        setTargetHours(Math.max(0, Math.min(9, Math.round(Number(e.target.value) || 0))))
-                      }
-                      className="mt-1 min-h-[38px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]"
-                    />
+              <div className="space-y-4">
+                <div>
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                    <Timer className="h-3.5 w-3.5 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+                    Objectif temps de l’adhérent ({tpl.shortLabel}) *
+                  </span>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    <div>
+                      <label
+                        htmlFor="rp-hours"
+                        className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-[#8E8E8E]"
+                      >
+                        Heures
+                      </label>
+                      <input
+                        id="rp-hours"
+                        type="number"
+                        min={0}
+                        max={9}
+                        value={targetHours}
+                        onChange={(e) =>
+                          setTargetHours(Math.max(0, Math.min(9, Math.round(Number(e.target.value) || 0))))
+                        }
+                        className="mt-1 min-h-[38px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="rp-mins"
+                        className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-[#8E8E8E]"
+                      >
+                        Minutes
+                      </label>
+                      <input
+                        id="rp-mins"
+                        type="number"
+                        min={0}
+                        max={59}
+                        value={targetMinutes}
+                        onChange={(e) =>
+                          setTargetMinutes(Math.max(0, Math.min(59, Math.round(Number(e.target.value) || 0))))
+                        }
+                        className="mt-1 min-h-[38px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="rp-secs"
+                        className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-[#8E8E8E]"
+                      >
+                        Sec.
+                      </label>
+                      <input
+                        id="rp-secs"
+                        type="number"
+                        min={0}
+                        max={59}
+                        value={targetSeconds}
+                        onChange={(e) =>
+                          setTargetSeconds(Math.max(0, Math.min(59, Math.round(Number(e.target.value) || 0))))
+                        }
+                        className="mt-1 min-h-[38px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label
-                      htmlFor="rp-mins"
-                      className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-[#8E8E8E]"
-                    >
-                      Minutes
-                    </label>
-                    <input
-                      id="rp-mins"
-                      type="number"
-                      min={0}
-                      max={59}
-                      value={targetMinutes}
-                      onChange={(e) =>
-                        setTargetMinutes(Math.max(0, Math.min(59, Math.round(Number(e.target.value) || 0))))
-                      }
-                      className="mt-1 min-h-[38px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="rp-secs"
-                      className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-[#8E8E8E]"
-                    >
-                      Sec.
-                    </label>
-                    <input
-                      id="rp-secs"
-                      type="number"
-                      min={0}
-                      max={59}
-                      value={targetSeconds}
-                      onChange={(e) =>
-                        setTargetSeconds(Math.max(0, Math.min(59, Math.round(Number(e.target.value) || 0))))
-                      }
-                      className="mt-1 min-h-[38px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]"
-                    />
-                  </div>
+                  <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                    Objectif : {formatDurationHMS(targetTotalSeconds)} · Allure cible :{' '}
+                    {formatPaceMinPerKm(targetPaceSecPerKm)}
+                  </p>
                 </div>
-                <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
-                  Objectif : {formatDurationHMS(targetTotalSeconds)} · Allure cible :{' '}
-                  {formatPaceMinPerKm(targetPaceSecPerKm)}
-                </p>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="rp-goal-date"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]"
+                    >
+                      <Calendar className="h-3.5 w-3.5 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+                      Date de l’objectif (course / échéance)
+                    </label>
+                    {goalDateStr && (
+                      <button
+                        type="button"
+                        onClick={() => setGoalDateStr('')}
+                        className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] cursor-pointer"
+                      >
+                        Effacer
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    id="rp-goal-date"
+                    type="date"
+                    value={goalDateStr}
+                    onChange={(e) => setGoalDateStr(e.target.value)}
+                    className="mt-1.5 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                  />
+                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                    Permet de calculer automatiquement la date idéale de début pour un cycle de {durationWeeks} semaines.
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="rp-start-date"
-                  className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]"
-                >
-                  <Gauge className="h-3.5 w-3.5 text-emerald-600 dark:text-[#4ADE80]" aria-hidden="true" />
-                  Démarrage souhaité du programme *
-                </label>
-                <input
-                  id="rp-start-date"
-                  type="date"
-                  required
-                  value={startDateStr}
-                  onChange={(e) => setStartDateStr(e.target.value)}
-                  className="mt-2 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
-                />
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
+              <div className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="rp-start-date"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]"
+                  >
+                    <Gauge className="h-3.5 w-3.5 text-emerald-600 dark:text-[#4ADE80]" aria-hidden="true" />
+                    Démarrage souhaité du programme *
+                  </label>
+                  <input
+                    id="rp-start-date"
+                    type="date"
+                    required
+                    value={startDateStr}
+                    onChange={(e) => {
+                      setStartDateTouched(true);
+                      setStartDateStr(e.target.value);
+                    }}
+                    className="mt-2 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                  />
+                </div>
+
+                {idealStartInfo && parsedGoalDate ? (
+                  (() => {
+                    const idealIso = toLocalDateInputValue(idealStartInfo.idealStartDate);
+                    const recommendedIso = toLocalDateInputValue(
+                      idealStartInfo.recommendedStartDate
+                    );
+                    const isMatchingRecommended = startDateStr === recommendedIso;
+
+                    if (idealStartInfo.isIdealDatePast) {
+                      return (
+                        <div className="rounded-[10px] border border-amber-200 bg-amber-50/90 p-3 text-xs dark:border-amber-800/60 dark:bg-amber-950/35">
+                          <div className="flex items-start gap-2">
+                            <AlertTriangle
+                              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
+                              aria-hidden="true"
+                            />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p className="font-bold text-amber-950 dark:text-amber-200">
+                                Date idéale dépassée :{' '}
+                                <span className="capitalize">
+                                  {formatFrenchDateLong(idealStartInfo.idealStartDate)}
+                                </span>
+                              </p>
+                              <p className="text-[11px] leading-relaxed text-amber-900/90 dark:text-amber-300/90 tabular-nums">
+                                Pour un programme {tpl.shortLabel} sur {durationWeeks} sem. avant le{' '}
+                                {formatFrenchDateShort(parsedGoalDate)}, il reste {idealStartInfo.weeksUntilGoal} sem. : un démarrage dès aujourd’hui ({formatFrenchDateShort(idealStartInfo.recommendedStartDate)}) est recommandé.
+                              </p>
+                              {!isMatchingRecommended && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setStartDateStr(recommendedIso);
+                                    setStartDateTouched(false);
+                                  }}
+                                  className="mt-1 inline-flex items-center gap-1 rounded-[7px] bg-amber-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-800 dark:bg-amber-500 dark:text-[#0A0A0A] cursor-pointer"
+                                >
+                                  <CalendarPlus className="h-3 w-3" aria-hidden="true" />
+                                  <span>Démarrer aujourd’hui</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="rounded-[10px] border border-emerald-200 bg-emerald-50/90 p-3 text-xs dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10">
+                        <div className="flex items-start gap-2">
+                          <Sparkles
+                            className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <p className="font-bold text-emerald-950 dark:text-[#E5E5E5]">
+                              Date idéale de démarrage :{' '}
+                              <span className="capitalize text-emerald-800 dark:text-[#4ADE80]">
+                                {formatFrenchDateLong(idealStartInfo.idealStartDate)}
+                              </span>
+                            </p>
+                            <p className="text-[11px] leading-relaxed text-emerald-900/85 dark:text-[#A3A3A3] tabular-nums">
+                              Calculée pour {tpl.shortLabel} ({getProgramRunnerLevelLabel(runnerLevel)}, {durationWeeks} sem.) avant l’objectif du{' '}
+                              {formatFrenchDateShort(parsedGoalDate)}.
+                            </p>
+                            {startDateStr === idealIso ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                Date idéale sélectionnée
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setStartDateStr(idealIso);
+                                  setStartDateTouched(false);
+                                }}
+                                className="mt-1 inline-flex items-center gap-1 rounded-[7px] bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                              >
+                                <CalendarPlus className="h-3 w-3" aria-hidden="true" />
+                                <span>Appliquer la date idéale</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <div className="rounded-[10px] border border-dashed border-slate-300 bg-white/70 px-3 py-2.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#333333] dark:bg-[#161616] dark:text-[#8E8E8E]">
+                    <span className="font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                      Date idéale de démarrage :
+                    </span>{' '}
+                    renseignez la date de l’objectif à gauche pour afficher automatiquement le jour idéal de début ({tpl.shortLabel} · {durationWeeks} sem.).
+                  </div>
+                )}
+
+                <p className="text-[11px] leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
                   Tant que le Test VMA n’est pas validé, l’envoi du programme reste en attente. Dès validation du test, la Semaine 1 est envoyée immédiatement sur les jours choisis ({formatPreferredDaysShort(preferredDays, sessionsPerWeek)}), puis les semaines suivantes chaque {autoSendLabel}.
                 </p>
               </div>

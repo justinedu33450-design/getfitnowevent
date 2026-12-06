@@ -54,6 +54,8 @@ import {
   getRegistrationEndMs,
   getRegistrationPaymentBadgeInfo,
   isBirthdayToday,
+  isPermanentGeneralEvent,
+  isPermanentStartAt,
   isTechnicalGuestEmail,
   toLocalDateInputValue,
 } from '../utils/dateAndValidation';
@@ -352,7 +354,10 @@ export function MemberPortalView({
       confirmedRegistrations
         .filter((r) => {
           const matchedEvent = eventsById.get(r.eventId) ?? null;
-          return getRegistrationEndMs(r, matchedEvent) > nowMs;
+          const isPerm = matchedEvent
+            ? isPermanentGeneralEvent(matchedEvent)
+            : isPermanentStartAt(r.eventStartAt);
+          return isPerm || getRegistrationEndMs(r, matchedEvent) > nowMs;
         })
         .slice()
         .sort((a, b) => a.eventStartAt.toMillis() - b.eventStartAt.toMillis()),
@@ -364,6 +369,10 @@ export function MemberPortalView({
       confirmedRegistrations
         .filter((r) => {
           const matchedEvent = eventsById.get(r.eventId) ?? null;
+          const isPerm = matchedEvent
+            ? isPermanentGeneralEvent(matchedEvent)
+            : isPermanentStartAt(r.eventStartAt);
+          if (isPerm) return false;
           return getRegistrationEndMs(r, matchedEvent) <= nowMs;
         })
         .slice()
@@ -412,6 +421,10 @@ export function MemberPortalView({
         ) {
           return false;
         }
+        const isPerm = matchedEvent
+          ? isPermanentGeneralEvent(matchedEvent)
+          : isPermanentStartAt(r.eventStartAt);
+        if (isPerm) return false;
         return getRegistrationEndMs(r, matchedEvent) <= nowMs;
       }).length,
     [statsRegistrations, eventsById, nowMs]
@@ -918,7 +931,7 @@ export function MemberPortalView({
                 {trackingTab === 'upcoming'
                   ? 'Parcourez le calendrier pour réserver votre prochaine séance sportive.'
                   : trackingTab === 'history'
-                    ? 'Vos séances effectuées et présences validées par l’animateur apparaîtront ici.'
+                    ? 'Vos séances effectuées et présences validées par le coach apparaîtront ici.'
                     : 'Vos réservations annulées apparaîtront ici si vous vous désinscrivez d’une séance.'}
               </p>
               {trackingTab === 'upcoming' && (
@@ -965,8 +978,12 @@ export function MemberPortalView({
                 const isAdminCancelled =
                   reg.cancelledBy === 'admin' || isEventCancelled;
                 const isCancelled = isRegCancelled || isAdminCancelled;
-                const isEnded = endMs <= nowMs;
-                const isOngoing = !isCancelled && startMs <= nowMs && !isEnded;
+                const isPermanentReg = matchedEvent
+                  ? isPermanentGeneralEvent(matchedEvent)
+                  : isPermanentStartAt(reg.eventStartAt);
+                const isEnded = !isPermanentReg && endMs <= nowMs;
+                const isOngoing =
+                  !isPermanentReg && !isCancelled && startMs <= nowMs && !isEnded;
                 const isOwnRegistration =
                   Boolean(user.email) &&
                   reg.email.trim().toLowerCase() === userEmailLower;
@@ -975,6 +992,7 @@ export function MemberPortalView({
                   Boolean(user.email) &&
                   (reg.invitedByEmail ?? '').trim().toLowerCase() === userEmailLower;
                 const canValidateNow =
+                  !isPermanentReg &&
                   Boolean(onValidateSession) &&
                   !reg.isArchivedStat &&
                   isOwnRegistration &&
@@ -988,7 +1006,7 @@ export function MemberPortalView({
                   trackingTab === 'upcoming' &&
                   !isCancelled &&
                   !reg.attended &&
-                  nowMs < startMs;
+                  (isPermanentReg || nowMs < startMs);
                 const isConfirmingCancel = confirmCancelRegId === reg.id;
                 const isCancelling = cancellingRegId === reg.id;
                 const isValidating = validatingRegId === reg.id;
@@ -1034,7 +1052,7 @@ export function MemberPortalView({
                             </span>
                           ) : trackingTab === 'upcoming' ? (
                             <span className="text-xs font-semibold text-emerald-700 dark:text-[#4ADE80]">
-                              Place confirmée
+                              {isPermanentReg ? 'Accès permanent' : 'Place confirmée'}
                             </span>
                           ) : (
                             <span className="inline-flex items-center rounded-[6px] border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300">
@@ -1082,23 +1100,31 @@ export function MemberPortalView({
                         )}
 
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-[#A3A3A3]">
-                          <span className="inline-flex items-center gap-1.5 tabular-nums capitalize">
+                          <span className="inline-flex items-center gap-1.5 tabular-nums">
                             <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E]" aria-hidden="true" />
-                            {typeof durationForDisplay === 'number' &&
-                            durationForDisplay > 0
-                              ? `${formatFrenchDateShort(startDate)} · ${formatTimeRange(
-                                  startDate,
-                                  durationForDisplay
-                                )}`
-                              : `${formatFrenchDateLong(startDate)} · ${formatFrenchTime(
-                                  startDate
-                                )}`}
+                            {isPermanentReg ? (
+                              'Accès permanent · Sans date ni horaire'
+                            ) : (
+                              <span className="capitalize">
+                                {typeof durationForDisplay === 'number' &&
+                                durationForDisplay > 0
+                                  ? `${formatFrenchDateShort(startDate)} · ${formatTimeRange(
+                                      startDate,
+                                      durationForDisplay
+                                    )}`
+                                  : `${formatFrenchDateLong(startDate)} · ${formatFrenchTime(
+                                      startDate
+                                    )}`}
+                              </span>
+                            )}
                           </span>
 
                           {matchedEvent && (
                             <span className="inline-flex items-center gap-1">
                               <MapPin className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E]" aria-hidden="true" />
-                              {matchedEvent.location} · {matchedEvent.city}
+                              {isPermanentReg
+                                ? 'Accessible partout · Sans ville ni limite'
+                                : `${matchedEvent.location} · ${matchedEvent.city}`}
                             </span>
                           )}
 
@@ -1155,7 +1181,8 @@ export function MemberPortalView({
                                     location: '',
                                     city: '',
                                     startAt: reg.eventStartAt,
-                                    coachName: 'Animateur GetFitNow',
+                                    coachName: 'Coach GetFitNow',
+                                    isPermanent: isPermanentReg,
                                   },
                                   memberName: `${reg.firstName} ${reg.lastName}`.trim(),
                                   memberEmail: reg.email,
@@ -1180,7 +1207,10 @@ export function MemberPortalView({
                               Reçu
                             </button>
                           )}
-                          {matchedEvent && trackingTab === 'upcoming' && !isCancelled && (
+                          {matchedEvent &&
+                            !isPermanentReg &&
+                            trackingTab === 'upcoming' &&
+                            !isCancelled && (
                             <button
                               type="button"
                               onClick={() => downloadEventIcs(matchedEvent)}
@@ -1196,7 +1226,7 @@ export function MemberPortalView({
                               onClick={() => onSelectEvent(matchedEvent)}
                               className="inline-flex min-h-[38px] items-center rounded-[10px] border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
                             >
-                              Détails & carte
+                              {isPermanentReg ? 'Voir la séance' : 'Détails & carte'}
                             </button>
                           )}
                           {canCancelReg && !isConfirmingCancel && (

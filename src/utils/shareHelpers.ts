@@ -6,6 +6,7 @@ import {
   formatTimeRange,
   getEventDurationMinutes,
   hasEventDuration,
+  isPermanentGeneralEvent,
 } from './dateAndValidation';
 
 export function buildEventShareUrl(eventId: string): string {
@@ -29,6 +30,7 @@ export function buildEventShareContent(event: SportEvent): {
   fullMessage: string;
   url: string;
 } {
+  const isPermanent = isPermanentGeneralEvent(event);
   const startDate = event.startAt.toDate();
   const dateLabel = formatFrenchDateLong(startDate);
   const durationMin = getEventDurationMinutes(event);
@@ -41,18 +43,30 @@ export function buildEventShareContent(event: SportEvent): {
   const url = buildEventShareUrl(event.id);
 
   const title = `${event.title} (${event.discipline}) — GetFitNow Event`;
-  const summary = `${event.title} · ${event.discipline} le ${dateLabel} (${timeLabel}) à ${event.city} (${priceLabel})`;
-  const fullMessage = [
-    `🏋️ ${event.title} (${event.discipline})`,
-    hasEventDuration(event)
-      ? `📅 ${dateLabel} · ${timeLabel} (${durationMin} min)`
-      : `📅 ${dateLabel} · ${timeLabel}`,
-    `📍 ${placeLabel}`,
-    `👤 ${coachLabel}`,
-    `💶 Tarif : ${priceLabel}`,
-    '',
-    'Rejoins-moi et réserve ta place sur GetFitNow Event :',
-  ].join('\n');
+  const summary = isPermanent
+    ? `${event.title} · ${event.discipline} · Accès permanent partout (${priceLabel})`
+    : `${event.title} · ${event.discipline} le ${dateLabel} (${timeLabel}) à ${event.city} (${priceLabel})`;
+  const fullMessage = isPermanent
+    ? [
+        `🏋️ ${event.title} (${event.discipline})`,
+        '🗓️ Accès permanent · Sans date ni limite',
+        '🌍 Accessible à tout le monde, peu importe le lieu',
+        `👤 ${coachLabel}`,
+        `💶 Tarif : ${priceLabel}`,
+        '',
+        'Rejoins-moi et réserve ta place sur GetFitNow Event :',
+      ].join('\n')
+    : [
+        `🏋️ ${event.title} (${event.discipline})`,
+        hasEventDuration(event)
+          ? `📅 ${dateLabel} · ${timeLabel} (${durationMin} min)`
+          : `📅 ${dateLabel} · ${timeLabel}`,
+        `📍 ${placeLabel}`,
+        `👤 ${coachLabel}`,
+        `💶 Tarif : ${priceLabel}`,
+        '',
+        'Rejoins-moi et réserve ta place sur GetFitNow Event :',
+      ].join('\n');
 
   return { title, summary, fullMessage, url };
 }

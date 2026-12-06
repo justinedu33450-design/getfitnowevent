@@ -6,6 +6,8 @@ import {
   ArrowLeft,
   CalendarPlus,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Copy,
   CreditCard,
@@ -29,11 +31,13 @@ import {
   DisciplineItem,
   EventRatingSummary,
   EventReview,
+  ExerciseLibraryItem,
   GuestInput,
   MemberProfile,
   PaymentMethod,
   PaymentStatus,
   Registration,
+  ScheduledExerciseItem,
   SportEvent,
   VALIDATION_LIMITS,
 } from '../types';
@@ -63,6 +67,7 @@ import {
   getSafeEventCoverImageSrc,
   getSafeExternalHref,
   hasEventDuration,
+  isPermanentGeneralEvent,
   isTechnicalGuestEmail,
   normalizeCoverImagePosition,
 } from '../utils/dateAndValidation';
@@ -78,6 +83,8 @@ import {
 } from '../utils/paymentHelpers';
 import { getDisciplineStyle } from '../utils/disciplineColors';
 import {
+  extractGeneralDescriptionWithoutPositions,
+  findExerciseLibraryDetails,
   formatExerciseParamsSummary,
   getExerciseCategoryMeta,
 } from '../utils/exerciseLibrary';
@@ -94,6 +101,13 @@ import {
   EventShareButton,
 } from './EventEngagementWidgets';
 import { EventImageLightbox } from './EventImageLightbox';
+import { PublishedExerciseCard } from './PublishedExerciseCard';
+import {
+  SessionTimerProgramContext,
+  buildFallbackExercisesForSession,
+  estimateExerciseBlockSeconds,
+  formatClockMmSs,
+} from '../utils/sessionTimer';
 
 interface BookingGuestRow extends GuestInput {
   id: string;
@@ -102,6 +116,7 @@ interface BookingGuestRow extends GuestInput {
 interface BookingModalProps {
   event: SportEvent;
   disciplines?: DisciplineItem[];
+  libraryExercises?: ExerciseLibraryItem[];
   nowMs: number;
   isSignedIn: boolean;
   isCoach: boolean;
@@ -134,6 +149,7 @@ interface BookingModalProps {
 export function BookingModal({
   event,
   disciplines = [],
+  libraryExercises = [],
   nowMs,
   isSignedIn,
   isCoach,
@@ -211,6 +227,9 @@ export function BookingModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [imageLightboxOpen, setImageLightboxOpen] = useState(false);
+  const [collapsedExercises, setCollapsedExercises] = useState<
+    Record<number, boolean>
+  >({});
   const [cancelling, setCancelling] = useState(false);
   const [cancelledFeedback, setCancelledFeedback] = useState<string | null>(null);
   const [validatingSession, setValidatingSession] = useState(false);
@@ -232,6 +251,7 @@ export function BookingModal({
 
   useEffect(() => {
     setSelectedPayMethod(allowedMode === 'onsite' ? 'onsite' : 'card');
+    setCollapsedExercises({});
   }, [event.id, allowedMode]);
 
   useEffect(() => {
@@ -277,6 +297,7 @@ export function BookingModal({
     }
   }, [firstName, lastName]);
 
+  const isPermanentEvent = isPermanentGeneralEvent(event);
   const evaluation = evaluateEventBooking(event, nowMs, {
     hideRegisteredCount: !isCoach,
   });
@@ -294,9 +315,34 @@ export function BookingModal({
   const discStyle = getDisciplineStyle(event.discipline, disciplines);
   const startDate = event.startAt.toDate();
   const cutoffDate = new Date(evaluation.cutoffMs);
-  const hasEventEnded = nowMs >= evaluation.endMs;
+  const hasEventEnded = !isPermanentEvent && nowMs >= evaluation.endMs;
   const coverImageSrc = getSafeEventCoverImageSrc(event.coverImageUrl);
   const coverImagePosition = normalizeCoverImagePosition(event.coverImagePosition);
+  const hasStructuredExercises =
+    Array.isArray(event.exercises) && event.exercises.length > 0;
+  const fallbackExercisesBundle = hasStructuredExercises
+    ? null
+    : buildFallbackExercisesForSession({
+        id: event.id,
+        title: event.title,
+        discipline: event.discipline,
+        objective: event.objective,
+        notesOrDescription: event.description,
+        durationMinutes: event.durationMinutes,
+        isDurationDisabled: event.isDurationDisabled,
+      });
+  const timerExercises: ScheduledExerciseItem[] = hasStructuredExercises
+    ? event.exercises!
+    : fallbackExercisesBundle!.exercises;
+  const timerProgramContext: SessionTimerProgramContext = {
+    discipline: event.discipline,
+    objective: event.objective,
+    coachNotes: event.description || undefined,
+    coachName: formatEventCoachesLabel(event),
+    plannedDurationMinutes: hasEventDuration(event)
+      ? event.durationMinutes
+      : undefined,
+  };
 
   const cardDigits = sanitizeCardDigits(cardNumber);
   const cardBrand = detectCardBrand(cardDigits);
@@ -741,6 +787,7 @@ export function BookingModal({
   };
 
   return (
+    <>
     <div
       role="dialog"
       aria-modal="true"
@@ -812,7 +859,9 @@ export function BookingModal({
                   {event.discipline}
                 </span>
                 <span>
-                  {event.city} · {formatEventCoachesLabel(event)}
+                  {isPermanentEvent
+                    ? `Accès permanent · ${formatEventCoachesLabel(event)}`
+                    : `${event.city} · ${formatEventCoachesLabel(event)}`}
                 </span>
                 {hasEventEnded && ratingSummary && (
                   <EventRatingInline summary={ratingSummary} />
@@ -851,24 +900,36 @@ export function BookingModal({
           <div className="grid grid-cols-1 gap-2.5 rounded-[12px] border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-700 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] sm:p-4">
             <div className="flex items-center gap-2.5">
               <Clock className="h-4 w-4 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
-              <span className="capitalize font-medium">
-                {formatFrenchDateLong(startDate)}
+              <span className={isPermanentEvent ? 'font-medium' : 'capitalize font-medium'}>
+                {isPermanentEvent
+                  ? 'Accès permanent · Sans date ni horaire imposé'
+                  : formatFrenchDateLong(startDate)}
               </span>
             </div>
             <div className="pl-6 text-xs text-slate-600 dark:text-[#A3A3A3] tabular-nums">
-              Horaire : {formatTimeRange(startDate, getEventDurationMinutes(event))}
-              {hasEventDuration(event) ? ` (${event.durationMinutes} min)` : ''} ·{' '}
-              {evaluation.state === 'cancelled'
-                ? evaluation.isAutoCancelledNoRegistrants
-                  ? 'Inscriptions clôturées — pas d’inscrit à cette séance, séance annulée'
-                  : 'Inscriptions clôturées : séance annulée'
-                : evaluation.state === 'past'
-                  ? 'Inscriptions fermées'
-                  : evaluation.state === 'closed'
-                    ? `Inscriptions clôturées (${formatFrenchTime(cutoffDate)})`
-                    : evaluation.cutoffMinutes > 0
-                      ? `Clôture à ${formatFrenchTime(cutoffDate)}`
-                      : `Inscriptions ouvertes jusqu’à ${formatFrenchTime(startDate)}`}
+              {isPermanentEvent ? (
+                evaluation.state === 'cancelled'
+                  ? 'Inscriptions clôturées : cette séance est actuellement suspendue.'
+                  : !isPaidEvent
+                    ? 'Séance sur mesure en accès libre, sans limite de places et sans identification.'
+                    : 'Séance sur mesure accessible à tout moment, sans limite de places.'
+              ) : (
+                <>
+                  Horaire : {formatTimeRange(startDate, getEventDurationMinutes(event))}
+                  {hasEventDuration(event) ? ` (${event.durationMinutes} min)` : ''} ·{' '}
+                  {evaluation.state === 'cancelled'
+                    ? evaluation.isAutoCancelledNoRegistrants
+                      ? 'Inscriptions clôturées — pas d’inscrit à cette séance, séance annulée'
+                      : 'Inscriptions clôturées : séance annulée'
+                    : evaluation.state === 'past'
+                      ? 'Inscriptions fermées'
+                      : evaluation.state === 'closed'
+                        ? `Inscriptions clôturées (${formatFrenchTime(cutoffDate)})`
+                        : evaluation.cutoffMinutes > 0
+                          ? `Clôture à ${formatFrenchTime(cutoffDate)}`
+                          : `Inscriptions ouvertes jusqu’à ${formatFrenchTime(startDate)}`}
+                </>
+              )}
             </div>
             <div className="pl-6">
               <span
@@ -888,24 +949,32 @@ export function BookingModal({
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-start gap-2.5 min-w-0">
                 <MapPin className="mt-0.5 h-4 w-4 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
-                <span className="min-w-0">
-                  {event.location} · <strong className="text-slate-900 dark:text-[#E5E5E5]">{event.city}</strong>
-                  {event.region ? ` (${event.region})` : ''}
-                </span>
-              </div>
-              <a
-                href={buildMapsExternalUrl(
-                  event.location,
-                  event.city,
-                  event.hasCoords ? { lat: event.lat, lng: event.lng } : null,
-                  event.title
+                {isPermanentEvent ? (
+                  <span className="min-w-0 font-medium text-emerald-700 dark:text-[#4ADE80]">
+                    Accessible à tout le monde, peu importe le lieu (sans ville)
+                  </span>
+                ) : (
+                  <span className="min-w-0">
+                    {event.location} · <strong className="text-slate-900 dark:text-[#E5E5E5]">{event.city}</strong>
+                    {event.region ? ` (${event.region})` : ''}
+                  </span>
                 )}
-                {...getExternalMapLinkProps()}
-                className="inline-flex shrink-0 items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#4ADE80] dark:hover:bg-[#262626] touch-manipulation"
-              >
-                Carte
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
+              </div>
+              {!isPermanentEvent && (
+                <a
+                  href={buildMapsExternalUrl(
+                    event.location,
+                    event.city,
+                    event.hasCoords ? { lat: event.lat, lng: event.lng } : null,
+                    event.title
+                  )}
+                  {...getExternalMapLinkProps()}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#4ADE80] dark:hover:bg-[#262626] touch-manipulation"
+                >
+                  Carte
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              )}
             </div>
             <div className="flex items-center gap-2.5">
               <UserCheck className="h-4 w-4 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
@@ -931,70 +1000,224 @@ export function BookingModal({
             </div>
           </div>
 
-          {event.description && (
-            <p className="text-sm leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
-              {event.description}
-            </p>
-          )}
-
-          {((Array.isArray(event.exercises) && event.exercises.length > 0) ||
+          {(hasStructuredExercises ||
+            Boolean(fallbackExercisesBundle?.parsedFromText) ||
             Boolean(event.objective)) && (
-            <div className="rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-3.5 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/5 space-y-3">
+            <div className="rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-3.5 dark:border-[#262626] dark:bg-[#191919] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <Dumbbell
                     className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
                     aria-hidden="true"
                   />
-                  <h3 className="font-display text-xs font-bold uppercase tracking-wide text-emerald-900 dark:text-[#4ADE80]">
-                    Programme de la séance sur mesure
-                    {Array.isArray(event.exercises) && event.exercises.length > 0
-                      ? ` (${event.exercises.length} exercice${event.exercises.length > 1 ? 's' : ''})`
-                      : ''}
+                  <h3 className="font-display text-sm font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                    {hasStructuredExercises ||
+                    Boolean(fallbackExercisesBundle?.parsedFromText)
+                      ? `Exercices du programme (${timerExercises.length})`
+                      : 'Exercices du programme'}
                   </h3>
+                  {event.objective && (
+                    <span className="inline-flex items-center gap-1 rounded-[6px] border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#141414] dark:text-[#4ADE80]">
+                      <Target className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      {event.objective}
+                    </span>
+                  )}
                 </div>
-                {event.objective && (
-                  <span className="inline-flex items-center gap-1 rounded-[6px] border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#161616] dark:text-[#4ADE80]">
-                    <Target className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    {event.objective}
-                  </span>
+
+                {(hasStructuredExercises ||
+                  Boolean(fallbackExercisesBundle?.parsedFromText)) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(() => {
+                      const totalSec =
+                        timerExercises.reduce(
+                          (sum, ex) =>
+                            sum +
+                            estimateExerciseBlockSeconds(ex, timerProgramContext),
+                          0
+                        ) +
+                        Math.max(0, timerExercises.length - 1) * 10;
+                      if (totalSec <= 0) return null;
+                      return (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 tabular-nums dark:text-[#A3A3A3]">
+                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                          Charge estimée : ~{formatClockMmSs(totalSec)}
+                        </span>
+                      );
+                    })()}
+                    {timerExercises.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const allCollapsed = timerExercises.every(
+                            (_, i) => collapsedExercises[i]
+                          );
+                          const next: Record<number, boolean> = {};
+                          if (!allCollapsed) {
+                            timerExercises.forEach((_, i) => {
+                              next[i] = true;
+                            });
+                          }
+                          setCollapsedExercises(next);
+                        }}
+                        className="rounded-[6px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                      >
+                        {timerExercises.every((_, i) => collapsedExercises[i])
+                          ? 'Tout déplier'
+                          : 'Tout plier'}
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
 
-              {Array.isArray(event.exercises) && event.exercises.length > 0 && (
-                <ol className="space-y-2">
-                  {event.exercises.map((ex, idx) => {
+              {(hasStructuredExercises ||
+                Boolean(fallbackExercisesBundle?.parsedFromText)) && (
+                <ol className="space-y-3">
+                  {timerExercises.map((ex, idx) => {
                     const catMeta = getExerciseCategoryMeta(ex.category);
+                    const blockSec = estimateExerciseBlockSeconds(
+                      ex,
+                      timerProgramContext
+                    );
+                    const isCollapsed = Boolean(collapsedExercises[idx]);
+                    const libDetails = findExerciseLibraryDetails(
+                      ex,
+                      libraryExercises
+                    );
                     return (
                       <li
                         key={`${ex.exerciseId}-${idx}`}
-                        className="rounded-[10px] border border-slate-200/90 bg-white p-2.5 dark:border-[#262626] dark:bg-[#161616]"
+                        className="rounded-[12px] border border-slate-200 bg-white p-3.5 shadow-2xs dark:border-[#262626] dark:bg-[#141414]"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-slate-700 tabular-nums dark:bg-[#262626] dark:text-[#E5E5E5]">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCollapsedExercises((prev) => ({
+                                  ...prev,
+                                  [idx]: !prev[idx],
+                                }))
+                              }
+                              aria-expanded={!isCollapsed}
+                              aria-label={
+                                isCollapsed
+                                  ? `Déplier ${ex.name}`
+                                  : `Plier ${ex.name}`
+                              }
+                              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                            >
+                              {isCollapsed ? (
+                                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                              ) : (
+                                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                              )}
+                            </button>
+                            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-slate-900 text-[11px] font-bold tabular-nums text-white dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
                               {idx + 1}
                             </span>
-                            <span className="text-xs font-semibold text-slate-900 dark:text-[#E5E5E5]">
+                            <span
+                              className={`inline-flex shrink-0 items-center rounded-[6px] border px-1.5 py-0.5 text-[10px] font-semibold ${catMeta.badgeClass}`}
+                            >
+                              {catMeta.shortLabel}
+                            </span>
+                            <span className="truncate font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
                               {ex.name}
                             </span>
+                            {isCollapsed && (
+                              <span className="hidden sm:inline truncate text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#4ADE80]">
+                                · {formatExerciseParamsSummary(ex)}
+                              </span>
+                            )}
                           </div>
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-[6px] border px-2 py-0.5 text-[10px] font-semibold ${catMeta.badgeClass}`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${catMeta.dotClass}`}
-                            />
-                            {catMeta.shortLabel}
-                          </span>
+
+                          {blockSec > 0 && (
+                            <span className="shrink-0 text-[11px] font-semibold text-slate-500 tabular-nums dark:text-[#8E8E8E]">
+                              ~{formatClockMmSs(blockSec)}
+                            </span>
+                          )}
                         </div>
-                        <p className="mt-1 pl-7 text-[11px] font-semibold tabular-nums text-emerald-700 dark:text-[#4ADE80]">
-                          {formatExerciseParamsSummary(ex)}
-                        </p>
-                        {ex.notes && (
-                          <p className="mt-1 pl-7 text-[11px] text-slate-600 dark:text-[#A3A3A3]">
-                            {ex.notes}
-                          </p>
+
+                        {!isCollapsed && (
+                          <>
+                            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                              <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#262626] dark:bg-[#1B1B1B]">
+                                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                                  Répétitions
+                                </span>
+                                <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                                  {ex.repetitions > 0 ? ex.repetitions : '—'}
+                                </span>
+                              </div>
+                              <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#262626] dark:bg-[#1B1B1B]">
+                                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                                  Durée (sec)
+                                </span>
+                                <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                                  {ex.durationSeconds > 0
+                                    ? `${ex.durationSeconds} s`
+                                    : '—'}
+                                </span>
+                              </div>
+                              <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#262626] dark:bg-[#1B1B1B]">
+                                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                                  Nb tours
+                                </span>
+                                <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                                  {ex.setsOrRounds}
+                                </span>
+                              </div>
+                              <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#262626] dark:bg-[#1B1B1B]">
+                                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                                  Pause (sec)
+                                </span>
+                                <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                                  {ex.intraSetPauseSeconds > 0
+                                    ? `${ex.intraSetPauseSeconds} s`
+                                    : '0 s'}
+                                </span>
+                              </div>
+                              <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#262626] dark:bg-[#1B1B1B]">
+                                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                                  Repos (sec)
+                                </span>
+                                <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                                  {ex.restBetweenRoundsSeconds > 0
+                                    ? `${ex.restBetweenRoundsSeconds} s`
+                                    : '0 s'}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                              {ex.notes ? (
+                                <p className="text-xs text-slate-700 dark:text-[#D4D4D4]">
+                                  {ex.notes}
+                                </p>
+                              ) : (
+                                <span className="text-[11px] text-slate-400 dark:text-[#737373]">
+                                  Position {idx + 1} du programme
+                                </span>
+                              )}
+                              <span className="shrink-0 text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#4ADE80]">
+                                {formatExerciseParamsSummary(ex)}
+                              </span>
+                            </div>
+
+                            {libDetails?.description && (
+                              <div className="mt-2 rounded-[8px] border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3]">
+                                <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                                  Exécution &amp; posture :
+                                </span>{' '}
+                                {libDetails.description}
+                                {libDetails.intensityHint && (
+                                  <span className="mt-1 block text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                                    Repère : {libDetails.intensityHint}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </>
                         )}
                       </li>
                     );
@@ -1003,6 +1226,53 @@ export function BookingModal({
               )}
             </div>
           )}
+
+          {(() => {
+            const generalDesc = extractGeneralDescriptionWithoutPositions(
+              event.description || ''
+            );
+            const showPositionsInDescription =
+              hasStructuredExercises ||
+              Boolean(fallbackExercisesBundle?.parsedFromText);
+            if (!generalDesc && !showPositionsInDescription) return null;
+
+            return (
+              <div className="rounded-[12px] border border-slate-200 bg-slate-50/60 p-3.5 dark:border-[#262626] dark:bg-[#1B1B1B] space-y-2.5">
+                <h4 className="font-display text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-[#A3A3A3]">
+                  Description de la séance
+                </h4>
+                {generalDesc && (
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-[#D4D4D4]">
+                    {generalDesc}
+                  </p>
+                )}
+                {showPositionsInDescription && timerExercises.length > 0 && (
+                  <div
+                    className={
+                      generalDesc
+                        ? 'border-t border-slate-200/80 pt-2.5 dark:border-[#262626]'
+                        : ''
+                    }
+                  >
+                    <p className="text-[11px] font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                      Informations des exercices par position :
+                    </p>
+                    <ol className="mt-2.5 space-y-3">
+                      {timerExercises.map((ex, idx) => (
+                        <PublishedExerciseCard
+                          key={`desc-pos-${ex.exerciseId}-${idx}`}
+                          exercise={ex}
+                          index={idx}
+                          libraryExercises={libraryExercises}
+                          programContext={timerProgramContext}
+                        />
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {(() => {
             const safeExternalUrl = getSafeExternalHref(event.externalUrl);
@@ -1028,16 +1298,18 @@ export function BookingModal({
           })()}
 
           {/* Interactive Event Location Map */}
-          <div>
-            <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]">
-              Emplacement de l’événement
-            </h3>
-            <EventLocationMap
-              event={event}
-              disciplines={disciplines}
-              hasMapsApiKey={hasMapsApiKey}
-            />
-          </div>
+          {!isPermanentEvent && (
+            <div>
+              <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]">
+                Emplacement de l’événement
+              </h3>
+              <EventLocationMap
+                event={event}
+                disciplines={disciplines}
+                hasMapsApiKey={hasMapsApiKey}
+              />
+            </div>
+          )}
 
           {isCoach && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-3 dark:border-[#262626] dark:bg-[#1F1F1F]">
@@ -1057,7 +1329,9 @@ export function BookingModal({
                     className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 dark:text-[#E5E5E5] dark:hover:text-white underline underline-offset-2 cursor-pointer"
                   >
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    Dupliquer sur une autre date
+                    {isPermanentEvent
+                      ? 'Créer une copie datée'
+                      : 'Dupliquer sur une autre date'}
                   </button>
                 )}
                 <button
@@ -1076,8 +1350,8 @@ export function BookingModal({
             onMessageCoach && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-[#262626] dark:bg-[#1F1F1F]">
                 <span className="text-xs text-slate-600 dark:text-[#A3A3A3]">
-                  {isClosedBeforeStart
-                    ? `Inscriptions clôturées — vous pouvez contacter l’animateur jusqu’à ${formatFrenchTime(startDate)}.`
+                  {isClosedBeforeStart && !isPermanentEvent
+                    ? `Inscriptions clôturées — vous pouvez contacter le coach jusqu’à ${formatFrenchTime(startDate)}.`
                     : 'Une question sur cette séance ?'}
                 </span>
                 <button
@@ -1086,7 +1360,7 @@ export function BookingModal({
                   className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 dark:text-[#4ADE80] dark:hover:text-[#22C55E] underline underline-offset-2 cursor-pointer"
                 >
                   <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                  Écrire à l’animateur
+                  Écrire au coach
                 </button>
               </div>
             )}
@@ -1199,7 +1473,7 @@ export function BookingModal({
                             <span className="font-medium">
                               {confirmedMember.paymentMethod === 'card'
                                 ? `Carte ${confirmedMember.cardBrand} •••• ${confirmedMember.cardLast4} (Payé)`
-                                : 'Sur place auprès de l’animateur'}
+                                : 'Sur place auprès du coach'}
                             </span>
                           </div>
                           {confirmedMember.paymentReference && (
@@ -1256,14 +1530,16 @@ export function BookingModal({
                   )}
 
                   <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => downloadEventIcs(event)}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
-                    >
-                      <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-                      Ajouter à mon agenda (.ics)
-                    </button>
+                    {!isPermanentEvent && (
+                      <button
+                        type="button"
+                        onClick={() => downloadEventIcs(event)}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                      >
+                        <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                        Ajouter à mon agenda (.ics)
+                      </button>
+                    )}
                     {confirmedMember.amountCents > 0 && confirmedMember.paymentReference && (
                       <button
                         type="button"
@@ -1768,14 +2044,16 @@ export function BookingModal({
                           Inviter une personne
                         </button>
                       )}
-                    <button
-                      type="button"
-                      onClick={() => downloadEventIcs(event)}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
-                    >
-                      <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-                      Ajouter à mon agenda (.ics)
-                    </button>
+                    {!isPermanentEvent && (
+                      <button
+                        type="button"
+                        onClick={() => downloadEventIcs(event)}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                      >
+                        <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                        Ajouter à mon agenda (.ics)
+                      </button>
+                    )}
                     {hasPaidReceipt && (
                       <button
                         type="button"
@@ -1892,45 +2170,101 @@ export function BookingModal({
                 </button>
               </div>
             </div>
+          ) : canBookInModal && isPermanentEvent && !isPaidEvent ? (
+            <div className="space-y-4 border-t border-slate-100 pt-4 dark:border-[#262626]">
+              <div className="rounded-[14px] border border-emerald-200 bg-emerald-50/80 p-4 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2
+                    className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-display text-sm font-bold text-emerald-950 dark:text-[#E5E5E5]">
+                      Accès permanent libre · Aucune identification requise
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-emerald-900/90 dark:text-[#A3A3A3]">
+                      Cette séance est accessible directement à tout le monde, sans date imposée, sans ville, sans limite de places et sans création de compte.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[44px] rounded-[10px] bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                >
+                  Fermer
+                </button>
+              </div>
+            </div>
           ) : canBookInModal && !isSignedIn ? (
             <div className="space-y-4 border-t border-slate-100 pt-4 dark:border-[#262626]">
               {!showAuthStep ? (
                 <div className="space-y-4">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                     <h3 className="font-display text-base font-semibold text-slate-900 dark:text-[#E5E5E5]">
-                      {isPaidEvent
-                        ? `Inscription · ${priceLabel}`
-                        : 'Inscription gratuite'}
+                      {isPermanentEvent
+                        ? `Accès permanent · ${priceLabel}`
+                        : isPaidEvent
+                          ? `Inscription · ${priceLabel}`
+                          : 'Inscription gratuite'}
                     </h3>
                     <span className="text-xs font-medium text-emerald-700 dark:text-[#4ADE80]">
                       {evaluation.helperText}
                     </span>
                   </div>
                   <p className="text-sm text-slate-600 dark:text-[#A3A3A3]">
-                    {isPaidEvent
-                      ? `Pour réserver votre place (${priceLabel} — ${formatPaymentModeLabel(allowedMode).toLowerCase()}) et retrouver votre reçu dans votre suivi personnel, connectez-vous ou créez votre profil adhérent.`
-                      : 'Pour réserver votre place et la retrouver dans votre suivi personnel, connectez-vous ou créez votre profil adhérent.'}
+                    {isPermanentEvent
+                      ? `Cette séance est accessible librement sans identification. Tarif indicatif : ${priceLabel} (${formatPaymentModeLabel(allowedMode).toLowerCase()}) — vous pouvez régler sur place ou vous connecter si vous souhaitez enregistrer un reçu dans votre suivi personnel.`
+                      : isPaidEvent
+                        ? `Pour réserver votre place (${priceLabel} — ${formatPaymentModeLabel(allowedMode).toLowerCase()}) et retrouver votre reçu dans votre suivi personnel, connectez-vous ou créez votre profil adhérent.`
+                        : 'Pour réserver votre place et la retrouver dans votre suivi personnel, connectez-vous ou créez votre profil adhérent.'}
                   </p>
                   <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="min-h-[44px] rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
-                    >
-                      Fermer
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthIntent('book');
-                        setShowAuthStep(true);
-                      }}
-                      className="min-h-[44px] rounded-[10px] bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
-                    >
-                      {isPaidEvent
-                        ? `S’inscrire (${priceLabel})`
-                        : 'S’inscrire à cette séance'}
-                    </button>
+                    {isPermanentEvent ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAuthIntent('book');
+                            setShowAuthStep(true);
+                          }}
+                          className="min-h-[44px] rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                        >
+                          Se connecter pour un reçu ({priceLabel})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onClose}
+                          className="min-h-[44px] rounded-[10px] bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                        >
+                          Fermer
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={onClose}
+                          className="min-h-[44px] rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                        >
+                          Fermer
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAuthIntent('book');
+                            setShowAuthStep(true);
+                          }}
+                          className="min-h-[44px] rounded-[10px] bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                        >
+                          {isPaidEvent
+                            ? `S’inscrire (${priceLabel})`
+                            : 'S’inscrire à cette séance'}
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -2302,7 +2636,7 @@ export function BookingModal({
                       {guests.length > 0
                         ? `${totalBookingParticipants} places sont réservées immédiatement. Vous réglerez `
                         : 'Votre place est réservée immédiatement. Vous réglerez '}
-                      <strong>{totalBookingPriceLabel}</strong> sur place directement auprès de l’animateur le jour de la séance.
+                      <strong>{totalBookingPriceLabel}</strong> sur place directement auprès du coach{isPermanentEvent ? '.' : ' le jour de la séance.'}
                     </div>
                   )}
                 </div>
@@ -2372,9 +2706,11 @@ export function BookingModal({
                 {canMessageCoachNow && (
                   <div className="mt-3 flex flex-col gap-2.5 border-t border-current/15 pt-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs leading-relaxed opacity-90">
-                      {isClosedBeforeStart
-                        ? `Vous pouvez malgré tout envoyer un message à l’animateur jusqu’au début de la séance (${formatFrenchTime(startDate)}).`
-                        : `Vous pouvez contacter l’animateur jusqu’au début de la séance (${formatFrenchTime(startDate)}).`}
+                      {isPermanentEvent
+                        ? 'Vous pouvez envoyer un message au coach.'
+                        : isClosedBeforeStart
+                          ? `Vous pouvez malgré tout envoyer un message au coach jusqu’au début de la séance (${formatFrenchTime(startDate)}).`
+                          : `Vous pouvez contacter le coach jusqu’au début de la séance (${formatFrenchTime(startDate)}).`}
                     </p>
                     {isSignedIn && onMessageCoach ? (
                       <button
@@ -2383,7 +2719,7 @@ export function BookingModal({
                         className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
                       >
                         <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                        Envoyer un message à l’animateur
+                        Envoyer un message au coach
                       </button>
                     ) : !isSignedIn && !showAuthStep ? (
                       <button
@@ -2395,7 +2731,7 @@ export function BookingModal({
                         className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
                       >
                         <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                        Se connecter pour écrire à l’animateur
+                        Se connecter pour écrire au coach
                       </button>
                     ) : null}
                   </div>
@@ -2410,10 +2746,12 @@ export function BookingModal({
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <h3 className="font-display text-base font-semibold text-slate-900 dark:text-[#E5E5E5]">
-                          Identifiez-vous pour écrire à l’animateur
+                          Identifiez-vous pour écrire au coach
                         </h3>
                         <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A3A3A3]">
-                          Connectez-vous ou créez votre profil adhérent pour envoyer un message jusqu’à {formatFrenchTime(startDate)}.
+                          {isPermanentEvent
+                            ? 'Connectez-vous ou créez votre profil adhérent pour envoyer un message.'
+                            : `Connectez-vous ou créez votre profil adhérent pour envoyer un message jusqu’à ${formatFrenchTime(startDate)}.`}
                         </p>
                       </div>
                       <button
@@ -2566,5 +2904,6 @@ export function BookingModal({
         />
       )}
     </div>
+    </>
   );
 }

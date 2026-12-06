@@ -45,6 +45,7 @@ import {
   formatFrenchDateShort,
   formatFrenchTime,
   hashEmailKey,
+  isPermanentGeneralEvent,
 } from '../utils/dateAndValidation';
 import { getCoachPricingItems } from '../utils/coachPricingHelpers';
 import { ProfileAvatar } from './ProfileAvatar';
@@ -1626,7 +1627,10 @@ export function MessagesView({
                       </option>
                       {selectableContextEvents.map((ev) => (
                         <option key={ev.id} value={ev.id}>
-                          {ev.title} — {formatFrenchDateShort(ev.startAt.toDate())}
+                          {ev.title} —{' '}
+                          {isPermanentGeneralEvent(ev)
+                            ? 'Accès permanent'
+                            : formatFrenchDateShort(ev.startAt.toDate())}
                         </option>
                       ))}
                     </select>

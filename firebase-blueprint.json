@@ -118,6 +118,10 @@
           "type": "boolean",
           "description": "Indique si la durée de la séance est désactivée (seule l'heure de début est affichée)."
         },
+        "isPermanent": {
+          "type": "boolean",
+          "description": "Indique si la séance est permanente dans le menu Séances (sans date, sans ville, sans limite de places)."
+        },
         "isUnlimitedCapacity": {
           "type": "boolean",
           "description": "Indique si la capacité de places est illimitée."

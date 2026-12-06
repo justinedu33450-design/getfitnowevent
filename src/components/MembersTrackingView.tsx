@@ -48,6 +48,8 @@ import {
   formatFrenchDateShort,
   formatFrenchTime,
   isBirthdayToday,
+  isPermanentGeneralEvent,
+  isPermanentStartAt,
   toLocalDateInputValue,
 } from '../utils/dateAndValidation';
 import { PhotoUploadField, ProfileAvatar } from './ProfileAvatar';
@@ -285,6 +287,13 @@ export function MembersTrackingView({
         );
       };
 
+      const isRegPermanent = (r: Registration) => {
+        const matchedEvent = eventsById.get(r.eventId) ?? null;
+        return matchedEvent
+          ? isPermanentGeneralEvent(matchedEvent)
+          : isPermanentStartAt(r.eventStartAt);
+      };
+
       const effectiveRegs = regs.filter(
         (r) => !isRegAdminCancelled(r) && !r.isArchivedStat
       );
@@ -296,10 +305,13 @@ export function MembersTrackingView({
       );
 
       const pastConfirmedRegs = activeConfirmedRegs.filter(
-        (r) => r.eventStartAt.toMillis() <= nowMs
+        (r) => !isRegPermanent(r) && r.eventStartAt.toMillis() <= nowMs
       );
       const liveUpcomingRegs = activeConfirmedRegs.filter(
-        (r) => r.eventStartAt.toMillis() > nowMs
+        (r) => isRegPermanent(r) || r.eventStartAt.toMillis() > nowMs
+      );
+      const datedUpcomingRegs = liveUpcomingRegs.filter(
+        (r) => !isRegPermanent(r)
       );
       const attendedCount = activeConfirmedRegs.filter((r) => r.attended).length;
 
@@ -308,7 +320,8 @@ export function MembersTrackingView({
         activeConfirmedRegs.length + selfCancelledRegs.length;
 
       const pastEffectiveCount =
-        pastConfirmedRegs.length + selfCancelledRegs.length;
+        pastConfirmedRegs.length +
+        selfCancelledRegs.filter((r) => !isRegPermanent(r)).length;
 
       const attendanceRate =
         pastEffectiveCount > 0
@@ -316,11 +329,14 @@ export function MembersTrackingView({
           : null;
 
       const lastSession =
-        [...pastConfirmedRegs, ...selfCancelledRegs]
+        [
+          ...pastConfirmedRegs,
+          ...selfCancelledRegs.filter((r) => !isRegPermanent(r)),
+        ]
           .sort((a, b) => b.eventStartAt.toMillis() - a.eventStartAt.toMillis())[0]
           ?.eventStartAt.toDate() ?? null;
       const nextSession =
-        liveUpcomingRegs[liveUpcomingRegs.length - 1]?.eventStartAt.toDate() ??
+        datedUpcomingRegs[datedUpcomingRegs.length - 1]?.eventStartAt.toDate() ??
         null;
 
       result.push({
@@ -892,6 +908,10 @@ export function MembersTrackingView({
                           ) : member.lastSessionDate ? (
                             <span className="capitalize">
                               Dernière : {formatFrenchDateShort(member.lastSessionDate)}
+                            </span>
+                          ) : member.upcomingRegistrationsCount > 0 ? (
+                            <span className="font-medium text-emerald-700 dark:text-[#4ADE80]">
+                              Accès permanent
                             </span>
                           ) : (
                             '—'
@@ -2167,11 +2187,15 @@ function MemberDetailDrawer({
                     const historyAttendedCount = historyCountedRegs.filter(
                       (r) => r.status === 'confirmed' && r.attended
                     ).length;
-                    const historyUpcomingCount = historyCountedRegs.filter(
-                      (r) =>
-                        r.status === 'confirmed' &&
-                        r.eventStartAt.toMillis() > nowMs
-                    ).length;
+                    const historyUpcomingCount = historyCountedRegs.filter((r) => {
+                      if (r.status !== 'confirmed') return false;
+                      const matchedEvent =
+                        events.find((ev) => ev.id === r.eventId) ?? null;
+                      const isPerm = matchedEvent
+                        ? isPermanentGeneralEvent(matchedEvent)
+                        : isPermanentStartAt(r.eventStartAt);
+                      return isPerm || r.eventStartAt.toMillis() > nowMs;
+                    }).length;
                     const historyCancelledCount = historyCountedRegs.filter(
                       (r) => r.status === 'cancelled'
                     ).length;
@@ -2232,6 +2256,9 @@ function MemberDetailDrawer({
                         const startDate = reg.eventStartAt.toDate();
                         const matchedEvent =
                           events.find((ev) => ev.id === reg.eventId) ?? null;
+                        const isPermanentReg = matchedEvent
+                          ? isPermanentGeneralEvent(matchedEvent)
+                          : isPermanentStartAt(reg.eventStartAt);
                         const isAdminCancelled =
                           reg.cancelledBy === 'admin' ||
                           Boolean(reg.eventCancelled) ||
@@ -2242,7 +2269,7 @@ function MemberDetailDrawer({
                         const isUpcoming =
                           !isCancelled &&
                           !reg.isArchivedStat &&
-                          startDate.getTime() > nowMs;
+                          (isPermanentReg || startDate.getTime() > nowMs);
                         const isPastParticipated = !isCancelled && !isUpcoming;
 
                         return (
@@ -2257,7 +2284,7 @@ function MemberDetailDrawer({
                                 </p>
                                 {isUpcoming && (
                                   <span className="inline-flex items-center rounded-[6px] border border-emerald-200 dark:border-[#4ADE80]/30 bg-emerald-50 dark:bg-[#4ADE80]/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-[#4ADE80]">
-                                    Participe
+                                    {isPermanentReg ? 'Accès permanent' : 'Participe'}
                                   </span>
                                 )}
                                 {isPastParticipated && (
@@ -2276,14 +2303,24 @@ function MemberDetailDrawer({
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-[#8E8E8E] tabular-nums capitalize">
+                              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-[#8E8E8E] tabular-nums">
                                 <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                {formatFrenchDateShort(startDate)} ·{' '}
-                                {formatFrenchTime(startDate)}
-                                {isUpcoming && (
-                                  <span className="text-emerald-700 dark:text-[#4ADE80] font-semibold normal-case">
-                                    · À venir
+                                {isPermanentReg ? (
+                                  <span>
+                                    Accès permanent · Sans date · Accessible partout
                                   </span>
+                                ) : (
+                                  <>
+                                    <span className="capitalize">
+                                      {formatFrenchDateShort(startDate)} ·{' '}
+                                      {formatFrenchTime(startDate)}
+                                    </span>
+                                    {isUpcoming && (
+                                      <span className="text-emerald-700 dark:text-[#4ADE80] font-semibold">
+                                        · À venir
+                                      </span>
+                                    )}
+                                  </>
                                 )}
                               </p>
                             </div>

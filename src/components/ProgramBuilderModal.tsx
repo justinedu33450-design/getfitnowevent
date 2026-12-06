@@ -1,16 +1,19 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { DragEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
   BookOpen,
   CalendarPlus,
   Check,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Copy,
   CreditCard,
   Dumbbell,
   Footprints,
   Globe,
+  GripVertical,
   MapPin,
   Plus,
   Search,
@@ -39,7 +42,9 @@ import {
 } from '../services/firestoreService';
 import {
   formatPriceEuros,
-  normalizeBookingCutoffMinutes,
+  PERMANENT_EVENT_CITY,
+  PERMANENT_EVENT_LOCATION,
+  PERMANENT_EVENT_SENTINEL_DATE,
   toLocalDateInputValue,
   toLocalTimeInputValue,
 } from '../utils/dateAndValidation';
@@ -49,9 +54,11 @@ import {
 } from '../utils/coachPricingHelpers';
 import {
   clampExerciseParams,
+  composeDescriptionWithPositions,
   doesExerciseMatchGoal,
   estimateSessionExercisesMinutes,
   EXERCISE_GROUP_ORDER,
+  findExerciseLibraryDetails,
   formatExerciseParamsSummary,
   getExerciseCategoryMeta,
   getExerciseGroupMeta,
@@ -212,11 +219,6 @@ export function ProgramBuilderModal({
     return 45;
   });
   const [location, setLocation] = useState(editingSession?.location || '');
-  const [city, setCity] = useState('Paris');
-  const [region, setRegion] = useState('');
-  const [isUnlimitedCapacity, setIsUnlimitedCapacity] = useState(false);
-  const [maxCapacity, setMaxCapacity] = useState(12);
-  const [bookingCutoffMinutes, setBookingCutoffMinutes] = useState(0);
   const [coachRefUid, setCoachRefUid] = useState(
     editingSession?.coachUid ?? coachUid
   );
@@ -272,6 +274,34 @@ export function ProgramBuilderModal({
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Drag-and-drop state (library -> program & reorder within program)
+  const [dragState, setDragState] = useState<
+    | { kind: 'library'; option: UnifiedExerciseOption }
+    | { kind: 'program'; index: number }
+    | null
+  >(null);
+  const [dropTarget, setDropTarget] = useState<
+    { index: number; position: 'before' | 'after' } | 'append' | null
+  >(null);
+  const dragAllowedRef = useRef<boolean>(true);
+
+  // Collapse / expand state (library panel, individual library exercises, program blocks)
+  const [isLibraryCollapsed, setIsLibraryCollapsed] = useState(false);
+  const [expandedLibraryIds, setExpandedLibraryIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [collapsedProgramIndices, setCollapsedProgramIndices] = useState<
+    Record<number, boolean>
+  >({});
+
+  const toggleLibraryItemExpanded = (id: string) => {
+    setExpandedLibraryIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const toggleProgramBlockCollapsed = (idx: number) => {
+    setCollapsedProgramIndices((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
 
   const mergedLibrary = useMemo<UnifiedExerciseOption[]>(() => {
     const dbNames = new Set(exercises.map((e) => e.name.trim().toLowerCase()));
@@ -376,7 +406,20 @@ export function ProgramBuilderModal({
     }
   };
 
-  const handleAddExercise = (ex: UnifiedExerciseOption) => {
+  const buildProgramExerciseItem = (
+    ex: UnifiedExerciseOption
+  ): ScheduledExerciseItem => ({
+    exerciseId: ex.id,
+    name: ex.name,
+    category: ex.category,
+    ...clampExerciseParams(ex.defaultParams),
+    notes: ex.intensityHint || '',
+  });
+
+  const handleInsertExerciseAt = (
+    ex: UnifiedExerciseOption,
+    insertIndex: number
+  ) => {
     if (programExercises.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) {
       setError(
         `Maximum ${VALIDATION_LIMITS.SESSION_EXERCISES_MAX} exercices par séance.`
@@ -384,18 +427,86 @@ export function ProgramBuilderModal({
       return;
     }
     setError(null);
-    const nextItem: ScheduledExerciseItem = {
-      exerciseId: ex.id,
-      name: ex.name,
-      category: ex.category,
-      ...clampExerciseParams(ex.defaultParams),
-      notes: ex.intensityHint || '',
-    };
-    const nextList = [...programExercises, nextItem];
+    const nextItem = buildProgramExerciseItem(ex);
+    const safeIndex = Math.max(0, Math.min(programExercises.length, insertIndex));
+    const nextList = [...programExercises];
+    nextList.splice(safeIndex, 0, nextItem);
     setProgramExercises(nextList);
     if (!editingSession) {
       setDurationMinutes(estimateSessionExercisesMinutes(nextList));
     }
+  };
+
+  const handleAddExercise = (ex: UnifiedExerciseOption) => {
+    handleInsertExerciseAt(ex, programExercises.length);
+  };
+
+  const handleReorderExercise = (fromIndex: number, rawTargetIndex: number) => {
+    if (fromIndex < 0 || fromIndex >= programExercises.length) return;
+    const boundedTarget = Math.max(0, Math.min(programExercises.length, rawTargetIndex));
+    const adjustedTarget = fromIndex < boundedTarget ? boundedTarget - 1 : boundedTarget;
+    if (adjustedTarget === fromIndex) return;
+    setProgramExercises((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(adjustedTarget, 0, moved);
+      return next;
+    });
+  };
+
+  const resetDragState = () => {
+    setDragState(null);
+    setDropTarget(null);
+    dragAllowedRef.current = true;
+  };
+
+  const resolveDraggedOptionFromTransfer = (
+    rawText: string
+  ): UnifiedExerciseOption | null => {
+    if (!rawText.startsWith('lib:')) return null;
+    const id = rawText.slice(4);
+    return mergedLibrary.find((ex) => ex.id === id) ?? null;
+  };
+
+  const resolveDropInsertionIndex = (
+    target: { index: number; position: 'before' | 'after' } | 'append' | null
+  ): number => {
+    if (!target || target === 'append') return programExercises.length;
+    return target.position === 'before' ? target.index : target.index + 1;
+  };
+
+  const handleDropAt = (
+    e: DragEvent,
+    explicitTarget: { index: number; position: 'before' | 'after' } | 'append'
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const insertIdx = resolveDropInsertionIndex(explicitTarget);
+
+    if (dragState?.kind === 'library') {
+      handleInsertExerciseAt(dragState.option, insertIdx);
+      resetDragState();
+      return;
+    }
+
+    if (dragState?.kind === 'program') {
+      handleReorderExercise(dragState.index, insertIdx);
+      resetDragState();
+      return;
+    }
+
+    const transferText = e.dataTransfer?.getData('text/plain') || '';
+    const libOption = resolveDraggedOptionFromTransfer(transferText);
+    if (libOption) {
+      handleInsertExerciseAt(libOption, insertIdx);
+    } else if (transferText.startsWith('block:')) {
+      const fromIdx = Number(transferText.slice(6));
+      if (Number.isInteger(fromIdx)) {
+        handleReorderExercise(fromIdx, insertIdx);
+      }
+    }
+    resetDragState();
   };
 
   const handleUpdateItemField = <K extends keyof ScheduledExerciseItem>(
@@ -471,56 +582,31 @@ export function ProgramBuilderModal({
     }
 
     const cleanLocation = location.trim();
-    const cleanCity = city.trim();
-    const cleanRegion = region.trim();
-    const parsedMaxCapacity = Math.round(Number(maxCapacity));
 
-    if (targetsCalendar) {
-      if (cleanLocation.length < VALIDATION_LIMITS.LOCATION_MIN) {
-        setError(
-          'Pour publier au calendrier général, renseignez un lieu (2 caractères minimum).'
-        );
+    let startDate = PERMANENT_EVENT_SENTINEL_DATE;
+    if (targetsMember) {
+      if (!sessionDate || !sessionTime) {
+        setError('Veuillez renseigner la date et l’heure de la séance.');
         return;
       }
-      if (cleanCity.length < VALIDATION_LIMITS.CITY_MIN) {
-        setError(
-          'Pour publier au calendrier général, renseignez une ville (2 caractères minimum).'
-        );
+
+      const [yStr, mStr, dStr] = sessionDate.split('-');
+      const [hhStr, mmStr] = sessionTime.split(':');
+      const parsedStartDate = new Date(
+        Number(yStr),
+        Number(mStr) - 1,
+        Number(dStr),
+        Number(hhStr),
+        Number(mmStr),
+        0,
+        0
+      );
+
+      if (Number.isNaN(parsedStartDate.getTime())) {
+        setError('Date ou heure invalide.');
         return;
       }
-      if (
-        !isUnlimitedCapacity &&
-        (!Number.isFinite(parsedMaxCapacity) ||
-          parsedMaxCapacity < VALIDATION_LIMITS.CAPACITY_MIN ||
-          parsedMaxCapacity > VALIDATION_LIMITS.CAPACITY_MAX)
-      ) {
-        setError(
-          'Pour le calendrier général, la capacité doit être comprise entre 1 et 200 places.'
-        );
-        return;
-      }
-    }
-
-    if (!sessionDate || !sessionTime) {
-      setError('Veuillez renseigner la date et l’heure de la séance.');
-      return;
-    }
-
-    const [yStr, mStr, dStr] = sessionDate.split('-');
-    const [hhStr, mmStr] = sessionTime.split(':');
-    const startDate = new Date(
-      Number(yStr),
-      Number(mStr) - 1,
-      Number(dStr),
-      Number(hhStr),
-      Number(mmStr),
-      0,
-      0
-    );
-
-    if (Number.isNaN(startDate.getTime())) {
-      setError('Date ou heure invalide.');
-      return;
+      startDate = parsedStartDate;
     }
 
     let priceCents = 0;
@@ -550,12 +636,17 @@ export function ProgramBuilderModal({
       : editingSession?.coachUid || coachUid;
     const selectedCoach = coachDirectory.find((c) => c.uid === effectiveCoachUid);
     const resolvedCoachUid = effectiveCoachUid;
-    const resolvedCoachName =
+    const rawResolvedCoachName = (
       selectedCoach?.displayName ||
       (resolvedCoachUid === coachUid
         ? coachName
         : editingSession?.coachName || '') ||
-      'Coach';
+      'Coach'
+    ).trim();
+    const resolvedCoachName =
+      rawResolvedCoachName.length >= VALIDATION_LIMITS.COACH_NAME_MIN
+        ? rawResolvedCoachName
+        : 'Coach';
 
     const safeDuration = Math.min(
       VALIDATION_LIMITS.DURATION_MAX,
@@ -615,34 +706,39 @@ export function ProgramBuilderModal({
         }
 
         if (targetsCalendar) {
+          const publishedDescription = composeDescriptionWithPositions(
+            notes,
+            programExercises,
+            VALIDATION_LIMITS.DESCRIPTION_MAX
+          );
           await createEvent(
             {
               title: cleanTitle,
               discipline,
-              description: notes.trim().slice(0, VALIDATION_LIMITS.DESCRIPTION_MAX),
+              description: publishedDescription,
               objective: objective
                 .trim()
                 .slice(0, VALIDATION_LIMITS.SESSION_OBJECTIVE_MAX),
               exercises: programExercises,
-              location: cleanLocation,
-              city: cleanCity,
-              region: cleanRegion,
+              location: PERMANENT_EVENT_LOCATION,
+              city: PERMANENT_EVENT_CITY,
+              region: '',
               hasCoords: false,
               lat: 0,
               lng: 0,
               coachName: resolvedCoachName,
               coachNames: [resolvedCoachName],
               coachUids: resolvedCoachUid ? [resolvedCoachUid] : [],
-              startDate,
-              durationMinutes: safeDuration,
-              isDurationDisabled: false,
-              isUnlimitedCapacity,
-              maxCapacity: isUnlimitedCapacity ? 0 : parsedMaxCapacity,
+              startDate: PERMANENT_EVENT_SENTINEL_DATE,
+              durationMinutes: 0,
+              isDurationDisabled: true,
+              isPermanent: true,
+              isUnlimitedCapacity: true,
+              maxCapacity: 0,
               isPaid,
               priceCents,
               paymentMode,
-              bookingCutoffMinutes:
-                normalizeBookingCutoffMinutes(bookingCutoffMinutes),
+              bookingCutoffMinutes: 0,
             },
             coachUid
           );
@@ -654,14 +750,14 @@ export function ProgramBuilderModal({
             : '';
         if (effectiveTarget === 'both') {
           onSaved?.(
-            `Séance sur mesure « ${cleanTitle} »${exerciseSuffix} envoyée à ${targetName} et publiée au calendrier général.`,
+            `Séance sur mesure « ${cleanTitle} »${exerciseSuffix} envoyée à ${targetName} et publiée en accès permanent dans le menu Séances.`,
             startDate,
             'both'
           );
         } else if (effectiveTarget === 'calendar') {
           onSaved?.(
-            `Séance sur mesure « ${cleanTitle} »${exerciseSuffix} publiée au calendrier général : tous les adhérents et visiteurs peuvent la consulter.`,
-            startDate,
+            `Séance sur mesure « ${cleanTitle} »${exerciseSuffix} publiée en accès permanent dans le menu Séances (sans date, sans ville, sans limite).`,
+            undefined,
             'calendar'
           );
         } else {
@@ -676,11 +772,33 @@ export function ProgramBuilderModal({
       }
       onClose();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Impossible d’enregistrer ce programme.'
-      );
+      let friendlyMsg = 'Impossible d’enregistrer ce programme.';
+      if (err instanceof Error && err.message) {
+        const raw = err.message.trim();
+        if (raw.startsWith('{')) {
+          try {
+            const parsed = JSON.parse(raw) as { error?: string };
+            const inner = (parsed.error ?? '').toLowerCase();
+            if (inner.includes('quota')) {
+              friendlyMsg =
+                'Quota Firestore atteint pour aujourd’hui. Réessayez plus tard.';
+            } else if (
+              inner.includes('permission') ||
+              inner.includes('insufficient')
+            ) {
+              friendlyMsg =
+                'L’enregistrement a été refusé par la base de données. Vérifiez que votre compte coach est actif et que les informations saisies sont valides.';
+            } else if (parsed.error) {
+              friendlyMsg = parsed.error;
+            }
+          } catch {
+            friendlyMsg = raw;
+          }
+        } else {
+          friendlyMsg = raw;
+        }
+      }
+      setError(friendlyMsg);
     } finally {
       setSaving(false);
     }
@@ -693,7 +811,7 @@ export function ProgramBuilderModal({
       aria-labelledby="program-builder-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 dark:bg-black/75 p-3 sm:p-5 backdrop-blur-xs"
     >
-      <div className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-[16px] border border-slate-200 bg-white shadow-2xl dark:border-[#262626] dark:bg-[#161616]">
+      <div className="flex max-h-[94vh] w-full max-w-6xl xl:max-w-7xl flex-col overflow-hidden rounded-[16px] border border-slate-200 bg-white shadow-2xl dark:border-[#262626] dark:bg-[#161616]">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-4 dark:border-[#262626] dark:bg-[#1F1F1F]">
           <div className="flex min-w-0 items-start gap-3">
@@ -730,226 +848,343 @@ export function ProgramBuilderModal({
           onSubmit={handleSubmit}
           className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <div className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-slate-200 overflow-y-auto lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-[#262626]">
-            {/* Left Column: Exercise Library Picker (5 cols) */}
-            <div className="flex flex-col bg-slate-50/40 p-4 sm:p-5 lg:col-span-5 lg:overflow-y-auto dark:bg-[#0E0E0E]">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
-                  <BookOpen
-                    className="h-4 w-4 text-emerald-700 dark:text-[#4ADE80]"
-                    aria-hidden="true"
-                  />
-                  <span>Bibliothèque d’exercices</span>
-                </h3>
-                <span className="text-[11px] font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
-                  {filteredLibrary.length} exercice
-                  {filteredLibrary.length > 1 ? 's' : ''}
-                </span>
-              </div>
-
-              {/* Search */}
-              <div className="relative mt-3">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#8E8E8E]"
-                  aria-hidden="true"
-                />
-                <input
-                  type="text"
-                  value={librarySearch}
-                  onChange={(e) => setLibrarySearch(e.target.value)}
-                  placeholder="Rechercher squat, VMA, gainage..."
-                  className="min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
-                />
-              </div>
-
-              {/* Category filters */}
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {(
-                  [
-                    { id: 'all', label: 'Tous' },
-                    { id: 'strength', label: 'Renforcement' },
-                    { id: 'running', label: 'Running' },
-                    { id: 'mobility', label: 'Mobilité' },
-                  ] as const
-                ).map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      setLibraryCategory(cat.id);
-                      if (
-                        cat.id !== 'all' &&
-                        libraryGroup !== 'all' &&
-                        getExerciseGroupMeta(libraryGroup).defaultCategory !==
-                          cat.id
-                      ) {
-                        setLibraryGroup('all');
-                      }
-                    }}
-                    className={`rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                      libraryCategory === cat.id
-                        ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Group filter select */}
-              <div className="mt-2">
-                <select
-                  aria-label="Filtrer par groupe d'exercices"
-                  value={libraryGroup}
-                  onChange={(e) => {
-                    const nextG = e.target.value as 'all' | ExerciseGroup;
-                    setLibraryGroup(nextG);
-                    if (
-                      nextG !== 'all' &&
-                      libraryCategory !== 'all' &&
-                      getExerciseGroupMeta(nextG).defaultCategory !==
-                        libraryCategory
-                    ) {
-                      setLibraryCategory('all');
-                    }
-                  }}
-                  className="min-h-[34px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
-                >
-                  <option value="all">Tous les groupes</option>
-                  {EXERCISE_GROUP_ORDER.map((gid) => {
-                    const gm = getExerciseGroupMeta(gid);
-                    return (
-                      <option key={gid} value={gid}>
-                        {gm.numberPrefix}. {gm.label} — {gm.subtitle}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-
-              {/* Goal filter */}
-              {effectiveGoalText && (
+          <div className="flex min-h-0 flex-1 flex-col divide-y divide-slate-200 overflow-y-auto sm:flex-row sm:divide-x sm:divide-y-0 dark:divide-[#262626]">
+            {/* Left Column: Compact Exercise Library Picker */}
+            <div className="flex shrink-0 flex-col bg-slate-50/40 p-3 sm:w-[245px] md:w-[275px] lg:w-[305px] sm:p-3.5 sm:overflow-y-auto dark:bg-[#0E0E0E]">
+              <div className="flex items-center justify-between gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setMatchGoalOnly((prev) => !prev)}
-                  className={`mt-2.5 inline-flex w-full items-center justify-between gap-2 rounded-[10px] border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
-                    matchGoalOnly
-                      ? 'border-emerald-400 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
-                  }`}
+                  onClick={() => setIsLibraryCollapsed((prev) => !prev)}
+                  aria-expanded={!isLibraryCollapsed}
+                  className="flex min-w-0 items-center gap-1.5 text-left font-display text-xs sm:text-sm font-bold text-slate-900 hover:text-emerald-700 dark:text-[#E5E5E5] dark:hover:text-[#4ADE80] cursor-pointer"
                 >
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <Sparkles
-                      className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                  {isLibraryCollapsed ? (
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-slate-500 dark:text-[#8E8E8E]"
                       aria-hidden="true"
                     />
-                    <span className="truncate font-medium">
-                      Adapter à l’objectif : {effectiveGoalText}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-[10px] font-bold uppercase">
-                    {matchGoalOnly ? 'Actif' : 'Filtrer'}
-                  </span>
+                  ) : (
+                    <ChevronDown
+                      className="h-4 w-4 shrink-0 text-slate-500 dark:text-[#8E8E8E]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <BookOpen
+                    className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">Bibliothèque</span>
                 </button>
-              )}
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                    {filteredLibrary.length} ex.
+                  </span>
+                  {!isLibraryCollapsed && filteredLibrary.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const anyExpanded = filteredLibrary.some(
+                          (ex) => expandedLibraryIds[ex.id]
+                        );
+                        const next: Record<string, boolean> = {};
+                        if (!anyExpanded) {
+                          for (const ex of filteredLibrary) {
+                            next[ex.id] = true;
+                          }
+                        }
+                        setExpandedLibraryIds(next);
+                      }}
+                      title="Plier / déplier tous les exercices"
+                      className="rounded-[6px] border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                    >
+                      {filteredLibrary.some((ex) => expandedLibraryIds[ex.id])
+                        ? 'Plier'
+                        : 'Déplier'}
+                    </button>
+                  )}
+                </div>
+              </div>
 
-              {/* Library cards list */}
-              <div className="mt-3 space-y-2.5 lg:flex-1 lg:overflow-y-auto lg:pr-1">
-                {filteredLibrary.length === 0 ? (
-                  <div className="rounded-[12px] border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500 dark:border-[#262626] dark:text-[#8E8E8E]">
-                    Aucun exercice ne correspond à ce filtre.
+              {!isLibraryCollapsed && (
+                <>
+                  {/* Search */}
+                  <div className="relative mt-2.5">
+                    <Search
+                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-[#8E8E8E]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="text"
+                      value={librarySearch}
+                      onChange={(e) => setLibrarySearch(e.target.value)}
+                      placeholder="Rechercher..."
+                      className="min-h-[34px] w-full rounded-[9px] border border-slate-300 bg-white pl-8 pr-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                    />
                   </div>
-                ) : (
-                  filteredLibrary.map((ex) => {
-                    const meta = getExerciseGroupMeta(ex.group);
-                    const isRecommended =
-                      Boolean(effectiveGoalText) &&
-                      doesExerciseMatchGoal(ex, effectiveGoalText);
-                    const addedCount = programExercises.filter(
-                      (p) => p.exerciseId === ex.id
-                    ).length;
 
-                    return (
-                      <div
-                        key={ex.id}
-                        className={`rounded-[12px] border bg-white p-3 transition-colors dark:bg-[#161616] ${
-                          isRecommended
-                            ? 'border-emerald-200 dark:border-[#4ADE80]/30'
-                            : 'border-slate-200 dark:border-[#262626]'
+                  {/* Category filters */}
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {(
+                      [
+                        { id: 'all', label: 'Tous' },
+                        { id: 'strength', label: 'Renfo' },
+                        { id: 'running', label: 'Running' },
+                        { id: 'mobility', label: 'Mobilité' },
+                      ] as const
+                    ).map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => {
+                          setLibraryCategory(cat.id);
+                          if (
+                            cat.id !== 'all' &&
+                            libraryGroup !== 'all' &&
+                            getExerciseGroupMeta(libraryGroup).defaultCategory !==
+                              cat.id
+                          ) {
+                            setLibraryGroup('all');
+                          }
+                        }}
+                        className={`rounded-[7px] border px-2 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                          libraryCategory === cat.id
+                            ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={`inline-flex items-center gap-1 rounded-[6px] border px-1.5 py-0.5 text-[10px] font-semibold ${meta.badgeClass}`}
-                              >
-                                {ex.category === 'running' ? (
-                                  <Footprints
-                                    className="h-2.5 w-2.5"
-                                    aria-hidden="true"
-                                  />
-                                ) : (
-                                  <Dumbbell
-                                    className="h-2.5 w-2.5"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                {meta.shortLabel}
-                              </span>
-                              {isRecommended && (
-                                <span className="inline-flex items-center gap-0.5 rounded-[6px] bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]">
-                                  <Target
-                                    className="h-2.5 w-2.5"
-                                    aria-hidden="true"
-                                  />
-                                  Ciblé
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-1 font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
-                              {ex.name}
-                            </p>
-                          </div>
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
 
-                          <button
-                            type="button"
-                            onClick={() => handleAddExercise(ex)}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-[8px] bg-emerald-700 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] tabular-nums cursor-pointer"
-                          >
-                            {addedCount > 0 ? (
-                              <>
-                                <Check className="h-3 w-3" aria-hidden="true" />
-                                <span>+{addedCount}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="h-3 w-3" aria-hidden="true" />
-                                <span>Ajouter</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
+                  {/* Group filter select */}
+                  <div className="mt-2">
+                    <select
+                      aria-label="Filtrer par groupe d'exercices"
+                      value={libraryGroup}
+                      onChange={(e) => {
+                        const nextG = e.target.value as 'all' | ExerciseGroup;
+                        setLibraryGroup(nextG);
+                        if (
+                          nextG !== 'all' &&
+                          libraryCategory !== 'all' &&
+                          getExerciseGroupMeta(nextG).defaultCategory !==
+                            libraryCategory
+                        ) {
+                          setLibraryCategory('all');
+                        }
+                      }}
+                      className="min-h-[32px] w-full rounded-[9px] border border-slate-300 bg-white px-2 text-[11px] font-medium text-slate-800 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                    >
+                      <option value="all">Tous les groupes</option>
+                      {EXERCISE_GROUP_ORDER.map((gid) => {
+                        const gm = getExerciseGroupMeta(gid);
+                        return (
+                          <option key={gid} value={gid}>
+                            {gm.numberPrefix}. {gm.label}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
 
-                        <p className="mt-1.5 text-[11px] tabular-nums text-slate-600 dark:text-[#A3A3A3]">
-                          {formatExerciseParamsSummary(ex.defaultParams)}
-                        </p>
+                  {/* Goal filter */}
+                  {effectiveGoalText && (
+                    <button
+                      type="button"
+                      onClick={() => setMatchGoalOnly((prev) => !prev)}
+                      className={`mt-2 inline-flex w-full items-center justify-between gap-1.5 rounded-[9px] border px-2.5 py-1.5 text-left text-[11px] transition-colors cursor-pointer ${
+                        matchGoalOnly
+                          ? 'border-emerald-400 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-1">
+                        <Sparkles
+                          className="h-3 w-3 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate font-medium">
+                          Objectif : {effectiveGoalText}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-[9px] font-bold uppercase">
+                        {matchGoalOnly ? 'Actif' : 'Filtrer'}
+                      </span>
+                    </button>
+                  )}
 
-                        {ex.targetObjectives.length > 0 && (
-                          <p className="mt-1 truncate text-[10px] text-slate-500 dark:text-[#8E8E8E]">
-                            Objectifs : {ex.targetObjectives.join(' · ')}
-                          </p>
-                        )}
+                  {/* Library cards list */}
+                  <div className="mt-2.5 space-y-2 sm:flex-1 sm:overflow-y-auto sm:pr-0.5">
+                    {filteredLibrary.length === 0 ? (
+                      <div className="rounded-[10px] border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500 dark:border-[#262626] dark:text-[#8E8E8E]">
+                        Aucun exercice ne correspond à ce filtre.
                       </div>
-                    );
-                  })
-                )}
-              </div>
+                    ) : (
+                      filteredLibrary.map((ex) => {
+                        const meta = getExerciseGroupMeta(ex.group);
+                        const isRecommended =
+                          Boolean(effectiveGoalText) &&
+                          doesExerciseMatchGoal(ex, effectiveGoalText);
+                        const addedCount = programExercises.filter(
+                          (p) => p.exerciseId === ex.id
+                        ).length;
+                        const isBeingDragged =
+                          dragState?.kind === 'library' &&
+                          dragState.option.id === ex.id;
+                        const isExpanded = Boolean(expandedLibraryIds[ex.id]);
+
+                        return (
+                          <div
+                            key={ex.id}
+                            draggable
+                            onMouseDown={(e) => {
+                              const targetEl = e.target as HTMLElement;
+                              dragAllowedRef.current = !targetEl.closest('button');
+                            }}
+                            onDragStart={(e) => {
+                              if (!dragAllowedRef.current) {
+                                e.preventDefault();
+                                return;
+                              }
+                              e.dataTransfer.effectAllowed = 'copy';
+                              e.dataTransfer.setData('text/plain', `lib:${ex.id}`);
+                              setDragState({ kind: 'library', option: ex });
+                            }}
+                            onDragEnd={resetDragState}
+                            className={`group rounded-[10px] border bg-white p-2.5 transition-all select-none cursor-grab active:cursor-grabbing dark:bg-[#161616] ${
+                              isBeingDragged
+                                ? 'scale-[0.98] border-emerald-500 opacity-50 ring-2 ring-emerald-500/30 dark:border-[#4ADE80]'
+                                : isRecommended
+                                  ? 'border-emerald-200 hover:border-emerald-400 dark:border-[#4ADE80]/30 dark:hover:border-[#4ADE80]/60'
+                                  : 'border-slate-200 hover:border-slate-300 dark:border-[#262626] dark:hover:border-[#3A3A3A]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1.5">
+                              <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                                <span
+                                  aria-hidden="true"
+                                  title="Glisser vers le programme"
+                                  className="inline-flex shrink-0 items-center justify-center text-slate-300 transition-colors group-hover:text-emerald-600 dark:text-[#525252] dark:group-hover:text-[#4ADE80]"
+                                >
+                                  <GripVertical className="h-3.5 w-3.5" />
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleLibraryItemExpanded(ex.id)}
+                                  aria-expanded={isExpanded}
+                                  aria-label={
+                                    isExpanded
+                                      ? `Plier ${ex.name}`
+                                      : `Déplier ${ex.name}`
+                                  }
+                                  title={
+                                    isExpanded
+                                      ? 'Plier les détails'
+                                      : 'Déplier les détails'
+                                  }
+                                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-slate-400 hover:bg-slate-100 hover:text-slate-800 dark:text-[#8E8E8E] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                                >
+                                  {isExpanded ? (
+                                    <ChevronDown
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                  ) : (
+                                    <ChevronRight
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                </button>
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
+                                    {ex.name}
+                                  </p>
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                                    <span
+                                      className={`inline-flex items-center gap-0.5 rounded-[5px] border px-1 py-0.2 text-[9px] font-semibold ${meta.badgeClass}`}
+                                    >
+                                      {ex.category === 'running' ? (
+                                        <Footprints
+                                          className="h-2.5 w-2.5"
+                                          aria-hidden="true"
+                                        />
+                                      ) : (
+                                        <Dumbbell
+                                          className="h-2.5 w-2.5"
+                                          aria-hidden="true"
+                                        />
+                                      )}
+                                      {meta.shortLabel}
+                                    </span>
+                                    {isRecommended && (
+                                      <span className="inline-flex items-center gap-0.5 rounded-[5px] bg-emerald-100 px-1 py-0.2 text-[9px] font-semibold text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]">
+                                        <Target
+                                          className="h-2.5 w-2.5"
+                                          aria-hidden="true"
+                                        />
+                                        Ciblé
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => handleAddExercise(ex)}
+                                aria-label={`Ajouter ${ex.name}`}
+                                title="Ajouter au programme"
+                                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[7px] bg-emerald-700 px-2 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] tabular-nums cursor-pointer"
+                              >
+                                {addedCount > 0 ? (
+                                  <>
+                                    <Check className="h-3 w-3" aria-hidden="true" />
+                                    <span>+{addedCount}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Plus className="h-3 w-3" aria-hidden="true" />
+                                    <span className="hidden lg:inline">Ajouter</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+
+                            {isExpanded && (
+                              <div className="mt-2 space-y-1 border-t border-slate-100 pt-2 pl-6 dark:border-[#242424]">
+                                <p className="text-[11px] font-medium tabular-nums text-emerald-700 dark:text-[#4ADE80]">
+                                  {formatExerciseParamsSummary(ex.defaultParams)}
+                                </p>
+                                {ex.description && (
+                                  <p className="text-[11px] leading-snug text-slate-600 dark:text-[#A3A3A3]">
+                                    {ex.description}
+                                  </p>
+                                )}
+                                {ex.intensityHint && (
+                                  <p className="text-[10px] text-slate-500 dark:text-[#8E8E8E]">
+                                    Repère : {ex.intensityHint}
+                                  </p>
+                                )}
+                                {ex.targetObjectives.length > 0 && (
+                                  <p className="text-[10px] text-slate-500 dark:text-[#8E8E8E]">
+                                    Objectifs : {ex.targetObjectives.join(' · ')}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </>
+              )}
             </div>
 
-            {/* Right Column: Member + Session Metadata + Configurable Exercises (7 cols) */}
-            <div className="space-y-4 p-4 sm:p-5 lg:col-span-7 lg:overflow-y-auto">
+            {/* Right Column: Member + Session Metadata + Configurable Exercises */}
+            <div className="min-w-0 flex-1 space-y-4 p-3.5 sm:p-4 lg:p-5 sm:overflow-y-auto">
               {/* Delivery Target + Member & Objective Section */}
               <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-3">
                 {!editingSession && (
@@ -1003,8 +1238,8 @@ export function ProgramBuilderModal({
                       {deliveryTarget === 'member'
                         ? 'Privé : visible uniquement dans le suivi personnel de l’adhérent choisi.'
                         : deliveryTarget === 'calendar'
-                          ? 'Public : publié directement au calendrier général pour que tout le monde puisse consulter les exercices et réserver.'
-                          : 'Mixte : ajouté au planning privé de l’adhérent ET publié au calendrier général pour tout le monde.'}
+                          ? 'Public & permanent : apparaît en permanence dans le menu Séances, sans date, sans ville et sans limite, accessible à tous partout.'
+                          : 'Mixte : ajouté au planning privé daté de l’adhérent ET publié en accès permanent dans le menu Séances (sans date, sans ville, sans limite).'}
                     </p>
                   </div>
                 )}
@@ -1144,110 +1379,311 @@ export function ProgramBuilderModal({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div>
-                    <label
-                      htmlFor="pb-date"
-                      className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                    >
-                      Date *
-                    </label>
-                    <input
-                      id="pb-date"
-                      type="date"
-                      required
-                      value={sessionDate}
-                      onChange={(e) => setSessionDate(e.target.value)}
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="pb-time"
-                      className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                    >
-                      Heure de début *
-                    </label>
-                    <input
-                      id="pb-time"
-                      type="time"
-                      required
-                      value={sessionTime}
-                      onChange={(e) => setSessionTime(e.target.value)}
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
-                    />
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between gap-1">
-                      <label
-                        htmlFor="pb-duration"
-                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                      >
-                        Durée (min) *
-                      </label>
-                      {programExercises.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setDurationMinutes(estimatedMinutes)}
-                          className="text-[10px] font-semibold tabular-nums text-emerald-700 hover:underline dark:text-[#4ADE80] cursor-pointer"
+                {showMemberPicker && (
+                  <div className="space-y-1.5">
+                    {deliveryTarget === 'both' && (
+                      <p className="text-[11px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                        Date, horaire et durée pour le planning de l’adhérent uniquement (la version publique dans Séances reste sans date).
+                      </p>
+                    )}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div>
+                        <label
+                          htmlFor="pb-date"
+                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
                         >
-                          Est. ~{estimatedMinutes} min
-                        </button>
-                      )}
+                          Date *
+                        </label>
+                        <input
+                          id="pb-date"
+                          type="date"
+                          required
+                          value={sessionDate}
+                          onChange={(e) => setSessionDate(e.target.value)}
+                          className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="pb-time"
+                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                        >
+                          Heure de début *
+                        </label>
+                        <input
+                          id="pb-time"
+                          type="time"
+                          required
+                          value={sessionTime}
+                          onChange={(e) => setSessionTime(e.target.value)}
+                          className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                        />
+                      </div>
+                      <div>
+                        <div className="flex items-center justify-between gap-1">
+                          <label
+                            htmlFor="pb-duration"
+                            className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          >
+                            Durée (min) *
+                          </label>
+                          {programExercises.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setDurationMinutes(estimatedMinutes)}
+                              className="text-[10px] font-semibold tabular-nums text-emerald-700 hover:underline dark:text-[#4ADE80] cursor-pointer"
+                            >
+                              Est. ~{estimatedMinutes} min
+                            </button>
+                          )}
+                        </div>
+                        <select
+                          id="pb-duration"
+                          value={durationMinutes}
+                          onChange={(e) => setDurationMinutes(Number(e.target.value))}
+                          className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                        >
+                          {!DURATION_PRESETS.includes(durationMinutes) && (
+                            <option value={durationMinutes}>
+                              {durationMinutes} min
+                            </option>
+                          )}
+                          {DURATION_PRESETS.map((min) => (
+                            <option key={min} value={min}>
+                              {min} min
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
-                    <select
-                      id="pb-duration"
-                      value={durationMinutes}
-                      onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
-                    >
-                      {!DURATION_PRESETS.includes(durationMinutes) && (
-                        <option value={durationMinutes}>
-                          {durationMinutes} min
-                        </option>
-                      )}
-                      {DURATION_PRESETS.map((min) => (
-                        <option key={min} value={min}>
-                          {min} min
-                        </option>
-                      ))}
-                    </select>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Exercises in Program */}
-              <div>
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect =
+                    dragState?.kind === 'program' ? 'move' : 'copy';
+                  if (programExercises.length === 0) {
+                    setDropTarget('append');
+                  }
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                    setDropTarget(null);
+                  }
+                }}
+                onDrop={(e) => handleDropAt(e, dropTarget ?? 'append')}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-sm font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                    Exercices du programme ({programExercises.length}/
-                    {VALIDATION_LIMITS.SESSION_EXERCISES_MAX})
-                  </h3>
-                  {programExercises.length > 0 && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3] tabular-nums">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      Charge estimée : ~{estimatedMinutes} min
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-display text-sm font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                      Exercices du programme ({programExercises.length}/
+                      {VALIDATION_LIMITS.SESSION_EXERCISES_MAX})
+                    </h3>
+                    <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                      · Glissez-déposez pour ajouter ou réorganiser
                     </span>
+                  </div>
+                  {programExercises.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3] tabular-nums">
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                        Charge estimée : ~{estimatedMinutes} min
+                      </span>
+                      {programExercises.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const allCollapsed = programExercises.every(
+                              (_, i) => collapsedProgramIndices[i]
+                            );
+                            const next: Record<number, boolean> = {};
+                            if (!allCollapsed) {
+                              programExercises.forEach((_, i) => {
+                                next[i] = true;
+                              });
+                            }
+                            setCollapsedProgramIndices(next);
+                          }}
+                          className="rounded-[6px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                        >
+                          {programExercises.every(
+                            (_, i) => collapsedProgramIndices[i]
+                          )
+                            ? 'Tout déplier'
+                            : 'Tout plier'}
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
 
                 {programExercises.length === 0 ? (
-                  <div className="mt-2.5 rounded-[12px] border border-dashed border-slate-300 bg-slate-50/50 p-6 text-center text-xs text-slate-500 dark:border-[#262626] dark:bg-[#1F1F1F]/50 dark:text-[#8E8E8E]">
-                    Cliquez sur <strong>+ Ajouter</strong> dans la bibliothèque à
-                    gauche pour intégrer et paramétrer vos exercices de
-                    renforcement ou de running.
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      e.dataTransfer.dropEffect = 'copy';
+                      setDropTarget('append');
+                    }}
+                    onDrop={(e) => handleDropAt(e, 'append')}
+                    className={`mt-2.5 rounded-[12px] border-2 border-dashed p-6 text-center text-xs transition-colors ${
+                      dragState || dropTarget === 'append'
+                        ? 'border-emerald-500 bg-emerald-50/75 text-emerald-800 dark:border-[#4ADE80] dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
+                        : 'border-slate-300 bg-slate-50/50 text-slate-500 dark:border-[#262626] dark:bg-[#1F1F1F]/50 dark:text-[#8E8E8E]'
+                    }`}
+                  >
+                    {dragState ? (
+                      <span className="font-semibold">
+                        Déposez l’exercice ici pour l’ajouter au programme
+                      </span>
+                    ) : (
+                      <>
+                        Glissez-déposez un exercice depuis la bibliothèque à
+                        gauche ou cliquez sur <strong>+ Ajouter</strong> pour
+                        construire votre programme.
+                      </>
+                    )}
                   </div>
                 ) : (
                   <div className="mt-2.5 space-y-3">
                     {programExercises.map((item, idx) => {
                       const meta = getExerciseCategoryMeta(item.category);
+                      const isDraggingThis =
+                        dragState?.kind === 'program' && dragState.index === idx;
+                      const showInsertBefore =
+                        dropTarget !== null &&
+                        dropTarget !== 'append' &&
+                        dropTarget.index === idx &&
+                        dropTarget.position === 'before' &&
+                        !(
+                          dragState?.kind === 'program' &&
+                          (dragState.index === idx || dragState.index === idx - 1)
+                        );
+                      const showInsertAfter =
+                        dropTarget !== null &&
+                        dropTarget !== 'append' &&
+                        dropTarget.index === idx &&
+                        dropTarget.position === 'after' &&
+                        !(
+                          dragState?.kind === 'program' &&
+                          (dragState.index === idx || dragState.index === idx + 1)
+                        );
+
                       return (
                         <div
                           key={`${item.exerciseId}-${idx}`}
-                          className="rounded-[12px] border border-slate-200 bg-white p-3.5 shadow-2xs dark:border-[#262626] dark:bg-[#1F1F1F]"
+                          draggable
+                          onMouseDown={(e) => {
+                            const targetEl = e.target as HTMLElement;
+                            const isHandle = Boolean(
+                              targetEl.closest('[data-drag-handle="true"]')
+                            );
+                            const isInteractive = Boolean(
+                              targetEl.closest(
+                                'input, textarea, select, button, label'
+                              )
+                            );
+                            dragAllowedRef.current = isHandle || !isInteractive;
+                          }}
+                          onDragStart={(e) => {
+                            if (!dragAllowedRef.current) {
+                              e.preventDefault();
+                              return;
+                            }
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', `block:${idx}`);
+                            setDragState({ kind: 'program', index: idx });
+                          }}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            e.dataTransfer.dropEffect =
+                              dragState?.kind === 'program' ? 'move' : 'copy';
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const position: 'before' | 'after' =
+                              e.clientY - rect.top < rect.height / 2
+                                ? 'before'
+                                : 'after';
+                            setDropTarget((prev) =>
+                              prev &&
+                              prev !== 'append' &&
+                              prev.index === idx &&
+                              prev.position === position
+                                ? prev
+                                : { index: idx, position }
+                            );
+                          }}
+                          onDrop={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const position: 'before' | 'after' =
+                              e.clientY - rect.top < rect.height / 2
+                                ? 'before'
+                                : 'after';
+                            handleDropAt(e, { index: idx, position });
+                          }}
+                          onDragEnd={resetDragState}
+                          className={`relative rounded-[12px] border bg-white p-3.5 shadow-2xs transition-all dark:bg-[#1F1F1F] ${
+                            isDraggingThis
+                              ? 'scale-[0.985] border-emerald-500 opacity-45 ring-2 ring-emerald-500/30 dark:border-[#4ADE80]'
+                              : 'border-slate-200 dark:border-[#262626]'
+                          }`}
                         >
+                          {showInsertBefore && (
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -top-2 left-2 right-2 z-10 h-1 rounded-full bg-emerald-600 shadow-xs dark:bg-[#4ADE80]"
+                            />
+                          )}
+                          {showInsertAfter && (
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -bottom-2 left-2 right-2 z-10 h-1 rounded-full bg-emerald-600 shadow-xs dark:bg-[#4ADE80]"
+                            />
+                          )}
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex min-w-0 items-center gap-2">
+                            <div className="flex min-w-0 flex-1 items-center gap-2">
+                              <span
+                                data-drag-handle="true"
+                                title="Glisser pour réorganiser"
+                                className="inline-flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-[6px] text-slate-400 hover:bg-slate-100 hover:text-emerald-700 active:cursor-grabbing dark:text-[#737373] dark:hover:bg-[#262626] dark:hover:text-[#4ADE80]"
+                              >
+                                <GripVertical
+                                  className="h-4 w-4"
+                                  aria-hidden="true"
+                                />
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => toggleProgramBlockCollapsed(idx)}
+                                aria-expanded={!collapsedProgramIndices[idx]}
+                                aria-label={
+                                  collapsedProgramIndices[idx]
+                                    ? `Déplier ${item.name}`
+                                    : `Plier ${item.name}`
+                                }
+                                title={
+                                  collapsedProgramIndices[idx]
+                                    ? 'Déplier les paramètres'
+                                    : 'Plier les paramètres'
+                                }
+                                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                              >
+                                {collapsedProgramIndices[idx] ? (
+                                  <ChevronRight
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <ChevronDown
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                              </button>
                               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-slate-900 text-[11px] font-bold tabular-nums text-white dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
                                 {idx + 1}
                               </span>
@@ -1259,6 +1695,11 @@ export function ProgramBuilderModal({
                               <span className="truncate font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
                                 {item.name}
                               </span>
+                              {collapsedProgramIndices[idx] && (
+                                <span className="hidden sm:inline truncate text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#4ADE80]">
+                                  · {formatExerciseParamsSummary(item)}
+                                </span>
+                              )}
                             </div>
 
                             <div className="flex items-center gap-1">
@@ -1304,8 +1745,10 @@ export function ProgramBuilderModal({
                             </div>
                           </div>
 
-                          {/* 5 Numeric Parameters */}
-                          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                          {!collapsedProgramIndices[idx] && (
+                            <>
+                              {/* 5 Numeric Parameters */}
+                              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
                             <div>
                               <label className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
                                 Répétitions
@@ -1454,6 +1897,28 @@ export function ProgramBuilderModal({
                               {formatExerciseParamsSummary(item)}
                             </span>
                           </div>
+                          {(() => {
+                            const libDetails = findExerciseLibraryDetails(
+                              item,
+                              exercises
+                            );
+                            if (!libDetails?.description) return null;
+                            return (
+                              <div className="mt-2 rounded-[8px] border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3]">
+                                <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                                  Exécution &amp; posture :
+                                </span>{' '}
+                                {libDetails.description}
+                                {libDetails.intensityHint && (
+                                  <span className="mt-1 block text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                                    Repère : {libDetails.intensityHint}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })()}
+                            </>
+                          )}
                         </div>
                       );
                     })}
@@ -1461,8 +1926,12 @@ export function ProgramBuilderModal({
                 )}
               </div>
 
-              {/* Optional location & general notes */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* Coach & optional member location */}
+              <div
+                className={`grid grid-cols-1 gap-3 ${
+                  showMemberPicker ? 'sm:grid-cols-2' : ''
+                }`}
+              >
                 <div>
                   <label
                     htmlFor="pb-coach"
@@ -1497,156 +1966,84 @@ export function ProgramBuilderModal({
                   )}
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="pb-location"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                  >
-                    {showCalendarFields ? 'Lieu / Adresse *' : 'Lieu (optionnel)'}
-                  </label>
-                  <input
-                    id="pb-location"
-                    type="text"
-                    required={showCalendarFields}
-                    minLength={showCalendarFields ? VALIDATION_LIMITS.LOCATION_MIN : undefined}
-                    maxLength={VALIDATION_LIMITS.LOCATION_MAX}
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder={
-                      showCalendarFields
-                        ? 'Ex. Parc des Buttes-Chaumont, Piste, Salle...'
-                        : 'Ex. Piste, Salle, Domicile...'
-                    }
-                    className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
-                  />
-                </div>
+                {showMemberPicker && (
+                  <div>
+                    <label
+                      htmlFor="pb-location"
+                      className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    >
+                      Lieu pour l’adhérent (optionnel)
+                    </label>
+                    <input
+                      id="pb-location"
+                      type="text"
+                      maxLength={VALIDATION_LIMITS.LOCATION_MAX}
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      placeholder="Ex. Piste, Salle, Domicile..."
+                      className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                    />
+                  </div>
+                )}
               </div>
 
               {showCalendarFields && (
-                <div className="rounded-[12px] border border-sky-200/80 bg-sky-50/40 p-3.5 dark:border-sky-800/60 dark:bg-sky-950/20 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <MapPin
-                      className="h-4 w-4 text-sky-700 dark:text-sky-400"
-                      aria-hidden="true"
-                    />
-                    <span className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
-                      Paramètres du calendrier général (accès public)
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="pb-city"
-                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                      >
-                        Ville *
-                      </label>
-                      <input
-                        id="pb-city"
-                        type="text"
-                        required
-                        minLength={VALIDATION_LIMITS.CITY_MIN}
-                        maxLength={VALIDATION_LIMITS.CITY_MAX}
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        placeholder="Ex. Paris, Lyon..."
-                        className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="pb-region"
-                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                      >
-                        Région / Secteur (optionnel)
-                      </label>
-                      <input
-                        id="pb-region"
-                        type="text"
-                        maxLength={VALIDATION_LIMITS.REGION_MAX}
-                        value={region}
-                        onChange={(e) => setRegion(e.target.value)}
-                        placeholder="Ex. Île-de-France"
-                        className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor="pb-capacity"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                        >
-                          Capacité (places)
-                        </label>
-                        <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-[#A3A3A3] cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={isUnlimitedCapacity}
-                            onChange={(e) => setIsUnlimitedCapacity(e.target.checked)}
-                            className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 dark:border-[#262626] dark:bg-[#161616] dark:accent-[#4ADE80]"
-                          />
-                          <span>Illimitée</span>
-                        </label>
-                      </div>
-                      <input
-                        id="pb-capacity"
-                        type="number"
-                        min={VALIDATION_LIMITS.CAPACITY_MIN}
-                        max={VALIDATION_LIMITS.CAPACITY_MAX}
-                        disabled={isUnlimitedCapacity}
-                        value={isUnlimitedCapacity ? '' : maxCapacity}
-                        placeholder={isUnlimitedCapacity ? 'Places illimitées' : '12'}
-                        onChange={(e) => setMaxCapacity(Number(e.target.value))}
-                        className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs font-semibold tabular-nums text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:disabled:bg-[#1A1A1A] dark:disabled:text-[#737373] dark:focus:border-[#4ADE80]"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="pb-cutoff"
-                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                      >
-                        Clôture des inscriptions
-                      </label>
-                      <select
-                        id="pb-cutoff"
-                        value={bookingCutoffMinutes}
-                        onChange={(e) => setBookingCutoffMinutes(Number(e.target.value))}
-                        className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
-                      >
-                        <option value={0}>Ouvert jusqu’au début</option>
-                        <option value={15}>15 min avant</option>
-                        <option value={30}>30 min avant</option>
-                        <option value={60}>1 h avant</option>
-                        <option value={120}>2 h avant</option>
-                        <option value={360}>6 h avant</option>
-                        <option value={1440}>24 h avant</option>
-                      </select>
-                    </div>
+                <div className="flex items-start gap-2.5 rounded-[12px] border border-sky-200/80 bg-sky-50/50 p-3.5 text-xs dark:border-sky-800/60 dark:bg-sky-950/20">
+                  <Globe
+                    className="mt-0.5 h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-bold text-slate-900 dark:text-[#E5E5E5]">
+                      Publication permanente dans le menu Séances
+                    </p>
+                    <p className="mt-0.5 leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
+                      Sans date, sans ville ni adresse et sans limite de places : cette séance reste affichée en permanence et accessible à tout le monde, peu importe le lieu.
+                    </p>
                   </div>
                 </div>
               )}
 
               <div>
-                <label
-                  htmlFor="pb-notes"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                >
-                  Consignes générales de la séance (échauffement / retour au calme)
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor="pb-notes"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                  >
+                    Consignes &amp; description de la séance (échauffement / positions)
+                  </label>
+                  {programExercises.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNotes((prev) =>
+                          composeDescriptionWithPositions(
+                            prev,
+                            programExercises,
+                            VALIDATION_LIMITS.SCHEDULE_NOTES_MAX
+                          )
+                        )
+                      }
+                      className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#4ADE80] cursor-pointer"
+                    >
+                      Insérer les positions des exercices (1 à {programExercises.length})
+                    </button>
+                  )}
+                </div>
                 <textarea
                   id="pb-notes"
-                  rows={2}
+                  rows={3}
                   maxLength={VALIDATION_LIMITS.SCHEDULE_NOTES_MAX}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Ex. 10 min d’échauffement progressif avant le bloc principal..."
                   className="mt-1 w-full rounded-[10px] border border-slate-300 bg-white p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
                 />
+                {showCalendarFields && programExercises.length > 0 && (
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                    Lors de la publication dans Séances, les informations des exercices selon leurs positions (1, 2, 3…) sont ajoutées automatiquement à la description.
+                  </p>
+                )}
               </div>
 
               {/* Pricing: Free (offert) or Paid */}
@@ -1775,7 +2172,7 @@ export function ProgramBuilderModal({
                 ) : (
                   <p className="rounded-[10px] border border-emerald-200/70 bg-white/80 px-3 py-2 text-xs text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#161616] dark:text-[#E5E5E5]">
                     {deliveryTarget === 'calendar'
-                      ? 'Séance gratuite : accessible et réservable librement par tous sur le calendrier général.'
+                      ? 'Séance gratuite : accessible en permanence et librement par tout le monde dans le menu Séances.'
                       : 'Programme offert : aucun paiement demandé (accès immédiat aux exercices).'}
                   </p>
                 )}
@@ -1802,11 +2199,11 @@ export function ProgramBuilderModal({
                 </>
               ) : deliveryTarget === 'calendar' ? (
                 <>
-                  La séance et ses exercices seront visibles dans le{' '}
+                  La séance et ses exercices apparaîtront en permanence dans le menu{' '}
                   <strong className="text-slate-700 dark:text-[#E5E5E5]">
-                    Calendrier général
+                    Séances
                   </strong>{' '}
-                  pour tous les utilisateurs.
+                  pour tout le monde, sans date, sans ville et sans limite.
                 </>
               ) : (
                 <>
@@ -1814,9 +2211,9 @@ export function ProgramBuilderModal({
                   <strong className="text-slate-700 dark:text-[#E5E5E5]">
                     suivi de l’adhérent
                   </strong>{' '}
-                  et publiée au{' '}
+                  et publiée en permanence dans{' '}
                   <strong className="text-slate-700 dark:text-[#E5E5E5]">
-                    Calendrier général
+                    Séances
                   </strong>
                   .
                 </>
@@ -1841,9 +2238,9 @@ export function ProgramBuilderModal({
                   : editingSession
                     ? 'Enregistrer le programme'
                     : deliveryTarget === 'calendar'
-                      ? 'Publier au calendrier général'
+                      ? 'Publier dans Séances (permanent)'
                       : deliveryTarget === 'both'
-                        ? 'Envoyer à l’adhérent et au calendrier'
+                        ? 'Envoyer à l’adhérent et publier dans Séances'
                         : 'Ajouter au planning de l’adhérent'}
               </button>
             </div>

@@ -102,6 +102,46 @@ export function getEventEndMs(
   return event.startAt.toMillis() + getEventDurationMinutes(event) * 60 * 1000;
 }
 
+export const PERMANENT_EVENT_SENTINEL_ISO = '2099-12-31T12:00:00.000Z';
+export const PERMANENT_EVENT_SENTINEL_DATE = new Date(PERMANENT_EVENT_SENTINEL_ISO);
+export const PERMANENT_EVENT_LOCATION = 'Accès libre';
+export const PERMANENT_EVENT_CITY = 'Partout';
+
+export function isPermanentStartAt(
+  ts?: { toDate?: () => Date } | null
+): boolean {
+  const year = ts?.toDate?.()?.getUTCFullYear?.() ?? 0;
+  return year >= 2090;
+}
+
+export function isPermanentGeneralEvent(
+  event?:
+    | (Pick<SportEvent, 'startAt'> &
+        Partial<
+          Pick<
+            SportEvent,
+            | 'isPermanent'
+            | 'isUnlimitedCapacity'
+            | 'isDurationDisabled'
+            | 'durationMinutes'
+            | 'city'
+          >
+        >)
+    | null
+): boolean {
+  if (!event) return false;
+  if (event.isPermanent === true) return true;
+  const cleanCity = (event.city || '').trim().toLowerCase();
+  return (
+    Boolean(event.isUnlimitedCapacity) &&
+    isPermanentStartAt(event.startAt) &&
+    (cleanCity === 'partout' ||
+      cleanCity === 'accès partout' ||
+      cleanCity === 'acces partout' ||
+      cleanCity === 'sans ville')
+  );
+}
+
 export function getRegistrationEndMs(
   reg: Registration,
   matchedEvent?: SportEvent | null
@@ -170,6 +210,52 @@ export function evaluateEventBooking(
   const startMs = event.startAt.toMillis();
   const effectiveDuration = getEventDurationMinutes(event);
   const endMs = startMs + effectiveDuration * 60 * 1000;
+  const isPermanent = isPermanentGeneralEvent(event);
+
+  if (isPermanent) {
+    const permanentCapacityLabel = hideRegisteredCount
+      ? event.status === 'cancelled'
+        ? 'Séance annulée'
+        : 'Places illimitées · Accessible partout'
+      : `${event.registeredCount} inscrit${event.registeredCount > 1 ? 's' : ''} · Places illimitées`;
+
+    if (event.status === 'cancelled') {
+      return {
+        state: 'cancelled',
+        isAutoCancelledNoRegistrants: false,
+        isUnlimited: true,
+        remainingSpots: null,
+        startMs,
+        endMs,
+        cutoffMinutes: 0,
+        cutoffMs: startMs,
+        msUntilCutoff: startMs - nowMs,
+        msUntilStart: startMs - nowMs,
+        statusLabel: 'Inscriptions clôturées · Séance annulée',
+        helperText: 'Inscriptions clôturées : cette séance est actuellement suspendue.',
+        capacityLabel: permanentCapacityLabel,
+      };
+    }
+
+    return {
+      state: 'open',
+      isAutoCancelledNoRegistrants: false,
+      isUnlimited: true,
+      remainingSpots: null,
+      startMs,
+      endMs,
+      cutoffMinutes: 0,
+      cutoffMs: startMs,
+      msUntilCutoff: startMs - nowMs,
+      msUntilStart: startMs - nowMs,
+      statusLabel: 'Accès permanent',
+      helperText: !event.isPaid
+        ? 'Séance en accès permanent libre, sans date, sans ville, sans limite et sans identification.'
+        : 'Séance accessible en permanence, sans date imposée, sans ville et sans limite de places.',
+      capacityLabel: permanentCapacityLabel,
+    };
+  }
+
   const cutoffMinutes = normalizeBookingCutoffMinutes(event.bookingCutoffMinutes);
   const cutoffMs = startMs - cutoffMinutes * 60 * 1000;
   const msUntilCutoff = cutoffMs - nowMs;
@@ -541,6 +627,9 @@ export async function hashEmailKey(email: string): Promise<string> {
 }
 
 export function downloadEventIcs(event: SportEvent): void {
+  if (isPermanentGeneralEvent(event)) {
+    return;
+  }
   const start = event.startAt.toDate();
   const effectiveDuration = getEventDurationMinutes(event);
   const end =

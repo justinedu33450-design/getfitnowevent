@@ -7,6 +7,8 @@ import {
   DisciplineIconKey,
   DisciplineItem,
   EventPaymentMode,
+  ExerciseLibraryItem,
+  ScheduledExerciseItem,
   SportEvent,
   VALIDATION_LIMITS,
 } from '../types';
@@ -22,9 +24,13 @@ import {
   formatFrenchTime,
   formatPriceEuros,
   getSafeEventCoverImageSrc,
+  isPermanentGeneralEvent,
   normalizeBookingCutoffMinutes,
   normalizeEventExternalUrl,
   parseCoverImagePosition,
+  PERMANENT_EVENT_CITY,
+  PERMANENT_EVENT_LOCATION,
+  PERMANENT_EVENT_SENTINEL_DATE,
   toLocalDateInputValue,
   toLocalTimeInputValue,
 } from '../utils/dateAndValidation';
@@ -44,14 +50,17 @@ import {
   pickNextUnusedColorKey,
 } from '../utils/disciplineColors';
 import { DisciplineIcon } from './DisciplineIcon';
+import { ExerciseBlocksEditor } from './ExerciseBlocksEditor';
 import { PlaceAutocompleteInput } from './PlaceAutocompleteInput';
 import { ProfileAvatar } from './ProfileAvatar';
+import { composeDescriptionWithPositions } from '../utils/exerciseLibrary';
 
 interface EventFormModalProps {
   coachUid: string;
   defaultCoachName: string;
   coachAdmins?: CoachAdminUser[];
   disciplines: DisciplineItem[];
+  libraryExercises?: ExerciseLibraryItem[];
   hasMapsApiKey: boolean;
   initialDate?: Date | null;
   editingEvent?: SportEvent | null;
@@ -69,6 +78,7 @@ export function EventFormModal({
   defaultCoachName,
   coachAdmins = [],
   disciplines,
+  libraryExercises = [],
   hasMapsApiKey,
   initialDate,
   editingEvent,
@@ -78,10 +88,22 @@ export function EventFormModal({
   const sourceEvent = editingEvent ?? duplicatingEvent ?? null;
   const isEditing = Boolean(editingEvent);
   const isDuplicating = Boolean(!editingEvent && duplicatingEvent);
+  const isPermanentSession = Boolean(
+    editingEvent && isPermanentGeneralEvent(editingEvent)
+  );
+  const isDuplicatingPermanent = Boolean(
+    isDuplicating && duplicatingEvent && isPermanentGeneralEvent(duplicatingEvent)
+  );
 
   const defaultStart = (() => {
     if (editingEvent) return editingEvent.startAt.toDate();
     if (duplicatingEvent) {
+      if (isPermanentGeneralEvent(duplicatingEvent)) {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        d.setHours(18, 30, 0, 0);
+        return d;
+      }
       const d = new Date(duplicatingEvent.startAt.toDate());
       d.setDate(d.getDate() + 7);
       return d;
@@ -146,7 +168,9 @@ export function EventFormModal({
     return String(initialCutoffMinutes);
   });
   const [isDurationDisabled, setIsDurationDisabled] = useState(
-    Boolean(sourceEvent?.isDurationDisabled || sourceEvent?.durationMinutes === 0)
+    isDuplicatingPermanent
+      ? false
+      : Boolean(sourceEvent?.isDurationDisabled || sourceEvent?.durationMinutes === 0)
   );
   const [durationMinutes, setDurationMinutes] = useState(
     sourceEvent && sourceEvent.durationMinutes > 0
@@ -154,7 +178,7 @@ export function EventFormModal({
       : 60
   );
   const [isUnlimitedCapacity, setIsUnlimitedCapacity] = useState(
-    sourceEvent?.isUnlimitedCapacity ?? false
+    isDuplicatingPermanent ? false : (sourceEvent?.isUnlimitedCapacity ?? false)
   );
   const [maxCapacity, setMaxCapacity] = useState(
     sourceEvent && !sourceEvent.isUnlimitedCapacity
@@ -177,17 +201,23 @@ export function EventFormModal({
   const [paymentMode, setPaymentMode] = useState<EventPaymentMode>(
     sourceEvent?.paymentMode ?? 'online'
   );
-  const [location, setLocation] = useState(sourceEvent?.location ?? '');
-  const [city, setCity] = useState(sourceEvent?.city ?? 'Paris');
-  const [region, setRegion] = useState(sourceEvent?.region ?? '');
+  const [location, setLocation] = useState(
+    isDuplicatingPermanent ? '' : (sourceEvent?.location ?? '')
+  );
+  const [city, setCity] = useState(
+    isDuplicatingPermanent ? 'Paris' : (sourceEvent?.city ?? 'Paris')
+  );
+  const [region, setRegion] = useState(
+    isDuplicatingPermanent ? '' : (sourceEvent?.region ?? '')
+  );
   const [coords, setCoords] = useState<{
     hasCoords: boolean;
     lat: number;
     lng: number;
   }>({
-    hasCoords: sourceEvent?.hasCoords ?? false,
-    lat: sourceEvent?.lat ?? 0,
-    lng: sourceEvent?.lng ?? 0,
+    hasCoords: isDuplicatingPermanent ? false : (sourceEvent?.hasCoords ?? false),
+    lat: isDuplicatingPermanent ? 0 : (sourceEvent?.lat ?? 0),
+    lng: isDuplicatingPermanent ? 0 : (sourceEvent?.lng ?? 0),
   });
   const activeTeamCoaches = useMemo(
     () => coachAdmins.filter((admin) => admin.active !== false),
@@ -231,6 +261,13 @@ export function EventFormModal({
   const [coachInputError, setCoachInputError] = useState<string | null>(null);
   const [description, setDescription] = useState(
     sourceEvent?.description ?? ''
+  );
+  const [objective, setObjective] = useState(sourceEvent?.objective ?? '');
+  const [eventExercises, setEventExercises] = useState<ScheduledExerciseItem[]>(
+    () =>
+      Array.isArray(sourceEvent?.exercises)
+        ? sourceEvent.exercises.map((ex) => ({ ...ex }))
+        : []
   );
   const [externalUrl, setExternalUrl] = useState(
     sourceEvent?.externalUrl ?? ''
@@ -462,7 +499,7 @@ export function EventFormModal({
       }
       if (prev.length >= VALIDATION_LIMITS.COACHES_PER_EVENT_MAX) {
         setCoachInputError(
-          `Maximum ${VALIDATION_LIMITS.COACHES_PER_EVENT_MAX} animateurs par événement.`
+          `Maximum ${VALIDATION_LIMITS.COACHES_PER_EVENT_MAX} coachs par événement.`
         );
         return prev;
       }
@@ -478,12 +515,12 @@ export function EventFormModal({
       .trim()
       .slice(0, VALIDATION_LIMITS.SINGLE_COACH_NAME_MAX);
     if (clean.length < VALIDATION_LIMITS.COACH_NAME_MIN) {
-      setCoachInputError('Saisissez au moins 2 caractères pour ajouter un animateur.');
+      setCoachInputError('Saisissez au moins 2 caractères pour ajouter un coach.');
       return;
     }
     if (selectedCoaches.length >= VALIDATION_LIMITS.COACHES_PER_EVENT_MAX) {
       setCoachInputError(
-        `Maximum ${VALIDATION_LIMITS.COACHES_PER_EVENT_MAX} animateurs par événement.`
+        `Maximum ${VALIDATION_LIMITS.COACHES_PER_EVENT_MAX} coachs par événement.`
       );
       return;
     }
@@ -491,7 +528,7 @@ export function EventFormModal({
       (c) => c.name.trim().toLowerCase() === clean.toLowerCase()
     );
     if (alreadyExists) {
-      setCoachInputError('Cet animateur est déjà ajouté à la séance.');
+      setCoachInputError('Ce coach est déjà ajouté à la séance.');
       return;
     }
 
@@ -536,49 +573,54 @@ export function EventFormModal({
     }
 
     if (selectedCoaches.length === 0) {
-      setErrorMsg('Veuillez sélectionner ou ajouter au moins un animateur pour cette séance.');
+      setErrorMsg('Veuillez sélectionner ou ajouter au moins un coach pour cette séance.');
       return;
     }
 
-    if (location.trim().length < VALIDATION_LIMITS.LOCATION_MIN) {
-      setErrorMsg('Veuillez saisir un lieu ou une adresse valide (2 caractères minimum).');
-      return;
+    if (!isPermanentSession) {
+      if (location.trim().length < VALIDATION_LIMITS.LOCATION_MIN) {
+        setErrorMsg('Veuillez saisir un lieu ou une adresse valide (2 caractères minimum).');
+        return;
+      }
+
+      if (city.trim().length < VALIDATION_LIMITS.CITY_MIN) {
+        setErrorMsg('Veuillez saisir une ville valide (2 caractères minimum).');
+        return;
+      }
+
+      const parsedDuration = Number(durationMinutes);
+      if (
+        !isDurationDisabled &&
+        (!Number.isFinite(parsedDuration) ||
+          parsedDuration < VALIDATION_LIMITS.DURATION_MIN ||
+          parsedDuration > VALIDATION_LIMITS.DURATION_MAX)
+      ) {
+        setErrorMsg('La durée doit être comprise entre 15 et 240 minutes.');
+        return;
+      }
+
+      const parsedCapacity = Number(maxCapacity);
+      if (
+        !isUnlimitedCapacity &&
+        (!Number.isFinite(parsedCapacity) ||
+          parsedCapacity < VALIDATION_LIMITS.CAPACITY_MIN ||
+          parsedCapacity > VALIDATION_LIMITS.CAPACITY_MAX)
+      ) {
+        setErrorMsg('Le nombre de places doit être compris entre 1 et 200.');
+        return;
+      }
     }
 
-    if (city.trim().length < VALIDATION_LIMITS.CITY_MIN) {
-      setErrorMsg('Veuillez saisir une ville valide (2 caractères minimum).');
-      return;
+    let startDate = PERMANENT_EVENT_SENTINEL_DATE;
+    if (!isPermanentSession) {
+      const [year, month, day] = dateStr.split('-').map(Number);
+      const [hours, minutes] = timeStr.split(':').map(Number);
+      if (!year || !month || !day || Number.isNaN(hours) || Number.isNaN(minutes)) {
+        setErrorMsg('Veuillez saisir une date et une heure valides.');
+        return;
+      }
+      startDate = new Date(year, month - 1, day, hours, minutes, 0, 0);
     }
-
-    const parsedDuration = Number(durationMinutes);
-    if (
-      !isDurationDisabled &&
-      (!Number.isFinite(parsedDuration) ||
-        parsedDuration < VALIDATION_LIMITS.DURATION_MIN ||
-        parsedDuration > VALIDATION_LIMITS.DURATION_MAX)
-    ) {
-      setErrorMsg('La durée doit être comprise entre 15 et 240 minutes.');
-      return;
-    }
-
-    const parsedCapacity = Number(maxCapacity);
-    if (
-      !isUnlimitedCapacity &&
-      (!Number.isFinite(parsedCapacity) ||
-        parsedCapacity < VALIDATION_LIMITS.CAPACITY_MIN ||
-        parsedCapacity > VALIDATION_LIMITS.CAPACITY_MAX)
-    ) {
-      setErrorMsg('Le nombre de places doit être compris entre 1 et 200.');
-      return;
-    }
-
-    const [year, month, day] = dateStr.split('-').map(Number);
-    const [hours, minutes] = timeStr.split(':').map(Number);
-    if (!year || !month || !day || Number.isNaN(hours) || Number.isNaN(minutes)) {
-      setErrorMsg('Veuillez saisir une date et une heure valides.');
-      return;
-    }
-    const startDate = new Date(year, month - 1, day, hours, minutes, 0, 0);
 
     const coachNames = selectedCoaches.map((c) => c.name);
     const coachUids = Array.from(
@@ -611,6 +653,7 @@ export function EventFormModal({
     }
 
     if (
+      !isPermanentSession &&
       customCutoffMode &&
       (!Number.isFinite(parsedCustomNumber) ||
         parsedCustomNumber < 0 ||
@@ -629,41 +672,96 @@ export function EventFormModal({
       return;
     }
 
+    const invalidBlockIndex = eventExercises.findIndex(
+      (ex) => ex.name.trim().length < VALIDATION_LIMITS.EXERCISE_NAME_MIN
+    );
+    if (invalidBlockIndex !== -1) {
+      setErrorMsg(
+        `Le bloc d’exercice ${invalidBlockIndex + 1} doit contenir un nom d’au moins ${VALIDATION_LIMITS.EXERCISE_NAME_MIN} caractères.`
+      );
+      return;
+    }
+
+    const cleanObjective = objective.trim();
+    const cleanedExercises = eventExercises.map((ex) => ({
+      ...ex,
+      name: ex.name.trim(),
+      notes: (ex.notes ?? '').trim(),
+    }));
+    const finalDescription =
+      cleanedExercises.length > 0
+        ? composeDescriptionWithPositions(
+            description,
+            cleanedExercises,
+            VALIDATION_LIMITS.DESCRIPTION_MAX
+          )
+        : description.trim().slice(0, VALIDATION_LIMITS.DESCRIPTION_MAX);
+
     setSubmitting(true);
     try {
-      const payload = {
-        title,
-        discipline,
-        description,
-        ...(sourceEvent?.objective ? { objective: sourceEvent.objective } : {}),
-        ...(Array.isArray(sourceEvent?.exercises) && sourceEvent.exercises.length > 0
-          ? { exercises: sourceEvent.exercises }
-          : {}),
-        externalUrl: normalizedExternalUrl,
-        coverImageUrl,
-        coverImagePosition: `${coverPosX}% ${coverPosY}%`,
-        location,
-        city,
-        region,
-        hasCoords: coords.hasCoords,
-        lat: coords.lat,
-        lng: coords.lng,
-        coachName: combinedCoachName,
-        coachNames,
-        coachUids,
-        startDate,
-        durationMinutes: isDurationDisabled ? 0 : Number(durationMinutes),
-        isDurationDisabled,
-        isUnlimitedCapacity,
-        maxCapacity: isUnlimitedCapacity ? 0 : Number(maxCapacity),
-        isPaid,
-        priceCents,
-        paymentMode,
-        bookingCutoffMinutes: effectiveCutoffMinutes,
-      };
+      const payload = isPermanentSession
+        ? {
+            title,
+            discipline,
+            description: finalDescription,
+            objective: cleanObjective,
+            exercises: cleanedExercises,
+            externalUrl: normalizedExternalUrl,
+            coverImageUrl,
+            coverImagePosition: `${coverPosX}% ${coverPosY}%`,
+            location: PERMANENT_EVENT_LOCATION,
+            city: PERMANENT_EVENT_CITY,
+            region: '',
+            hasCoords: false,
+            lat: 0,
+            lng: 0,
+            coachName: combinedCoachName,
+            coachNames,
+            coachUids,
+            startDate: PERMANENT_EVENT_SENTINEL_DATE,
+            durationMinutes: 0,
+            isDurationDisabled: true,
+            isPermanent: true,
+            isUnlimitedCapacity: true,
+            maxCapacity: 0,
+            isPaid,
+            priceCents,
+            paymentMode,
+            bookingCutoffMinutes: 0,
+          }
+        : {
+            title,
+            discipline,
+            description: finalDescription,
+            objective: cleanObjective,
+            exercises: cleanedExercises,
+            externalUrl: normalizedExternalUrl,
+            coverImageUrl,
+            coverImagePosition: `${coverPosX}% ${coverPosY}%`,
+            location,
+            city,
+            region,
+            hasCoords: coords.hasCoords,
+            lat: coords.lat,
+            lng: coords.lng,
+            coachName: combinedCoachName,
+            coachNames,
+            coachUids,
+            startDate,
+            durationMinutes: isDurationDisabled ? 0 : Number(durationMinutes),
+            isDurationDisabled,
+            isPermanent: false,
+            isUnlimitedCapacity,
+            maxCapacity: isUnlimitedCapacity ? 0 : Number(maxCapacity),
+            isPaid,
+            priceCents,
+            paymentMode,
+            bookingCutoffMinutes: effectiveCutoffMinutes,
+          };
 
       if (editingEvent) {
         const canReopenCancelledNoRegistrants =
+          !isPermanentSession &&
           editingEvent.status === 'cancelled' &&
           editingEvent.cancelReason === 'no_registrants' &&
           (effectiveCutoffMinutes === 0 ||
@@ -761,11 +859,23 @@ export function EventFormModal({
         <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6">
           {isDuplicating && (
             <div className="rounded-[10px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]">
-              Vous dupliquez <strong>{duplicatingEvent?.title}</strong>. Choisissez la nouvelle date (proposée à J+7 par défaut) pour créer une séance indépendante avec 0 inscrit.
+              {isDuplicatingPermanent ? (
+                <>
+                  Vous créez une séance datée à partir du programme permanent <strong>{duplicatingEvent?.title}</strong>. Renseignez la date, le lieu et les places souhaitées.
+                </>
+              ) : (
+                <>
+                  Vous dupliquez <strong>{duplicatingEvent?.title}</strong>. Choisissez la nouvelle date (proposée à J+7 par défaut) pour créer une séance indépendante avec 0 inscrit.
+                </>
+              )}
             </div>
           )}
-          {Array.isArray(sourceEvent?.exercises) &&
-            sourceEvent.exercises.length > 0 && (
+          {isPermanentSession && (
+            <div className="rounded-[10px] border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-900 dark:border-sky-800/60 dark:bg-sky-950/30 dark:text-sky-100">
+              Séance permanente du menu <strong>Séances</strong> : elle reste affichée en permanence, sans date, sans ville ni lieu et sans limite de places, accessible à tout le monde.
+            </div>
+          )}
+          {eventExercises.length > 0 && (
               <div className="flex items-start gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]">
                 <Dumbbell
                   className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
@@ -773,12 +883,12 @@ export function EventFormModal({
                 />
                 <div>
                   <p className="font-semibold">
-                    Séance sur mesure · {sourceEvent.exercises.length}{' '}
-                    exercice{sourceEvent.exercises.length > 1 ? 's' : ''} inclus
+                    Séance structurée par blocs · {eventExercises.length}{' '}
+                    bloc{eventExercises.length > 1 ? 's' : ''} d’exercices pour le timer
                   </p>
-                  {sourceEvent.objective && (
+                  {objective.trim() && (
                     <p className="mt-0.5 text-[11px] opacity-90">
-                      Objectif : {sourceEvent.objective}
+                      Objectif : {objective.trim()}
                     </p>
                   )}
                 </div>
@@ -1165,10 +1275,10 @@ export function EventFormModal({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]">
                 <UserCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
-                Animateur(s) * ({selectedCoaches.length})
+                Coach(s) * ({selectedCoaches.length})
               </span>
               <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
-                Tous les animateurs sélectionnés reçoivent les alertes d’inscription
+                Tous les coachs sélectionnés reçoivent les alertes d’inscription
               </span>
             </div>
 
@@ -1204,7 +1314,7 @@ export function EventFormModal({
               </div>
             ) : (
               <p className="text-xs text-rose-700 dark:text-rose-400">
-                Sélectionnez ou ajoutez au moins un animateur pour cette séance.
+                Sélectionnez ou ajoutez au moins un coach pour cette séance.
               </p>
             )}
 
@@ -1212,7 +1322,7 @@ export function EventFormModal({
             {activeTeamCoaches.length > 0 && (
               <div className="space-y-1.5">
                 <p className="text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3]">
-                  Équipe d’animateurs enregistrés :
+                  Équipe de coachs enregistrés :
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {activeTeamCoaches.map((admin) => {
@@ -1263,8 +1373,8 @@ export function EventFormModal({
                     handleAddCustomCoach();
                   }
                 }}
-                placeholder="Ajouter un autre animateur ou co-animateur..."
-                aria-label="Nom d’un autre animateur à ajouter"
+                placeholder="Ajouter un autre coach ou co-coach..."
+                aria-label="Nom d’un autre coach à ajouter"
                 className="min-h-[40px] flex-1 rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
               />
               <button
@@ -1273,7 +1383,7 @@ export function EventFormModal({
                 className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-[10px] border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Ajouter cet animateur
+                Ajouter ce coach
               </button>
             </div>
 
@@ -1284,7 +1394,9 @@ export function EventFormModal({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {!isPermanentSession && (
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
             <div className="col-span-2 sm:col-span-1">
               <label
                 htmlFor="ev-date"
@@ -1554,6 +1666,8 @@ export function EventFormModal({
               </p>
             )}
           </div>
+            </>
+          )}
 
           {/* Pricing & Payment Mode Configuration */}
           <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 space-y-3 dark:border-[#262626] dark:bg-[#1F1F1F]">
@@ -1683,82 +1797,118 @@ export function EventFormModal({
           </div>
 
           {/* Location + City + Region */}
-          <div className="space-y-4">
-            <div>
-              <label
-                htmlFor="ev-location"
-                className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
-              >
-                Adresse ou lieu précis *
-              </label>
-              <PlaceAutocompleteInput
-                value={location}
-                hasMapsApiKey={hasMapsApiKey}
-                onChangeText={(val) => {
-                  setLocation(val);
-                  setCoords({ hasCoords: false, lat: 0, lng: 0 });
-                }}
-                onSelectPlace={(selected) => {
-                  setLocation(selected.location);
-                  if (selected.city) setCity(selected.city);
-                  if (selected.region) setRegion(selected.region);
-                  setCoords({
-                    hasCoords: selected.hasCoords,
-                    lat: selected.lat,
-                    lng: selected.lng,
-                  });
-                }}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {!isPermanentSession && (
+            <div className="space-y-4">
               <div>
                 <label
-                  htmlFor="ev-city"
+                  htmlFor="ev-location"
                   className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
                 >
-                  Ville *
+                  Adresse ou lieu précis *
                 </label>
-                <input
-                  id="ev-city"
-                  type="text"
-                  required
-                  minLength={VALIDATION_LIMITS.CITY_MIN}
-                  maxLength={VALIDATION_LIMITS.CITY_MAX}
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="Paris"
-                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                <PlaceAutocompleteInput
+                  value={location}
+                  hasMapsApiKey={hasMapsApiKey}
+                  onChangeText={(val) => {
+                    setLocation(val);
+                    setCoords({ hasCoords: false, lat: 0, lng: 0 });
+                  }}
+                  onSelectPlace={(selected) => {
+                    setLocation(selected.location);
+                    if (selected.city) setCity(selected.city);
+                    if (selected.region) setRegion(selected.region);
+                    setCoords({
+                      hasCoords: selected.hasCoords,
+                      lat: selected.lat,
+                      lng: selected.lng,
+                    });
+                  }}
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="ev-region"
-                  className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
-                >
-                  Région
-                </label>
-                <input
-                  id="ev-region"
-                  type="text"
-                  maxLength={VALIDATION_LIMITS.REGION_MAX}
-                  value={region}
-                  onChange={(e) => setRegion(e.target.value)}
-                  placeholder="Ex. Île-de-France"
-                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
-                />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="ev-city"
+                    className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+                  >
+                    Ville *
+                  </label>
+                  <input
+                    id="ev-city"
+                    type="text"
+                    required
+                    minLength={VALIDATION_LIMITS.CITY_MIN}
+                    maxLength={VALIDATION_LIMITS.CITY_MAX}
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="Paris"
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="ev-region"
+                    className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+                  >
+                    Région
+                  </label>
+                  <input
+                    id="ev-region"
+                    type="text"
+                    maxLength={VALIDATION_LIMITS.REGION_MAX}
+                    value={region}
+                    onChange={(e) => setRegion(e.target.value)}
+                    placeholder="Ex. Île-de-France"
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          )}
+
+          <ExerciseBlocksEditor
+            blocks={eventExercises}
+            onChange={setEventExercises}
+            discipline={discipline}
+            objective={objective}
+            onObjectiveChange={setObjective}
+            libraryExercises={libraryExercises}
+            sourceTextToConvert={description}
+            onApplyDurationMinutes={
+              !isPermanentSession && !isDurationDisabled
+                ? (mins) => setDurationMinutes(mins)
+                : undefined
+            }
+          />
 
           <div>
-            <label
-              htmlFor="ev-description"
-              className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
-            >
-              Description & matériel recommandé
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="ev-description"
+                className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+              >
+                Description &amp; informations par position d’exercice
+              </label>
+              {eventExercises.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDescription((prev) =>
+                      composeDescriptionWithPositions(
+                        prev,
+                        eventExercises,
+                        VALIDATION_LIMITS.DESCRIPTION_MAX
+                      )
+                    )
+                  }
+                  className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#4ADE80] cursor-pointer"
+                >
+                  Actualiser depuis les positions (1 à {eventExercises.length})
+                </button>
+              )}
+            </div>
             <textarea
               id="ev-description"
               rows={3}
@@ -1768,6 +1918,11 @@ export function EventFormModal({
               placeholder="Niveau requis, intensité, bouteille d'eau, serviette..."
               className="mt-1 w-full rounded-[10px] border border-slate-300 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
             />
+            {eventExercises.length > 0 && (
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                Les informations de chaque exercice selon sa position (1, 2, 3…) sont ajoutées automatiquement à la description lors de la publication.
+              </p>
+            )}
           </div>
 
           <div>
@@ -1793,9 +1948,11 @@ export function EventFormModal({
             </p>
           </div>
 
-          <p className="rounded-[12px] border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3]">
-            Rappel : aucune clôture automatique n’est imposée par défaut. Si vous définissez un délai de clôture et qu’il n’y a aucun inscrit à l’échéance, la séance indiquera « Inscriptions clôturées · Séance annulée » ; dès 1 inscrit, elle reste maintenue au planning. Chaque événement reste affiché puis est supprimé 30 jours après la fin de la séance.
-          </p>
+          {!isPermanentSession && (
+            <p className="rounded-[12px] border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3]">
+              Rappel : aucune clôture automatique n’est imposée par défaut. Si vous définissez un délai de clôture et qu’il n’y a aucun inscrit à l’échéance, la séance indiquera « Inscriptions clôturées · Séance annulée » ; dès 1 inscrit, elle reste maintenue au planning. Chaque événement reste affiché puis est supprimé 30 jours après la fin de la séance.
+            </p>
+          )}
 
           {errorMsg && (
             <div

@@ -204,7 +204,7 @@ export function EventReviewForm({
           maxLength={VALIDATION_LIMITS.REVIEW_COMMENT_MAX}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Partagez votre ressenti sur l’ambiance, l’intensité, l’organisation ou l’animateur..."
+          placeholder="Partagez votre ressenti sur l’ambiance, l’intensité, l’organisation ou le coach..."
           aria-label="Votre commentaire sur l’événement"
           className="w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
         />

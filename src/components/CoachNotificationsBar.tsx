@@ -29,6 +29,7 @@ import {
 import {
   formatFrenchDateShort,
   formatFrenchTime,
+  isPermanentStartAt,
 } from '../utils/dateAndValidation';
 
 type NotificationCategoryFilter =
@@ -483,14 +484,24 @@ export function CoachNotificationsBar({
                         <span className="font-medium text-slate-800 dark:text-[#E5E5E5]">
                           {notif.eventTitle}
                         </span>
-                        <span className="inline-flex items-center gap-1 tabular-nums capitalize">
+                        <span className="inline-flex items-center gap-1 tabular-nums">
                           <CalendarClock
                             className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E]"
                             aria-hidden="true"
                           />
-                          {meta.showEventTime
-                            ? `${formatFrenchDateShort(eventDate)} à ${formatFrenchTime(eventDate)}`
-                            : `${formatFrenchDateShort(createdDate)} à ${formatFrenchTime(createdDate)}`}
+                          {meta.showEventTime ? (
+                            isPermanentStartAt(notif.eventStartAt) ? (
+                              'Accès permanent · Sans date'
+                            ) : (
+                              <span className="capitalize">
+                                {formatFrenchDateShort(eventDate)} à {formatFrenchTime(eventDate)}
+                              </span>
+                            )
+                          ) : (
+                            <span className="capitalize">
+                              {formatFrenchDateShort(createdDate)} à {formatFrenchTime(createdDate)}
+                            </span>
+                          )}
                         </span>
                       </div>
 

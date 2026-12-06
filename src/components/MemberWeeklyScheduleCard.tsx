@@ -42,6 +42,7 @@ import {
   ExerciseLibraryItem,
   MemberScheduleSession,
   Registration,
+  ScheduledExerciseItem,
   SportEvent,
   TrainingProgram,
   VALIDATION_LIMITS,
@@ -66,6 +67,8 @@ import {
   getEventCoachNames,
   getEventDurationMinutes,
   getWeekDays,
+  isPermanentGeneralEvent,
+  isPermanentStartAt,
   isSameCalendarDay,
   toLocalDateInputValue,
   toLocalTimeInputValue,
@@ -82,6 +85,7 @@ import {
 } from '../utils/coachPricingHelpers';
 import { ProfileAvatar } from './ProfileAvatar';
 import {
+  findExerciseLibraryDetails,
   formatExerciseParamsSummary,
   getExerciseCategoryMeta,
 } from '../utils/exerciseLibrary';
@@ -92,7 +96,12 @@ import {
   ProgramDeliveryProgress,
   RUNNING_DISTANCE_TEMPLATES,
 } from '../utils/runningProgramGenerator';
+import {
+  estimateExerciseBlockSeconds,
+  formatClockMmSs,
+} from '../utils/sessionTimer';
 import { DisciplineIcon } from './DisciplineIcon';
+import { ExerciseBlocksEditor } from './ExerciseBlocksEditor';
 import { ProgramBuilderModal } from './ProgramBuilderModal';
 import { PayableProgramTarget, ProgramPaymentModal } from './ProgramPaymentModal';
 import { RunningProgramBuilderModal } from './RunningProgramBuilderModal';
@@ -222,6 +231,10 @@ export function MemberWeeklyScheduleCard({
   const [formLocation, setFormLocation] = useState('');
   const [formCoachUid, setFormCoachUid] = useState('');
   const [formNotes, setFormNotes] = useState('');
+  const [formObjective, setFormObjective] = useState('');
+  const [formExercises, setFormExercises] = useState<ScheduledExerciseItem[]>(
+    []
+  );
   const [formIsPaid, setFormIsPaid] = useState(false);
   const [formPriceEuros, setFormPriceEuros] = useState('9.00');
   const [formPriceTouched, setFormPriceTouched] = useState(false);
@@ -478,6 +491,12 @@ export function MemberWeeklyScheduleCard({
       if (reg.email.trim().toLowerCase() !== memberEmailLower) return;
 
       const matchedEvent = eventsById.get(reg.eventId) ?? null;
+      if (
+        (matchedEvent && isPermanentGeneralEvent(matchedEvent)) ||
+        isPermanentStartAt(reg.eventStartAt)
+      ) {
+        return;
+      }
       if (matchedEvent) {
         const evalInfo = evaluateEventBooking(matchedEvent, nowMs);
         if (
@@ -752,6 +771,8 @@ export function MemberWeeklyScheduleCard({
     setFormLocation('');
     setFormCoachUid(currentUserUid);
     setFormNotes('');
+    setFormObjective('');
+    setFormExercises([]);
     setFormIsPaid(false);
     const defaultCoachPricing = coachByUid.get(currentUserUid)?.pricing;
     setFormPriceEuros(
@@ -788,6 +809,12 @@ export function MemberWeeklyScheduleCard({
     setFormLocation(session.location || '');
     setFormCoachUid(session.coachUid || '');
     setFormNotes(session.notes || '');
+    setFormObjective(session.objective || '');
+    setFormExercises(
+      Array.isArray(session.exercises)
+        ? session.exercises.map((ex) => ({ ...ex }))
+        : []
+    );
     setFormIsPaid(Boolean(session.isPaid));
     setFormPriceEuros(
       session.priceCents && session.priceCents >= 100
@@ -864,6 +891,23 @@ export function MemberWeeklyScheduleCard({
           ? editingSession.coachName
           : '');
 
+    const invalidBlockIndex = formExercises.findIndex(
+      (ex) => ex.name.trim().length < VALIDATION_LIMITS.EXERCISE_NAME_MIN
+    );
+    if (invalidBlockIndex !== -1) {
+      setFormError(
+        `Le bloc d’exercice ${invalidBlockIndex + 1} doit contenir un nom d’au moins ${VALIDATION_LIMITS.EXERCISE_NAME_MIN} caractères.`
+      );
+      return;
+    }
+
+    const cleanedObjective = formObjective.trim();
+    const cleanedExercises = formExercises.map((ex) => ({
+      ...ex,
+      name: ex.name.trim(),
+      notes: (ex.notes ?? '').trim(),
+    }));
+
     setFormSaving(true);
     try {
       if (editingSession) {
@@ -872,6 +916,8 @@ export function MemberWeeklyScheduleCard({
           title: formTitle,
           discipline: formDiscipline,
           notes: formNotes,
+          objective: cleanedObjective,
+          exercises: cleanedExercises,
           location: formLocation,
           startDate,
           durationMinutes: formDuration,
@@ -896,6 +942,8 @@ export function MemberWeeklyScheduleCard({
           title: formTitle,
           discipline: formDiscipline,
           notes: formNotes,
+          objective: cleanedObjective,
+          exercises: cleanedExercises,
           location: formLocation,
           startDate,
           durationMinutes: formDuration,
@@ -1298,27 +1346,51 @@ export function MemberWeeklyScheduleCard({
 
               {progSession.exercises.length > 0 && (
                 <div className="mt-2 space-y-1.5 rounded-[10px] border border-slate-100 bg-slate-50/80 p-2 dark:border-[#262626] dark:bg-[#1F1F1F]">
-                  {progSession.exercises.map((ex, idx) => (
-                    <div
-                      key={`${ex.exerciseId}-${idx}`}
-                      className="rounded-[8px] border border-slate-200/80 bg-white px-2 py-1.5 dark:border-[#262626] dark:bg-[#161616]"
-                    >
-                      <p className="font-semibold text-[11px] leading-snug text-slate-900 dark:text-[#E5E5E5]">
-                        <span className="mr-1 text-[10px] text-slate-400 dark:text-[#8E8E8E] tabular-nums">
-                          {idx + 1}.
-                        </span>
-                        {ex.name}
-                      </p>
-                      <p className="mt-0.5 text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80] tabular-nums">
-                        {formatExerciseParamsSummary(ex)}
-                      </p>
-                      {ex.notes && (
-                        <p className="mt-0.5 text-[10px] italic text-slate-500 dark:text-[#8E8E8E]">
-                          {ex.notes}
+                  {progSession.exercises.map((ex, idx) => {
+                    const blockSec = estimateExerciseBlockSeconds(ex);
+                    const libDetails = findExerciseLibraryDetails(ex, exercises);
+                    return (
+                      <div
+                        key={`${ex.exerciseId}-${idx}`}
+                        className="rounded-[8px] border border-slate-200/80 bg-white px-2 py-1.5 dark:border-[#262626] dark:bg-[#161616]"
+                      >
+                        <div className="flex items-center justify-between gap-1.5">
+                          <p className="flex min-w-0 items-center gap-1.5 font-semibold text-[11px] leading-snug text-slate-900 dark:text-[#E5E5E5]">
+                            <span className="inline-flex h-4 shrink-0 items-center justify-center rounded-[4px] bg-slate-900 px-1 text-[9px] font-bold text-white tabular-nums dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
+                              Bloc {idx + 1}
+                            </span>
+                            <span className="truncate">{ex.name}</span>
+                          </p>
+                          {blockSec > 0 && (
+                            <span className="shrink-0 text-[9px] font-semibold text-slate-500 tabular-nums dark:text-[#8E8E8E]">
+                              ~{formatClockMmSs(blockSec)}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                          {formatExerciseParamsSummary(ex)}
                         </p>
-                      )}
-                    </div>
-                  ))}
+                        {ex.notes && (
+                          <p className="mt-0.5 text-[10px] italic text-slate-500 dark:text-[#8E8E8E]">
+                            {ex.notes}
+                          </p>
+                        )}
+                        {libDetails?.description && (
+                          <div className="mt-1.5 rounded-[6px] border border-slate-100 bg-slate-50/80 px-2 py-1 text-[10px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3]">
+                            <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                              Exécution &amp; posture :
+                            </span>{' '}
+                            {libDetails.description}
+                            {libDetails.intensityHint && (
+                              <span className="mt-0.5 block text-[9px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                                Repère : {libDetails.intensityHint}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 
@@ -1533,29 +1605,38 @@ export function MemberWeeklyScheduleCard({
             {!isEvent && session?.exercises && session.exercises.length > 0 && (
               <div className="mt-2 space-y-1.5 rounded-[10px] border border-slate-100 bg-slate-50/80 p-2 dark:border-[#262626] dark:bg-[#1F1F1F]">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E] tabular-nums">
-                  {session.exercises.length} exercice
-                  {session.exercises.length > 1 ? 's' : ''}
+                  {session.exercises.length} bloc
+                  {session.exercises.length > 1 ? 's' : ''} d’exercices
                 </p>
                 <div className="space-y-1.5">
                   {session.exercises.map((ex, idx) => {
                     const catMeta = getExerciseCategoryMeta(ex.category);
+                    const blockSec = estimateExerciseBlockSeconds(ex);
+                    const libDetails = findExerciseLibraryDetails(ex, exercises);
                     return (
                       <div
                         key={`${ex.exerciseId || ex.name}-${idx}`}
                         className="rounded-[8px] border border-slate-200/80 bg-white px-2 py-1.5 dark:border-[#262626] dark:bg-[#161616]"
                       >
                         <div className="flex items-start justify-between gap-1.5">
-                          <p className="min-w-0 font-semibold text-[11px] leading-snug text-slate-900 dark:text-[#E5E5E5]">
-                            <span className="mr-1 text-[10px] text-slate-400 dark:text-[#8E8E8E] tabular-nums">
-                              {idx + 1}.
+                          <p className="flex min-w-0 items-center gap-1.5 font-semibold text-[11px] leading-snug text-slate-900 dark:text-[#E5E5E5]">
+                            <span className="inline-flex h-4 shrink-0 items-center justify-center rounded-[4px] bg-slate-900 px-1 text-[9px] font-bold text-white tabular-nums dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
+                              Bloc {idx + 1}
                             </span>
-                            {ex.name}
+                            <span className="truncate">{ex.name}</span>
                           </p>
-                          <span
-                            className={`shrink-0 rounded-[6px] px-1 py-0.5 text-[9px] font-semibold ${catMeta.badgeClass}`}
-                          >
-                            {catMeta.shortLabel}
-                          </span>
+                          <div className="flex shrink-0 items-center gap-1">
+                            {blockSec > 0 && (
+                              <span className="text-[9px] font-semibold text-slate-500 tabular-nums dark:text-[#8E8E8E]">
+                                ~{formatClockMmSs(blockSec)}
+                              </span>
+                            )}
+                            <span
+                              className={`shrink-0 rounded-[6px] px-1 py-0.5 text-[9px] font-semibold ${catMeta.badgeClass}`}
+                            >
+                              {catMeta.shortLabel}
+                            </span>
+                          </div>
                         </div>
                         <p className="mt-0.5 text-[10px] font-medium leading-relaxed text-emerald-700 dark:text-[#4ADE80] tabular-nums">
                           {formatExerciseParamsSummary(ex)}
@@ -1564,6 +1645,19 @@ export function MemberWeeklyScheduleCard({
                           <p className="mt-0.5 text-[10px] italic text-slate-500 dark:text-[#8E8E8E]">
                             {ex.notes}
                           </p>
+                        )}
+                        {libDetails?.description && (
+                          <div className="mt-1.5 rounded-[6px] border border-slate-100 bg-slate-50/80 px-2 py-1 text-[10px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3]">
+                            <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                              Exécution &amp; posture :
+                            </span>{' '}
+                            {libDetails.description}
+                            {libDetails.intensityHint && (
+                              <span className="mt-0.5 block text-[9px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                                Repère : {libDetails.intensityHint}
+                              </span>
+                            )}
+                          </div>
                         )}
                       </div>
                     );
@@ -2226,11 +2320,13 @@ export function MemberWeeklyScheduleCard({
                     onChange={(e) => setFormDuration(Number(e.target.value))}
                     className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20 tabular-nums"
                   >
-                    {DURATION_PRESETS.map((min) => (
-                      <option key={min} value={min}>
-                        {min} min
-                      </option>
-                    ))}
+                    {Array.from(new Set([...DURATION_PRESETS, formDuration]))
+                      .sort((a, b) => a - b)
+                      .map((min) => (
+                        <option key={min} value={min}>
+                          {min} min
+                        </option>
+                      ))}
                   </select>
                 </div>
               </div>
@@ -2302,7 +2398,7 @@ export function MemberWeeklyScheduleCard({
                   htmlFor={`sched-notes-${mode}`}
                   className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
                 >
-                  Exercices, séries & consignes
+                  Consignes générales (ou texte à convertir en blocs)
                 </label>
                 <textarea
                   id={`sched-notes-${mode}`}
@@ -2314,6 +2410,18 @@ export function MemberWeeklyScheduleCard({
                   className="mt-1 w-full rounded-[10px] border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
                 />
               </div>
+
+              <ExerciseBlocksEditor
+                blocks={formExercises}
+                onChange={setFormExercises}
+                discipline={formDiscipline}
+                objective={formObjective}
+                onObjectiveChange={setFormObjective}
+                libraryExercises={exercises}
+                sourceTextToConvert={formNotes}
+                onApplyDurationMinutes={(mins) => setFormDuration(mins)}
+                compact
+              />
 
               {/* Optional pricing for quick personalized session */}
               <div className="rounded-[10px] border border-emerald-200/80 bg-white/80 p-3 dark:border-[#262626] dark:bg-[#161616] space-y-2.5">

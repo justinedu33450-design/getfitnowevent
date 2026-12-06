@@ -115,7 +115,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'title', 'discipline', 'description', 'objective', 'exercises', 'externalUrl', 'coverImageUrl', 'coverImagePosition', 'location', 'city', 'region',
         'hasCoords', 'lat', 'lng', 'coachName', 'coachNames', 'coachUids',
-        'startAt', 'durationMinutes', 'isDurationDisabled', 'isUnlimitedCapacity', 'maxCapacity', 'registeredCount',
+        'startAt', 'durationMinutes', 'isDurationDisabled', 'isPermanent', 'isUnlimitedCapacity', 'maxCapacity', 'registeredCount',
         'lastRegId', 'likesCount', 'lastLikeId', 'status', 'cancelReason', 'bookingCutoffMinutes', 'disableAutoClose',
         'isPaid', 'priceCents', 'currency', 'paymentMode',
         'createdBy', 'createdAt', 'updatedAt'
@@ -168,6 +168,7 @@ service cloud.firestore {
       )) &&
       data.startAt is timestamp &&
       (!('isDurationDisabled' in data) || data.isDurationDisabled is bool) &&
+      (!('isPermanent' in data) || data.isPermanent is bool) &&
       data.durationMinutes is int &&
       (
         data.get('isDurationDisabled', false) == true

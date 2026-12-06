@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { DragEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -7,6 +7,7 @@ import {
   Copy,
   Dumbbell,
   Footprints,
+  GripVertical,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -28,6 +29,7 @@ import {
 } from '../services/firestoreService';
 import { formatFrenchDateShort } from '../utils/dateAndValidation';
 import {
+  findExerciseLibraryDetails,
   formatExerciseParamsSummary,
   getExerciseCategoryMeta,
   STARTER_EXERCISES,
@@ -213,6 +215,17 @@ export function RunningSessionEditorModal({
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+
+  // Drag-and-drop state
+  const [dragState, setDragState] = useState<
+    | { kind: 'library'; option: UnifiedLibraryOption }
+    | { kind: 'session'; index: number }
+    | null
+  >(null);
+  const [dropTarget, setDropTarget] = useState<
+    { index: number; position: 'before' | 'after' } | 'append' | null
+  >(null);
+  const dragAllowedRef = useRef<boolean>(true);
 
   const unifiedLibrary = useMemo<UnifiedLibraryOption[]>(() => {
     const storedMap = new Map<string, UnifiedLibraryOption>();
@@ -413,6 +426,102 @@ export function RunningSessionEditorModal({
     setSessionExercises((prev) =>
       prev.map((item, i) => (i === idx ? { ...item, [field]: value } : item))
     );
+  };
+
+  const handleInsertLibraryAt = (
+    option: UnifiedLibraryOption,
+    insertIndex: number
+  ) => {
+    setFeedback(null);
+    if (sessionExercises.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) {
+      setFeedback({
+        type: 'error',
+        text: `Maximum ${VALIDATION_LIMITS.SESSION_EXERCISES_MAX} exercices par séance.`,
+      });
+      return;
+    }
+    const safeIndex = Math.max(0, Math.min(sessionExercises.length, insertIndex));
+    setSessionExercises((prev) => {
+      const next = [...prev];
+      next.splice(safeIndex, 0, buildScheduledFromLibrary(option));
+      return next;
+    });
+    if (replacingIndex !== null && safeIndex <= replacingIndex) {
+      setReplacingIndex(replacingIndex + 1);
+    }
+    setMobilePane('session');
+  };
+
+  const handleReorderExercise = (fromIndex: number, rawTargetIndex: number) => {
+    if (fromIndex < 0 || fromIndex >= sessionExercises.length) return;
+    const bounded = Math.max(0, Math.min(sessionExercises.length, rawTargetIndex));
+    const adjusted = fromIndex < bounded ? bounded - 1 : bounded;
+    if (adjusted === fromIndex) return;
+    setSessionExercises((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(adjusted, 0, moved);
+      return next;
+    });
+    if (replacingIndex !== null) {
+      if (replacingIndex === fromIndex) {
+        setReplacingIndex(adjusted);
+      } else if (fromIndex < replacingIndex && adjusted >= replacingIndex) {
+        setReplacingIndex(replacingIndex - 1);
+      } else if (fromIndex > replacingIndex && adjusted <= replacingIndex) {
+        setReplacingIndex(replacingIndex + 1);
+      }
+    }
+  };
+
+  const resetDragState = () => {
+    setDragState(null);
+    setDropTarget(null);
+    dragAllowedRef.current = true;
+  };
+
+  const resolveDropIndex = (
+    target: { index: number; position: 'before' | 'after' } | 'append' | null
+  ): number => {
+    if (!target || target === 'append') return sessionExercises.length;
+    return target.position === 'before' ? target.index : target.index + 1;
+  };
+
+  const handleDropAt = (
+    e: DragEvent,
+    explicitTarget: { index: number; position: 'before' | 'after' } | 'append'
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const insertIdx = resolveDropIndex(explicitTarget);
+
+    if (dragState?.kind === 'library') {
+      handleInsertLibraryAt(dragState.option, insertIdx);
+      resetDragState();
+      return;
+    }
+
+    if (dragState?.kind === 'session') {
+      handleReorderExercise(dragState.index, insertIdx);
+      resetDragState();
+      return;
+    }
+
+    const transferText = e.dataTransfer?.getData('text/plain') || '';
+    if (transferText.startsWith('lib:')) {
+      const id = transferText.slice(4);
+      const found = unifiedLibrary.find((o) => o.id === id);
+      if (found) {
+        handleInsertLibraryAt(found, insertIdx);
+      }
+    } else if (transferText.startsWith('block:')) {
+      const fromIdx = Number(transferText.slice(6));
+      if (Number.isInteger(fromIdx)) {
+        handleReorderExercise(fromIdx, insertIdx);
+      }
+    }
+    resetDragState();
   };
 
   const handleMoveExercise = (idx: number, direction: -1 | 1) => {
@@ -978,30 +1087,60 @@ export function RunningSessionEditorModal({
                 ) : (
                   filteredLibrary.map((opt) => {
                     const meta = getExerciseCategoryMeta(opt.category);
+                    const isBeingDragged =
+                      dragState?.kind === 'library' && dragState.option.id === opt.id;
                     return (
                       <div
                         key={opt.id}
-                        className="flex items-start justify-between gap-2.5 rounded-[12px] border border-slate-200 bg-white p-2.5 transition-colors hover:border-slate-300 dark:border-[#262626] dark:bg-[#161616] dark:hover:border-[#363636]"
+                        draggable
+                        onMouseDown={(e) => {
+                          const targetEl = e.target as HTMLElement;
+                          dragAllowedRef.current = !targetEl.closest('button');
+                        }}
+                        onDragStart={(e) => {
+                          if (!dragAllowedRef.current) {
+                            e.preventDefault();
+                            return;
+                          }
+                          e.dataTransfer.effectAllowed = 'copy';
+                          e.dataTransfer.setData('text/plain', `lib:${opt.id}`);
+                          setDragState({ kind: 'library', option: opt });
+                        }}
+                        onDragEnd={resetDragState}
+                        className={`group flex items-start justify-between gap-2.5 rounded-[12px] border bg-white p-2.5 transition-all select-none cursor-grab active:cursor-grabbing dark:bg-[#161616] ${
+                          isBeingDragged
+                            ? 'scale-[0.98] border-emerald-500 opacity-50 ring-2 ring-emerald-500/30 dark:border-[#4ADE80]'
+                            : 'border-slate-200 hover:border-slate-300 dark:border-[#262626] dark:hover:border-[#363636]'
+                        }`}
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span
-                              className={`inline-flex items-center rounded-[6px] border px-1.5 py-0.5 text-[10px] font-semibold ${meta.badgeClass}`}
-                            >
-                              {meta.shortLabel}
-                            </span>
-                            <p className="font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5] truncate">
-                              {opt.name}
+                        <div className="flex min-w-0 flex-1 items-start gap-2">
+                          <span
+                            aria-hidden="true"
+                            title="Glisser vers la séance"
+                            className="mt-0.5 inline-flex shrink-0 items-center justify-center text-slate-300 transition-colors group-hover:text-emerald-600 dark:text-[#525252] dark:group-hover:text-[#4ADE80]"
+                          >
+                            <GripVertical className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`inline-flex items-center rounded-[6px] border px-1.5 py-0.5 text-[10px] font-semibold ${meta.badgeClass}`}
+                              >
+                                {meta.shortLabel}
+                              </span>
+                              <p className="font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5] truncate">
+                                {opt.name}
+                              </p>
+                            </div>
+                            <p className="mt-1 text-[10px] text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                              {formatExerciseParamsSummary(opt.defaultParams)}
                             </p>
+                            {opt.intensityHint && (
+                              <p className="mt-0.5 text-[10px] text-slate-500 dark:text-[#8E8E8E] truncate">
+                                {opt.intensityHint}
+                              </p>
+                            )}
                           </div>
-                          <p className="mt-1 text-[10px] text-emerald-700 dark:text-[#4ADE80] tabular-nums">
-                            {formatExerciseParamsSummary(opt.defaultParams)}
-                          </p>
-                          {opt.intensityHint && (
-                            <p className="mt-0.5 text-[10px] text-slate-500 dark:text-[#8E8E8E] truncate">
-                              {opt.intensityHint}
-                            </p>
-                          )}
                         </div>
 
                         <button
@@ -1142,15 +1281,35 @@ export function RunningSessionEditorModal({
               </div>
 
               {/* Exercises List */}
-              <div>
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect =
+                    dragState?.kind === 'session' ? 'move' : 'copy';
+                  if (sessionExercises.length === 0) {
+                    setDropTarget('append');
+                  }
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                    setDropTarget(null);
+                  }
+                }}
+                onDrop={(e) => handleDropAt(e, dropTarget ?? 'append')}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
-                    <Dumbbell className="h-4 w-4 text-emerald-600 dark:text-[#4ADE80]" aria-hidden="true" />
-                    <span className="tabular-nums">
-                      Exercices de la séance ({sessionExercises.length}/
-                      {VALIDATION_LIMITS.SESSION_EXERCISES_MAX})
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
+                      <Dumbbell className="h-4 w-4 text-emerald-600 dark:text-[#4ADE80]" aria-hidden="true" />
+                      <span className="tabular-nums">
+                        Exercices de la séance ({sessionExercises.length}/
+                        {VALIDATION_LIMITS.SESSION_EXERCISES_MAX})
+                      </span>
+                    </h3>
+                    <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                      · Glissez-déposez pour ajouter ou réorganiser
                     </span>
-                  </h3>
+                  </div>
                   {sessionExercises.length > 0 && (
                     <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-[#8E8E8E] tabular-nums">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1160,26 +1319,142 @@ export function RunningSessionEditorModal({
                 </div>
 
                 {sessionExercises.length === 0 ? (
-                  <div className="mt-2.5 rounded-[12px] border border-dashed border-slate-300 bg-slate-50/50 p-6 text-center text-xs text-slate-500 dark:border-[#262626] dark:bg-[#1F1F1F]/50 dark:text-[#8E8E8E]">
-                    Aucun exercice dans cette séance. Utilisez{' '}
-                    <strong>+ Ajouter</strong> ou <strong>Exercice libre</strong>{' '}
-                    dans la bibliothèque pour composer les exercices.
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      e.dataTransfer.dropEffect = 'copy';
+                      setDropTarget('append');
+                    }}
+                    onDrop={(e) => handleDropAt(e, 'append')}
+                    className={`mt-2.5 rounded-[12px] border-2 border-dashed p-6 text-center text-xs transition-colors ${
+                      dragState || dropTarget === 'append'
+                        ? 'border-emerald-500 bg-emerald-50/75 text-emerald-800 dark:border-[#4ADE80] dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
+                        : 'border-slate-300 bg-slate-50/50 text-slate-500 dark:border-[#262626] dark:bg-[#1F1F1F]/50 dark:text-[#8E8E8E]'
+                    }`}
+                  >
+                    {dragState ? (
+                      <span className="font-semibold">
+                        Déposez l’exercice ici pour l’ajouter à la séance
+                      </span>
+                    ) : (
+                      <>
+                        Aucun exercice dans cette séance. Glissez-déposez depuis
+                        la bibliothèque ou utilisez <strong>+ Ajouter</strong>.
+                      </>
+                    )}
                   </div>
                 ) : (
                   <div className="mt-2.5 space-y-3">
                     {sessionExercises.map((item, idx) => {
                       const isBeingReplaced = replacingIndex === idx;
+                      const libDetails = findExerciseLibraryDetails(item, exercises);
+                      const isDraggingThis =
+                        dragState?.kind === 'session' && dragState.index === idx;
+                      const showInsertBefore =
+                        dropTarget !== null &&
+                        dropTarget !== 'append' &&
+                        dropTarget.index === idx &&
+                        dropTarget.position === 'before' &&
+                        !(
+                          dragState?.kind === 'session' &&
+                          (dragState.index === idx || dragState.index === idx - 1)
+                        );
+                      const showInsertAfter =
+                        dropTarget !== null &&
+                        dropTarget !== 'append' &&
+                        dropTarget.index === idx &&
+                        dropTarget.position === 'after' &&
+                        !(
+                          dragState?.kind === 'session' &&
+                          (dragState.index === idx || dragState.index === idx + 1)
+                        );
+
                       return (
                         <div
                           key={`${item.exerciseId}-${idx}`}
-                          className={`rounded-[12px] border p-3.5 transition-colors ${
-                            isBeingReplaced
-                              ? 'border-emerald-500 bg-emerald-50/40 ring-2 ring-emerald-500/20 dark:border-[#4ADE80] dark:bg-[#4ADE80]/10 dark:ring-[#4ADE80]/20'
-                              : 'border-slate-200 bg-white dark:border-[#262626] dark:bg-[#1F1F1F]'
+                          draggable
+                          onMouseDown={(e) => {
+                            const targetEl = e.target as HTMLElement;
+                            const isHandle = Boolean(
+                              targetEl.closest('[data-drag-handle="true"]')
+                            );
+                            const isInteractive = Boolean(
+                              targetEl.closest(
+                                'input, textarea, select, button, label'
+                              )
+                            );
+                            dragAllowedRef.current = isHandle || !isInteractive;
+                          }}
+                          onDragStart={(e) => {
+                            if (!dragAllowedRef.current) {
+                              e.preventDefault();
+                              return;
+                            }
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', `block:${idx}`);
+                            setDragState({ kind: 'session', index: idx });
+                          }}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            e.dataTransfer.dropEffect =
+                              dragState?.kind === 'session' ? 'move' : 'copy';
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const position: 'before' | 'after' =
+                              e.clientY - rect.top < rect.height / 2
+                                ? 'before'
+                                : 'after';
+                            setDropTarget((prev) =>
+                              prev &&
+                              prev !== 'append' &&
+                              prev.index === idx &&
+                              prev.position === position
+                                ? prev
+                                : { index: idx, position }
+                            );
+                          }}
+                          onDrop={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const position: 'before' | 'after' =
+                              e.clientY - rect.top < rect.height / 2
+                                ? 'before'
+                                : 'after';
+                            handleDropAt(e, { index: idx, position });
+                          }}
+                          onDragEnd={resetDragState}
+                          className={`relative rounded-[12px] border p-3.5 transition-all ${
+                            isDraggingThis
+                              ? 'scale-[0.985] border-emerald-500 bg-white opacity-45 ring-2 ring-emerald-500/30 dark:border-[#4ADE80] dark:bg-[#1F1F1F]'
+                              : isBeingReplaced
+                                ? 'border-emerald-500 bg-emerald-50/40 ring-2 ring-emerald-500/20 dark:border-[#4ADE80] dark:bg-[#4ADE80]/10 dark:ring-[#4ADE80]/20'
+                                : 'border-slate-200 bg-white dark:border-[#262626] dark:bg-[#1F1F1F]'
                           }`}
                         >
+                          {showInsertBefore && (
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -top-2 left-2 right-2 z-10 h-1 rounded-full bg-emerald-600 shadow-xs dark:bg-[#4ADE80]"
+                            />
+                          )}
+                          {showInsertAfter && (
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -bottom-2 left-2 right-2 z-10 h-1 rounded-full bg-emerald-600 shadow-xs dark:bg-[#4ADE80]"
+                            />
+                          )}
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex min-w-0 flex-1 items-center gap-2">
+                              <span
+                                data-drag-handle="true"
+                                title="Glisser pour réorganiser"
+                                className="inline-flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-[6px] text-slate-400 hover:bg-slate-100 hover:text-emerald-700 active:cursor-grabbing dark:text-[#737373] dark:hover:bg-[#262626] dark:hover:text-[#4ADE80]"
+                              >
+                                <GripVertical
+                                  className="h-4 w-4"
+                                  aria-hidden="true"
+                                />
+                              </span>
                               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-emerald-700 text-[11px] font-bold text-white tabular-nums dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
                                 {idx + 1}
                               </span>
@@ -1431,6 +1706,20 @@ export function RunningSessionEditorModal({
                               {formatExerciseParamsSummary(item)}
                             </span>
                           </div>
+
+                          {libDetails?.description && (
+                            <div className="mt-2 rounded-[8px] border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3]">
+                              <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                                Exécution &amp; posture :
+                              </span>{' '}
+                              {libDetails.description}
+                              {libDetails.intensityHint && (
+                                <span className="mt-1 block text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                                  Repère : {libDetails.intensityHint}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       );
                     })}

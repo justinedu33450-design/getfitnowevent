@@ -36,6 +36,7 @@ import {
   formatFrenchDateShort,
   formatFrenchTime,
   formatTimeRange,
+  isPermanentGeneralEvent,
 } from '../utils/dateAndValidation';
 import { getDisciplineStyle } from '../utils/disciplineColors';
 import {
@@ -182,6 +183,10 @@ export function NearbyEventsMap({
   const [recenterNonce, setRecenterNonce] = useState(0);
   const [resolvedVersion, setResolvedVersion] = useState(0);
   const [resolvingPlaces, setResolvingPlaces] = useState(false);
+  const mappableEvents = useMemo(
+    () => events.filter((ev) => !isPermanentGeneralEvent(ev)),
+    [events]
+  );
   const hasAutoLocatedRef = useRef(false);
   const userClearedRef = useRef(false);
   const isMountedRef = useRef(true);
@@ -308,7 +313,7 @@ export function NearbyEventsMap({
         }
         setLocating(false);
         if (approx) {
-          const locatedEvents = events.filter((ev) => ev.hasCoords);
+          const locatedEvents = mappableEvents.filter((ev) => ev.hasCoords);
           const hasNearbyKnownEvent =
             locatedEvents.length === 0 ||
             locatedEvents.some(
@@ -392,7 +397,7 @@ export function NearbyEventsMap({
     const mapped: NearbyEventEntry[] = [];
     let unlocatedCount = 0;
 
-    events.forEach((ev) => {
+    mappableEvents.forEach((ev) => {
       const cacheKey = buildEventGeoCacheKey(ev);
       const pos = ev.hasCoords
         ? { lat: ev.lat, lng: ev.lng }
@@ -409,7 +414,7 @@ export function NearbyEventsMap({
     });
 
     return { mapped, unlocatedCount };
-  }, [events, searchCenter, resolvedVersion]);
+  }, [mappableEvents, searchCenter, resolvedVersion]);
 
   const quickStartCities = useMemo<QuickStartCity[]>(() => {
     const groups = new Map<
@@ -531,7 +536,7 @@ export function NearbyEventsMap({
     <div className="space-y-4">
       {hasMapsApiKey && (
         <NearbyPlaceResolver
-          events={events}
+          events={mappableEvents}
           onResolvedUpdate={() => setResolvedVersion((v) => v + 1)}
           onResolvingChange={setResolvingPlaces}
         />

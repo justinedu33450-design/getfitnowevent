@@ -5,6 +5,18 @@ import {
   SportEvent,
 } from '../types';
 import { getDisciplineStyle } from './disciplineColors';
+import { isPermanentStartAt } from './dateAndValidation';
+
+function getEffectiveBadgeDate(reg: Registration): Date {
+  if (isPermanentStartAt(reg.eventStartAt)) {
+    return (
+      reg.updatedAt?.toDate?.() ??
+      reg.createdAt?.toDate?.() ??
+      new Date()
+    );
+  }
+  return reg.eventStartAt.toDate();
+}
 
 export const MILESTONE_THRESHOLDS = [
   1, 5, 10, 25, 50, 100, 250, 500, 1000,
@@ -174,10 +186,11 @@ export function computeMemberBadges({
     })
     .slice()
     .sort((a, b) => {
-      const diff = a.eventStartAt.toMillis() - b.eventStartAt.toMillis();
-      if (diff !== 0) return diff;
-      const aUpd = a.updatedAt?.toMillis?.() ?? a.eventStartAt.toMillis();
-      const bUpd = b.updatedAt?.toMillis?.() ?? b.eventStartAt.toMillis();
+      const aMs = getEffectiveBadgeDate(a).getTime();
+      const bMs = getEffectiveBadgeDate(b).getTime();
+      if (aMs !== bMs) return aMs - bMs;
+      const aUpd = a.updatedAt?.toMillis?.() ?? aMs;
+      const bUpd = b.updatedAt?.toMillis?.() ?? bMs;
       return aUpd - bUpd;
     });
 
@@ -202,7 +215,7 @@ export function computeMemberBadges({
         current,
         progressPct: Math.min(100, Math.round((current / threshold) * 100)),
         unlocked,
-        unlockedAt: unlockingReg ? unlockingReg.eventStartAt.toDate() : null,
+        unlockedAt: unlockingReg ? getEffectiveBadgeDate(unlockingReg) : null,
       };
     }
   );
@@ -210,7 +223,7 @@ export function computeMemberBadges({
   // 2. Consecutive-day streak badges (3, 7, 15, 30)
   const dayDateMap = new Map<number, Date>();
   validatedRegs.forEach((reg) => {
-    const startDate = reg.eventStartAt.toDate();
+    const startDate = getEffectiveBadgeDate(reg);
     const dayIdx = toLocalDayIndex(startDate);
     if (!dayDateMap.has(dayIdx)) {
       dayDateMap.set(dayIdx, startDate);
@@ -372,7 +385,7 @@ export function computeMemberBadges({
             progressPct: Math.min(100, Math.round((current / threshold) * 100)),
             unlocked,
             unlockedAt: unlockingReg
-              ? unlockingReg.eventStartAt.toDate()
+              ? getEffectiveBadgeDate(unlockingReg)
               : null,
             disciplineName: bucket.displayName,
             disciplineColorKey: bucket.colorKey,

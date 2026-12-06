@@ -181,6 +181,7 @@ export interface SportEvent {
   startAt: Timestamp;
   durationMinutes: number;
   isDurationDisabled?: boolean;
+  isPermanent?: boolean;
   isUnlimitedCapacity: boolean;
   maxCapacity: number;
   registeredCount: number;
@@ -711,6 +712,7 @@ export interface TrainingProgram {
   targetTimeSeconds: number;
   startAt: Timestamp;
   desiredStartAt?: Timestamp;
+  goalAt?: Timestamp;
   autoSendDay?: number;
   autoSendTime?: string;
   vmaTestStatus: VmaTestStatus;

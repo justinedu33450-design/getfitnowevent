@@ -41,6 +41,7 @@ import {
 } from '../utils/dateAndValidation';
 import {
   clampExerciseParams,
+  findExerciseLibraryDetails,
   formatExerciseParamsSummary,
   getExerciseCategoryMeta,
   STARTER_EXERCISES,
@@ -50,6 +51,10 @@ import {
   getProgramRunnerLevelLabel,
   RUNNING_DISTANCE_TEMPLATES,
 } from '../utils/runningProgramGenerator';
+import {
+  estimateExerciseBlockSeconds,
+  formatClockMmSs,
+} from '../utils/sessionTimer';
 
 interface ProgramSessionsModalProps {
   program: TrainingProgram;
@@ -681,7 +686,9 @@ export function ProgramSessionsModal({
                   </p>
                 ) : (
                   <div className="space-y-2.5">
-                    {editExercises.map((ex, idx) => (
+                    {editExercises.map((ex, idx) => {
+                      const libDetails = findExerciseLibraryDetails(ex, exercises);
+                      return (
                       <div
                         key={`${ex.exerciseId}-${idx}`}
                         className="rounded-[10px] border border-slate-200 bg-white p-3 dark:border-[#262626] dark:bg-[#161616] space-y-2.5"
@@ -862,8 +869,23 @@ export function ProgramSessionsModal({
                           placeholder="Allure ou consigne de l’exercice (optionnel)..."
                           className="min-h-[32px] w-full rounded-[6px] border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252]"
                         />
+
+                        {libDetails?.description && (
+                          <div className="rounded-[8px] border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3]">
+                            <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                              Exécution &amp; posture :
+                            </span>{' '}
+                            {libDetails.description}
+                            {libDetails.intensityHint && (
+                              <span className="mt-1 block text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                                Repère : {libDetails.intensityHint}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -1120,24 +1142,59 @@ export function ProgramSessionsModal({
                               </p>
 
                               {sess.exercises.length > 0 && (
-                                <div className="space-y-1 rounded-[10px] border border-slate-100 bg-slate-50/80 p-2 dark:border-[#262626] dark:bg-[#1F1F1F]">
+                                <div className="space-y-1.5 rounded-[10px] border border-slate-100 bg-slate-50/80 p-2 dark:border-[#262626] dark:bg-[#1F1F1F]">
                                   {sess.exercises.map((ex, idx) => {
                                     const meta = getExerciseCategoryMeta(ex.category);
+                                    const blockSec = estimateExerciseBlockSeconds(ex);
+                                    const libDetails = findExerciseLibraryDetails(ex, exercises);
                                     return (
-                                      <div key={`${ex.exerciseId}-${idx}`} className="text-[11px]">
+                                      <div
+                                        key={`${ex.exerciseId}-${idx}`}
+                                        className="rounded-[8px] border border-slate-200/80 bg-white px-2.5 py-2 text-[11px] dark:border-[#262626] dark:bg-[#161616] space-y-1.5"
+                                      >
                                         <div className="flex items-center justify-between gap-1.5">
-                                          <span className="font-semibold text-slate-800 dark:text-[#E5E5E5]">
-                                            {idx + 1}. {ex.name}
-                                          </span>
-                                          <span
-                                            className={`shrink-0 rounded-[6px] px-1 py-0.5 text-[9px] font-semibold ${meta.badgeClass}`}
-                                          >
-                                            {meta.shortLabel}
-                                          </span>
+                                          <div className="flex min-w-0 items-center gap-1.5">
+                                            <span className="inline-flex h-4 shrink-0 items-center justify-center rounded-[4px] bg-slate-900 px-1 text-[9px] font-bold text-white tabular-nums dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
+                                              Bloc {idx + 1}
+                                            </span>
+                                            <span className="truncate font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                                              {ex.name}
+                                            </span>
+                                          </div>
+                                          <div className="flex shrink-0 items-center gap-1">
+                                            {blockSec > 0 && (
+                                              <span className="text-[9px] font-semibold text-slate-500 tabular-nums dark:text-[#8E8E8E]">
+                                                ~{formatClockMmSs(blockSec)}
+                                              </span>
+                                            )}
+                                            <span
+                                              className={`shrink-0 rounded-[6px] px-1 py-0.5 text-[9px] font-semibold ${meta.badgeClass}`}
+                                            >
+                                              {meta.shortLabel}
+                                            </span>
+                                          </div>
                                         </div>
                                         <p className="text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80] tabular-nums">
                                           {formatExerciseParamsSummary(ex)}
                                         </p>
+                                        {ex.notes && (
+                                          <p className="text-[10px] italic text-slate-600 dark:text-[#A3A3A3]">
+                                            {ex.notes}
+                                          </p>
+                                        )}
+                                        {libDetails?.description && (
+                                          <div className="rounded-[6px] border border-slate-100 bg-slate-50/80 px-2 py-1 text-[10px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3]">
+                                            <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                                              Exécution &amp; posture :
+                                            </span>{' '}
+                                            {libDetails.description}
+                                            {libDetails.intensityHint && (
+                                              <span className="mt-0.5 block text-[9px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                                                Repère : {libDetails.intensityHint}
+                                              </span>
+                                            )}
+                                          </div>
+                                        )}
                                       </div>
                                     );
                                   })}
@@ -1156,7 +1213,7 @@ export function ProgramSessionsModal({
                                 <UserCheck className="h-3 w-3" aria-hidden="true" />
                                 {program.coachName}
                               </span>
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
                                 {sess.isEditedByCoach && (
                                   <button
                                     type="button"

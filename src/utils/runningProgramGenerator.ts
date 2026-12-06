@@ -479,6 +479,43 @@ function toStartOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
 }
 
+export interface IdealProgramStartInfo {
+  idealStartDate: Date;
+  recommendedStartDate: Date;
+  isIdealDatePast: boolean;
+  daysUntilGoal: number;
+  weeksUntilGoal: number;
+}
+
+export function computeIdealProgramStartDate(params: {
+  goalDate: Date;
+  durationWeeks: number;
+  nowMs?: number;
+}): IdealProgramStartInfo {
+  const safeWeeks = Math.min(
+    VALIDATION_LIMITS.PROGRAM_DURATION_WEEKS_MAX,
+    Math.max(VALIDATION_LIMITS.PROGRAM_DURATION_WEEKS_MIN, Math.round(params.durationWeeks || 12))
+  );
+  const goalDay = toStartOfDay(params.goalDate);
+  const idealStartDate = addDaysAtHour(goalDay, -(safeWeeks * 7), 0, 0);
+  const todayStart = toStartOfDay(new Date(params.nowMs ?? Date.now()));
+  const isIdealDatePast = idealStartDate.getTime() < todayStart.getTime();
+  const recommendedStartDate = isIdealDatePast ? todayStart : idealStartDate;
+  const daysUntilGoal = Math.max(
+    0,
+    Math.round((goalDay.getTime() - todayStart.getTime()) / 86400000)
+  );
+  const weeksUntilGoal = Math.round((daysUntilGoal / 7) * 10) / 10;
+
+  return {
+    idealStartDate,
+    recommendedStartDate,
+    isIdealDatePast,
+    daysUntilGoal,
+    weeksUntilGoal,
+  };
+}
+
 export function resolveProgramStartAnchor(
   program: Pick<TrainingProgram, 'startAt' | 'desiredStartAt' | 'vmaTestStatus' | 'vmaTestedAt'>,
   nowMs: number = Date.now()

@@ -19,6 +19,7 @@ import {
   formatEventPrice,
   formatFrenchDateShort,
   formatFrenchTime,
+  isPermanentGeneralEvent,
 } from '../utils/dateAndValidation';
 import { getDisciplineStyle } from '../utils/disciplineColors';
 import { isStandaloneApplePwa } from '../utils/deviceGeolocation';
@@ -143,6 +144,9 @@ export function EventLocationMap({
   disciplines = [],
   hasMapsApiKey,
 }: EventLocationMapProps) {
+  if (isPermanentGeneralEvent(event)) {
+    return null;
+  }
   if (!hasMapsApiKey) {
     return <FallbackLocationCard event={event} />;
   }
@@ -387,10 +391,15 @@ export function EventsOverviewMap({
   heightClass,
   onSelectEvent,
 }: EventsOverviewMapProps) {
+  const mappableEvents = useMemo(
+    () => events.filter((ev) => !isPermanentGeneralEvent(ev)),
+    [events]
+  );
+
   if (!hasMapsApiKey) {
     return (
       <EventsOverviewFallbackCard
-        events={events}
+        events={mappableEvents}
         onSelectEvent={onSelectEvent}
       />
     );
@@ -398,7 +407,7 @@ export function EventsOverviewMap({
 
   return (
     <EventsOverviewMapInner
-      events={events}
+      events={mappableEvents}
       disciplines={disciplines}
       heightClass={heightClass}
       onSelectEvent={onSelectEvent}

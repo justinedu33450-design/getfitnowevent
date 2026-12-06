@@ -53,6 +53,7 @@ import {
   getSafeEventCoverImageSrc,
   getSafeExternalHref,
   hasEventDuration,
+  isPermanentGeneralEvent,
   normalizeCoverImagePosition,
 } from '../utils/dateAndValidation';
 import {
@@ -238,7 +239,7 @@ export function CoachEventsView({
         'Ville',
         'Région',
         'Lieu',
-        'Animateur(s)',
+        'Coach(s)',
         'Tarif',
         'Mode paiement',
         'Encaissé (€)',
@@ -247,6 +248,7 @@ export function CoachEventsView({
         'Statut',
       ],
       events.map((ev) => {
+        const isPerm = isPermanentGeneralEvent(ev);
         const regCount = registrations.filter(
           (r) => r.eventId === ev.id && r.status === 'confirmed'
         ).length;
@@ -257,17 +259,19 @@ export function CoachEventsView({
         return [
           ev.title,
           ev.discipline,
-          formatFrenchDateShort(ev.startAt.toDate()),
-          formatTimeRange(ev.startAt.toDate(), ev.durationMinutes),
-          ev.city || '',
-          ev.region || '',
-          ev.location,
+          isPerm ? 'Permanent' : formatFrenchDateShort(ev.startAt.toDate()),
+          isPerm
+            ? 'Sans date ni horaire'
+            : formatTimeRange(ev.startAt.toDate(), ev.durationMinutes),
+          isPerm ? 'Partout' : ev.city || '',
+          isPerm ? '' : ev.region || '',
+          isPerm ? 'Accessible à tous' : ev.location,
           getEventCoachNames(ev).join(', ') || ev.coachName,
           formatEventPrice(ev),
           ev.isPaid ? formatPaymentModeLabel(ev.paymentMode) : 'Gratuit',
           ev.isPaid ? formatPriceEuros(getCollectedCents(ev.id)) : '0 €',
           String(regCount),
-          ev.isUnlimitedCapacity ? 'Illimité' : String(ev.maxCapacity),
+          isPerm || ev.isUnlimitedCapacity ? 'Illimité' : String(ev.maxCapacity),
           evaluateEventBooking(effectiveEvent, nowMs).statusLabel,
         ];
       })
@@ -278,6 +282,10 @@ export function CoachEventsView({
     const upcoming: SportEvent[] = [];
     const past: SportEvent[] = [];
     events.forEach((ev) => {
+      if (isPermanentGeneralEvent(ev)) {
+        upcoming.push(ev);
+        return;
+      }
       const endMs = getEventEndMs(ev);
       if (endMs <= nowMs) {
         past.push(ev);
@@ -285,7 +293,15 @@ export function CoachEventsView({
         upcoming.push(ev);
       }
     });
-    upcoming.sort((a, b) => a.startAt.toMillis() - b.startAt.toMillis());
+    upcoming.sort((a, b) => {
+      const aPerm = isPermanentGeneralEvent(a);
+      const bPerm = isPermanentGeneralEvent(b);
+      if (aPerm !== bPerm) return aPerm ? -1 : 1;
+      if (aPerm && bPerm) {
+        return a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' });
+      }
+      return a.startAt.toMillis() - b.startAt.toMillis();
+    });
     past.sort((a, b) => b.startAt.toMillis() - a.startAt.toMillis());
     return { upcomingEvents: upcoming, pastEvents: past };
   }, [events, nowMs]);
@@ -307,6 +323,7 @@ export function CoachEventsView({
         r.attended
     ).length;
 
+    const isPerm = isPermanentGeneralEvent(ev);
     const coverImageSrc = getSafeEventCoverImageSrc(ev.coverImageUrl);
     const coverImagePosition = normalizeCoverImagePosition(
       ev.coverImagePosition
@@ -342,12 +359,18 @@ export function CoachEventsView({
         <div className="p-4">
           <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-semibold capitalize text-slate-500 dark:text-[#8E8E8E]">
-              {formatFrenchDateShort(ev.startAt.toDate())} ·{' '}
-              <span className="tabular-nums">
-                {formatTimeRange(ev.startAt.toDate(), ev.durationMinutes)}
-              </span>
-            </p>
+            {isPerm ? (
+              <p className="text-xs font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                Accès permanent · Sans date ni limite
+              </p>
+            ) : (
+              <p className="text-xs font-semibold capitalize text-slate-500 dark:text-[#8E8E8E]">
+                {formatFrenchDateShort(ev.startAt.toDate())} ·{' '}
+                <span className="tabular-nums">
+                  {formatTimeRange(ev.startAt.toDate(), ev.durationMinutes)}
+                </span>
+              </p>
+            )}
             <h3 className="mt-1 font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
               {ev.title}
             </h3>
@@ -449,8 +472,9 @@ export function CoachEventsView({
               aria-hidden="true"
             />
             <span className="truncate">
-              {ev.city ? `${ev.city}${ev.region ? ` (${ev.region})` : ''} — ` : ''}
-              {ev.location}
+              {isPerm
+                ? 'Accessible partout · Sans ville ni lieu'
+                : `${ev.city ? `${ev.city}${ev.region ? ` (${ev.region})` : ''} — ` : ''}${ev.location}`}
             </span>
           </span>
           <div className="flex items-center gap-3 shrink-0">
@@ -492,7 +516,11 @@ export function CoachEventsView({
           <button
             type="button"
             onClick={() => onDuplicateEvent(ev)}
-            title="Dupliquer sur une autre date"
+            title={
+              isPerm
+                ? 'Créer une copie datée'
+                : 'Dupliquer sur une autre date'
+            }
             aria-label={`Dupliquer ${ev.title}`}
             className="flex h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
           >
@@ -566,6 +594,7 @@ export function CoachEventsView({
         ? ev
         : { ...ev, registeredCount: regCount };
     const evalInfo = evaluateEventBooking(effectiveEvent, nowMs);
+    const isPerm = isPermanentGeneralEvent(ev);
     const presentCount = registrations.filter(
       (r) =>
         r.eventId === ev.id &&
@@ -576,12 +605,25 @@ export function CoachEventsView({
     return (
       <tr key={ev.id} className="hover:bg-slate-50/70 dark:hover:bg-[#1F1F1F]/60">
         <td className="px-3 py-3 lg:px-4 lg:py-3.5 align-top whitespace-nowrap">
-          <p className="font-medium capitalize text-slate-900 dark:text-[#E5E5E5]">
-            {formatFrenchDateShort(ev.startAt.toDate())}
-          </p>
-          <p className="text-xs text-slate-500 dark:text-[#8E8E8E] tabular-nums">
-            {formatTimeRange(ev.startAt.toDate(), ev.durationMinutes)}
-          </p>
+          {isPerm ? (
+            <>
+              <p className="font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                Accès permanent
+              </p>
+              <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+                Sans date ni horaire
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-medium capitalize text-slate-900 dark:text-[#E5E5E5]">
+                {formatFrenchDateShort(ev.startAt.toDate())}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                {formatTimeRange(ev.startAt.toDate(), ev.durationMinutes)}
+              </p>
+            </>
+          )}
         </td>
 
         <td className="px-3 py-3 lg:px-4 lg:py-3.5 align-top min-w-[200px]">
@@ -658,13 +700,24 @@ export function CoachEventsView({
         </td>
 
         <td className="px-3 py-3 lg:px-4 lg:py-3.5 align-top text-xs text-slate-600 dark:text-[#A3A3A3] max-w-[160px] lg:max-w-[210px]">
-          {ev.city && (
-            <p className="font-semibold text-slate-800 dark:text-[#E5E5E5] truncate">
-              {ev.city}
-              {ev.region ? ` · ${ev.region}` : ''}
-            </p>
+          {isPerm ? (
+            <>
+              <p className="font-semibold text-slate-800 dark:text-[#E5E5E5] truncate">
+                Accessible partout
+              </p>
+              <p className="truncate">Sans ville ni limite</p>
+            </>
+          ) : (
+            <>
+              {ev.city && (
+                <p className="font-semibold text-slate-800 dark:text-[#E5E5E5] truncate">
+                  {ev.city}
+                  {ev.region ? ` · ${ev.region}` : ''}
+                </p>
+              )}
+              <p className="truncate">{ev.location}</p>
+            </>
           )}
-          <p className="truncate">{ev.location}</p>
         </td>
 
         <td className="px-3 py-3 lg:px-4 lg:py-3.5 align-top text-right tabular-nums whitespace-nowrap">
@@ -735,7 +788,11 @@ export function CoachEventsView({
             <button
               type="button"
               onClick={() => onDuplicateEvent(ev)}
-              title="Dupliquer sur une autre date"
+              title={
+                isPerm
+                  ? 'Créer une copie datée'
+                  : 'Dupliquer sur une autre date'
+              }
               aria-label={`Dupliquer ${ev.title}`}
               className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
             >

@@ -43,6 +43,7 @@ import {
   formatTimeRange,
   getEventDurationMinutes,
   getRegistrationPaymentBadgeInfo,
+  isPermanentGeneralEvent,
   isTechnicalGuestEmail,
 } from '../utils/dateAndValidation';
 import { EventReviewsSection } from './EventEngagementWidgets';
@@ -433,10 +434,16 @@ export function EventRosterDrawer({
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-4 dark:border-[#262626] sm:p-6">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E] capitalize">
-              {formatFrenchDateLong(event.startAt.toDate())} ·{' '}
-              {formatTimeRange(event.startAt.toDate(), event.durationMinutes)}
-            </p>
+            {isPermanentGeneralEvent(event) ? (
+              <p className="text-xs font-medium text-emerald-700 dark:text-[#4ADE80]">
+                Accès permanent · Sans date · Accessible partout
+              </p>
+            ) : (
+              <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E] capitalize">
+                {formatFrenchDateLong(event.startAt.toDate())} ·{' '}
+                {formatTimeRange(event.startAt.toDate(), event.durationMinutes)}
+              </p>
+            )}
             <h2
               id="roster-drawer-title"
               className="mt-1 font-display text-lg font-bold text-slate-900 dark:text-[#E5E5E5] sm:text-xl"

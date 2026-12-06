@@ -92,6 +92,8 @@ import {
   getEventEndMs,
   getRegistrationEndMs,
   hashEmailKey,
+  isPermanentGeneralEvent,
+  isPermanentStartAt,
   isRegistrationAckMessage,
 } from './utils/dateAndValidation';
 import {
@@ -394,8 +396,28 @@ export default function App() {
   // Notify members on ended events, and delete ALL events (published or cancelled)
   // automatically 30 days after their end time
   useEffect(() => {
-    if (authLoading || !isVerifiedUser || eventsLoading || !isCoach) return;
+    if (authLoading || !isVerifiedUser || eventsLoading || !isCoach || !user?.uid) {
+      return;
+    }
+    const storageKey = `gfn_ended_notified_${user.uid}`;
+    let persistedNotifiedIds = new Set<string>();
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          persistedNotifiedIds = new Set(
+            parsed.filter((item): item is string => typeof item === 'string')
+          );
+        }
+      }
+    } catch {
+      // ignore localStorage read errors
+    }
+
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
     events.forEach((ev) => {
+      if (isPermanentGeneralEvent(ev)) return;
       const endMs = getEventEndMs(ev);
       const deleteAfterMs = endMs + VALIDATION_LIMITS.ENDED_EVENT_RETENTION_MS;
 
@@ -413,18 +435,31 @@ export default function App() {
         autoDeleteAttemptedRef.current.delete(ev.id);
       }
 
-      if (ev.status === 'published' && nowMs >= endMs) {
+      if (
+        ev.status === 'published' &&
+        nowMs >= endMs &&
+        nowMs - endMs <= sevenDaysMs &&
+        !persistedNotifiedIds.has(ev.id)
+      ) {
         if (!endedNotifyAttemptedRef.current.has(ev.id)) {
           endedNotifyAttemptedRef.current.add(ev.id);
           void notifyMembersOfEndedEvent(ev).then((ok) => {
             if (!ok) {
               endedNotifyAttemptedRef.current.delete(ev.id);
+              return;
+            }
+            persistedNotifiedIds.add(ev.id);
+            try {
+              const bounded = Array.from(persistedNotifiedIds).slice(-120);
+              window.localStorage.setItem(storageKey, JSON.stringify(bounded));
+            } catch {
+              // ignore localStorage write errors
             }
           });
         }
       }
     });
-  }, [authLoading, isVerifiedUser, isCoach, eventsLoading, events, nowMs]);
+  }, [authLoading, isVerifiedUser, isCoach, user?.uid, eventsLoading, events, nowMs]);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
@@ -564,7 +599,13 @@ export default function App() {
       if (reg.email.trim().toLowerCase() !== userEmailLower) return;
       if (reg.status !== 'confirmed' || reg.attended) return;
       const matchedEvent = eventsById.get(reg.eventId) ?? null;
-      if (matchedEvent?.status === 'cancelled') return;
+      if (
+        matchedEvent?.status === 'cancelled' ||
+        (matchedEvent && isPermanentGeneralEvent(matchedEvent)) ||
+        isPermanentStartAt(reg.eventStartAt)
+      ) {
+        return;
+      }
 
       const endMs = getRegistrationEndMs(reg, matchedEvent);
       if (
@@ -625,9 +666,10 @@ export default function App() {
   }, [authLoading, eventsLoading, events]);
 
   useEffect(() => {
+    if (authLoading) return;
     const unsub = subscribeDisciplines(setCustomDisciplines);
     return () => unsub();
-  }, []);
+  }, [authLoading]);
 
   // Published event reviews & comments (/eventReviews, public read)
   useEffect(() => {
@@ -760,12 +802,15 @@ export default function App() {
       return;
     }
     const unsubRequests = subscribeCoachAccessRequests(setCoachRequests);
-    const unsubInvites = subscribeCoachInvites(setCoachInvites);
+    const unsubInvites =
+      activeSection === 'coaches'
+        ? subscribeCoachInvites(setCoachInvites)
+        : () => {};
     return () => {
       unsubRequests();
       unsubInvites();
     };
-  }, [authLoading, isCoachAdmin, user]);
+  }, [authLoading, isCoachAdmin, user, activeSection]);
 
   // Public active coach directory for authenticated member/coach messaging
   useEffect(() => {
@@ -870,15 +915,18 @@ export default function App() {
     }
   }, [user?.uid, isCoach]);
 
-  // Real-time coach exercise library (renforcement, running, mobilité)
+  // Real-time coach exercise library (loaded only when exercise library or member tracking is active)
   useEffect(() => {
-    if (authLoading || !isVerifiedUser || !isCoach) {
+    const needsExercises =
+      (activeSection === 'manage' && manageTab === 'exercises') ||
+      activeSection === 'members';
+    if (authLoading || !isVerifiedUser || !isCoach || !needsExercises) {
       setExercises([]);
       return;
     }
     const unsub = subscribeExercises(setExercises, () => setExercises([]));
     return () => unsub();
-  }, [authLoading, isVerifiedUser, isCoach]);
+  }, [authLoading, isVerifiedUser, isCoach, activeSection, manageTab]);
 
   const confirmedRegMetaByEventId = useMemo(() => {
     const map = new Map<string, { count: number; latestRegId?: string }>();
@@ -909,7 +957,12 @@ export default function App() {
     if (!isCoach || !isVerifiedUser || !registrationsLoaded) return;
     events.forEach((ev) => {
       const endMs = getEventEndMs(ev);
-      if (nowMs >= endMs + VALIDATION_LIMITS.ENDED_EVENT_RETENTION_MS) return;
+      if (
+        !isPermanentGeneralEvent(ev) &&
+        nowMs >= endMs + VALIDATION_LIMITS.ENDED_EVENT_RETENTION_MS
+      ) {
+        return;
+      }
       const meta = confirmedRegMetaByEventId.get(ev.id);
       const liveCount = meta?.count ?? 0;
       const maxAllowed = ev.isUnlimitedCapacity
@@ -1065,7 +1118,13 @@ export default function App() {
       if (reg.email.trim().toLowerCase() !== userEmailLower) return false;
       if (reg.status !== 'confirmed' || reg.attended) return false;
       const matchedEvent = eventsById.get(reg.eventId) ?? null;
-      if (matchedEvent?.status === 'cancelled') return false;
+      if (
+        matchedEvent?.status === 'cancelled' ||
+        (matchedEvent && isPermanentGeneralEvent(matchedEvent)) ||
+        isPermanentStartAt(reg.eventStartAt)
+      ) {
+        return false;
+      }
       return getRegistrationEndMs(reg, matchedEvent) <= nowMs;
     }).length;
   }, [user, isCoach, events, myRegistrations, nowMs]);
@@ -1221,9 +1280,17 @@ export default function App() {
     return publishedReviews.filter((rev) => {
       const matchedEvent = eventsById.get(rev.eventId);
       if (!matchedEvent) {
-        return rev.eventStartAt.toMillis() <= nowMs;
+        return (
+          !isPermanentStartAt(rev.eventStartAt) &&
+          rev.eventStartAt.toMillis() <= nowMs
+        );
       }
-      if (matchedEvent.status === 'cancelled') return false;
+      if (
+        matchedEvent.status === 'cancelled' ||
+        isPermanentGeneralEvent(matchedEvent)
+      ) {
+        return false;
+      }
       const endMs = getEventEndMs(matchedEvent);
       return nowMs >= endMs;
     });
@@ -1500,7 +1567,8 @@ export default function App() {
       !currentBookingEvent ||
       !isVerifiedUser ||
       !user?.email ||
-      currentBookingEvent.status === 'cancelled'
+      currentBookingEvent.status === 'cancelled' ||
+      isPermanentGeneralEvent(currentBookingEvent)
     ) {
       return null;
     }
@@ -2241,6 +2309,7 @@ export default function App() {
               <SessionsListView
                 events={activeEvents}
                 disciplines={disciplineCatalog}
+                libraryExercises={exercises}
                 nowMs={nowMs}
                 isCoach={isCoach}
                 isCoachAdmin={isCoachAdmin}
@@ -2655,6 +2724,7 @@ export default function App() {
           key={`${currentBookingEvent.id}-${user?.uid ?? 'guest'}`}
           event={currentBookingEvent}
           disciplines={disciplineCatalog}
+          libraryExercises={exercises}
           nowMs={nowMs}
           isSignedIn={isVerifiedUser}
           isCoach={isCoach}
@@ -2738,6 +2808,7 @@ export default function App() {
           defaultCoachName={coachDisplayName}
           coachAdmins={coachAdmins}
           disciplines={disciplineCatalog}
+          libraryExercises={exercises}
           hasMapsApiKey={hasMapsApiKey}
           initialDate={eventFormState.initialDate}
           editingEvent={eventFormState.editingEvent}

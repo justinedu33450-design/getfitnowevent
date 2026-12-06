@@ -21,6 +21,7 @@ import {
 import {
   formatFrenchDateShort,
   formatFrenchTime,
+  isPermanentStartAt,
 } from '../utils/dateAndValidation';
 
 interface MemberNotificationsBarProps {
@@ -174,8 +175,8 @@ export function MemberNotificationsBar({
   } else if (unreadCancelled.length > 0) {
     headerTitle =
       unreadCancelled.length === 1
-        ? 'Séance annulée par l’animateur'
-        : `${unreadCancelled.length} séances annulées par l’animateur`;
+        ? 'Séance annulée par le coach'
+        : `${unreadCancelled.length} séances annulées par le coach`;
     headerSubtitle =
       'Votre inscription a été annulée automatiquement (et remboursée si la séance était payante).';
   } else if (isAckFocused) {
@@ -493,19 +494,25 @@ export function MemberNotificationsBar({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-[#A3A3A3]">
-                      <span className="inline-flex items-center gap-1 tabular-nums capitalize">
+                      <span className="inline-flex items-center gap-1 tabular-nums">
                         <CalendarClock
                           className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E]"
                           aria-hidden="true"
                         />
-                        {formatFrenchDateShort(startDate)} ·{' '}
-                        {endDate.getTime() > startDate.getTime()
-                          ? `${formatFrenchTime(startDate)} – ${formatFrenchTime(endDate)}`
-                          : formatFrenchTime(startDate)}
+                        {isPermanentStartAt(notif.eventStartAt) ? (
+                          'Accès permanent · Sans date'
+                        ) : (
+                          <span className="capitalize">
+                            {formatFrenchDateShort(startDate)} ·{' '}
+                            {endDate.getTime() > startDate.getTime()
+                              ? `${formatFrenchTime(startDate)} – ${formatFrenchTime(endDate)}`
+                              : formatFrenchTime(startDate)}
+                          </span>
+                        )}
                       </span>
                       {isCancelledNotif ? (
                         <span className="text-rose-800 dark:text-rose-300 font-medium">
-                          Annulée par l’animateur
+                          Annulée par le coach
                           {notif.coachName ? ` (${notif.coachName})` : ''} · Votre
                           inscription a été annulée
                           {notif.wasPaid

@@ -1,6 +1,7 @@
 import {
   ExerciseCategory,
   ExerciseGroup,
+  ExerciseLibraryItem,
   ExerciseParams,
   ScheduledExerciseItem,
   VALIDATION_LIMITS,
@@ -1649,3 +1650,220 @@ export function doesExerciseMatchGoal(
 
   return false;
 }
+
+export const PROGRAM_POSITIONS_SECTION_TITLE = 'Positions des exercices :';
+
+function stripExerciseQualifiers(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const RUNNING_BLOCK_FALLBACK_DETAILS: Array<{
+  match: (id: string, name: string) => boolean;
+  description: string;
+  intensityHint?: string;
+}> = [
+  {
+    match: (id, name) =>
+      id.includes('vma-test') || name.includes('demi-cooper') || name.includes('test vma'),
+    description:
+      'Maintenez une allure maximale mais régulière pendant 6 minutes (sans partir trop vite), puis relevez la distance parcourue pour calibrer votre VMA.',
+    intensityHint: 'Effort maximal continu · 6 min',
+  },
+  {
+    match: (id, name) =>
+      id.includes('warmup') || name.includes('échauffement') || name.includes('echauffement'),
+    description:
+      'Démarrez en endurance très souple avec une foulée relâchée, puis réalisez quelques éducatifs (talons-fesses, montées de genoux) et accélérations progressives.',
+    intensityHint: 'Allure facile · mise en route articulaire',
+  },
+  {
+    match: (id, name) =>
+      id.includes('cooldown') || name.includes('retour au calme'),
+    description:
+      'Relâchez progressivement l’allure en trottinant très doucement, respirez amplement et terminez par une mobilisation douce des hanches et des mollets.',
+    intensityHint: 'Récupération active · relâchement',
+  },
+  {
+    match: (id, name) =>
+      id.includes('interval') || name.includes('fractionné') || name.includes('vma'),
+    description:
+      'Courez chaque répétition à l’allure cible avec une posture haute et des bras actifs, en respectant strictement la récupération entre les efforts.',
+    intensityHint: 'Allure VMA · régularité sur chaque bloc',
+  },
+  {
+    match: (id, name) =>
+      id.includes('seuil') || id.includes('threshold') || name.includes('seuil'),
+    description:
+      'Allure soutenue mais maîtrisée (respiration rythmée sans asphyxie). Gardez une cadence fluide et des épaules détendues sur toute la durée du bloc.',
+    intensityHint: 'Zone seuil · effort contrôlé',
+  },
+  {
+    match: (id, name) =>
+      id.includes('hill') || name.includes('côte') || name.includes('cote'),
+    description:
+      'Montée dynamique avec buste légèrement incliné vers l’avant, poussée complète de la cheville et genoux actifs ; descente souple en récupération.',
+    intensityHint: 'Puissance musculaire · poussée pied',
+  },
+];
+
+export function findExerciseLibraryDetails(
+  item: { exerciseId?: string; name: string },
+  customLibrary: ExerciseLibraryItem[] = []
+): { description: string; intensityHint?: string } | null {
+  const normalizedName = item.name.trim().toLowerCase();
+  const strippedName = stripExerciseQualifiers(item.name);
+  const itemId = item.exerciseId?.trim() || '';
+
+  if (itemId) {
+    const customById = customLibrary.find((ex) => ex.id === itemId);
+    if (customById) {
+      return {
+        description: customById.description,
+        intensityHint: customById.intensityHint,
+      };
+    }
+    const starterById = STARTER_EXERCISES.find((ex) => ex.presetId === itemId);
+    if (starterById) {
+      return {
+        description: starterById.description,
+        intensityHint: starterById.intensityHint,
+      };
+    }
+  }
+
+  if (normalizedName) {
+    const customByName = customLibrary.find(
+      (ex) => ex.name.trim().toLowerCase() === normalizedName
+    );
+    if (customByName) {
+      return {
+        description: customByName.description,
+        intensityHint: customByName.intensityHint,
+      };
+    }
+    const starterByName = STARTER_EXERCISES.find(
+      (ex) => ex.name.trim().toLowerCase() === normalizedName
+    );
+    if (starterByName) {
+      return {
+        description: starterByName.description,
+        intensityHint: starterByName.intensityHint,
+      };
+    }
+
+    if (strippedName.length >= 4) {
+      const customByStripped = customLibrary.find(
+        (ex) => stripExerciseQualifiers(ex.name) === strippedName
+      );
+      if (customByStripped) {
+        return {
+          description: customByStripped.description,
+          intensityHint: customByStripped.intensityHint,
+        };
+      }
+      const starterByStripped = STARTER_EXERCISES.find(
+        (ex) => stripExerciseQualifiers(ex.name) === strippedName
+      );
+      if (starterByStripped) {
+        return {
+          description: starterByStripped.description,
+          intensityHint: starterByStripped.intensityHint,
+        };
+      }
+    }
+  }
+
+  const lowerId = itemId.toLowerCase();
+  const runningFallback = RUNNING_BLOCK_FALLBACK_DETAILS.find((entry) =>
+    entry.match(lowerId, normalizedName)
+  );
+  if (runningFallback) {
+    return {
+      description: runningFallback.description,
+      intensityHint: runningFallback.intensityHint,
+    };
+  }
+
+  return null;
+}
+
+export function formatSingleExercisePositionLine(
+  item: ScheduledExerciseItem,
+  positionIndex: number
+): string {
+  const summary = formatExerciseParamsSummary(item);
+  const noteText = (item.notes ?? '').trim();
+  return `${positionIndex + 1}. ${item.name} — ${summary}${
+    noteText ? ` · ${noteText}` : ''
+  }`;
+}
+
+export function formatExercisesPositionsSummary(
+  exercises: ScheduledExerciseItem[],
+  maxLen?: number
+): string {
+  if (exercises.length === 0) return '';
+  const lines = exercises.map((ex, idx) =>
+    formatSingleExercisePositionLine(ex, idx)
+  );
+  const joined = lines.join('\n');
+  if (!maxLen || joined.length <= maxLen) {
+    return joined;
+  }
+
+  // Fit as many complete lines as possible, or truncate cleanly
+  const kept: string[] = [];
+  let currentLen = 0;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const sepLen = kept.length > 0 ? 1 : 0;
+    if (currentLen + sepLen + line.length <= maxLen - (i < lines.length - 1 ? 2 : 0)) {
+      kept.push(line);
+      currentLen += sepLen + line.length;
+    } else {
+      break;
+    }
+  }
+  if (kept.length > 0 && kept.length < lines.length) {
+    return `${kept.join('\n')}\n…`.slice(0, maxLen);
+  }
+  return `${joined.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
+}
+
+export function extractGeneralDescriptionWithoutPositions(
+  rawText: string
+): string {
+  const text = (rawText ?? '').trim();
+  if (!text) return '';
+  const markerIdx = text.indexOf(PROGRAM_POSITIONS_SECTION_TITLE);
+  if (markerIdx === -1) return text;
+  return text.slice(0, markerIdx).trim();
+}
+
+export function composeDescriptionWithPositions(
+  rawDescription: string,
+  exercises: ScheduledExerciseItem[],
+  maxLen = VALIDATION_LIMITS.DESCRIPTION_MAX
+): string {
+  const baseText = extractGeneralDescriptionWithoutPositions(rawDescription);
+  if (exercises.length === 0) {
+    return baseText.slice(0, maxLen);
+  }
+
+  const prefix = baseText
+    ? `${baseText}\n\n${PROGRAM_POSITIONS_SECTION_TITLE}\n`
+    : `${PROGRAM_POSITIONS_SECTION_TITLE}\n`;
+
+  if (prefix.length >= maxLen) {
+    return prefix.slice(0, maxLen).trimEnd();
+  }
+
+  const remaining = maxLen - prefix.length;
+  const positionsBody = formatExercisesPositionsSummary(exercises, remaining);
+  return `${prefix}${positionsBody}`.slice(0, maxLen).trimEnd();
+}
+

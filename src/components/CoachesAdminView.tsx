@@ -54,6 +54,8 @@ import {
   formatTimeRange,
   getEventDurationMinutes,
   getRegistrationPaymentBadgeInfo,
+  isPermanentGeneralEvent,
+  isPermanentStartAt,
   isTechnicalGuestEmail,
 } from '../utils/dateAndValidation';
 import { downloadPaymentReceipt } from '../utils/paymentHelpers';
@@ -153,16 +155,28 @@ export function CoachesAdminView({
 
   const upcomingCoachRegistrations = useMemo(
     () =>
-      ownCoachRegistrations.filter((r) => r.eventStartAt.toMillis() > nowMs),
-    [ownCoachRegistrations, nowMs]
+      ownCoachRegistrations.filter((r) => {
+        const matchedEvent = eventsById.get(r.eventId) ?? null;
+        const isPerm = matchedEvent
+          ? isPermanentGeneralEvent(matchedEvent)
+          : isPermanentStartAt(r.eventStartAt);
+        return isPerm || r.eventStartAt.toMillis() > nowMs;
+      }),
+    [ownCoachRegistrations, eventsById, nowMs]
   );
 
   const pastCoachRegistrations = useMemo(
     () =>
       ownCoachRegistrations
-        .filter((r) => r.eventStartAt.toMillis() <= nowMs)
+        .filter((r) => {
+          const matchedEvent = eventsById.get(r.eventId) ?? null;
+          const isPerm = matchedEvent
+            ? isPermanentGeneralEvent(matchedEvent)
+            : isPermanentStartAt(r.eventStartAt);
+          return !isPerm && r.eventStartAt.toMillis() <= nowMs;
+        })
         .sort((a, b) => b.eventStartAt.toMillis() - a.eventStartAt.toMillis()),
-    [ownCoachRegistrations, nowMs]
+    [ownCoachRegistrations, eventsById, nowMs]
   );
 
   const handleCancelOwnRegistration = async (reg: Registration) => {
@@ -583,12 +597,15 @@ export function CoachesAdminView({
                     </p>
                     {upcomingCoachRegistrations.map((reg) => {
                       const matchedEvent = eventsById.get(reg.eventId) ?? null;
+                      const isPermanentReg = matchedEvent
+                        ? isPermanentGeneralEvent(matchedEvent)
+                        : isPermanentStartAt(reg.eventStartAt);
                       const startDate = reg.eventStartAt.toDate();
                       const payInfo = getRegistrationPaymentBadgeInfo(reg);
                       const canCancel =
                         Boolean(onCancelRegistration) &&
                         !reg.attended &&
-                        reg.eventStartAt.toMillis() > nowMs;
+                        (isPermanentReg || reg.eventStartAt.toMillis() > nowMs);
                       const hasReceipt =
                         (reg.amountCents ?? 0) > 0 && Boolean(reg.paymentReference);
 
@@ -614,16 +631,22 @@ export function CoachesAdminView({
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-600 dark:text-[#A3A3A3] tabular-nums capitalize">
+                              <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-600 dark:text-[#A3A3A3] tabular-nums">
                                 <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
-                                {formatFrenchDateShort(startDate)} ·{' '}
-                                {formatTimeRange(
-                                  startDate,
-                                  matchedEvent
-                                    ? getEventDurationMinutes(matchedEvent)
-                                    : (reg.eventDurationMinutes ?? 60)
+                                {isPermanentReg ? (
+                                  'Accès permanent · Sans date · Accessible partout'
+                                ) : (
+                                  <span className="capitalize">
+                                    {formatFrenchDateShort(startDate)} ·{' '}
+                                    {formatTimeRange(
+                                      startDate,
+                                      matchedEvent
+                                        ? getEventDurationMinutes(matchedEvent)
+                                        : (reg.eventDurationMinutes ?? 60)
+                                    )}
+                                    {matchedEvent?.city ? ` · ${matchedEvent.city}` : ''}
+                                  </span>
                                 )}
-                                {matchedEvent?.city ? ` · ${matchedEvent.city}` : ''}
                               </p>
                             </div>
 
@@ -637,7 +660,7 @@ export function CoachesAdminView({
                                   Détails
                                 </button>
                               )}
-                              {matchedEvent && (
+                              {matchedEvent && !isPermanentReg && (
                                 <button
                                   type="button"
                                   onClick={() => downloadEventIcs(matchedEvent)}
@@ -745,8 +768,10 @@ export function CoachesAdminView({
                               <span className="font-semibold text-slate-900 dark:text-[#E5E5E5]">
                                 {reg.eventTitle}
                               </span>
-                              <span className="ml-2 text-slate-500 dark:text-[#8E8E8E] capitalize tabular-nums">
-                                {formatFrenchDateShort(startDate)}
+                              <span className="ml-2 text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                                {isPermanentStartAt(reg.eventStartAt)
+                                  ? 'Accès permanent'
+                                  : formatFrenchDateShort(startDate)}
                               </span>
                               {reg.isGuest && (
                                 <span className="ml-2 text-sky-700 dark:text-sky-300">

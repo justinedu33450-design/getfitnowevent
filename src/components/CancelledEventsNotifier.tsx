@@ -4,6 +4,7 @@ import {
   evaluateEventBooking,
   formatFrenchDateShort,
   formatTimeRange,
+  isPermanentGeneralEvent,
 } from '../utils/dateAndValidation';
 import { getDisciplineStyle } from '../utils/disciplineColors';
 import { DisciplineIcon } from './DisciplineIcon';
@@ -27,6 +28,7 @@ export function getAutoCancelledNotificationEvents(
   nowMs: number
 ): SportEvent[] {
   return events.filter((ev) => {
+    if (isPermanentGeneralEvent(ev)) return false;
     const evalInfo = evaluateEventBooking(ev, nowMs);
     if (!evalInfo.isAutoCancelledNoRegistrants) return false;
     // Notify for upcoming H-1 window and up to 24h after scheduled start
