@@ -2058,7 +2058,7 @@ export function ExerciseLibraryView({
                       className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
                     />
                     <span className="text-[10px] text-slate-400 dark:text-[#8E8E8E]">
-                      Intra-tour
+                      Fin de chaque tour
                     </span>
                   </div>
 
@@ -2086,7 +2086,7 @@ export function ExerciseLibraryView({
                       className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
                     />
                     <span className="text-[10px] text-slate-400 dark:text-[#8E8E8E]">
-                      Entre tours
+                      Fin des tours
                     </span>
                   </div>
                 </div>

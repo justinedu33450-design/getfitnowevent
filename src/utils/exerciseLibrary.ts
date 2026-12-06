@@ -1473,16 +1473,18 @@ export function estimateSingleExerciseSeconds(item: {
   const rounds = Math.max(1, item.setsOrRounds);
   const workPerRound =
     item.durationSeconds > 0
-      ? item.repetitions > 0 && item.durationSeconds <= 120
+      ? item.repetitions > 1 && item.durationSeconds <= 120
         ? item.repetitions * item.durationSeconds
         : item.durationSeconds
       : Math.max(20, item.repetitions * 3);
   const intraPausePerRound =
-    item.intraSetPauseSeconds > 0 && item.repetitions > 1
-      ? item.intraSetPauseSeconds * Math.max(1, item.repetitions - 1)
+    item.intraSetPauseSeconds > 0 &&
+    item.durationSeconds > 0 &&
+    item.repetitions > 1
+      ? item.intraSetPauseSeconds * item.repetitions
       : item.intraSetPauseSeconds;
   const totalWorkAndPause = (workPerRound + intraPausePerRound) * rounds;
-  const totalRest = Math.max(0, rounds - 1) * item.restBetweenRoundsSeconds;
+  const totalRest = Math.max(0, item.restBetweenRoundsSeconds);
   return totalWorkAndPause + totalRest;
 }
 
@@ -1494,8 +1496,12 @@ export function estimateSessionExercisesMinutes(
     (sum, item) => sum + estimateSingleExerciseSeconds(item),
     0
   );
-  // Add ~60s transition between exercises
-  const withTransitions = totalSec + Math.max(0, items.length - 1) * 60;
+  // Add ~60s transition between exercises only when no round-end rest is already set
+  const transitionsSec = items.reduce((sum, item, idx) => {
+    if (idx >= items.length - 1) return sum;
+    return sum + (item.restBetweenRoundsSeconds > 0 ? 0 : 60);
+  }, 0);
+  const withTransitions = totalSec + transitionsSec;
   const rawMinutes = Math.max(
     VALIDATION_LIMITS.DURATION_MIN,
     Math.ceil(withTransitions / 60)
@@ -1854,16 +1860,20 @@ export function composeDescriptionWithPositions(
     return baseText.slice(0, maxLen);
   }
 
-  const prefix = baseText
-    ? `${baseText}\n\n${PROGRAM_POSITIONS_SECTION_TITLE}\n`
+  const cleanBase = baseText.slice(0, maxLen).trimEnd();
+  const prefix = cleanBase
+    ? `${cleanBase}\n\n${PROGRAM_POSITIONS_SECTION_TITLE}\n`
     : `${PROGRAM_POSITIONS_SECTION_TITLE}\n`;
 
-  if (prefix.length >= maxLen) {
-    return prefix.slice(0, maxLen).trimEnd();
+  const remaining = maxLen - prefix.length;
+  if (remaining < 18) {
+    return cleanBase;
   }
 
-  const remaining = maxLen - prefix.length;
   const positionsBody = formatExercisesPositionsSummary(exercises, remaining);
+  if (!positionsBody) {
+    return cleanBase;
+  }
   return `${prefix}${positionsBody}`.slice(0, maxLen).trimEnd();
 }
 

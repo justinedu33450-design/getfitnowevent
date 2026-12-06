@@ -12,16 +12,20 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  CreditCard,
   Dumbbell,
   ExternalLink,
   List,
   LocateFixed,
+  Lock,
   Map as MapIcon,
   MapPin,
   Maximize2,
   MessageSquare,
   Search,
+  Star,
   UserCheck,
+  Users,
   XCircle,
 } from 'lucide-react';
 import {
@@ -54,13 +58,12 @@ import { getDisciplineStyle } from '../utils/disciplineColors';
 import { primeDeviceLocationFromGesture } from '../utils/deviceGeolocation';
 import {
   extractGeneralDescriptionWithoutPositions,
-  findExerciseLibraryDetails,
-  formatExerciseParamsSummary,
-  getExerciseCategoryMeta,
+  formatExercisesPositionsSummary,
 } from '../utils/exerciseLibrary';
 import {
+  SessionTimerProgramContext,
   buildFallbackExercisesForSession,
-  estimateExerciseBlockSeconds,
+  estimateSessionBlocksTotalSeconds,
   formatClockMmSs,
 } from '../utils/sessionTimer';
 import { DisciplineIcon } from './DisciplineIcon';
@@ -83,6 +86,7 @@ interface SessionsListViewProps {
   isCoach: boolean;
   isCoachAdmin?: boolean;
   registeredEventIds?: Set<string>;
+  paidEventIds?: Set<string>;
   onShareEvent?: (event: SportEvent) => void;
   ratingSummaryByEventId?: Map<string, EventRatingSummary>;
   loading: boolean;
@@ -90,6 +94,7 @@ interface SessionsListViewProps {
   initialDisplayMode?: SessionsDisplayMode;
   displayModeNonce?: number;
   onSelectEvent: (event: SportEvent) => void;
+  onOpenEventReviews?: (event: SportEvent) => void;
   onMessageCoach?: (event: SportEvent) => void;
 }
 
@@ -103,6 +108,7 @@ export function SessionsListView({
   isCoach,
   isCoachAdmin = false,
   registeredEventIds,
+  paidEventIds,
   onShareEvent,
   ratingSummaryByEventId,
   loading,
@@ -110,6 +116,7 @@ export function SessionsListView({
   initialDisplayMode = 'list',
   displayModeNonce = 0,
   onSelectEvent,
+  onOpenEventReviews,
   onMessageCoach,
 }: SessionsListViewProps) {
   const [search, setSearch] = useState('');
@@ -215,9 +222,12 @@ export function SessionsListView({
       }
       if (q) {
         const coachesText = getEventCoachNames(ev).join(' ');
+        const exercisesText = Array.isArray(ev.exercises)
+          ? ev.exercises.map((ex) => ex.name).join(' ')
+          : '';
         const hay = isPerm
-          ? `${ev.title} ${ev.discipline} ${ev.description} ${ev.objective || ''} ${ev.coachName} ${coachesText}`.toLowerCase()
-          : `${ev.title} ${ev.discipline} ${ev.location} ${ev.city} ${ev.region || ''} ${ev.coachName} ${coachesText}`.toLowerCase();
+          ? `${ev.title} ${ev.discipline} ${ev.description} ${ev.objective || ''} ${exercisesText} ${ev.coachName} ${coachesText}`.toLowerCase()
+          : `${ev.title} ${ev.discipline} ${ev.location} ${ev.city} ${ev.region || ''} ${exercisesText} ${ev.coachName} ${coachesText}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       const evalInfo = evaluateEventBooking(ev, nowMs, {
@@ -810,10 +820,37 @@ export function SessionsListView({
                   : fallbackExercisesBundle?.parsedFromText
                     ? fallbackExercisesBundle.exercises
                     : [];
+              const cardProgramContext: SessionTimerProgramContext = {
+                discipline: ev.discipline,
+                objective: ev.objective,
+                coachNotes: ev.description || undefined,
+                coachName: formatEventCoachesLabel(ev),
+                plannedDurationMinutes: hasEventDuration(ev)
+                  ? ev.durationMinutes
+                  : undefined,
+              };
+              const cardTotalSeconds =
+                cardExercises.length > 0
+                  ? estimateSessionBlocksTotalSeconds(
+                      cardExercises,
+                      cardProgramContext
+                    )
+                  : 0;
               const generalDescription = extractGeneralDescriptionWithoutPositions(
                 ev.description || ''
               );
-              const isCardProgramCollapsed = expandedCardPrograms[ev.id] === false;
+              const descriptionText =
+                cardExercises.length > 0
+                  ? generalDescription
+                  : (ev.description || '').trim();
+              const isCardProgramCollapsed = expandedCardPrograms[ev.id] !== true;
+              const isPaidSession =
+                Boolean(ev.isPaid) &&
+                typeof ev.priceCents === 'number' &&
+                ev.priceCents > 0;
+              const hasPaidAccess =
+                !isPaidSession || Boolean(paidEventIds?.has(ev.id));
+              const isContentLockedByPayment = isPaidSession && !hasPaidAccess;
 
               return (
                 <article
@@ -871,10 +908,10 @@ export function SessionsListView({
                           Inscrit
                         </span>
                       )}
-                      {Array.isArray(ev.exercises) && ev.exercises.length > 0 && (
+                      {cardExercises.length > 0 && (
                         <span className="inline-flex items-center gap-1 rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 shrink-0 tabular-nums">
                           <Dumbbell className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          Sur mesure · {ev.exercises.length} ex.
+                          Sur mesure · {cardExercises.length} ex.
                         </span>
                       )}
                       {!isPermanent && hasEventDuration(ev) && (
@@ -928,237 +965,201 @@ export function SessionsListView({
                     </div>
                   )}
 
-                  {cardExercises.length > 0 && (
-                    <div className="mt-3 rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-3 dark:border-[#262626] dark:bg-[#191919] space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedCardPrograms((prev) => ({
-                              ...prev,
-                              [ev.id]: prev[ev.id] === false,
-                            }))
-                          }
-                          aria-expanded={!isCardProgramCollapsed}
-                          className="flex min-w-0 items-center gap-1.5 text-left cursor-pointer"
-                        >
-                          {isCardProgramCollapsed ? (
-                            <ChevronRight
-                              className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-[#A3A3A3]"
+                  {isContentLockedByPayment ? (
+                    <>
+                      <div
+                        aria-disabled="true"
+                        className="mt-3 rounded-[12px] border border-slate-200 bg-slate-100 p-3 text-slate-400 grayscale opacity-65 select-none pointer-events-none cursor-not-allowed dark:border-[#262626] dark:bg-[#141414] dark:text-[#6B6B6B] space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span className="font-display text-xs font-bold text-slate-500 dark:text-[#737373]">
+                              Exercices du programme
+                            </span>
+                          </div>
+                          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-[#666666]">
+                            Verrouillé
+                          </span>
+                        </div>
+                        <p className="text-[11px] leading-relaxed text-slate-500 dark:text-[#737373]">
+                          Contenu masqué — Réglez cette séance ({formatEventPrice(ev)}) pour débloquer les exercices du programme.
+                        </p>
+                      </div>
+
+                      <div
+                        aria-disabled="true"
+                        className="mt-2.5 rounded-[12px] border border-slate-200 bg-slate-100 p-3 text-xs text-slate-400 grayscale opacity-65 select-none pointer-events-none cursor-not-allowed dark:border-[#262626] dark:bg-[#141414] dark:text-[#6B6B6B] space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#737373]">
+                            <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            Description
+                          </h4>
+                          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-[#666666]">
+                            Masquée
+                          </span>
+                        </div>
+                        <p className="text-[11px] italic text-slate-500 dark:text-[#737373]">
+                          Description masquée tant que la séance n’est pas payée.
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                  <div className="mt-3 rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-3 dark:border-[#262626] dark:bg-[#191919] space-y-2.5">
+                    {cardExercises.length > 0 ? (
+                      <>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedCardPrograms((prev) => ({
+                                ...prev,
+                                [ev.id]: prev[ev.id] !== true,
+                              }))
+                            }
+                            aria-expanded={!isCardProgramCollapsed}
+                            className="flex min-w-0 items-center gap-1.5 text-left cursor-pointer"
+                          >
+                            {isCardProgramCollapsed ? (
+                              <ChevronRight
+                                className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-[#A3A3A3]"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <ChevronDown
+                                className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-[#A3A3A3]"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <Dumbbell
+                              className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
                               aria-hidden="true"
                             />
-                          ) : (
-                            <ChevronDown
-                              className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-[#A3A3A3]"
-                              aria-hidden="true"
-                            />
+                            <span className="font-display text-xs font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                              Exercices du programme ({cardExercises.length})
+                            </span>
+                            {cardTotalSeconds > 0 && (
+                              <span className="text-[10px] font-semibold tabular-nums text-slate-500 dark:text-[#8E8E8E]">
+                                · ~{formatClockMmSs(cardTotalSeconds)}
+                              </span>
+                            )}
+                          </button>
+                          {!isCardProgramCollapsed && cardExercises.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const allExCollapsed = cardExercises.every(
+                                  (_, i) => collapsedCardExercises[`${ev.id}:${i}`]
+                                );
+                                setCollapsedCardExercises((prev) => {
+                                  const next = { ...prev };
+                                  cardExercises.forEach((_, i) => {
+                                    next[`${ev.id}:${i}`] = !allExCollapsed;
+                                  });
+                                  return next;
+                                });
+                              }}
+                              className="rounded-[6px] border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] cursor-pointer"
+                            >
+                              {cardExercises.every(
+                                (_, i) => collapsedCardExercises[`${ev.id}:${i}`]
+                              )
+                                ? 'Tout déplier'
+                                : 'Tout plier'}
+                            </button>
                           )}
+                        </div>
+
+                        {!isCardProgramCollapsed && (
+                          <ol className="space-y-2.5">
+                            {cardExercises.map((ex, idx) => {
+                              const exKey = `${ev.id}:${idx}`;
+                              return (
+                                <PublishedExerciseCard
+                                  key={`${ex.exerciseId}-${idx}`}
+                                  exercise={ex}
+                                  index={idx}
+                                  libraryExercises={libraryExercises}
+                                  programContext={cardProgramContext}
+                                  compact
+                                  collapsible
+                                  isCollapsed={Boolean(collapsedCardExercises[exKey])}
+                                  onToggleCollapse={() =>
+                                    setCollapsedCardExercises((prev) => ({
+                                      ...prev,
+                                      [exKey]: !prev[exKey],
+                                    }))
+                                  }
+                                />
+                              );
+                            })}
+                          </ol>
+                        )}
+                      </>
+                    ) : (
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5">
                           <Dumbbell
                             className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
                             aria-hidden="true"
                           />
-                          <span className="font-display text-xs font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                            Exercices du programme ({cardExercises.length})
-                          </span>
-                        </button>
-                        {!isCardProgramCollapsed && cardExercises.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const allExCollapsed = cardExercises.every(
-                                (_, i) => collapsedCardExercises[`${ev.id}:${i}`]
-                              );
-                              setCollapsedCardExercises((prev) => {
-                                const next = { ...prev };
-                                cardExercises.forEach((_, i) => {
-                                  next[`${ev.id}:${i}`] = !allExCollapsed;
-                                });
-                                return next;
-                              });
-                            }}
-                            className="rounded-[6px] border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] cursor-pointer"
-                          >
-                            {cardExercises.every(
-                              (_, i) => collapsedCardExercises[`${ev.id}:${i}`]
-                            )
-                              ? 'Tout déplier'
-                              : 'Tout plier'}
-                          </button>
-                        )}
-                      </div>
-
-                      {!isCardProgramCollapsed && (
-                        <ol className="space-y-2">
-                          {cardExercises.map((ex, idx) => {
-                            const catMeta = getExerciseCategoryMeta(ex.category);
-                            const exKey = `${ev.id}:${idx}`;
-                            const isExExpanded = !collapsedCardExercises[exKey];
-                            const libDetails = findExerciseLibraryDetails(
-                              ex,
-                              libraryExercises
-                            );
-                            const blockSec = estimateExerciseBlockSeconds(ex);
-                            return (
-                              <li
-                                key={`${ex.exerciseId}-${idx}`}
-                                className="rounded-[10px] border border-slate-200 bg-white p-2.5 dark:border-[#262626] dark:bg-[#141414]"
-                              >
-                                <div className="flex items-center justify-between gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setCollapsedCardExercises((prev) => ({
-                                        ...prev,
-                                        [exKey]: !prev[exKey],
-                                      }))
-                                    }
-                                    aria-expanded={isExExpanded}
-                                    className="flex min-w-0 flex-1 items-center gap-1.5 text-left cursor-pointer"
-                                  >
-                                    {isExExpanded ? (
-                                      <ChevronDown
-                                        className="h-3.5 w-3.5 shrink-0 text-slate-400"
-                                        aria-hidden="true"
-                                      />
-                                    ) : (
-                                      <ChevronRight
-                                        className="h-3.5 w-3.5 shrink-0 text-slate-400"
-                                        aria-hidden="true"
-                                      />
-                                    )}
-                                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] bg-slate-900 text-[10px] font-bold tabular-nums text-white dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
-                                      {idx + 1}
-                                    </span>
-                                    <span
-                                      className={`inline-flex shrink-0 items-center rounded-[5px] border px-1.5 py-0.5 text-[9px] font-semibold ${catMeta.badgeClass}`}
-                                    >
-                                      {catMeta.shortLabel}
-                                    </span>
-                                    <span className="truncate text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
-                                      {ex.name}
-                                    </span>
-                                  </button>
-                                  {blockSec > 0 && (
-                                    <span className="shrink-0 text-[10px] font-semibold tabular-nums text-slate-500 dark:text-[#8E8E8E]">
-                                      ~{formatClockMmSs(blockSec)}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <p className="mt-1 pl-5 text-[11px] font-medium tabular-nums text-emerald-700 dark:text-[#4ADE80]">
-                                  {formatExerciseParamsSummary(ex)}
-                                </p>
-
-                                {isExExpanded && (
-                                  <div className="mt-2 space-y-1.5 border-t border-slate-100 pt-2 dark:border-[#262626]">
-                                    <div className="grid grid-cols-5 gap-1 text-center">
-                                      <div className="rounded-[6px] border border-slate-200 bg-slate-50 px-1 py-1 dark:border-[#262626] dark:bg-[#1B1B1B]">
-                                        <span className="block text-[9px] uppercase text-slate-500 dark:text-[#8E8E8E]">
-                                          Rép.
-                                        </span>
-                                        <span className="text-[11px] font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                                          {ex.repetitions > 0 ? ex.repetitions : '—'}
-                                        </span>
-                                      </div>
-                                      <div className="rounded-[6px] border border-slate-200 bg-slate-50 px-1 py-1 dark:border-[#262626] dark:bg-[#1B1B1B]">
-                                        <span className="block text-[9px] uppercase text-slate-500 dark:text-[#8E8E8E]">
-                                          Durée
-                                        </span>
-                                        <span className="text-[11px] font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                                          {ex.durationSeconds > 0
-                                            ? `${ex.durationSeconds}s`
-                                            : '—'}
-                                        </span>
-                                      </div>
-                                      <div className="rounded-[6px] border border-slate-200 bg-slate-50 px-1 py-1 dark:border-[#262626] dark:bg-[#1B1B1B]">
-                                        <span className="block text-[9px] uppercase text-slate-500 dark:text-[#8E8E8E]">
-                                          Tours
-                                        </span>
-                                        <span className="text-[11px] font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                                          {ex.setsOrRounds}
-                                        </span>
-                                      </div>
-                                      <div className="rounded-[6px] border border-slate-200 bg-slate-50 px-1 py-1 dark:border-[#262626] dark:bg-[#1B1B1B]">
-                                        <span className="block text-[9px] uppercase text-slate-500 dark:text-[#8E8E8E]">
-                                          Pause
-                                        </span>
-                                        <span className="text-[11px] font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                                          {ex.intraSetPauseSeconds}s
-                                        </span>
-                                      </div>
-                                      <div className="rounded-[6px] border border-slate-200 bg-slate-50 px-1 py-1 dark:border-[#262626] dark:bg-[#1B1B1B]">
-                                        <span className="block text-[9px] uppercase text-slate-500 dark:text-[#8E8E8E]">
-                                          Repos
-                                        </span>
-                                        <span className="text-[11px] font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                                          {ex.restBetweenRoundsSeconds}s
-                                        </span>
-                                      </div>
-                                    </div>
-                                    {ex.notes && (
-                                      <p className="text-[11px] text-slate-700 dark:text-[#D4D4D4]">
-                                        <span className="font-semibold text-slate-800 dark:text-[#E5E5E5]">
-                                          Consigne :
-                                        </span>{' '}
-                                        {ex.notes}
-                                      </p>
-                                    )}
-                                    {libDetails?.description && (
-                                      <div className="rounded-[8px] border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3]">
-                                        <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
-                                          Exécution &amp; posture :
-                                        </span>{' '}
-                                        {libDetails.description}
-                                        {libDetails.intensityHint && (
-                                          <span className="mt-1 block text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80]">
-                                            Repère : {libDetails.intensityHint}
-                                          </span>
-                                        )}
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                              </li>
-                            );
-                          })}
-                        </ol>
-                      )}
-                    </div>
-                  )}
-
-                  {(generalDescription || cardExercises.length > 0) && (
-                    <div className="mt-2.5 rounded-[12px] border border-slate-200/80 bg-slate-50/70 p-3 text-xs text-slate-600 dark:border-[#262626] dark:bg-[#1B1B1B] dark:text-[#A3A3A3] space-y-2.5">
-                      {generalDescription && (
-                        <p className="line-clamp-3 whitespace-pre-line leading-relaxed text-slate-700 dark:text-[#D4D4D4]">
-                          {generalDescription}
-                        </p>
-                      )}
-                      {cardExercises.length > 0 && (
-                        <div className={generalDescription ? 'border-t border-slate-200/70 pt-2.5 dark:border-[#262626]' : ''}>
-                          <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
-                            Description par position :
-                          </p>
-                          <ol className="mt-2 space-y-2.5">
-                            {cardExercises.map((ex, idx) => (
-                              <PublishedExerciseCard
-                                key={`card-desc-${ex.exerciseId}-${idx}`}
-                                exercise={ex}
-                                index={idx}
-                                libraryExercises={libraryExercises}
-                                compact
-                              />
-                            ))}
-                          </ol>
+                          <h4 className="font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
+                            Exercices du programme
+                          </h4>
                         </div>
-                      )}
-                    </div>
+                        <p className="text-[11px] leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
+                          Séance libre sans blocs détaillés — déroulement encadré par le coach selon le niveau du groupe.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-2.5 rounded-[12px] border border-slate-200/80 bg-slate-50/70 p-3 text-xs text-slate-600 dark:border-[#262626] dark:bg-[#1B1B1B] dark:text-[#A3A3A3] space-y-1.5">
+                    <h4 className="font-display text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:text-[#E5E5E5]">
+                      Description
+                    </h4>
+                    {(() => {
+                      const positionsText =
+                        cardExercises.length > 0
+                          ? formatExercisesPositionsSummary(cardExercises)
+                          : '';
+                      const fullText = [
+                        descriptionText,
+                        positionsText
+                          ? `Positions des exercices :\n${positionsText}`
+                          : '',
+                      ]
+                        .filter(Boolean)
+                        .join('\n\n');
+
+                      if (!fullText) {
+                        return (
+                          <p className="text-[11px] italic text-slate-500 dark:text-[#8E8E8E]">
+                            Aucune description complémentaire renseignée pour cette séance.
+                          </p>
+                        );
+                      }
+
+                      return (
+                        <p className="whitespace-pre-line leading-relaxed text-slate-700 dark:text-[#D4D4D4]">
+                          {fullText}
+                        </p>
+                      );
+                    })()}
+                  </div>
+                    </>
                   )}
 
-                  <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-[#262626] dark:text-[#A3A3A3]">
+                  <div className="mt-3 rounded-[12px] border border-slate-200/80 bg-slate-50/50 p-3 text-xs text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3] space-y-1.5">
+                    <h4 className="font-display text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:text-[#E5E5E5]">
+                      Informations
+                    </h4>
                     <div className="flex items-center gap-2 tabular-nums">
                       <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
                       {isPermanent ? (
-                        <span>Accès permanent · Sans date ni horaire</span>
+                        <span>Accès permanent · Sans date ni horaire imposé</span>
                       ) : (
                         <span className="capitalize">
                           {formatFrenchDateShort(startDate)} ·{' '}
@@ -1170,7 +1171,7 @@ export function SessionsListView({
                       <MapPin className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
                       {isPermanent ? (
                         <span className="truncate font-medium text-emerald-700 dark:text-[#4ADE80]">
-                          Accessible partout · Sans ville ni limite
+                          Accessible à tout le monde · Sans ville ni lieu
                         </span>
                       ) : (
                         <span className="truncate">
@@ -1180,8 +1181,26 @@ export function SessionsListView({
                       )}
                     </div>
                     <div className="flex items-center gap-2">
+                      <Users className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        {isPermanent
+                          ? 'Sans limite de places'
+                          : evalInfo.capacityLabel}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
                       <UserCheck className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
                       <span className="truncate">{formatEventCoachesLabel(ev)}</span>
+                    </div>
+                    <div className="flex items-center gap-2 tabular-nums">
+                      <CreditCard className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
+                      <span>
+                        {ev.isPaid
+                          ? `${formatEventPrice(ev)} · ${formatPaymentModeLabel(ev.paymentMode)}`
+                          : isPermanent
+                            ? 'Gratuit · Accès libre'
+                            : 'Gratuit'}
+                      </span>
                     </div>
                     {(() => {
                       const safeExternalUrl = getSafeExternalHref(ev.externalUrl);
@@ -1249,6 +1268,20 @@ export function SessionsListView({
                               eventTitle={ev.title}
                               onClick={() => onShareEvent(ev)}
                             />
+                          )}
+                          {isPermanent && evalInfo.state !== 'cancelled' && (
+                            <button
+                              type="button"
+                              onClick={() => (onOpenEventReviews ?? onSelectEvent)(ev)}
+                              title="Noter et laisser un avis sans connexion"
+                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50 whitespace-nowrap shrink-0 cursor-pointer"
+                            >
+                              <Star
+                                className="h-3.5 w-3.5 fill-amber-400 text-amber-500 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>Avis</span>
+                            </button>
                           )}
                           {showClosedMessageCta && onMessageCoach && (
                             <button

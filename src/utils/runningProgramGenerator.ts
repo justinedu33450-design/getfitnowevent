@@ -418,14 +418,20 @@ export function estimateExercisesDurationMinutes(
   for (const item of exercises) {
     const workPerSet =
       item.durationSeconds > 0
-        ? item.durationSeconds
+        ? item.repetitions > 1 && item.durationSeconds <= 120
+          ? item.repetitions * item.durationSeconds
+          : item.durationSeconds
         : Math.max(15, item.repetitions * 4);
     const pausePerSet =
-      item.intraSetPauseSeconds > 0 ? item.intraSetPauseSeconds : 0;
+      item.intraSetPauseSeconds > 0
+        ? item.durationSeconds > 0 && item.repetitions > 1
+          ? item.intraSetPauseSeconds * item.repetitions
+          : item.intraSetPauseSeconds
+        : 0;
     const rounds = Math.max(1, item.setsOrRounds || 1);
-    const roundsRest =
-      rounds > 1 ? (rounds - 1) * (item.restBetweenRoundsSeconds || 0) : 0;
-    totalSeconds += rounds * (workPerSet + pausePerSet) + roundsRest + 45;
+    const restSec = item.restBetweenRoundsSeconds || 0;
+    totalSeconds +=
+      rounds * (workPerSet + pausePerSet) + restSec + (restSec > 0 ? 0 : 45);
   }
   const minutes = Math.round(totalSeconds / 60);
   return Math.min(

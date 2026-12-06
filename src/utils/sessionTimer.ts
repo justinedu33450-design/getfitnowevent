@@ -454,8 +454,8 @@ export function buildSessionTimerSteps(
     const hasNextExercise = exIdx < exercises.length - 1;
     let emittedPostExerciseRest = false;
 
-    if (reps > 0 && dur > 0) {
-      // Interval pattern (e.g. 10 × 30s with 30s intra-pause, 2 rounds with 3 min rest)
+    if (reps > 1 && dur > 0) {
+      // Multi-interval pattern (e.g. 2 rounds × (8 × 30s with 30s pause) + 3 min rest)
       for (let r = 1; r <= rounds; r += 1) {
         for (let rep = 1; rep <= reps; rep += 1) {
           steps.push({
@@ -480,7 +480,7 @@ export function buildSessionTimerSteps(
             stepPaceHint: paceHint,
           });
 
-          if (intraPause > 0 && rep < reps) {
+          if (intraPause > 0) {
             steps.push({
               id: `ex-${exIdx}-r-${r}-int-${rep}-pause`,
               kind: 'intra_pause',
@@ -496,51 +496,16 @@ export function buildSessionTimerSteps(
               totalIntervals: reps,
               durationSeconds: intraPause,
               phaseLabel: 'Pause',
-              instruction: `Récupération avant intervalle ${rep + 1}/${reps}`,
+              instruction:
+                rep < reps
+                  ? `Pause avant intervalle ${rep + 1}/${reps}`
+                  : `Pause fin de tour ${r}/${rounds}`,
             });
           }
         }
-
-        if (r < rounds && roundRest > 0) {
-          steps.push({
-            id: `ex-${exIdx}-r-${r}-rest`,
-            kind: 'round_rest',
-            blockRole: 'recovery',
-            exerciseIndex: exIdx,
-            totalExercises,
-            exerciseName: ex.name,
-            exerciseCategory: ex.category,
-            exerciseNotes: notes,
-            roundIndex: r,
-            totalRounds: rounds,
-            durationSeconds: roundRest,
-            phaseLabel: 'Repos',
-            instruction: `Récupération avant la série ${r + 1}/${rounds}`,
-          });
-        }
-      }
-
-      if (hasNextExercise && roundRest > 0 && (rounds === 1 || ex.category === 'running')) {
-        const nextEx = exercises[exIdx + 1];
-        steps.push({
-          id: `ex-${exIdx}-post-rest`,
-          kind: 'round_rest',
-          blockRole: 'recovery',
-          exerciseIndex: exIdx + 1,
-          totalExercises,
-          exerciseName: nextEx.name,
-          exerciseCategory: nextEx.category,
-          exerciseNotes: nextEx.notes || '',
-          roundIndex: 1,
-          totalRounds: Math.max(1, Math.round(nextEx.setsOrRounds || 1)),
-          durationSeconds: roundRest,
-          phaseLabel: 'Récupération',
-          instruction: `Récupération avant : ${nextEx.name}`,
-        });
-        emittedPostExerciseRest = true;
       }
     } else if (dur > 0) {
-      // Duration-only exercise (e.g. 15 min warm-up, 45s plank × 4 rounds)
+      // Duration-only exercise (e.g. 4 rounds × (30s work + 15s pause) + 60s rest)
       for (let r = 1; r <= rounds; r += 1) {
         steps.push({
           id: `ex-${exIdx}-r-${r}-work`,
@@ -556,7 +521,11 @@ export function buildSessionTimerSteps(
           durationSeconds: dur,
           phaseLabel: workLabel,
           instruction:
-            rounds > 1 ? `Bloc ${r} sur ${rounds}` : workLabel === 'Effort' ? 'Bloc continu' : workLabel,
+            rounds > 1
+              ? `Bloc ${r} sur ${rounds}`
+              : workLabel === 'Effort'
+                ? 'Bloc continu'
+                : workLabel,
           stepPaceHint: paceHint,
         });
 
@@ -574,47 +543,9 @@ export function buildSessionTimerSteps(
             totalRounds: rounds,
             durationSeconds: intraPause,
             phaseLabel: 'Pause',
-            instruction: `Pause intra-série · Tour ${r}/${rounds}`,
+            instruction: `Pause · Tour ${r}/${rounds}`,
           });
         }
-
-        if (r < rounds && roundRest > 0) {
-          steps.push({
-            id: `ex-${exIdx}-r-${r}-rest`,
-            kind: 'round_rest',
-            blockRole: 'recovery',
-            exerciseIndex: exIdx,
-            totalExercises,
-            exerciseName: ex.name,
-            exerciseCategory: ex.category,
-            exerciseNotes: notes,
-            roundIndex: r,
-            totalRounds: rounds,
-            durationSeconds: roundRest,
-            phaseLabel: 'Repos',
-            instruction: `Repos avant le tour ${r + 1}/${rounds}`,
-          });
-        }
-      }
-
-      if (hasNextExercise && roundRest > 0 && (rounds === 1 || ex.category === 'running')) {
-        const nextEx = exercises[exIdx + 1];
-        steps.push({
-          id: `ex-${exIdx}-post-rest`,
-          kind: 'round_rest',
-          blockRole: 'recovery',
-          exerciseIndex: exIdx + 1,
-          totalExercises,
-          exerciseName: nextEx.name,
-          exerciseCategory: nextEx.category,
-          exerciseNotes: nextEx.notes || '',
-          roundIndex: 1,
-          totalRounds: Math.max(1, Math.round(nextEx.setsOrRounds || 1)),
-          durationSeconds: roundRest,
-          phaseLabel: 'Récupération',
-          instruction: `Récupération avant : ${nextEx.name}`,
-        });
-        emittedPostExerciseRest = true;
       }
     } else {
       // Repetition-based exercise or free-chrono fallback
@@ -657,27 +588,34 @@ export function buildSessionTimerSteps(
             totalRounds: rounds,
             durationSeconds: intraPause,
             phaseLabel: 'Pause',
-            instruction: `Pause intra-série · Tour ${r}/${rounds}`,
+            instruction: `Pause · Tour ${r}/${rounds}`,
           });
         }
+      }
+    }
 
-        if (r < rounds && roundRest > 0) {
-          steps.push({
-            id: `ex-${exIdx}-r-${r}-rest`,
-            kind: 'round_rest',
-            blockRole: 'recovery',
-            exerciseIndex: exIdx,
-            totalExercises,
-            exerciseName: ex.name,
-            exerciseCategory: ex.category,
-            exerciseNotes: notes,
-            roundIndex: r,
-            totalRounds: rounds,
-            durationSeconds: roundRest,
-            phaseLabel: 'Repos',
-            instruction: `Repos avant le tour ${r + 1}/${rounds}`,
-          });
-        }
+    if (roundRest > 0) {
+      const endLabel =
+        rounds > 1 ? `Fin des ${rounds} tours` : 'Fin du tour';
+      steps.push({
+        id: `ex-${exIdx}-post-rest`,
+        kind: 'round_rest',
+        blockRole: 'recovery',
+        exerciseIndex: exIdx,
+        totalExercises,
+        exerciseName: ex.name,
+        exerciseCategory: ex.category,
+        exerciseNotes: notes,
+        roundIndex: rounds,
+        totalRounds: rounds,
+        durationSeconds: roundRest,
+        phaseLabel: 'Repos',
+        instruction: hasNextExercise
+          ? `${endLabel} · Récupération avant : ${exercises[exIdx + 1].name}`
+          : `${endLabel} · Temps de repos`,
+      });
+      if (hasNextExercise) {
+        emittedPostExerciseRest = true;
       }
     }
 
@@ -736,15 +674,234 @@ export function inferCategoryFromText(
   return 'strength';
 }
 
+function parseCompactDurationToSeconds(text: string): number {
+  const clean = text.trim().toLowerCase();
+  if (!clean) return 0;
+  const minSecMatch = clean.match(
+    /^(\d+)\s*(?:min|mn|m)\s+(\d+)\s*(?:s|sec|")?$/i
+  );
+  if (minSecMatch) {
+    return Math.min(
+      7200,
+      Math.max(1, Number(minSecMatch[1]) * 60 + Number(minSecMatch[2]))
+    );
+  }
+  const minMatch = clean.match(/^(\d+)\s*(?:min|mn|m)$/i);
+  if (minMatch) {
+    return Math.min(7200, Math.max(10, Number(minMatch[1]) * 60));
+  }
+  const secMatch = clean.match(/^(\d+)\s*(?:s|sec|")$/i);
+  if (secMatch) {
+    return Math.min(7200, Math.max(1, Number(secMatch[1])));
+  }
+  return 0;
+}
+
+interface ParsedParamsChunkResult {
+  setsOrRounds: number;
+  repetitions: number;
+  durationSeconds: number;
+  intraSetPauseSeconds: number;
+  restBetweenRoundsSeconds: number;
+  trailingNotes: string;
+  matchedTokens: number;
+}
+
+function parseParamsSummaryChunk(summaryText: string): ParsedParamsChunkResult | null {
+  const tokens = summaryText
+    .split(/\s*·\s*/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  if (tokens.length === 0) return null;
+
+  let setsOrRounds = 1;
+  let repetitions = 0;
+  let durationSeconds = 0;
+  let intraSetPauseSeconds = 0;
+  let restBetweenRoundsSeconds = 0;
+  let matchedTokens = 0;
+  const leftoverNotes: string[] = [];
+
+  for (const token of tokens) {
+    const lower = token.toLowerCase();
+
+    // "3 tours" or "1 tour"
+    const roundsMatch = lower.match(/^(\d+)\s*tours?$/i);
+    if (roundsMatch) {
+      setsOrRounds = Math.min(50, Math.max(1, Number(roundsMatch[1])));
+      matchedTokens += 1;
+      continue;
+    }
+
+    // "Pause 10 s" or "Pause 1 min"
+    const pauseMatch = lower.match(/^pause\s+(.+)$/i);
+    if (pauseMatch) {
+      const sec = parseCompactDurationToSeconds(pauseMatch[1]);
+      if (sec > 0) {
+        intraSetPauseSeconds = Math.min(600, sec);
+        matchedTokens += 1;
+        continue;
+      }
+    }
+
+    // "Repos 1 min 30 s" or "Repos 60 s"
+    const restMatch = lower.match(/^repos\s+(.+)$/i);
+    if (restMatch) {
+      const sec = parseCompactDurationToSeconds(restMatch[1]);
+      if (sec > 0) {
+        restBetweenRoundsSeconds = Math.min(1800, sec);
+        matchedTokens += 1;
+        continue;
+      }
+    }
+
+    // "10 × 30 s" (reps x timed work) or "3 × 12 rép." (rounds x reps) or "4 × 45 s"
+    const mulMatch = lower.match(/^(\d+)\s*[x×]\s*(.+)$/i);
+    if (mulMatch) {
+      const firstNum = Number(mulMatch[1]);
+      const rhs = mulMatch[2].trim();
+      const rhsReps = rhs.match(/^(\d+)\s*(?:rép\.?|reps?)?$/i);
+      if (rhsReps) {
+        setsOrRounds = Math.min(50, Math.max(1, firstNum));
+        repetitions = Math.min(500, Math.max(1, Number(rhsReps[1])));
+        matchedTokens += 1;
+        continue;
+      }
+      const rhsDur = parseCompactDurationToSeconds(rhs);
+      if (rhsDur > 0) {
+        if (firstNum >= 4 && rhsDur <= 120 && matchedTokens > 0) {
+          repetitions = Math.min(500, firstNum);
+          durationSeconds = rhsDur;
+        } else if (matchedTokens === 0) {
+          setsOrRounds = Math.min(50, Math.max(1, firstNum));
+          durationSeconds = rhsDur;
+        } else {
+          repetitions = Math.min(500, firstNum);
+          durationSeconds = rhsDur;
+        }
+        matchedTokens += 1;
+        continue;
+      }
+    }
+
+    // "12 rép."
+    const repsMatch = lower.match(/^(\d+)\s*(?:rép\.?|reps?)$/i);
+    if (repsMatch) {
+      repetitions = Math.min(500, Math.max(1, Number(repsMatch[1])));
+      matchedTokens += 1;
+      continue;
+    }
+
+    // "45 s" or "6 min" or "1 min 30 s"
+    const durSec = parseCompactDurationToSeconds(lower);
+    if (durSec > 0) {
+      durationSeconds = durSec;
+      matchedTokens += 1;
+      continue;
+    }
+
+    leftoverNotes.push(token);
+  }
+
+  if (matchedTokens === 0) return null;
+
+  return {
+    setsOrRounds,
+    repetitions,
+    durationSeconds,
+    intraSetPauseSeconds,
+    restBetweenRoundsSeconds,
+    trailingNotes: leftoverNotes.join(' · ').trim(),
+    matchedTokens,
+  };
+}
+
 function parseProgramTextSegment(
   segment: string,
   index: number,
   fallbackDiscipline: string
 ): ScheduledExerciseItem | null {
-  const clean = segment.replace(/^[-•*\d.)\s]+/, '').trim();
+  const trimmedRaw = segment.trim();
+  if (!trimmedRaw) return null;
+  if (
+    /^positions?\s+des\s+exercices\s*:?$/i.test(trimmedRaw) ||
+    /^objectif\s*:/i.test(trimmedRaw) ||
+    /^[.…]+$/.test(trimmedRaw)
+  ) {
+    return null;
+  }
+
+  const withoutProgPrefix = trimmedRaw.replace(
+    /^programme\s*(?:\(\d+\s*exercices?\))?\s*:\s*/i,
+    ''
+  );
+  const clean = withoutProgPrefix.replace(/^[-•*\d.)\s]+/, '').trim();
   if (clean.length < 3) return null;
 
   const category = inferCategoryFromText(clean, fallbackDiscipline);
+
+  // Pattern A: "Pompes classiques — 3 tours · 12 rép. · Repos 1 min · note"
+  const dashSummaryMatch = clean.match(/^(.+?)\s+[—–]\s+(.+)$/);
+  if (dashSummaryMatch) {
+    const name = dashSummaryMatch[1].trim();
+    const rhs = dashSummaryMatch[2].trim();
+    const parsedParams = parseParamsSummaryChunk(rhs);
+    if (name.length >= 2 && parsedParams) {
+      return {
+        exerciseId: `parsed-${index}`,
+        name: name.slice(0, 100),
+        category: inferCategoryFromText(name, fallbackDiscipline),
+        repetitions: parsedParams.repetitions,
+        durationSeconds: parsedParams.durationSeconds,
+        setsOrRounds: parsedParams.setsOrRounds,
+        intraSetPauseSeconds: parsedParams.intraSetPauseSeconds,
+        restBetweenRoundsSeconds: parsedParams.restBetweenRoundsSeconds,
+        notes: parsedParams.trailingNotes.slice(0, 240),
+      };
+    }
+  }
+
+  // Pattern B: "Pompes classiques (3 tours · 12 rép. · Repos 1 min)" (from compat summary)
+  const parenSummaryMatch = clean.match(/^(.+?)\s*\(([^()]{3,140})\)$/);
+  if (parenSummaryMatch) {
+    const name = parenSummaryMatch[1].trim();
+    const inside = parenSummaryMatch[2].trim();
+    const parsedParams = parseParamsSummaryChunk(inside);
+    if (name.length >= 2 && parsedParams) {
+      return {
+        exerciseId: `parsed-${index}`,
+        name: name.slice(0, 100),
+        category: inferCategoryFromText(name, fallbackDiscipline),
+        repetitions: parsedParams.repetitions,
+        durationSeconds: parsedParams.durationSeconds,
+        setsOrRounds: parsedParams.setsOrRounds,
+        intraSetPauseSeconds: parsedParams.intraSetPauseSeconds,
+        restBetweenRoundsSeconds: parsedParams.restBetweenRoundsSeconds,
+        notes: parsedParams.trailingNotes.slice(0, 240),
+      };
+    }
+  }
+
+  // Pattern C: "Pompes classiques : 3 × 12 rép." or "Gainage : 3 × 45 s"
+  const colonSummaryMatch = clean.match(/^(.+?)\s*:\s+(.+)$/);
+  if (colonSummaryMatch) {
+    const name = colonSummaryMatch[1].trim();
+    const rhs = colonSummaryMatch[2].trim();
+    const parsedParams = parseParamsSummaryChunk(rhs);
+    if (name.length >= 2 && parsedParams) {
+      return {
+        exerciseId: `parsed-${index}`,
+        name: name.slice(0, 100),
+        category: inferCategoryFromText(name, fallbackDiscipline),
+        repetitions: parsedParams.repetitions,
+        durationSeconds: parsedParams.durationSeconds,
+        setsOrRounds: parsedParams.setsOrRounds,
+        intraSetPauseSeconds: parsedParams.intraSetPauseSeconds,
+        restBetweenRoundsSeconds: parsedParams.restBetweenRoundsSeconds,
+        notes: parsedParams.trailingNotes.slice(0, 240),
+      };
+    }
+  }
 
   // Pattern 1: "10×30s/30s ..." or "10x30"/30" ..." (intervals)
   const intervalMatch = clean.match(
@@ -858,21 +1015,42 @@ export function buildFallbackExercisesForSession(params: {
   const discipline = params.discipline || '';
 
   if (rawText) {
-    const segments = rawText
-      .split(/[\n,;+]+/)
+    const hasStructuredHeader =
+      /positions?\s+des\s+exercices\s*:/i.test(rawText) ||
+      /programme\s*\(\d+\s*exercices?\)\s*:/i.test(rawText);
+
+    const lines = rawText
+      .split(/\n+/)
       .map((s) => s.trim())
       .filter(Boolean);
-    const parsed: ScheduledExerciseItem[] = [];
-    for (let i = 0; i < segments.length; i += 1) {
-      const item = parseProgramTextSegment(segments[i], i, discipline);
-      if (item) parsed.push(item);
+
+    const primaryParsed: ScheduledExerciseItem[] = [];
+    const compatParsed: ScheduledExerciseItem[] = [];
+
+    for (const line of lines) {
+      const isCompatLine = /^programme\s*\(\d+\s*exercices?\)\s*:/i.test(line);
+      const segments = line
+        .split(/\s*•\s*|[,;+]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      for (const seg of segments) {
+        const target = isCompatLine ? compatParsed : primaryParsed;
+        const item = parseProgramTextSegment(seg, target.length, discipline);
+        if (item) target.push(item);
+      }
     }
+
+    const parsed =
+      primaryParsed.length > 0 ? primaryParsed : compatParsed;
 
     const hasStrongSingleInterval =
       parsed.length === 1 &&
-      (parsed[0].repetitions > 1 || parsed[0].setsOrRounds > 1);
+      (parsed[0].repetitions > 1 ||
+        parsed[0].setsOrRounds > 1 ||
+        hasStructuredHeader);
     if (parsed.length >= 2 || hasStrongSingleInterval) {
-      return { exercises: parsed.slice(0, 20), parsedFromText: true };
+      return { exercises: parsed.slice(0, 25), parsedFromText: true };
     }
   }
 
@@ -921,6 +1099,19 @@ export function estimateExerciseBlockSeconds(
   const steps = buildSessionTimerSteps([ex], {
     prepSeconds: 0,
     exerciseTransitionSeconds: 0,
+    programContext: context,
+  });
+  return steps.reduce((sum, s) => sum + estimateStepSeconds(s), 0);
+}
+
+export function estimateSessionBlocksTotalSeconds(
+  exercises: ScheduledExerciseItem[],
+  context?: SessionTimerProgramContext
+): number {
+  if (!exercises.length) return 0;
+  const steps = buildSessionTimerSteps(exercises, {
+    prepSeconds: 0,
+    exerciseTransitionSeconds: 10,
     programContext: context,
   });
   return steps.reduce((sum, s) => sum + estimateStepSeconds(s), 0);

@@ -1770,13 +1770,15 @@ function buildCompatSessionSummaryText(
   maxLen: number
 ): string {
   const parts: string[] = [];
-  if (baseText.trim()) {
-    parts.push(baseText.trim());
+  const trimmedBase = baseText.trim();
+  if (trimmedBase) {
+    parts.push(trimmedBase);
   }
-  if (objective.trim()) {
+  if (objective.trim() && !trimmedBase.toLowerCase().includes('objectif :')) {
     parts.push(`Objectif : ${objective.trim()}`);
   }
-  if (exercises.length > 0) {
+  const alreadyHasPositions = trimmedBase.includes('Positions des exercices :');
+  if (exercises.length > 0 && !alreadyHasPositions) {
     const itemsSummary = exercises
       .map((ex, idx) => {
         const paramLabel = formatExerciseParamsSummary(ex);
@@ -6990,6 +6992,170 @@ export async function upsertEventReview(params: {
       targetSection: 'events',
       includeReferentCoach: true,
     });
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.WRITE,
+      `eventReviews/${reviewId}`
+    );
+  }
+}
+
+export async function upsertPermanentEventReview(params: {
+  event: SportEvent;
+  firstName: string;
+  lastName: string;
+  rating: number;
+  comment: string;
+  existingReviewId?: string | null;
+  existingAuthorUid?: string | null;
+}): Promise<string> {
+  const { event } = params;
+  if (!isPermanentGeneralEvent(event)) {
+    throw new Error(
+      'Les avis sans connexion sont réservés aux séances en accès permanent.'
+    );
+  }
+  if (event.status === 'cancelled') {
+    throw new Error('Impossible de laisser un avis sur une séance annulée.');
+  }
+
+  const cleanFirst = params.firstName
+    .trim()
+    .slice(0, VALIDATION_LIMITS.FIRST_NAME_MAX);
+  const cleanLast = params.lastName
+    .trim()
+    .slice(0, VALIDATION_LIMITS.LAST_NAME_MAX);
+  if (!cleanFirst || !cleanLast) {
+    throw new Error('Veuillez renseigner votre prénom et votre nom.');
+  }
+
+  const rating = Math.round(Number(params.rating));
+  if (
+    !Number.isInteger(rating) ||
+    rating < VALIDATION_LIMITS.REVIEW_RATING_MIN ||
+    rating > VALIDATION_LIMITS.REVIEW_RATING_MAX
+  ) {
+    throw new Error('Veuillez attribuer une note comprise entre 1 et 5 étoiles.');
+  }
+
+  const comment = params.comment
+    .trim()
+    .slice(0, VALIDATION_LIMITS.REVIEW_COMMENT_MAX);
+  if (comment.length < VALIDATION_LIMITS.REVIEW_COMMENT_MIN) {
+    throw new Error(
+      `Votre commentaire doit contenir au moins ${VALIDATION_LIMITS.REVIEW_COMMENT_MIN} caractères.`
+    );
+  }
+
+  const authorName = formatPublicAuthorName(cleanFirst, cleanLast);
+  const currentUser = auth.currentUser;
+  const hasAuthEmail = Boolean(
+    currentUser &&
+      !currentUser.isAnonymous &&
+      currentUser.email &&
+      currentUser.email.trim().length >= 5
+  );
+  const authorUid =
+    hasAuthEmail && currentUser ? currentUser.uid : 'guest';
+
+  const reviewCoachUids =
+    Array.isArray(event.coachUids) && event.coachUids.length > 0
+      ? event.coachUids
+      : event.createdBy
+        ? [event.createdBy]
+        : [];
+
+  if (
+    params.existingReviewId &&
+    hasAuthEmail &&
+    currentUser &&
+    params.existingAuthorUid === currentUser.uid
+  ) {
+    const existingRef = doc(db, 'eventReviews', params.existingReviewId);
+    try {
+      await updateDoc(existingRef, {
+        rating,
+        comment,
+        authorName,
+        updatedAt: serverTimestamp(),
+      });
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'event_review',
+        coachUids: reviewCoachUids,
+        eventId: event.id,
+        eventTitle: event.title || 'Séance sportive',
+        eventStartAt: event.startAt,
+        registrationId: 'guest_permanent',
+        memberEmail: currentUser.email ?? '',
+        memberName: `${cleanFirst} ${cleanLast}`.trim() || authorName,
+        details: `Avis modifié (${rating}/5★) : « ${comment.slice(0, 160)} »`,
+        targetSection: 'events',
+        includeReferentCoach: true,
+      });
+      return params.existingReviewId;
+    } catch (error) {
+      handleFirestoreError(
+        error,
+        OperationType.WRITE,
+        `eventReviews/${params.existingReviewId}`
+      );
+    }
+  }
+
+  const safeEventId = event.id.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 48);
+  const randomSuffix = `${Date.now().toString(36)}_${Math.random()
+    .toString(36)
+    .slice(2, 8)}`;
+  const reviewId = `perm_${safeEventId}_${randomSuffix}`.slice(0, 128);
+  const reviewRef = doc(db, 'eventReviews', reviewId);
+
+  const rawTitle = (event.title || 'Séance sportive')
+    .trim()
+    .slice(0, VALIDATION_LIMITS.TITLE_MAX);
+  const eventTitle =
+    rawTitle.length >= VALIDATION_LIMITS.TITLE_MIN ? rawTitle : 'Séance sportive';
+
+  const rawDiscipline = (event.discipline || 'Coaching')
+    .trim()
+    .slice(0, VALIDATION_LIMITS.DISCIPLINE_MAX);
+  const discipline =
+    rawDiscipline.length >= VALIDATION_LIMITS.DISCIPLINE_MIN
+      ? rawDiscipline
+      : 'Coaching';
+
+  try {
+    await setDoc(reviewRef, {
+      eventId: event.id,
+      registrationId: 'guest_permanent',
+      emailKey: 'guest_permanent',
+      authorUid,
+      authorName,
+      eventTitle,
+      discipline,
+      eventStartAt: event.startAt,
+      rating,
+      comment,
+      status: 'published',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    if (hasAuthEmail && currentUser?.email) {
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'event_review',
+        coachUids: reviewCoachUids,
+        eventId: event.id,
+        eventTitle,
+        eventStartAt: event.startAt,
+        registrationId: 'guest_permanent',
+        memberEmail: currentUser.email,
+        memberName: `${cleanFirst} ${cleanLast}`.trim() || authorName,
+        details: `Nouvel avis (${rating}/5★) : « ${comment.slice(0, 160)} »`,
+        targetSection: 'events',
+        includeReferentCoach: true,
+      });
+    }
+    return reviewId;
   } catch (error) {
     handleFirestoreError(
       error,

@@ -1,6 +1,7 @@
-import { FormEvent, MouseEvent, useEffect, useState } from 'react';
+import { FormEvent, MouseEvent, RefObject, useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  CheckCircle2,
   Edit3,
   Heart,
   MessageSquare,
@@ -14,7 +15,10 @@ import {
   Registration,
   VALIDATION_LIMITS,
 } from '../types';
-import { formatFrenchDateShort } from '../utils/dateAndValidation';
+import {
+  formatFrenchDateShort,
+  formatPublicAuthorName,
+} from '../utils/dateAndValidation';
 
 interface EventLikeButtonProps {
   count: number;
@@ -174,7 +178,15 @@ interface EventReviewComposerProps {
   isEditing?: boolean;
   submitting?: boolean;
   errorMsg?: string | null;
-  onSubmit: (rating: number, comment: string) => Promise<void>;
+  requireGuestIdentity?: boolean;
+  initialFirstName?: string;
+  initialLastName?: string;
+  resetOnSuccess?: boolean;
+  onSubmit: (
+    rating: number,
+    comment: string,
+    guestIdentity?: { firstName: string; lastName: string }
+  ) => Promise<void>;
   onCancel?: () => void;
 }
 
@@ -184,12 +196,18 @@ export function EventReviewComposer({
   isEditing = false,
   submitting = false,
   errorMsg,
+  requireGuestIdentity = false,
+  initialFirstName = '',
+  initialLastName = '',
+  resetOnSuccess = false,
   onSubmit,
   onCancel,
 }: EventReviewComposerProps) {
   const [rating, setRating] = useState<number>(initialRating || 5);
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
   const [comment, setComment] = useState<string>(initialComment);
+  const [firstName, setFirstName] = useState<string>(initialFirstName);
+  const [lastName, setLastName] = useState<string>(initialLastName);
   const [localError, setLocalError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -200,13 +218,35 @@ export function EventReviewComposer({
     setComment(initialComment);
   }, [initialComment]);
 
+  useEffect(() => {
+    if (initialFirstName) {
+      setFirstName((prev) => prev || initialFirstName);
+    }
+  }, [initialFirstName]);
+
+  useEffect(() => {
+    if (initialLastName) {
+      setLastName((prev) => prev || initialLastName);
+    }
+  }, [initialLastName]);
+
   const activeStars = hoveredRating ?? rating;
   const displayedError = localError || errorMsg || null;
   const trimmedLength = comment.trim().length;
+  const cleanFirst = firstName.trim();
+  const cleanLast = lastName.trim();
+  const publicPreview =
+    cleanFirst && cleanLast
+      ? formatPublicAuthorName(cleanFirst, cleanLast)
+      : null;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLocalError(null);
+    if (requireGuestIdentity && (!cleanFirst || !cleanLast)) {
+      setLocalError('Veuillez renseigner votre prénom et votre nom.');
+      return;
+    }
     if (
       rating < VALIDATION_LIMITS.REVIEW_RATING_MIN ||
       rating > VALIDATION_LIMITS.REVIEW_RATING_MAX
@@ -220,7 +260,17 @@ export function EventReviewComposer({
       );
       return;
     }
-    await onSubmit(rating, comment.trim());
+    await onSubmit(
+      rating,
+      comment.trim(),
+      requireGuestIdentity
+        ? { firstName: cleanFirst, lastName: cleanLast }
+        : undefined
+    );
+    if (resetOnSuccess && !isEditing) {
+      setComment('');
+      setRating(5);
+    }
   };
 
   return (
@@ -230,7 +280,11 @@ export function EventReviewComposer({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]">
-          {isEditing ? 'Modifier votre avis' : 'Votre avis sur cette séance'}
+          {isEditing
+            ? 'Modifier votre avis'
+            : requireGuestIdentity
+              ? 'Noter & laisser un avis (sans connexion)'
+              : 'Votre avis sur cette séance'}
         </span>
         <div
           className="inline-flex items-center gap-1"
@@ -268,18 +322,63 @@ export function EventReviewComposer({
         </div>
       </div>
 
+      {requireGuestIdentity && (
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="guest-review-first-name"
+              className="mb-1 block text-[11px] font-medium text-slate-700 dark:text-[#A3A3A3]"
+            >
+              Prénom *
+            </label>
+            <input
+              id="guest-review-first-name"
+              type="text"
+              required
+              maxLength={VALIDATION_LIMITS.FIRST_NAME_MAX}
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              placeholder="Votre prénom"
+              className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="guest-review-last-name"
+              className="mb-1 block text-[11px] font-medium text-slate-700 dark:text-[#A3A3A3]"
+            >
+              Nom *
+            </label>
+            <input
+              id="guest-review-last-name"
+              type="text"
+              required
+              maxLength={VALIDATION_LIMITS.LAST_NAME_MAX}
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              placeholder="Votre nom"
+              className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+            />
+          </div>
+        </div>
+      )}
+
       <div>
         <textarea
           rows={3}
           maxLength={VALIDATION_LIMITS.REVIEW_COMMENT_MAX}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Partagez votre ressenti sur l’intensité, le coaching, l’ambiance..."
+          placeholder="Partagez votre ressenti sur l’intensité, le coaching, les sensations..."
           aria-label="Commentaire sur la séance"
           className="w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
         />
-        <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-[#8E8E8E]">
-          <span>Visible publiquement (prénom et initiale uniquement).</span>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+          <span>
+            {publicPreview
+              ? `Affiché publiquement : ${publicPreview}`
+              : 'Visible publiquement (prénom et initiale uniquement).'}
+          </span>
           <span className="tabular-nums">
             {comment.length}/{VALIDATION_LIMITS.REVIEW_COMMENT_MAX}
           </span>
@@ -327,16 +426,26 @@ export function EventReviewComposer({
 }
 
 interface EventReviewsSectionProps {
+  sectionRef?: RefObject<HTMLDivElement | null>;
   reviews: EventReview[];
   summary?: EventRatingSummary | null;
   currentUserUid?: string | null;
   isCoach?: boolean;
   eligibleRegistration?: Registration | null;
+  allowGuestReview?: boolean;
+  initialGuestFirstName?: string;
+  initialGuestLastName?: string;
   myReview?: EventReview | null;
   onSubmitReview?: (
     registration: Registration,
     rating: number,
     comment: string
+  ) => Promise<void>;
+  onSubmitGuestReview?: (
+    rating: number,
+    comment: string,
+    firstName: string,
+    lastName: string
   ) => Promise<void>;
   onDeleteReview?: (reviewId: string) => Promise<void>;
   emptyMessage?: string;
@@ -358,24 +467,35 @@ function formatReviewDateLabel(review: EventReview): {
 }
 
 export function EventReviewsSection({
+  sectionRef,
   reviews,
   summary,
   currentUserUid,
   isCoach = false,
   eligibleRegistration,
+  allowGuestReview = false,
+  initialGuestFirstName = '',
+  initialGuestLastName = '',
   myReview,
   onSubmitReview,
+  onSubmitGuestReview,
   onDeleteReview,
   emptyMessage = 'Aucun avis publié sur cette séance pour le moment.',
 }: EventReviewsSectionProps) {
   const [composerOpen, setComposerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [guestSuccessMsg, setGuestSuccessMsg] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const canCompose = Boolean(eligibleRegistration && onSubmitReview);
+  const usesGuestIdentity = Boolean(
+    allowGuestReview && onSubmitGuestReview && !eligibleRegistration
+  );
+  const canCompose = Boolean(
+    (eligibleRegistration && onSubmitReview) || usesGuestIdentity
+  );
   const showComposer = canCompose && (composerOpen || !myReview);
 
   const formatReviewError = (err: unknown, fallback: string): string => {
@@ -385,7 +505,9 @@ export function EventReviewsSection({
         try {
           const parsed = JSON.parse(trimmed) as { error?: string };
           if (parsed.error?.toLowerCase().includes('permission')) {
-            return 'Action non autorisée pour le moment. Vérifiez que la séance est terminée et validée.';
+            return usesGuestIdentity
+              ? 'Impossible de publier cet avis pour le moment (vérifiez que les règles Firestore sont à jour).'
+              : 'Action non autorisée pour le moment. Vérifiez que la séance est terminée et validée.';
           }
           if (parsed.error) return parsed.error;
         } catch {
@@ -397,12 +519,31 @@ export function EventReviewsSection({
     return fallback;
   };
 
-  const handleComposerSubmit = async (rating: number, comment: string) => {
-    if (!eligibleRegistration || !onSubmitReview) return;
+  const handleComposerSubmit = async (
+    rating: number,
+    comment: string,
+    guestIdentity?: { firstName: string; lastName: string }
+  ) => {
     setSubmitError(null);
+    setGuestSuccessMsg(null);
     setSubmitting(true);
     try {
-      await onSubmitReview(eligibleRegistration, rating, comment);
+      if (eligibleRegistration && onSubmitReview) {
+        await onSubmitReview(eligibleRegistration, rating, comment);
+      } else if (usesGuestIdentity && onSubmitGuestReview) {
+        if (!guestIdentity) {
+          throw new Error('Veuillez renseigner votre prénom et votre nom.');
+        }
+        await onSubmitGuestReview(
+          rating,
+          comment,
+          guestIdentity.firstName,
+          guestIdentity.lastName
+        );
+        setGuestSuccessMsg('Merci ! Votre note et votre avis ont bien été publiés.');
+      } else {
+        return;
+      }
       setComposerOpen(false);
     } catch (err) {
       setSubmitError(
@@ -431,7 +572,10 @@ export function EventReviewsSection({
   };
 
   return (
-    <div className="space-y-3 border-t border-slate-200 pt-4 dark:border-[#262626]">
+    <div
+      ref={sectionRef}
+      className="space-y-3 border-t border-slate-200 pt-4 dark:border-[#262626]"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <MessageSquare
@@ -445,13 +589,30 @@ export function EventReviewsSection({
         {summary && summary.count > 0 && <EventRatingInline summary={summary} />}
       </div>
 
-      {showComposer && eligibleRegistration && (
+      {guestSuccessMsg && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]"
+        >
+          <CheckCircle2
+            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+            aria-hidden="true"
+          />
+          <span>{guestSuccessMsg}</span>
+        </div>
+      )}
+
+      {showComposer && (
         <EventReviewComposer
           initialRating={myReview?.rating ?? 5}
           initialComment={myReview?.comment ?? ''}
           isEditing={Boolean(myReview)}
           submitting={submitting}
           errorMsg={submitError}
+          requireGuestIdentity={usesGuestIdentity}
+          initialFirstName={initialGuestFirstName}
+          initialLastName={initialGuestLastName}
+          resetOnSuccess={usesGuestIdentity}
           onSubmit={handleComposerSubmit}
           onCancel={myReview ? () => setComposerOpen(false) : undefined}
         />

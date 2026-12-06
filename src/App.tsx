@@ -285,6 +285,7 @@ export default function App() {
   const [selectedEventForBooking, setSelectedEventForBooking] =
     useState<SportEvent | null>(null);
   const [bookingMessageAuthStep, setBookingMessageAuthStep] = useState(false);
+  const [bookingFocusReviews, setBookingFocusReviews] = useState(false);
   const [eventFormState, setEventFormState] = useState<{
     open: boolean;
     initialDate?: Date | null;
@@ -1145,6 +1146,23 @@ export default function App() {
     return ids;
   }, [user, myRegistrations]);
 
+  const paidEventIds = useMemo(() => {
+    const ids = new Set<string>();
+    if (!user?.email) return ids;
+    const userEmailLower = user.email.trim().toLowerCase();
+    myRegistrations.forEach((reg) => {
+      if (
+        reg.status === 'confirmed' &&
+        reg.paymentStatus === 'paid' &&
+        !reg.isGuest &&
+        reg.email.trim().toLowerCase() === userEmailLower
+      ) {
+        ids.add(reg.eventId);
+      }
+    });
+    return ids;
+  }, [user, myRegistrations]);
+
   const attendeesByEventId = useMemo(() => {
     const map = new Map<string, EventAttendeeAvatar[]>();
 
@@ -1281,15 +1299,15 @@ export default function App() {
       const matchedEvent = eventsById.get(rev.eventId);
       if (!matchedEvent) {
         return (
-          !isPermanentStartAt(rev.eventStartAt) &&
+          isPermanentStartAt(rev.eventStartAt) ||
           rev.eventStartAt.toMillis() <= nowMs
         );
       }
-      if (
-        matchedEvent.status === 'cancelled' ||
-        isPermanentGeneralEvent(matchedEvent)
-      ) {
+      if (matchedEvent.status === 'cancelled') {
         return false;
+      }
+      if (isPermanentGeneralEvent(matchedEvent)) {
+        return true;
       }
       const endMs = getEventEndMs(matchedEvent);
       return nowMs >= endMs;
@@ -1503,6 +1521,7 @@ export default function App() {
   const handleCloseBookingModal = () => {
     setSelectedEventForBooking(null);
     setBookingMessageAuthStep(false);
+    setBookingFocusReviews(false);
     try {
       const url = new URL(window.location.href);
       if (url.searchParams.has('event')) {
@@ -2314,6 +2333,7 @@ export default function App() {
                 isCoach={isCoach}
                 isCoachAdmin={isCoachAdmin}
                 registeredEventIds={registeredEventIds}
+                paidEventIds={paidEventIds}
                 onShareEvent={(ev) => setSharingEvent(ev)}
                 ratingSummaryByEventId={ratingSummaryByEventId}
                 loading={eventsLoading}
@@ -2322,6 +2342,12 @@ export default function App() {
                 displayModeNonce={sessionsDisplayModeRequest.nonce}
                 onSelectEvent={(ev) => {
                   setBookingMessageAuthStep(false);
+                  setBookingFocusReviews(false);
+                  setSelectedEventForBooking(ev);
+                }}
+                onOpenEventReviews={(ev) => {
+                  setBookingMessageAuthStep(false);
+                  setBookingFocusReviews(true);
                   setSelectedEventForBooking(ev);
                 }}
                 onMessageCoach={
@@ -2793,6 +2819,7 @@ export default function App() {
             });
           }}
           initialMessageAuthStep={bookingMessageAuthStep}
+          initialFocusReviews={bookingFocusReviews}
           onMessageCoach={
             isVerifiedUser && !isCoach && user?.email
               ? (ev) => openMessageCoachForEvent(ev)

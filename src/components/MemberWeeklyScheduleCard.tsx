@@ -1288,13 +1288,19 @@ export function MemberWeeklyScheduleCard({
           )}
 
           {isLockedForMember ? (
-            <div className="mt-2 space-y-2 rounded-[10px] border border-amber-200 bg-amber-50/70 p-2.5 dark:border-amber-800/70 dark:bg-amber-950/35">
-              <p className="flex items-start gap-1.5 text-[11px] font-medium text-amber-950 dark:text-amber-100">
-                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-                <span>
-                  Programme personnalisé payant ({formatPriceEuros(prog.priceCents)}) : réglez pour accéder au Test VMA, puis recevoir votre Semaine 1 dès validation du test et chaque semaine suivante le {deliveryByProgramId.get(prog.id)?.autoSendLabel ?? 'dimanche à 18h00'}.
-                </span>
-              </p>
+            <div className="mt-2 space-y-2">
+              <div
+                aria-disabled="true"
+                className="rounded-[10px] border border-slate-200 bg-slate-100/80 p-2.5 text-slate-400 opacity-75 select-none pointer-events-none dark:border-[#262626] dark:bg-[#141414]/80 dark:text-[#737373] space-y-1"
+              >
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-[#737373]">
+                  <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Exercices &amp; description masqués</span>
+                </p>
+                <p className="text-[11px] leading-relaxed text-slate-500 dark:text-[#737373]">
+                  Programme personnalisé payant ({formatPriceEuros(prog.priceCents)}) : réglez pour débloquer le Test VMA, les exercices et la description de vos semaines ({deliveryByProgramId.get(prog.id)?.autoSendLabel ?? 'dimanche à 18h00'}).
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setPaymentTarget({ kind: 'program', program: prog })}
@@ -1555,7 +1561,7 @@ export function MemberWeeklyScheduleCard({
           </div>
         )}
 
-        {!isEvent && session?.objective && (
+        {!isEvent && session?.objective && !isLockedCustomForMember && (
           <p className="mt-1 inline-flex max-w-full items-center gap-1 rounded-[8px] bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]">
             <Target className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="truncate">{session.objective}</span>
@@ -1563,13 +1569,19 @@ export function MemberWeeklyScheduleCard({
         )}
 
         {isLockedCustomForMember && session ? (
-          <div className="mt-2 space-y-2 rounded-[10px] border border-amber-200 bg-amber-50/70 p-2.5 dark:border-amber-800/70 dark:bg-amber-950/35">
-            <p className="flex items-start gap-1.5 text-[11px] font-medium text-amber-950 dark:text-amber-100">
-              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-              <span>
-                Séance personnalisée payante ({formatPriceEuros(session.priceCents ?? 900)}) : réglez pour accéder au détail des exercices.
-              </span>
-            </p>
+          <div className="mt-2 space-y-2">
+            <div
+              aria-disabled="true"
+              className="rounded-[10px] border border-slate-200 bg-slate-100/80 p-2.5 text-slate-400 opacity-75 select-none pointer-events-none dark:border-[#262626] dark:bg-[#141414]/80 dark:text-[#737373] space-y-1"
+            >
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-[#737373]">
+                <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Exercices &amp; description masqués</span>
+              </p>
+              <p className="text-[11px] leading-relaxed text-slate-500 dark:text-[#737373]">
+                Séance personnalisée payante ({formatPriceEuros(session.priceCents ?? 900)}) : réglez pour débloquer les exercices du programme et la description.
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => setPaymentTarget({ kind: 'session', session })}

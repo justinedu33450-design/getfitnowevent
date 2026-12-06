@@ -6,8 +6,6 @@ import {
   ArrowLeft,
   CalendarPlus,
   CheckCircle2,
-  ChevronDown,
-  ChevronRight,
   Clock,
   Copy,
   CreditCard,
@@ -20,6 +18,7 @@ import {
   MessageSquare,
   ShieldCheck,
   Target,
+  Timer,
   Trash2,
   UserCheck,
   UserPlus,
@@ -47,6 +46,7 @@ import {
   deleteEventReview,
   registerEventWithGuests,
   upsertEventReview,
+  upsertPermanentEventReview,
 } from '../services/firestoreService';
 import {
   canMemberMessageEventCoach,
@@ -84,9 +84,7 @@ import {
 import { getDisciplineStyle } from '../utils/disciplineColors';
 import {
   extractGeneralDescriptionWithoutPositions,
-  findExerciseLibraryDetails,
-  formatExerciseParamsSummary,
-  getExerciseCategoryMeta,
+  formatExercisesPositionsSummary,
 } from '../utils/exerciseLibrary';
 import { DisciplineIcon } from './DisciplineIcon';
 import {
@@ -102,10 +100,11 @@ import {
 } from './EventEngagementWidgets';
 import { EventImageLightbox } from './EventImageLightbox';
 import { PublishedExerciseCard } from './PublishedExerciseCard';
+import { SessionTimerModal } from './SessionTimerModal';
 import {
   SessionTimerProgramContext,
   buildFallbackExercisesForSession,
-  estimateExerciseBlockSeconds,
+  estimateSessionBlocksTotalSeconds,
   formatClockMmSs,
 } from '../utils/sessionTimer';
 
@@ -144,6 +143,7 @@ interface BookingModalProps {
   onDuplicateEvent?: (event: SportEvent) => void;
   onMessageCoach?: (event: SportEvent) => void;
   initialMessageAuthStep?: boolean;
+  initialFocusReviews?: boolean;
 }
 
 export function BookingModal({
@@ -177,6 +177,7 @@ export function BookingModal({
   onDuplicateEvent,
   onMessageCoach,
   initialMessageAuthStep = false,
+  initialFocusReviews = false,
 }: BookingModalProps) {
   const nameParts = (userDisplayName || '').trim().split(/\s+/).filter(Boolean);
   const initialFirst =
@@ -191,7 +192,7 @@ export function BookingModal({
   const isPaidEvent =
     Boolean(event.isPaid) &&
     typeof event.priceCents === 'number' &&
-    event.priceCents >= VALIDATION_LIMITS.PRICE_MIN_CENTS;
+    event.priceCents > 0;
   const priceLabel = formatEventPrice(event);
   const allowedMode = event.paymentMode ?? 'online';
 
@@ -230,6 +231,7 @@ export function BookingModal({
   const [collapsedExercises, setCollapsedExercises] = useState<
     Record<number, boolean>
   >({});
+  const [showTimerModal, setShowTimerModal] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelledFeedback, setCancelledFeedback] = useState<string | null>(null);
   const [validatingSession, setValidatingSession] = useState(false);
@@ -249,10 +251,24 @@ export function BookingModal({
     guests: GuestRegistrationResult[];
   } | null>(null);
 
+  const reviewsSectionRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     setSelectedPayMethod(allowedMode === 'onsite' ? 'onsite' : 'card');
     setCollapsedExercises({});
+    setShowTimerModal(false);
   }, [event.id, allowedMode]);
+
+  useEffect(() => {
+    if (!initialFocusReviews) return;
+    const timer = window.setTimeout(() => {
+      reviewsSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [initialFocusReviews, event.id]);
 
   useEffect(() => {
     if (!isSignedIn) return;
@@ -343,6 +359,12 @@ export function BookingModal({
       ? event.durationMinutes
       : undefined,
   };
+  const hasPaidAccess =
+    !isPaidEvent ||
+    (existingRegistration?.status === 'confirmed' &&
+      existingRegistration.paymentStatus === 'paid') ||
+    confirmedMember?.paymentStatus === 'paid';
+  const isContentLockedByPayment = isPaidEvent && !hasPaidAccess;
 
   const cardDigits = sanitizeCardDigits(cardNumber);
   const cardBrand = detectCardBrand(cardDigits);
@@ -863,7 +885,7 @@ export function BookingModal({
                     ? `Accès permanent · ${formatEventCoachesLabel(event)}`
                     : `${event.city} · ${formatEventCoachesLabel(event)}`}
                 </span>
-                {hasEventEnded && ratingSummary && (
+                {(hasEventEnded || isPermanentEvent) && ratingSummary && (
                   <EventRatingInline summary={ratingSummary} />
                 )}
               </div>
@@ -1000,279 +1022,194 @@ export function BookingModal({
             </div>
           </div>
 
-          {(hasStructuredExercises ||
-            Boolean(fallbackExercisesBundle?.parsedFromText) ||
-            Boolean(event.objective)) && (
-            <div className="rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-3.5 dark:border-[#262626] dark:bg-[#191919] space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 min-w-0">
-                  <Dumbbell
-                    className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
-                    aria-hidden="true"
-                  />
-                  <h3 className="font-display text-sm font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                    {hasStructuredExercises ||
-                    Boolean(fallbackExercisesBundle?.parsedFromText)
-                      ? `Exercices du programme (${timerExercises.length})`
-                      : 'Exercices du programme'}
-                  </h3>
-                  {event.objective && (
-                    <span className="inline-flex items-center gap-1 rounded-[6px] border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#141414] dark:text-[#4ADE80]">
-                      <Target className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      {event.objective}
+          {isContentLockedByPayment ? (
+            <>
+              {(hasStructuredExercises ||
+                Boolean(fallbackExercisesBundle?.parsedFromText) ||
+                Boolean(event.objective)) && (
+                <div
+                  aria-disabled="true"
+                  className="rounded-[12px] border border-slate-200 bg-slate-100 p-3.5 text-slate-400 grayscale opacity-65 select-none pointer-events-none cursor-not-allowed dark:border-[#262626] dark:bg-[#141414] dark:text-[#6B6B6B] space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <h3 className="font-display text-sm font-bold text-slate-500 dark:text-[#737373]">
+                        Exercices du programme
+                      </h3>
+                    </div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-[#666666]">
+                      Verrouillé
                     </span>
-                  )}
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-500 dark:text-[#737373]">
+                    Séance payante ({priceLabel}) : les exercices du programme et le chronomètre guidé sont masqués tant que le règlement n’est pas effectué.
+                  </p>
                 </div>
+              )}
 
-                {(hasStructuredExercises ||
-                  Boolean(fallbackExercisesBundle?.parsedFromText)) && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {(() => {
-                      const totalSec =
-                        timerExercises.reduce(
-                          (sum, ex) =>
-                            sum +
-                            estimateExerciseBlockSeconds(ex, timerProgramContext),
-                          0
-                        ) +
-                        Math.max(0, timerExercises.length - 1) * 10;
-                      if (totalSec <= 0) return null;
-                      return (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 tabular-nums dark:text-[#A3A3A3]">
-                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                          Charge estimée : ~{formatClockMmSs(totalSec)}
+              {(Boolean((event.description || '').trim()) ||
+                hasStructuredExercises ||
+                Boolean(fallbackExercisesBundle?.parsedFromText)) && (
+                <div
+                  aria-disabled="true"
+                  className="rounded-[12px] border border-slate-200 bg-slate-100 p-3.5 text-slate-400 grayscale opacity-65 select-none pointer-events-none cursor-not-allowed dark:border-[#262626] dark:bg-[#141414] dark:text-[#6B6B6B] space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#737373]">
+                      <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      Description de la séance
+                    </h4>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-[#666666]">
+                      Masquée
+                    </span>
+                  </div>
+                  <p className="text-xs italic leading-relaxed text-slate-500 dark:text-[#737373]">
+                    La description détaillée est masquée tant que la séance n’est pas payée.
+                  </p>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {(hasStructuredExercises ||
+                Boolean(fallbackExercisesBundle?.parsedFromText) ||
+                Boolean(event.objective)) && (
+                <div className="rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-3.5 dark:border-[#262626] dark:bg-[#191919] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <Dumbbell
+                        className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                        aria-hidden="true"
+                      />
+                      <h3 className="font-display text-sm font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                        {hasStructuredExercises ||
+                        Boolean(fallbackExercisesBundle?.parsedFromText)
+                          ? `Exercices du programme (${timerExercises.length})`
+                          : 'Exercices du programme'}
+                      </h3>
+                      {event.objective && (
+                        <span className="inline-flex items-center gap-1 rounded-[6px] border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#141414] dark:text-[#4ADE80]">
+                          <Target className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {event.objective}
                         </span>
-                      );
-                    })()}
-                    {timerExercises.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const allCollapsed = timerExercises.every(
-                            (_, i) => collapsedExercises[i]
+                      )}
+                    </div>
+
+                    {(hasStructuredExercises ||
+                      Boolean(fallbackExercisesBundle?.parsedFromText)) && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {(() => {
+                          const totalSec = estimateSessionBlocksTotalSeconds(
+                            timerExercises,
+                            timerProgramContext
                           );
-                          const next: Record<number, boolean> = {};
-                          if (!allCollapsed) {
-                            timerExercises.forEach((_, i) => {
-                              next[i] = true;
-                            });
-                          }
-                          setCollapsedExercises(next);
-                        }}
-                        className="rounded-[6px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
-                      >
-                        {timerExercises.every((_, i) => collapsedExercises[i])
-                          ? 'Tout déplier'
-                          : 'Tout plier'}
-                      </button>
+                          if (totalSec <= 0) return null;
+                          return (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 tabular-nums dark:text-[#A3A3A3]">
+                              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                              Charge estimée : ~{formatClockMmSs(totalSec)}
+                            </span>
+                          );
+                        })()}
+                        {timerExercises.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const allCollapsed = timerExercises.every(
+                                (_, i) => collapsedExercises[i]
+                              );
+                              const next: Record<number, boolean> = {};
+                              if (!allCollapsed) {
+                                timerExercises.forEach((_, i) => {
+                                  next[i] = true;
+                                });
+                              }
+                              setCollapsedExercises(next);
+                            }}
+                            className="rounded-[6px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                          >
+                            {timerExercises.every((_, i) => collapsedExercises[i])
+                              ? 'Tout déplier'
+                              : 'Tout plier'}
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
-                )}
-              </div>
 
-              {(hasStructuredExercises ||
-                Boolean(fallbackExercisesBundle?.parsedFromText)) && (
-                <ol className="space-y-3">
-                  {timerExercises.map((ex, idx) => {
-                    const catMeta = getExerciseCategoryMeta(ex.category);
-                    const blockSec = estimateExerciseBlockSeconds(
-                      ex,
-                      timerProgramContext
-                    );
-                    const isCollapsed = Boolean(collapsedExercises[idx]);
-                    const libDetails = findExerciseLibraryDetails(
-                      ex,
-                      libraryExercises
-                    );
-                    return (
-                      <li
-                        key={`${ex.exerciseId}-${idx}`}
-                        className="rounded-[12px] border border-slate-200 bg-white p-3.5 shadow-2xs dark:border-[#262626] dark:bg-[#141414]"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setCollapsedExercises((prev) => ({
-                                  ...prev,
-                                  [idx]: !prev[idx],
-                                }))
-                              }
-                              aria-expanded={!isCollapsed}
-                              aria-label={
-                                isCollapsed
-                                  ? `Déplier ${ex.name}`
-                                  : `Plier ${ex.name}`
-                              }
-                              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
-                            >
-                              {isCollapsed ? (
-                                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                              ) : (
-                                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                              )}
-                            </button>
-                            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-slate-900 text-[11px] font-bold tabular-nums text-white dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
-                              {idx + 1}
-                            </span>
-                            <span
-                              className={`inline-flex shrink-0 items-center rounded-[6px] border px-1.5 py-0.5 text-[10px] font-semibold ${catMeta.badgeClass}`}
-                            >
-                              {catMeta.shortLabel}
-                            </span>
-                            <span className="truncate font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
-                              {ex.name}
-                            </span>
-                            {isCollapsed && (
-                              <span className="hidden sm:inline truncate text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#4ADE80]">
-                                · {formatExerciseParamsSummary(ex)}
-                              </span>
-                            )}
-                          </div>
-
-                          {blockSec > 0 && (
-                            <span className="shrink-0 text-[11px] font-semibold text-slate-500 tabular-nums dark:text-[#8E8E8E]">
-                              ~{formatClockMmSs(blockSec)}
-                            </span>
-                          )}
-                        </div>
-
-                        {!isCollapsed && (
-                          <>
-                            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                              <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#262626] dark:bg-[#1B1B1B]">
-                                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
-                                  Répétitions
-                                </span>
-                                <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                                  {ex.repetitions > 0 ? ex.repetitions : '—'}
-                                </span>
-                              </div>
-                              <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#262626] dark:bg-[#1B1B1B]">
-                                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
-                                  Durée (sec)
-                                </span>
-                                <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                                  {ex.durationSeconds > 0
-                                    ? `${ex.durationSeconds} s`
-                                    : '—'}
-                                </span>
-                              </div>
-                              <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#262626] dark:bg-[#1B1B1B]">
-                                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
-                                  Nb tours
-                                </span>
-                                <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                                  {ex.setsOrRounds}
-                                </span>
-                              </div>
-                              <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#262626] dark:bg-[#1B1B1B]">
-                                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
-                                  Pause (sec)
-                                </span>
-                                <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                                  {ex.intraSetPauseSeconds > 0
-                                    ? `${ex.intraSetPauseSeconds} s`
-                                    : '0 s'}
-                                </span>
-                              </div>
-                              <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#262626] dark:bg-[#1B1B1B]">
-                                <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
-                                  Repos (sec)
-                                </span>
-                                <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                                  {ex.restBetweenRoundsSeconds > 0
-                                    ? `${ex.restBetweenRoundsSeconds} s`
-                                    : '0 s'}
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                              {ex.notes ? (
-                                <p className="text-xs text-slate-700 dark:text-[#D4D4D4]">
-                                  {ex.notes}
-                                </p>
-                              ) : (
-                                <span className="text-[11px] text-slate-400 dark:text-[#737373]">
-                                  Position {idx + 1} du programme
-                                </span>
-                              )}
-                              <span className="shrink-0 text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#4ADE80]">
-                                {formatExerciseParamsSummary(ex)}
-                              </span>
-                            </div>
-
-                            {libDetails?.description && (
-                              <div className="mt-2 rounded-[8px] border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3]">
-                                <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
-                                  Exécution &amp; posture :
-                                </span>{' '}
-                                {libDetails.description}
-                                {libDetails.intensityHint && (
-                                  <span className="mt-1 block text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80]">
-                                    Repère : {libDetails.intensityHint}
-                                  </span>
-                                )}
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
-            </div>
-          )}
-
-          {(() => {
-            const generalDesc = extractGeneralDescriptionWithoutPositions(
-              event.description || ''
-            );
-            const showPositionsInDescription =
-              hasStructuredExercises ||
-              Boolean(fallbackExercisesBundle?.parsedFromText);
-            if (!generalDesc && !showPositionsInDescription) return null;
-
-            return (
-              <div className="rounded-[12px] border border-slate-200 bg-slate-50/60 p-3.5 dark:border-[#262626] dark:bg-[#1B1B1B] space-y-2.5">
-                <h4 className="font-display text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-[#A3A3A3]">
-                  Description de la séance
-                </h4>
-                {generalDesc && (
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-[#D4D4D4]">
-                    {generalDesc}
-                  </p>
-                )}
-                {showPositionsInDescription && timerExercises.length > 0 && (
-                  <div
-                    className={
-                      generalDesc
-                        ? 'border-t border-slate-200/80 pt-2.5 dark:border-[#262626]'
-                        : ''
-                    }
-                  >
-                    <p className="text-[11px] font-semibold text-slate-700 dark:text-[#E5E5E5]">
-                      Informations des exercices par position :
-                    </p>
-                    <ol className="mt-2.5 space-y-3">
+                  {(hasStructuredExercises ||
+                    Boolean(fallbackExercisesBundle?.parsedFromText)) && (
+                    <ol className="space-y-3">
                       {timerExercises.map((ex, idx) => (
                         <PublishedExerciseCard
-                          key={`desc-pos-${ex.exerciseId}-${idx}`}
+                          key={`${ex.exerciseId}-${idx}`}
                           exercise={ex}
                           index={idx}
                           libraryExercises={libraryExercises}
                           programContext={timerProgramContext}
+                          collapsible
+                          isCollapsed={Boolean(collapsedExercises[idx])}
+                          onToggleCollapse={() =>
+                            setCollapsedExercises((prev) => ({
+                              ...prev,
+                              [idx]: !prev[idx],
+                            }))
+                          }
                         />
                       ))}
                     </ol>
+                  )}
+
+                  {(hasStructuredExercises ||
+                    Boolean(fallbackExercisesBundle?.parsedFromText)) &&
+                    evaluation.state !== 'cancelled' && (
+                      <div className="flex justify-end pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setShowTimerModal(true)}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                        >
+                          <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+                          Lancer le chronomètre guidé
+                        </button>
+                      </div>
+                    )}
+                </div>
+              )}
+
+              {(() => {
+                const showPositionsInDescription =
+                  hasStructuredExercises ||
+                  Boolean(fallbackExercisesBundle?.parsedFromText);
+                const generalDesc = showPositionsInDescription
+                  ? extractGeneralDescriptionWithoutPositions(event.description || '')
+                  : (event.description || '').trim();
+                const positionsText =
+                  showPositionsInDescription && timerExercises.length > 0
+                    ? formatExercisesPositionsSummary(timerExercises)
+                    : '';
+                const fullText = [
+                  generalDesc,
+                  positionsText ? `Positions des exercices :\n${positionsText}` : '',
+                ]
+                  .filter(Boolean)
+                  .join('\n\n');
+                if (!fullText) return null;
+
+                return (
+                  <div className="rounded-[12px] border border-slate-200 bg-slate-50/60 p-3.5 dark:border-[#262626] dark:bg-[#1B1B1B] space-y-1.5">
+                    <h4 className="font-display text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-[#A3A3A3]">
+                      Description de la séance
+                    </h4>
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-[#D4D4D4]">
+                      {fullText}
+                    </p>
                   </div>
-                )}
-              </div>
-            );
-          })()}
+                );
+              })()}
+            </>
+          )}
 
           {(() => {
             const safeExternalUrl = getSafeExternalHref(event.externalUrl);
@@ -2778,10 +2715,11 @@ export function BookingModal({
             </div>
           )}
 
-          {/* Reviews & Comments Section: visible & actionable only once session ended and validated */}
-          {hasEventEnded && evaluation.state !== 'cancelled' && (
+          {/* Reviews & Comments Section: visible for ended dated sessions and always accessible for permanent sessions */}
+          {(hasEventEnded || isPermanentEvent) && evaluation.state !== 'cancelled' && (
             <>
-              {!isCoach &&
+              {!isPermanentEvent &&
+              !isCoach &&
               existingRegistration?.status === 'confirmed' &&
               !existingRegistration.attended ? (
                 <div className="space-y-2.5 border-t border-slate-200 pt-4 dark:border-[#262626]">
@@ -2848,48 +2786,84 @@ export function BookingModal({
                   )}
                 </div>
               ) : (
-                (eventReviews.length > 0 ||
+                (isPermanentEvent ||
+                  eventReviews.length > 0 ||
                   Boolean(eligibleReviewRegistration) ||
-                  isCoach) && (
-                  <EventReviewsSection
-                    reviews={eventReviews}
-                    summary={ratingSummary}
-                    currentUserUid={currentUserUid}
-                    isCoach={isCoach}
-                    eligibleRegistration={eligibleReviewRegistration}
-                    myReview={
-                      (currentUserUid
-                        ? eventReviews.find((r) => r.authorUid === currentUserUid)
-                        : undefined) ??
-                      (eligibleReviewRegistration
-                        ? eventReviews.find(
-                            (r) =>
-                              r.registrationId === eligibleReviewRegistration.id
-                          )
-                        : undefined) ??
-                      null
-                    }
-                    onSubmitReview={
-                      currentUserUid
-                        ? async (reg, rating, comment) => {
-                            await upsertEventReview({
-                              registration: reg,
-                              matchedEvent: event,
-                              authorUid: currentUserUid,
-                              rating,
-                              comment,
-                              fallbackDisplayName: userDisplayName,
-                            });
-                          }
-                        : undefined
-                    }
-                    onDeleteReview={
-                      currentUserUid
-                        ? (reviewId) => deleteEventReview(reviewId)
-                        : undefined
-                    }
-                  />
-                )
+                  isCoach) && (() => {
+                  const myReview =
+                    (currentUserUid
+                      ? eventReviews.find((r) => r.authorUid === currentUserUid)
+                      : undefined) ??
+                    (eligibleReviewRegistration
+                      ? eventReviews.find(
+                          (r) =>
+                            r.registrationId === eligibleReviewRegistration.id
+                        )
+                      : undefined) ??
+                    null;
+
+                  return (
+                    <EventReviewsSection
+                      sectionRef={reviewsSectionRef}
+                      reviews={eventReviews}
+                      summary={ratingSummary}
+                      currentUserUid={currentUserUid}
+                      isCoach={isCoach}
+                      eligibleRegistration={eligibleReviewRegistration}
+                      allowGuestReview={isPermanentEvent && !isCoach}
+                      initialGuestFirstName={initialFirst}
+                      initialGuestLastName={initialLast}
+                      myReview={myReview}
+                      onSubmitReview={
+                        currentUserUid
+                          ? async (reg, rating, comment) => {
+                              await upsertEventReview({
+                                registration: reg,
+                                matchedEvent: event,
+                                authorUid: currentUserUid,
+                                rating,
+                                comment,
+                                fallbackDisplayName: userDisplayName,
+                              });
+                            }
+                          : undefined
+                      }
+                      onSubmitGuestReview={
+                        isPermanentEvent && !isCoach
+                          ? async (rating, comment, guestFirst, guestLast) => {
+                              await upsertPermanentEventReview({
+                                event,
+                                firstName: guestFirst,
+                                lastName: guestLast,
+                                rating,
+                                comment,
+                                existingReviewId:
+                                  currentUserUid &&
+                                  myReview?.authorUid === currentUserUid
+                                    ? myReview.id
+                                    : null,
+                                existingAuthorUid:
+                                  currentUserUid &&
+                                  myReview?.authorUid === currentUserUid
+                                    ? myReview.authorUid
+                                    : null,
+                              });
+                            }
+                          : undefined
+                      }
+                      onDeleteReview={
+                        currentUserUid
+                          ? (reviewId) => deleteEventReview(reviewId)
+                          : undefined
+                      }
+                      emptyMessage={
+                        isPermanentEvent
+                          ? 'Aucun avis publié sur cette séance pour le moment. Soyez le premier à laisser une note et votre ressenti !'
+                          : undefined
+                      }
+                    />
+                  );
+                })()
               )}
             </>
           )}
@@ -2901,6 +2875,20 @@ export function BookingModal({
           src={coverImageSrc}
           title={event.title}
           onClose={() => setImageLightboxOpen(false)}
+        />
+      )}
+
+      {showTimerModal && !isContentLockedByPayment && timerExercises.length > 0 && (
+        <SessionTimerModal
+          title={event.title}
+          subtitle={`${event.discipline} · ${formatEventCoachesLabel(event)}`}
+          objective={event.objective}
+          exercises={timerExercises}
+          programContext={timerProgramContext}
+          parsedFromText={Boolean(
+            !hasStructuredExercises && fallbackExercisesBundle?.parsedFromText
+          )}
+          onClose={() => setShowTimerModal(false)}
         />
       )}
     </div>

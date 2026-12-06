@@ -18,6 +18,7 @@ import {
   RotateCcw,
   SkipBack,
   SkipForward,
+  Speech,
   Timer,
   Trash2,
   Volume2,
@@ -44,6 +45,15 @@ import {
   formatElapsedMmSs,
   resolveProgramTimerProfile,
 } from '../utils/sessionTimer';
+import {
+  buildPhaseAnnouncementText,
+  cancelSpeech,
+  isSpeechSynthesisSupported,
+  playCountdownTickSound,
+  playDynamicPhaseSound,
+  playHalfwayBoostSound,
+  speakFrenchText,
+} from '../utils/timerAudio';
 
 interface SessionTimerModalProps {
   title: string;
@@ -177,38 +187,27 @@ function getPhaseTheme(
   };
 }
 
-function playToneSequence(
-  ctx: AudioContext | null,
-  notes: Array<{ freq: number; duration: number; delay?: number; gain?: number }>
-) {
-  if (!ctx) return;
+const SOUND_PREF_KEY = 'ag_timer_sound_enabled';
+const VOICE_PREF_KEY = 'ag_timer_voice_enabled';
+
+function readBoolPref(key: string, fallback: boolean): boolean {
+  if (typeof window === 'undefined') return fallback;
   try {
-    if (ctx.state === 'suspended') {
-      void ctx.resume();
-    }
-    const base = ctx.currentTime;
-    notes.forEach((n) => {
-      const osc = ctx.createOscillator();
-      const amp = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(n.freq, base + (n.delay ?? 0));
-      const peak = n.gain ?? 0.08;
-      amp.gain.setValueAtTime(0.0001, base + (n.delay ?? 0));
-      amp.gain.exponentialRampToValueAtTime(
-        peak,
-        base + (n.delay ?? 0) + 0.015
-      );
-      amp.gain.exponentialRampToValueAtTime(
-        0.0001,
-        base + (n.delay ?? 0) + n.duration
-      );
-      osc.connect(amp);
-      amp.connect(ctx.destination);
-      osc.start(base + (n.delay ?? 0));
-      osc.stop(base + (n.delay ?? 0) + n.duration + 0.02);
-    });
+    const raw = window.localStorage.getItem(key);
+    if (raw === 'true') return true;
+    if (raw === 'false') return false;
   } catch {
-    // Ignore audio context restrictions
+    // Ignore storage access restrictions
+  }
+  return fallback;
+}
+
+function writeBoolPref(key: string, value: boolean) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(key, value ? 'true' : 'false');
+  } catch {
+    // Ignore storage access restrictions
   }
 }
 
@@ -270,7 +269,13 @@ export function SessionTimerModal({
   const [stepIndex, setStepIndex] = useState(initialStepIdx);
   const [isRunning, setIsRunning] = useState(true);
   const [isFinished, setIsFinished] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(() =>
+    readBoolPref(SOUND_PREF_KEY, true)
+  );
+  const [voiceEnabled, setVoiceEnabled] = useState(() =>
+    readBoolPref(VOICE_PREF_KEY, false)
+  );
+  const speechSupported = useMemo(() => isSpeechSynthesisSupported(), []);
   const [mobilePlanExpanded, setMobilePlanExpanded] = useState(false);
   const [coachNotesExpanded, setCoachNotesExpanded] = useState(false);
   const [markingDone, setMarkingDone] = useState(false);
@@ -288,6 +293,7 @@ export function SessionTimerModal({
   const [totalElapsedMs, setTotalElapsedMs] = useState(0);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const speechTimeoutRef = useRef<number | null>(null);
   const lastBeepSecondRef = useRef<number | null>(null);
   const halfwayCueFiredRef = useRef<boolean>(false);
   const rafRef = useRef<number | null>(null);
@@ -317,8 +323,36 @@ export function SessionTimerModal({
     return audioCtxRef.current;
   }, []);
 
+  const clearScheduledSpeech = useCallback(() => {
+    if (speechTimeoutRef.current !== null) {
+      window.clearTimeout(speechTimeoutRef.current);
+      speechTimeoutRef.current = null;
+    }
+    cancelSpeech();
+  }, []);
+
+  const scheduleSpeech = useCallback(
+    (text: string, delayMs: number, rate?: number) => {
+      if (!voiceEnabled || !speechSupported || !text.trim()) return;
+      clearScheduledSpeech();
+      if (delayMs <= 0) {
+        speakFrenchText(text, rate ? { rate } : undefined);
+        return;
+      }
+      speechTimeoutRef.current = window.setTimeout(() => {
+        speechTimeoutRef.current = null;
+        speakFrenchText(text, rate ? { rate } : undefined);
+      }, delayMs);
+    },
+    [clearScheduledSpeech, speechSupported, voiceEnabled]
+  );
+
   const emitPhaseCue = useCallback(
-    (kind: TimerStepKind | 'finished', blockRole?: TimerBlockRole) => {
+    (
+      kind: TimerStepKind | 'finished',
+      step?: SessionTimerStep | null,
+      upcomingStep?: SessionTimerStep | null
+    ) => {
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
         try {
           navigator.vibrate(kind === 'finished' ? [90, 50, 120] : [55]);
@@ -326,36 +360,32 @@ export function SessionTimerModal({
           // Ignore vibration permissions
         }
       }
-      if (!soundEnabled) return;
-      const ctx = ensureAudioContext();
-      if (kind === 'finished') {
-        playToneSequence(ctx, [
-          { freq: 523.25, duration: 0.14, delay: 0, gain: 0.09 },
-          { freq: 659.25, duration: 0.14, delay: 0.13, gain: 0.09 },
-          { freq: 783.99, duration: 0.28, delay: 0.26, gain: 0.1 },
-        ]);
-        return;
+      if (soundEnabled) {
+        const ctx = ensureAudioContext();
+        playDynamicPhaseSound(
+          ctx,
+          kind,
+          step?.blockRole,
+          profileMeta.profile
+        );
       }
-      if (blockRole === 'cooldown' || profileMeta.profile === 'mobility_recovery') {
-        playToneSequence(ctx, [
-          { freq: 523.25, duration: 0.16, delay: 0, gain: 0.06 },
-          { freq: 659.25, duration: 0.2, delay: 0.14, gain: 0.06 },
-        ]);
-        return;
+      if (voiceEnabled && speechSupported) {
+        const spoken = buildPhaseAnnouncementText(
+          step ?? null,
+          upcomingStep ?? null,
+          kind
+        );
+        scheduleSpeech(spoken, soundEnabled ? 280 : 0);
       }
-      if (kind === 'work_timed' || kind === 'work_reps') {
-        playToneSequence(ctx, [
-          { freq: 659.25, duration: 0.11, delay: 0, gain: 0.09 },
-          { freq: 880, duration: 0.18, delay: 0.11, gain: 0.1 },
-        ]);
-        return;
-      }
-      playToneSequence(ctx, [
-        { freq: 587.33, duration: 0.12, delay: 0, gain: 0.07 },
-        { freq: 440, duration: 0.16, delay: 0.12, gain: 0.07 },
-      ]);
     },
-    [ensureAudioContext, profileMeta.profile, soundEnabled]
+    [
+      ensureAudioContext,
+      profileMeta.profile,
+      scheduleSpeech,
+      soundEnabled,
+      speechSupported,
+      voiceEnabled,
+    ]
   );
 
   const emitHalfwayCue = useCallback(() => {
@@ -366,19 +396,33 @@ export function SessionTimerModal({
         // Ignore vibration permissions
       }
     }
-    if (!soundEnabled) return;
-    const ctx = ensureAudioContext();
-    playToneSequence(ctx, [
-      { freq: 587.33, duration: 0.1, delay: 0, gain: 0.07 },
-      { freq: 783.99, duration: 0.14, delay: 0.12, gain: 0.07 },
-    ]);
-  }, [ensureAudioContext, soundEnabled]);
+    if (soundEnabled) {
+      const ctx = ensureAudioContext();
+      playHalfwayBoostSound(ctx);
+    }
+    if (voiceEnabled && speechSupported) {
+      const spoken = buildPhaseAnnouncementText(null, null, 'halfway');
+      scheduleSpeech(spoken, soundEnabled ? 240 : 0);
+    }
+  }, [
+    ensureAudioContext,
+    scheduleSpeech,
+    soundEnabled,
+    speechSupported,
+    voiceEnabled,
+  ]);
 
-  const emitTickBeep = useCallback(() => {
-    if (!soundEnabled) return;
-    const ctx = ensureAudioContext();
-    playToneSequence(ctx, [{ freq: 740, duration: 0.07, delay: 0, gain: 0.05 }]);
-  }, [ensureAudioContext, soundEnabled]);
+  const emitTickBeep = useCallback(
+    (secondsLeft: number) => {
+      if (soundEnabled) {
+        const ctx = ensureAudioContext();
+        playCountdownTickSound(ctx, secondsLeft);
+      } else if (voiceEnabled && speechSupported) {
+        speakFrenchText(String(secondsLeft), { rate: 1.18, pitch: 1.05 });
+      }
+    },
+    [ensureAudioContext, soundEnabled, speechSupported, voiceEnabled]
+  );
 
   const loadStep = useCallback(
     (targetIndex: number, keepRunning = true) => {
@@ -386,10 +430,11 @@ export function SessionTimerModal({
       if (targetIndex >= steps.length) {
         setIsFinished(true);
         setIsRunning(false);
-        emitPhaseCue('finished');
+        emitPhaseCue('finished', null, null);
         return;
       }
       const next = steps[targetIndex];
+      const afterNext = steps[targetIndex + 1] ?? null;
       const nextMs =
         next.durationSeconds > 0 ? next.durationSeconds * 1000 : 0;
       stepCompletedRef.current = false;
@@ -404,10 +449,40 @@ export function SessionTimerModal({
       setIsRunning(keepRunning);
       lastBeepSecondRef.current = null;
       lastFrameTimeRef.current = null;
-      emitPhaseCue(next.kind, next.blockRole);
+      emitPhaseCue(next.kind, next, afterNext);
     },
     [emitPhaseCue, steps]
   );
+
+  // Announce initial step when opening the timer
+  useEffect(() => {
+    const first = steps[initialStepIdx];
+    if (!first) return;
+    const timerId = window.setTimeout(() => {
+      if (soundEnabled) {
+        const ctx = ensureAudioContext();
+        playDynamicPhaseSound(
+          ctx,
+          first.kind,
+          first.blockRole,
+          profileMeta.profile
+        );
+      }
+      if (voiceEnabled && speechSupported) {
+        const spoken = buildPhaseAnnouncementText(
+          first,
+          steps[initialStepIdx + 1] ?? null,
+          first.kind
+        );
+        speakFrenchText(spoken);
+      }
+    }, 120);
+    return () => {
+      window.clearTimeout(timerId);
+    };
+    // Only fire once on initial modal open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Close on Escape key without closing parent modal
   useEffect(() => {
@@ -422,12 +497,16 @@ export function SessionTimerModal({
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [onClose]);
 
-  // Clean up AudioContext on unmount
+  // Clean up AudioContext & SpeechSynthesis on unmount
   useEffect(() => {
     return () => {
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
       }
+      if (speechTimeoutRef.current !== null) {
+        window.clearTimeout(speechTimeoutRef.current);
+      }
+      cancelSpeech();
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
         void audioCtxRef.current.close().catch(() => undefined);
       }
@@ -497,7 +576,7 @@ export function SessionTimerModal({
         lastBeepSecondRef.current !== ceilSec
       ) {
         lastBeepSecondRef.current = ceilSec;
-        emitTickBeep();
+        emitTickBeep(ceilSec);
       }
 
       if (nextRemaining <= 0) {
@@ -536,7 +615,12 @@ export function SessionTimerModal({
       loadStep(0, true);
       return;
     }
-    setIsRunning((prev) => !prev);
+    setIsRunning((prev) => {
+      if (prev) {
+        clearScheduledSpeech();
+      }
+      return !prev;
+    });
   };
 
   const handleAdjustStepSeconds = (deltaSec: number) => {
@@ -769,32 +853,81 @@ export function SessionTimerModal({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {speechSupported && (
+              <button
+                type="button"
+                onClick={() => {
+                  const nextVal = !voiceEnabled;
+                  setVoiceEnabled(nextVal);
+                  writeBoolPref(VOICE_PREF_KEY, nextVal);
+                  if (nextVal) {
+                    speakFrenchText('Annonce vocale activée');
+                  } else {
+                    clearScheduledSpeech();
+                  }
+                }}
+                aria-pressed={voiceEnabled}
+                aria-label={
+                  voiceEnabled
+                    ? 'Désactiver les annonces vocales'
+                    : 'Activer les annonces vocales'
+                }
+                title={
+                  voiceEnabled
+                    ? 'Annonces vocales activées (exercice, pause et repos final)'
+                    : 'Activer le guidage vocal'
+                }
+                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  voiceEnabled
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626]'
+                }`}
+              >
+                <Speech className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Voix</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
-                ensureAudioContext();
-                setSoundEnabled((prev) => !prev);
+                const ctx = ensureAudioContext();
+                const nextVal = !soundEnabled;
+                setSoundEnabled(nextVal);
+                writeBoolPref(SOUND_PREF_KEY, nextVal);
+                if (nextVal && ctx) {
+                  playDynamicPhaseSound(ctx, 'prep');
+                }
               }}
+              aria-pressed={soundEnabled}
               aria-label={
                 soundEnabled
                   ? 'Couper les signaux sonores'
                   : 'Activer les signaux sonores'
               }
-              title={soundEnabled ? 'Son activé' : 'Son coupé'}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+              title={
+                soundEnabled
+                  ? 'Signaux sonores dynamiques activés'
+                  : 'Signaux sonores coupés'
+              }
+              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                soundEnabled
+                  ? 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+                  : 'border-slate-200 bg-white text-slate-400 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#737373] dark:hover:bg-[#262626]'
+              }`}
             >
               {soundEnabled ? (
-                <Volume2 className="h-4 w-4" aria-hidden="true" />
+                <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               ) : (
-                <VolumeX
-                  className="h-4 w-4 text-slate-400 dark:text-[#737373]"
-                  aria-hidden="true"
-                />
+                <VolumeX className="h-4 w-4 shrink-0" aria-hidden="true" />
               )}
+              <span className="hidden sm:inline">Son</span>
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                clearScheduledSpeech();
+                onClose();
+              }}
               aria-label="Fermer le chronomètre"
               className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5] cursor-pointer"
             >

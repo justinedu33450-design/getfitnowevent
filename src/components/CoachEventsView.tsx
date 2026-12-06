@@ -473,7 +473,7 @@ export function CoachEventsView({
             />
             <span className="truncate">
               {isPerm
-                ? 'Accessible partout · Sans ville ni lieu'
+                ? 'Accessible partout · Sans ville ni limite'
                 : `${ev.city ? `${ev.city}${ev.region ? ` (${ev.region})` : ''} — ` : ''}${ev.location}`}
             </span>
           </span>

@@ -33,6 +33,7 @@ import {
 } from '../utils/exerciseLibrary';
 import {
   estimateExerciseBlockSeconds,
+  estimateSessionBlocksTotalSeconds,
   formatClockMmSs,
   inferCategoryFromText,
   parseProgramTextToBlocks,
@@ -193,9 +194,7 @@ export function ExerciseBlocksEditor({
   }, [blocks.length, discipline, sourceTextToConvert]);
 
   const totalEstimatedSeconds = useMemo(
-    () =>
-      blocks.reduce((sum, ex) => sum + estimateExerciseBlockSeconds(ex), 0) +
-      Math.max(0, blocks.length - 1) * 10,
+    () => estimateSessionBlocksTotalSeconds(blocks),
     [blocks]
   );
 

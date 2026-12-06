@@ -1123,7 +1123,7 @@
     },
     "EventReview": {
       "title": "EventReview",
-      "description": "Avis et commentaire publié par un adhérent après avoir participé à un événement sportif.",
+      "description": "Avis et commentaire publié par un adhérent ou par un visiteur sur une séance en accès permanent.",
       "type": "object",
       "properties": {
         "eventId": {
@@ -1138,21 +1138,21 @@
           "minLength": 4,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Identifiant de l'inscription associée (${eventId}__${emailKey})."
+          "description": "Identifiant de l'inscription associée (${eventId}__${emailKey}) ou 'guest_permanent' pour une séance en accès permanent."
         },
         "emailKey": {
           "type": "string",
           "minLength": 8,
           "maxLength": 48,
           "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Empreinte opaque de l'email du participant."
+          "description": "Empreinte opaque de l'email du participant ou 'guest_permanent' pour une séance en accès permanent."
         },
         "authorUid": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "UID Firebase de l'auteur de l'avis."
+          "description": "UID Firebase de l'auteur de l'avis ou 'guest' si non connecté sur une séance en accès permanent."
         },
         "authorName": {
           "type": "string",

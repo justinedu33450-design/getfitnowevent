@@ -1659,6 +1659,17 @@ service cloud.firestore {
         );
     }
 
+    function isPermanentEventDoc(evData) {
+      return evData.status == 'published' && (
+        evData.get('isPermanent', false) == true ||
+        (
+          evData.get('isUnlimitedCapacity', false) == true &&
+          evData.startAt >= timestamp.date(2090, 1, 1) &&
+          evData.city.lower() in ['partout', 'accès partout', 'acces partout', 'sans ville']
+        )
+      );
+    }
+
     match /eventReviews/{reviewId} {
       allow get: if isValidId(reviewId) && (
         (resource != null && existing().status == 'published') ||
@@ -1672,30 +1683,45 @@ service cloud.firestore {
       );
       allow list: if resource.data.status == 'published' || isAdmin();
 
-      allow create: if hasAuthenticatedEmail() &&
-        isValidId(reviewId) &&
+      allow create: if isValidId(reviewId) &&
         isValidEventReview(incoming()) &&
-        incoming().authorUid == request.auth.uid &&
-        reviewId == incoming().registrationId &&
-        incoming().registrationId == incoming().eventId + '__' + incoming().emailKey &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        exists(/databases/$(database)/documents/registrations/$(reviewId)) &&
-        isEligibleRegistrationForReview(
-          get(/databases/$(database)/documents/registrations/$(reviewId)).data,
-          incoming()
-        ) &&
         (
-          !exists(/databases/$(database)/documents/events/$(incoming().eventId)) ||
           (
-            get(/databases/$(database)/documents/events/$(incoming().eventId)).data.status == 'published' &&
-            request.time >= get(/databases/$(database)/documents/events/$(incoming().eventId)).data.startAt + duration.value(get(/databases/$(database)/documents/events/$(incoming().eventId)).data.durationMinutes, 'm')
+            hasAuthenticatedEmail() &&
+            incoming().authorUid == request.auth.uid &&
+            reviewId == incoming().registrationId &&
+            incoming().registrationId == incoming().eventId + '__' + incoming().emailKey &&
+            exists(/databases/$(database)/documents/registrations/$(reviewId)) &&
+            isEligibleRegistrationForReview(
+              get(/databases/$(database)/documents/registrations/$(reviewId)).data,
+              incoming()
+            ) &&
+            (
+              !exists(/databases/$(database)/documents/events/$(incoming().eventId)) ||
+              (
+                get(/databases/$(database)/documents/events/$(incoming().eventId)).data.status == 'published' &&
+                request.time >= get(/databases/$(database)/documents/events/$(incoming().eventId)).data.startAt + duration.value(get(/databases/$(database)/documents/events/$(incoming().eventId)).data.durationMinutes, 'm')
+              )
+            )
+          ) ||
+          (
+            reviewId.size() >= 12 &&
+            reviewId.matches('^perm_[a-zA-Z0-9_\\-]+$') &&
+            incoming().registrationId == 'guest_permanent' &&
+            incoming().emailKey == 'guest_permanent' &&
+            incoming().authorUid == (hasAuthenticatedEmail() ? request.auth.uid : 'guest') &&
+            exists(/databases/$(database)/documents/events/$(incoming().eventId)) &&
+            isPermanentEventDoc(get(/databases/$(database)/documents/events/$(incoming().eventId)).data) &&
+            incoming().eventStartAt == get(/databases/$(database)/documents/events/$(incoming().eventId)).data.startAt
           )
         );
 
       allow update: if hasAuthenticatedEmail() &&
         isValidId(reviewId) &&
         isValidEventReview(incoming()) &&
+        existing().authorUid != 'guest' &&
         existing().authorUid == request.auth.uid &&
         incoming().authorUid == existing().authorUid &&
         incoming().eventId == existing().eventId &&
@@ -1717,6 +1743,7 @@ service cloud.firestore {
         ) &&
         (
           !exists(/databases/$(database)/documents/events/$(existing().eventId)) ||
+          isPermanentEventDoc(get(/databases/$(database)/documents/events/$(existing().eventId)).data) ||
           (
             get(/databases/$(database)/documents/events/$(existing().eventId)).data.status == 'published' &&
             request.time >= get(/databases/$(database)/documents/events/$(existing().eventId)).data.startAt + duration.value(get(/databases/$(database)/documents/events/$(existing().eventId)).data.durationMinutes, 'm')
@@ -1725,7 +1752,7 @@ service cloud.firestore {
 
       allow delete: if isValidId(reviewId) && (
         isAdmin() ||
-        (hasAuthenticatedEmail() && existing().authorUid == request.auth.uid)
+        (hasAuthenticatedEmail() && existing().authorUid != 'guest' && existing().authorUid == request.auth.uid)
       );
     }
 
