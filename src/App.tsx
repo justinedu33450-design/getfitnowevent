@@ -27,6 +27,7 @@ import {
   mergeRegistrationsWithArchivedStats,
   mergeTrainingProgramsWithMemberSchedules,
   notifyMembersOfEndedEvent,
+  rememberBirthdayNotifId,
   resolveCoachSession,
   subscribeCoachAccessRequests,
   subscribeCoachAdmins,
@@ -53,6 +54,7 @@ import {
   subscribeRegistrations,
   syncCoachDirectoryFromAdmins,
   syncCoachEventAttendeeCards,
+  syncCoachMemberBirthdayNotificationsBestEffort,
   syncEventRegisteredCounter,
   validateMemberSession,
 } from './services/firestoreService';
@@ -180,6 +182,7 @@ export default function App() {
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [registrationsLoaded, setRegistrationsLoaded] = useState(false);
   const [memberProfiles, setMemberProfiles] = useState<MemberProfile[]>([]);
+  const [memberProfilesLoaded, setMemberProfilesLoaded] = useState(false);
   const [eventAttendeeCards, setEventAttendeeCards] = useState<
     EventAttendeeCard[]
   >([]);
@@ -196,6 +199,8 @@ export default function App() {
   const [coachNotifications, setCoachNotifications] = useState<
     CoachNotification[]
   >([]);
+  const [coachNotificationsLoaded, setCoachNotificationsLoaded] =
+    useState(false);
   const [notificationsPanelOpen, setNotificationsPanelOpen] = useState(false);
 
   const [memberNotifications, setMemberNotifications] = useState<
@@ -705,17 +710,24 @@ export default function App() {
 
   const backfillDoneRef = useRef<string | null>(null);
 
+  const coachNotificationsRef = useRef<CoachNotification[]>([]);
+  coachNotificationsRef.current = coachNotifications;
+
   useEffect(() => {
     if (authLoading || !isCoach || !user?.email || !user.uid) {
       setRegistrations([]);
       setRegistrationsLoaded(false);
       setMemberProfiles([]);
+      setMemberProfilesLoaded(false);
       setCoachAdmins([]);
       setCoachNotifications([]);
+      setCoachNotificationsLoaded(false);
       setNotificationsPanelOpen(false);
       return;
     }
     setRegistrationsLoaded(false);
+    setMemberProfilesLoaded(false);
+    setCoachNotificationsLoaded(false);
     const unsubRegs = subscribeRegistrations((list) => {
       setRegistrations(list);
       setRegistrationsLoaded(true);
@@ -723,13 +735,16 @@ export default function App() {
     const unsubMembers = subscribeMembersForCoach({
       coachUid: user.uid,
       isPrimaryBootstrapped,
-      onData: setMemberProfiles,
+      onData: (list) => {
+        setMemberProfiles(list);
+        setMemberProfilesLoaded(true);
+      },
     });
     const unsubAdmins = subscribeCoachAdmins(setCoachAdmins);
-    const unsubNotifs = subscribeMyCoachNotifications(
-      user.uid,
-      setCoachNotifications
-    );
+    const unsubNotifs = subscribeMyCoachNotifications(user.uid, (list) => {
+      setCoachNotifications(list);
+      setCoachNotificationsLoaded(true);
+    });
     return () => {
       unsubRegs();
       unsubMembers();
@@ -1560,6 +1575,41 @@ export default function App() {
       : memberProfiles.filter((p) => p.referentCoachUid === user.uid);
   }, [isCoach, isPrimaryBootstrapped, user?.uid, memberProfiles]);
 
+  const todayDateKey = useMemo(() => {
+    const d = new Date(nowMs);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }, [nowMs]);
+
+  useEffect(() => {
+    if (
+      authLoading ||
+      !isVerifiedUser ||
+      !isCoach ||
+      !user?.uid ||
+      !memberProfilesLoaded ||
+      !coachNotificationsLoaded
+    ) {
+      return;
+    }
+    void syncCoachMemberBirthdayNotificationsBestEffort({
+      coachUid: user.uid,
+      coachEmail: user.email || '',
+      members: managedMemberProfiles,
+      existingNotifications: coachNotificationsRef.current,
+      referenceDate: new Date(nowMs),
+    });
+  }, [
+    authLoading,
+    isVerifiedUser,
+    isCoach,
+    user?.uid,
+    user?.email,
+    memberProfilesLoaded,
+    coachNotificationsLoaded,
+    managedMemberProfiles,
+    todayDateKey,
+  ]);
+
   const programMemberCandidates = useMemo<ProgramMemberCandidate[]>(() => {
     const coachEmails = new Set<string>([
       BOOTSTRAPPED_COACH_EMAIL.trim().toLowerCase(),
@@ -1874,7 +1924,12 @@ export default function App() {
                 onMarkAllRead={() =>
                   void markAllCoachNotificationsRead(coachNotifications)
                 }
-                onDelete={(id) => void deleteCoachNotification(id)}
+                onDelete={(id) => {
+                  if (id.startsWith('bday_') && user?.uid) {
+                    rememberBirthdayNotifId(user.uid, id, todayDateKey);
+                  }
+                  void deleteCoachNotification(id);
+                }}
                 onOpenEventRoster={(eventId) => {
                   setNotificationsPanelOpen(false);
                   setRosterInitialTab('roster');

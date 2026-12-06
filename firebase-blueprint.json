@@ -22,6 +22,29 @@
           "maxLength": 600,
           "description": "Détails du programme et matériel requis."
         },
+        "objective": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Objectif optionnel d'une séance sur mesure publiée au calendrier général."
+        },
+        "exercises": {
+          "type": "array",
+          "description": "Programme détaillé optionnel d'exercices pour les séances sur mesure accessibles à tous (max 25 exercices).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "exerciseId": { "type": "string" },
+              "name": { "type": "string" },
+              "category": { "type": "string", "enum": ["strength", "running", "mobility"] },
+              "repetitions": { "type": "integer" },
+              "durationSeconds": { "type": "integer" },
+              "setsOrRounds": { "type": "integer" },
+              "intraSetPauseSeconds": { "type": "integer" },
+              "restBetweenRoundsSeconds": { "type": "integer" },
+              "notes": { "type": "string" }
+            }
+          }
+        },
         "externalUrl": {
           "type": "string",
           "maxLength": 500,
@@ -786,7 +809,8 @@
             "program_paid",
             "vma_submitted",
             "program_session_completed",
-            "session_rescheduled"
+            "session_rescheduled",
+            "member_birthday"
           ]
         },
         "eventId": {
@@ -1601,6 +1625,11 @@
         "category": {
           "type": "string",
           "enum": ["strength", "running", "mobility"]
+        },
+        "group": {
+          "type": "string",
+          "enum": ["upper_body", "lower_body", "core", "cardio", "running", "mobility"],
+          "description": "Groupe musculaire ou thématique d'entraînement."
         },
         "targetObjectives": {
           "type": "array",

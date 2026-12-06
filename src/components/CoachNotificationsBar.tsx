@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   Bell,
+  Cake,
   CalendarClock,
   Check,
   CheckCheck,
@@ -70,6 +71,7 @@ const MEMBER_TRACKING_TYPES = new Set<CoachNotificationType>([
   'vma_submitted',
   'program_session_completed',
   'session_rescheduled',
+  'member_birthday',
 ]);
 
 function getNotificationCategory(
@@ -203,6 +205,14 @@ function getNotificationMeta(
           'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300',
         showEventTime: true,
         icon: CalendarClock,
+      };
+    case 'member_birthday':
+      return {
+        label: 'Anniversaire',
+        badgeClass:
+          'border-rose-200 bg-gradient-to-r from-rose-50 via-amber-50 to-pink-50 text-rose-800 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200',
+        showEventTime: false,
+        icon: Cake,
       };
     default:
       return {
@@ -355,7 +365,7 @@ export function CoachNotificationsBar({
                   : 'Notifications d’activité adhérents'}
               </h2>
               <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A3A3A3]">
-                Inscriptions, annulations, validations, avis, paiements, messages, tests VMA et mises à jour de profil.
+                Inscriptions, annulations, validations, avis, paiements, messages, tests VMA, anniversaires et mises à jour de profil.
               </p>
             </div>
           </div>
@@ -429,6 +439,7 @@ export function CoachNotificationsBar({
                 const createdDate = notif.createdAt?.toDate?.() ?? eventDate;
                 const eventStillActive =
                   EVENT_TYPES.has(notif.type) && activeEventIds.has(notif.eventId);
+                const isBirthday = notif.type === 'member_birthday';
 
                 return (
                   <div
@@ -436,7 +447,9 @@ export function CoachNotificationsBar({
                     className={`flex flex-col gap-2.5 rounded-[12px] border px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between ${
                       notif.read
                         ? 'border-slate-200 bg-white/85 dark:border-[#262626] dark:bg-[#1F1F1F]/70'
-                        : 'border-emerald-300 bg-emerald-50/35 shadow-2xs dark:border-[#4ADE80]/40 dark:bg-[#1F1F1F]'
+                        : isBirthday
+                          ? 'border-amber-300 bg-gradient-to-r from-amber-50/60 via-rose-50/40 to-white shadow-2xs dark:border-amber-500/45 dark:from-amber-950/30 dark:via-rose-950/20 dark:to-[#1F1F1F]'
+                          : 'border-emerald-300 bg-emerald-50/35 shadow-2xs dark:border-[#4ADE80]/40 dark:bg-[#1F1F1F]'
                     }`}
                   >
                     <div className="min-w-0 space-y-1">
@@ -489,7 +502,42 @@ export function CoachNotificationsBar({
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {eventStillActive ? (
+                      {isBirthday ? (
+                        <>
+                          {onOpenMemberConversation && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!notif.read) onMarkRead(notif.id);
+                                onOpenMemberConversation(notif);
+                              }}
+                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/50 whitespace-nowrap cursor-pointer"
+                            >
+                              <Cake
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              Souhaiter
+                            </button>
+                          )}
+                          {onOpenMemberProfile && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!notif.read) onMarkRead(notif.id);
+                                onOpenMemberProfile(notif);
+                              }}
+                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] whitespace-nowrap cursor-pointer"
+                            >
+                              <UserCheck
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              Fiche
+                            </button>
+                          )}
+                        </>
+                      ) : eventStillActive ? (
                         <button
                           type="button"
                           onClick={() => {

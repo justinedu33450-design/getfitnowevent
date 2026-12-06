@@ -54,6 +54,7 @@ import {
   EventReview,
   EventStatus,
   ExerciseCategory,
+  ExerciseGroup,
   ExerciseLibraryItem,
   ExerciseParams,
   FitnessLevel,
@@ -79,6 +80,8 @@ import {
 } from '../types';
 import {
   clampExerciseParams,
+  getDefaultGroupForCategory,
+  isValidExerciseGroup,
   STARTER_EXERCISES,
 } from '../utils/exerciseLibrary';
 import {
@@ -99,7 +102,9 @@ import {
 } from '../utils/runningProgramGenerator';
 import {
   buildRegistrationAckMessage,
+  calculateAgeFromBirthDate,
   evaluateEventBooking,
+  formatBirthDateFrench,
   formatFrenchDateShort,
   formatFrenchTime,
   formatPriceEuros,
@@ -111,6 +116,7 @@ import {
   getSafeEventCoverImageSrc,
   getSafeExternalHref,
   hashEmailKey,
+  isBirthdayToday,
   isTechnicalGuestEmail,
   isValidBirthDateString,
   normalizeBookingCutoffMinutes,
@@ -1622,6 +1628,10 @@ export interface EventFormInput {
   title: string;
   discipline: Discipline;
   description: string;
+  objective?: string;
+  hadObjective?: boolean;
+  exercises?: ScheduledExerciseItem[];
+  hadExercises?: boolean;
   externalUrl?: string;
   hadExternalUrl?: boolean;
   coverImageUrl?: string;
@@ -1735,6 +1745,10 @@ export async function createEvent(
   const description = input.description
     .trim()
     .slice(0, VALIDATION_LIMITS.DESCRIPTION_MAX);
+  const objective = (input.objective ?? '')
+    .trim()
+    .slice(0, VALIDATION_LIMITS.SESSION_OBJECTIVE_MAX);
+  const exercises = sanitizeScheduledExercises(input.exercises);
   const { url: externalUrl, error: externalUrlError } =
     normalizeEventExternalUrl(input.externalUrl);
   if (externalUrlError) {
@@ -1804,6 +1818,8 @@ export async function createEvent(
       title,
       discipline,
       description,
+      ...(objective ? { objective } : {}),
+      ...(exercises.length > 0 ? { exercises } : {}),
       ...(externalUrl ? { externalUrl } : {}),
       ...(coverImageUrl ? { coverImageUrl, coverImagePosition } : {}),
       location,
@@ -1847,6 +1863,8 @@ const ALLOWED_EVENT_DOC_KEYS = new Set([
   'title',
   'discipline',
   'description',
+  'objective',
+  'exercises',
   'externalUrl',
   'coverImageUrl',
   'coverImagePosition',
@@ -1893,6 +1911,12 @@ export async function updateEvent(
   const description = input.description
     .trim()
     .slice(0, VALIDATION_LIMITS.DESCRIPTION_MAX);
+  const hasObjectiveUpdate = input.objective !== undefined || Boolean(input.hadObjective);
+  const nextObjective = (input.objective ?? '')
+    .trim()
+    .slice(0, VALIDATION_LIMITS.SESSION_OBJECTIVE_MAX);
+  const hasExercisesUpdate = input.exercises !== undefined || Boolean(input.hadExercises);
+  const nextExercises = sanitizeScheduledExercises(input.exercises);
   const { url: externalUrl, error: externalUrlError } =
     normalizeEventExternalUrl(input.externalUrl);
   if (externalUrlError) {
@@ -2093,6 +2117,8 @@ export async function updateEvent(
     title,
     discipline,
     description,
+    ...(hasObjectiveUpdate ? { objective: nextObjective } : {}),
+    ...(hasExercisesUpdate ? { exercises: nextExercises } : {}),
     ...(externalUrl
       ? { externalUrl }
       : input.hadExternalUrl
@@ -3347,6 +3373,172 @@ export async function notifyCoachesOfMemberActivityBestEffort(params: {
     await batch.commit();
   } catch (error) {
     console.warn('Notification coach non bloquante ignorée:', error);
+  }
+}
+
+const inFlightBirthdayNotifIds = new Set<string>();
+
+function getBirthdayStorageKey(coachUid: string, dateKey: string): string {
+  return `gfn_coach_bday_seen_${coachUid}_${dateKey}`;
+}
+
+function readSeenBirthdayIds(coachUid: string, dateKey: string): Set<string> {
+  try {
+    const raw = window.localStorage.getItem(
+      getBirthdayStorageKey(coachUid, dateKey)
+    );
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? new Set(parsed.filter((v): v is string => typeof v === 'string'))
+      : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+export function rememberBirthdayNotifId(
+  coachUid: string,
+  notifId: string,
+  dateKey?: string
+): void {
+  try {
+    if (!coachUid || !notifId) return;
+    const now = new Date();
+    const resolvedDateKey =
+      dateKey ||
+      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const existing = readSeenBirthdayIds(coachUid, resolvedDateKey);
+    existing.add(notifId);
+    window.localStorage.setItem(
+      getBirthdayStorageKey(coachUid, resolvedDateKey),
+      JSON.stringify(Array.from(existing).slice(-200))
+    );
+  } catch {
+    // Ignore localStorage unavailability
+  }
+}
+
+export async function syncCoachMemberBirthdayNotificationsBestEffort(params: {
+  coachUid: string;
+  coachEmail?: string;
+  members: MemberProfile[];
+  existingNotifications: CoachNotification[];
+  referenceDate?: Date;
+}): Promise<void> {
+  try {
+    const coachUid = (params.coachUid ?? '').trim();
+    if (!coachUid || !/^[a-zA-Z0-9_\-]+$/.test(coachUid)) return;
+    if (!auth.currentUser || auth.currentUser.uid !== coachUid) return;
+
+    const refDate = params.referenceDate ?? new Date();
+    const yyyy = refDate.getFullYear();
+    const mm = String(refDate.getMonth() + 1).padStart(2, '0');
+    const dd = String(refDate.getDate()).padStart(2, '0');
+    const dateKey = `${yyyy}-${mm}-${dd}`;
+    const compactDate = `${yyyy}${mm}${dd}`;
+
+    const cleanCoachEmail = (
+      params.coachEmail ||
+      auth.currentUser.email ||
+      ''
+    )
+      .trim()
+      .toLowerCase();
+
+    const existingIds = new Set(params.existingNotifications.map((n) => n.id));
+    const seenStorageIds = readSeenBirthdayIds(coachUid, dateKey);
+
+    const birthdayMembers = params.members.filter((profile) => {
+      const cleanEmail = (profile.email ?? '').trim().toLowerCase();
+      if (
+        !VALIDATION_LIMITS.EMAIL_REGEX.test(cleanEmail) ||
+        isTechnicalGuestEmail(cleanEmail) ||
+        (cleanCoachEmail && cleanEmail === cleanCoachEmail)
+      ) {
+        return false;
+      }
+      return isBirthdayToday(profile.birthDate, refDate);
+    });
+
+    if (birthdayMembers.length === 0) return;
+
+    const eventStartAt = Timestamp.fromDate(
+      new Date(yyyy, refDate.getMonth(), refDate.getDate(), 9, 0, 0)
+    );
+    const createdDocIds: string[] = [];
+    const batch = writeBatch(db);
+
+    for (const profile of birthdayMembers) {
+      const cleanEmail = profile.email.trim().toLowerCase().slice(0, VALIDATION_LIMITS.EMAIL_MAX);
+      const emailKey = (profile.emailKey || (await hashEmailKey(cleanEmail))).trim();
+      const notifId = sanitizeNotifId(
+        `bday_${compactDate}_${emailKey.slice(0, 48)}_${coachUid.slice(0, 36)}`,
+        `bday_${compactDate}`,
+        8
+      );
+
+      if (
+        existingIds.has(notifId) ||
+        seenStorageIds.has(notifId) ||
+        inFlightBirthdayNotifIds.has(notifId)
+      ) {
+        continue;
+      }
+
+      inFlightBirthdayNotifIds.add(notifId);
+      createdDocIds.push(notifId);
+
+      const rawFullName = `${profile.firstName ?? ''} ${profile.lastName ?? ''}`.trim();
+      const memberName = (
+        rawFullName.length >= 2
+          ? rawFullName
+          : cleanEmail.split('@')[0] || 'Adhérent'
+      ).slice(0, 125);
+      const safeMemberName = memberName.length >= 2 ? memberName : 'Adhérent';
+
+      const age = calculateAgeFromBirthDate(profile.birthDate, refDate);
+      const birthLabel = formatBirthDateFrench(profile.birthDate);
+      const eventTitle = (
+        age !== null
+          ? `Anniversaire · ${age} ans aujourd’hui`
+          : 'Anniversaire aujourd’hui'
+      ).slice(0, 100);
+      const details = (
+        age !== null
+          ? `${safeMemberName} fête ses ${age} ans aujourd’hui${birthLabel ? ` (né(e) le ${birthLabel})` : ''}.`
+          : `${safeMemberName} fête son anniversaire aujourd’hui !`
+      ).slice(0, 300);
+
+      batch.set(doc(db, 'coachNotifications', notifId), {
+        coachUid,
+        type: 'member_birthday',
+        eventId: 'member_birthday',
+        eventTitle,
+        eventStartAt,
+        registrationId: sanitizeNotifId(`bday_${emailKey}`, 'bday_member', 4),
+        memberName: safeMemberName,
+        memberEmail: cleanEmail,
+        details,
+        targetSection: 'members',
+        read: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    if (createdDocIds.length === 0) return;
+
+    try {
+      await batch.commit();
+      createdDocIds.forEach((id) =>
+        rememberBirthdayNotifId(coachUid, id, dateKey)
+      );
+    } finally {
+      createdDocIds.forEach((id) => inFlightBirthdayNotifIds.delete(id));
+    }
+  } catch (error) {
+    console.warn('Synchronisation anniversaire coach non bloquante:', error);
   }
 }
 
@@ -8866,6 +9058,7 @@ export function subscribeExercises(
 export async function createExercise(params: {
   name: string;
   category: ExerciseCategory;
+  group?: ExerciseGroup;
   targetObjectives: string[];
   description: string;
   defaultParams: ExerciseParams;
@@ -8886,6 +9079,9 @@ export async function createExercise(params: {
     params.category === 'running' || params.category === 'mobility'
       ? params.category
       : 'strength';
+  const group: ExerciseGroup = isValidExerciseGroup(params.group)
+    ? params.group
+    : getDefaultGroupForCategory(category);
   const targetObjectives = sanitizeObjectiveList(params.targetObjectives);
   const description = params.description
     .trim()
@@ -8904,6 +9100,7 @@ export async function createExercise(params: {
     const payload: Record<string, unknown> = {
       name,
       category,
+      group,
       targetObjectives,
       description,
       defaultParams,
@@ -8925,6 +9122,7 @@ export async function updateExercise(
   params: {
     name: string;
     category: ExerciseCategory;
+    group?: ExerciseGroup;
     targetObjectives: string[];
     description: string;
     defaultParams: ExerciseParams;
@@ -8944,6 +9142,9 @@ export async function updateExercise(
     params.category === 'running' || params.category === 'mobility'
       ? params.category
       : 'strength';
+  const group: ExerciseGroup = isValidExerciseGroup(params.group)
+    ? params.group
+    : getDefaultGroupForCategory(category);
   const targetObjectives = sanitizeObjectiveList(params.targetObjectives);
   const description = params.description
     .trim()
@@ -8957,6 +9158,7 @@ export async function updateExercise(
     await updateDoc(doc(db, 'exercises', exerciseId), {
       name,
       category,
+      group,
       targetObjectives,
       description,
       defaultParams,
@@ -8998,6 +9200,7 @@ export async function seedStarterExercises(
     batch.set(ref, {
       name: tpl.name.slice(0, VALIDATION_LIMITS.EXERCISE_NAME_MAX),
       category: tpl.category,
+      group: tpl.group,
       targetObjectives: sanitizeObjectiveList(tpl.targetObjectives),
       description: tpl.description.slice(
         0,

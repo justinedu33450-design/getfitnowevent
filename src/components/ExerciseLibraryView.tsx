@@ -3,10 +3,13 @@ import {
   Activity,
   BookOpen,
   CalendarPlus,
+  ChevronDown,
+  ChevronRight,
   CreditCard,
   Dumbbell,
   Footprints,
   Gauge,
+  Layers,
   Pencil,
   Plus,
   Search,
@@ -21,6 +24,7 @@ import {
   CoachDirectoryEntry,
   DisciplineItem,
   ExerciseCategory,
+  ExerciseGroup,
   ExerciseLibraryItem,
   ExerciseParams,
   MemberScheduleSession,
@@ -49,9 +53,12 @@ import {
 } from '../utils/coachPricingHelpers';
 import {
   clampExerciseParams,
+  EXERCISE_GROUP_ORDER,
   EXERCISE_OBJECTIVE_OPTIONS,
   formatSecondsCompact,
-  getExerciseCategoryMeta,
+  getDefaultGroupForCategory,
+  getExerciseGroupMeta,
+  resolveExerciseGroup,
   STARTER_EXERCISES,
 } from '../utils/exerciseLibrary';
 import {
@@ -91,6 +98,7 @@ interface DisplayExerciseRow {
   id: string;
   name: string;
   category: ExerciseCategory;
+  group: ExerciseGroup;
   targetObjectives: string[];
   description: string;
   defaultParams: ExerciseParams;
@@ -132,7 +140,11 @@ export function ExerciseLibraryView({
   const [categoryFilter, setCategoryFilter] = useState<
     'all' | ExerciseCategory
   >('all');
+  const [groupFilter, setGroupFilter] = useState<'all' | ExerciseGroup>('all');
   const [objectiveFilter, setObjectiveFilter] = useState<string>('all');
+  const [collapsedGroups, setCollapsedGroups] = useState<
+    Partial<Record<ExerciseGroup, boolean>>
+  >({});
 
   const [seeding, setSeeding] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -146,6 +158,7 @@ export function ExerciseLibraryView({
   const [formName, setFormName] = useState('');
   const [formCategory, setFormCategory] =
     useState<ExerciseCategory>('strength');
+  const [formGroup, setFormGroup] = useState<ExerciseGroup>('upper_body');
   const [formObjectives, setFormObjectives] = useState<string[]>([
     'Force & Tonus',
   ]);
@@ -201,6 +214,7 @@ export function ExerciseLibraryView({
       id: ex.id,
       name: ex.name,
       category: ex.category,
+      group: resolveExerciseGroup(ex),
       targetObjectives: ex.targetObjectives,
       description: ex.description,
       defaultParams: ex.defaultParams,
@@ -219,6 +233,7 @@ export function ExerciseLibraryView({
           id: tpl.presetId,
           name: tpl.name,
           category: tpl.category,
+          group: tpl.group,
           targetObjectives: tpl.targetObjectives,
           description: tpl.description,
           defaultParams: tpl.defaultParams,
@@ -230,9 +245,10 @@ export function ExerciseLibraryView({
     }
 
     rows.sort((a, b) => {
-      if (a.category !== b.category) {
-        return a.category.localeCompare(b.category);
-      }
+      const groupDiff =
+        EXERCISE_GROUP_ORDER.indexOf(a.group) -
+        EXERCISE_GROUP_ORDER.indexOf(b.group);
+      if (groupDiff !== 0) return groupDiff;
       return a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
     });
 
@@ -253,11 +269,23 @@ export function ExerciseLibraryView({
   }, [mergedRows]);
 
   const counts = useMemo(() => {
+    const byGroup: Record<ExerciseGroup, number> = {
+      upper_body: 0,
+      lower_body: 0,
+      core: 0,
+      cardio: 0,
+      running: 0,
+      mobility: 0,
+    };
+    mergedRows.forEach((r) => {
+      byGroup[r.group] = (byGroup[r.group] ?? 0) + 1;
+    });
     return {
       total: mergedRows.length,
       strength: mergedRows.filter((r) => r.category === 'strength').length,
       running: mergedRows.filter((r) => r.category === 'running').length,
       mobility: mergedRows.filter((r) => r.category === 'mobility').length,
+      byGroup,
     };
   }, [mergedRows]);
 
@@ -265,6 +293,9 @@ export function ExerciseLibraryView({
     const q = searchQuery.trim().toLowerCase();
     return mergedRows.filter((row) => {
       if (categoryFilter !== 'all' && row.category !== categoryFilter) {
+        return false;
+      }
+      if (groupFilter !== 'all' && row.group !== groupFilter) {
         return false;
       }
       if (
@@ -276,23 +307,47 @@ export function ExerciseLibraryView({
         return false;
       }
       if (q) {
-        const hay = `${row.name} ${row.description} ${row.intensityHint ?? ''} ${row.targetObjectives.join(' ')}`.toLowerCase();
+        const groupMeta = getExerciseGroupMeta(row.group);
+        const hay = `${row.name} ${row.description} ${row.intensityHint ?? ''} ${groupMeta.label} ${groupMeta.subtitle} ${row.targetObjectives.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [mergedRows, categoryFilter, objectiveFilter, searchQuery]);
+  }, [mergedRows, categoryFilter, groupFilter, objectiveFilter, searchQuery]);
 
-  const openCreateExercise = (defaultCategory: ExerciseCategory = 'strength') => {
+  const groupedSections = useMemo(() => {
+    return EXERCISE_GROUP_ORDER.map((groupId) => ({
+      groupId,
+      meta: getExerciseGroupMeta(groupId),
+      items: filteredRows.filter((row) => row.group === groupId),
+    })).filter((sec) => sec.items.length > 0);
+  }, [filteredRows]);
+
+  const toggleGroupCollapse = (group: ExerciseGroup) => {
+    setCollapsedGroups((prev) => ({
+      ...prev,
+      [group]: !prev[group],
+    }));
+  };
+
+  const openCreateExercise = (
+    defaultCategory: ExerciseCategory = 'strength',
+    defaultGroup?: ExerciseGroup
+  ) => {
     setFeedback(null);
     setFormError(null);
     setEditingRow(null);
     setFormName('');
     setFormCategory(defaultCategory);
+    setFormGroup(defaultGroup ?? getDefaultGroupForCategory(defaultCategory));
     setFormObjectives(
       defaultCategory === 'running'
         ? ['Endurance running', 'Vitesse & VMA']
-        : ['Force & Tonus']
+        : defaultGroup === 'core'
+          ? ['Gainage & Posture']
+          : defaultGroup === 'cardio'
+            ? ['Perte de poids', 'Explosivité']
+            : ['Force & Tonus']
     );
     setCustomObjectiveInput('');
     setFormDescription('');
@@ -317,6 +372,7 @@ export function ExerciseLibraryView({
     setEditingRow(row);
     setFormName(row.name);
     setFormCategory(row.category);
+    setFormGroup(row.group);
     setFormObjectives(row.targetObjectives);
     setCustomObjectiveInput('');
     setFormDescription(row.description);
@@ -364,6 +420,7 @@ export function ExerciseLibraryView({
         await updateExercise(editingRow.id, {
           name: formName,
           category: formCategory,
+          group: formGroup,
           targetObjectives: formObjectives,
           description: formDescription,
           defaultParams: clamped,
@@ -378,6 +435,7 @@ export function ExerciseLibraryView({
         await createExercise({
           name: formName,
           category: formCategory,
+          group: formGroup,
           targetObjectives: formObjectives,
           description: formDescription,
           defaultParams: clamped,
@@ -440,7 +498,7 @@ export function ExerciseLibraryView({
         type: 'success',
         text:
           added > 0
-            ? `${added} exercice${added > 1 ? 's' : ''} du catalogue de base importé${added > 1 ? 's' : ''} (Renforcement & Running).`
+            ? `${added} exercice${added > 1 ? 's' : ''} du catalogue de base importé${added > 1 ? 's' : ''} dans la bibliothèque.`
             : 'Tous les exercices de base sont déjà présents dans votre bibliothèque.',
       });
     } catch (err) {
@@ -1288,7 +1346,7 @@ export function ExerciseLibraryView({
         </div>
       ) : (
         <>
-          {/* Search & Filters */}
+      {/* Search & Filters */}
       <div className="rounded-[16px] border border-slate-200 bg-white p-4 dark:border-[#262626] dark:bg-[#161616] space-y-3">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1">
@@ -1300,7 +1358,7 @@ export function ExerciseLibraryView({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rechercher un exercice (ex. Squat, VMA, Fentes, Gainage, Côte...)"
+              placeholder="Rechercher un exercice (ex. Squat, Pompes, Gainage, Burpees, Élastique, VMA...)"
               className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
             />
           </div>
@@ -1320,7 +1378,16 @@ export function ExerciseLibraryView({
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setCategoryFilter(cat.id)}
+                onClick={() => {
+                  setCategoryFilter(cat.id);
+                  if (
+                    cat.id !== 'all' &&
+                    groupFilter !== 'all' &&
+                    getExerciseGroupMeta(groupFilter).defaultCategory !== cat.id
+                  ) {
+                    setGroupFilter('all');
+                  }
+                }}
                 className={`min-h-[34px] rounded-[8px] px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                   categoryFilter === cat.id
                     ? 'bg-emerald-700 text-white dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
@@ -1331,6 +1398,58 @@ export function ExerciseLibraryView({
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Group Filter Bar */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-[#262626]">
+          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-[#8E8E8E]">
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+            Groupe :
+          </span>
+          <button
+            type="button"
+            onClick={() => setGroupFilter('all')}
+            className={`rounded-[8px] px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
+              groupFilter === 'all'
+                ? 'bg-slate-900 font-semibold text-white dark:bg-[#E5E5E5] dark:text-[#0A0A0A]'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F]'
+            }`}
+          >
+            Tous les groupes ({counts.total})
+          </button>
+          {EXERCISE_GROUP_ORDER.map((gid) => {
+            const gMeta = getExerciseGroupMeta(gid);
+            const gCount = counts.byGroup[gid] ?? 0;
+            const active = groupFilter === gid;
+            return (
+              <button
+                key={gid}
+                type="button"
+                onClick={() => {
+                  setGroupFilter(gid);
+                  if (
+                    categoryFilter !== 'all' &&
+                    categoryFilter !== gMeta.defaultCategory
+                  ) {
+                    setCategoryFilter('all');
+                  }
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
+                  active
+                    ? gMeta.badgeClass + ' font-semibold'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626]'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${gMeta.dotClass}`}
+                  aria-hidden="true"
+                />
+                <span>
+                  {gMeta.numberPrefix}. {gMeta.shortLabel} ({gCount})
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Objective Filter Bar */}
@@ -1367,8 +1486,8 @@ export function ExerciseLibraryView({
         </div>
       </div>
 
-      {/* Exercise Cards Grid */}
-      {filteredRows.length === 0 ? (
+      {/* Exercise Cards Grouped Sections */}
+      {groupedSections.length === 0 ? (
         <div className="rounded-[16px] border border-dashed border-slate-300 bg-white p-8 text-center dark:border-[#262626] dark:bg-[#161616]">
           <p className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
             Aucun exercice trouvé
@@ -1378,174 +1497,272 @@ export function ExerciseLibraryView({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {filteredRows.map((row) => {
-            const meta = getExerciseCategoryMeta(row.category);
+        <div className="space-y-6">
+          {groupedSections.map((section) => {
+            const isCollapsed = Boolean(collapsedGroups[section.groupId]);
+            const meta = section.meta;
             return (
               <div
-                key={row.id}
-                className="flex flex-col justify-between rounded-[16px] border border-slate-200 bg-white p-4 shadow-2xs transition-colors hover:border-slate-300 dark:border-[#262626] dark:bg-[#161616] dark:hover:border-[#404040]"
+                key={section.groupId}
+                className={`rounded-[16px] border bg-white p-4 sm:p-5 dark:bg-[#161616] ${meta.sectionBorderClass}`}
               >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
-                    >
-                      {row.category === 'running' ? (
-                        <Footprints className="h-3 w-3" aria-hidden="true" />
-                      ) : (
-                        <Dumbbell className="h-3 w-3" aria-hidden="true" />
-                      )}
-                      {meta.label}
-                    </span>
-
-                    <span className="rounded-[6px] bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-[#1F1F1F] dark:text-[#A3A3A3]">
-                      {row.isStored ? 'Enregistré' : 'Modèle de base'}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-2.5 font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
-                    {row.name}
-                  </h3>
-
-                  {row.intensityHint && (
-                    <p className="mt-0.5 text-[11px] font-semibold text-emerald-700 dark:text-[#4ADE80]">
-                      {row.intensityHint}
-                    </p>
-                  )}
-
-                  {row.description && (
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
-                      {row.description}
-                    </p>
-                  )}
-
-                  {row.targetObjectives.length > 0 && (
-                    <div className="mt-2.5 flex flex-wrap gap-1">
-                      {row.targetObjectives.map((obj) => (
-                        <span
-                          key={obj}
-                          className="rounded-[6px] bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-[#1F1F1F] dark:text-[#A3A3A3]"
-                        >
-                          {obj}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* 5 Configurable Default Parameters Grid */}
-                  <div className="mt-3.5 grid grid-cols-5 gap-1.5 rounded-[12px] border border-slate-100 bg-slate-50/80 p-2 text-center dark:border-[#262626] dark:bg-[#1F1F1F]">
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase text-slate-400 dark:text-[#8E8E8E]">
-                        Rép.
-                      </p>
-                      <p className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
-                        {row.defaultParams.repetitions > 0
-                          ? row.defaultParams.repetitions
-                          : '—'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase text-slate-400 dark:text-[#8E8E8E]">
-                        Durée
-                      </p>
-                      <p className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
-                        {row.defaultParams.durationSeconds > 0
-                          ? formatSecondsCompact(
-                              row.defaultParams.durationSeconds
-                            )
-                          : '—'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase text-slate-400 dark:text-[#8E8E8E]">
-                        Tours
-                      </p>
-                      <p className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
-                        {row.defaultParams.setsOrRounds}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase text-slate-400 dark:text-[#8E8E8E]">
-                        Pause
-                      </p>
-                      <p className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
-                        {formatSecondsCompact(
-                          row.defaultParams.intraSetPauseSeconds
-                        )}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase text-slate-400 dark:text-[#8E8E8E]">
-                        Repos
-                      </p>
-                      <p className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
-                        {formatSecondsCompact(
-                          row.defaultParams.restBetweenRoundsSeconds
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card Footer Actions */}
-                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-[#262626]">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <button
                     type="button"
-                    onClick={() => handleOpenProgramWithExercise(row)}
-                    className="inline-flex items-center gap-1 rounded-[8px] bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:border dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+                    onClick={() => toggleGroupCollapse(section.groupId)}
+                    aria-expanded={!isCollapsed}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer group"
                   >
-                    <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>+ Programme</span>
+                    <span
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border text-xs font-bold tabular-nums ${meta.badgeClass}`}
+                    >
+                      {meta.numberPrefix}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-display text-base font-bold text-slate-900 group-hover:text-emerald-700 dark:text-[#E5E5E5] dark:group-hover:text-[#4ADE80] sm:text-lg">
+                          {meta.label}
+                        </h3>
+                        <span className="rounded-[8px] bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 tabular-nums dark:bg-[#1F1F1F] dark:text-[#A3A3A3]">
+                          {section.items.length} exercice
+                          {section.items.length > 1 ? 's' : ''}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                        {meta.subtitle}
+                      </p>
+                    </div>
                   </button>
 
-                  <div className="flex items-center gap-1.5">
-                    {confirmDeleteId === row.id ? (
-                      <>
-                        <button
-                          type="button"
-                          disabled={deletingId === row.id}
-                          onClick={() =>
-                            void handleDeleteExercise(row.id, row.name)
-                          }
-                          className="rounded-[8px] bg-rose-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
-                        >
-                          {deletingId === row.id ? 'Suppr...' : 'Confirmer'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="rounded-[8px] border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
-                        >
-                          Annuler
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => openEditExercise(row)}
-                          className="inline-flex items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
-                        >
-                          <Pencil className="h-3 w-3" aria-hidden="true" />
-                          <span>
-                            {row.isStored ? 'Modifier' : 'Personnaliser'}
-                          </span>
-                        </button>
-                        {row.isStored && (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(row.id)}
-                            aria-label={`Supprimer ${row.name}`}
-                            className="inline-flex items-center justify-center rounded-[8px] border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#8E8E8E] dark:hover:border-rose-800/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        )}
-                      </>
-                    )}
+                  <div className="flex items-center justify-end gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openCreateExercise(
+                          meta.defaultCategory,
+                          section.groupId
+                        )
+                      }
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Ajouter</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleGroupCollapse(section.groupId)}
+                      aria-label={
+                        isCollapsed
+                          ? `Afficher le groupe ${meta.label}`
+                          : `Réduire le groupe ${meta.label}`
+                      }
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                    >
+                      {isCollapsed ? (
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
                   </div>
                 </div>
+
+                {!isCollapsed && (
+                  <div className="mt-4 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 dark:border-[#262626] md:grid-cols-2 xl:grid-cols-3">
+                    {section.items.map((row) => {
+                      const rowGroupMeta = getExerciseGroupMeta(row.group);
+                      return (
+                        <div
+                          key={row.id}
+                          className="flex flex-col justify-between rounded-[16px] border border-slate-200 bg-slate-50/40 p-4 shadow-2xs transition-colors hover:border-slate-300 hover:bg-white dark:border-[#262626] dark:bg-[#1A1A1A] dark:hover:border-[#404040] dark:hover:bg-[#1F1F1F]"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <span
+                                className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold ${rowGroupMeta.badgeClass}`}
+                              >
+                                {row.category === 'running' ? (
+                                  <Footprints
+                                    className="h-3 w-3"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Dumbbell
+                                    className="h-3 w-3"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {rowGroupMeta.label}
+                              </span>
+
+                              <span className="rounded-[6px] bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600 border border-slate-200/70 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3]">
+                                {row.isStored ? 'Enregistré' : 'Modèle de base'}
+                              </span>
+                            </div>
+
+                            <h4 className="mt-2.5 font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
+                              {row.name}
+                            </h4>
+
+                            {row.intensityHint && (
+                              <p className="mt-0.5 text-[11px] font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                                {row.intensityHint}
+                              </p>
+                            )}
+
+                            {row.description && (
+                              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
+                                {row.description}
+                              </p>
+                            )}
+
+                            {row.targetObjectives.length > 0 && (
+                              <div className="mt-2.5 flex flex-wrap gap-1">
+                                {row.targetObjectives.map((obj) => (
+                                  <span
+                                    key={obj}
+                                    className="rounded-[6px] bg-white px-2 py-0.5 text-[10px] font-medium text-slate-700 border border-slate-200/70 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3]"
+                                  >
+                                    {obj}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            {/* 5 Configurable Default Parameters Grid */}
+                            <div className="mt-3.5 grid grid-cols-5 gap-1.5 rounded-[12px] border border-slate-200/80 bg-white p-2 text-center dark:border-[#262626] dark:bg-[#161616]">
+                              <div>
+                                <p className="text-[9px] font-semibold uppercase text-slate-400 dark:text-[#8E8E8E]">
+                                  Rép.
+                                </p>
+                                <p className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                                  {row.defaultParams.repetitions > 0
+                                    ? row.defaultParams.repetitions
+                                    : '—'}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[9px] font-semibold uppercase text-slate-400 dark:text-[#8E8E8E]">
+                                  Durée
+                                </p>
+                                <p className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                                  {row.defaultParams.durationSeconds > 0
+                                    ? formatSecondsCompact(
+                                        row.defaultParams.durationSeconds
+                                      )
+                                    : '—'}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[9px] font-semibold uppercase text-slate-400 dark:text-[#8E8E8E]">
+                                  Tours
+                                </p>
+                                <p className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                                  {row.defaultParams.setsOrRounds}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[9px] font-semibold uppercase text-slate-400 dark:text-[#8E8E8E]">
+                                  Pause
+                                </p>
+                                <p className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                                  {formatSecondsCompact(
+                                    row.defaultParams.intraSetPauseSeconds
+                                  )}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[9px] font-semibold uppercase text-slate-400 dark:text-[#8E8E8E]">
+                                  Repos
+                                </p>
+                                <p className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                                  {formatSecondsCompact(
+                                    row.defaultParams.restBetweenRoundsSeconds
+                                  )}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Card Footer Actions */}
+                          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3 dark:border-[#262626]">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenProgramWithExercise(row)}
+                              className="inline-flex items-center gap-1 rounded-[8px] bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:border dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+                            >
+                              <CalendarPlus
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              <span>+ Programme</span>
+                            </button>
+
+                            <div className="flex items-center gap-1.5">
+                              {confirmDeleteId === row.id ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={deletingId === row.id}
+                                    onClick={() =>
+                                      void handleDeleteExercise(
+                                        row.id,
+                                        row.name
+                                      )
+                                    }
+                                    className="rounded-[8px] bg-rose-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+                                  >
+                                    {deletingId === row.id
+                                      ? 'Suppr...'
+                                      : 'Confirmer'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="rounded-[8px] border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                                  >
+                                    Annuler
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditExercise(row)}
+                                    className="inline-flex items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                                  >
+                                    <Pencil
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                    <span>
+                                      {row.isStored
+                                        ? 'Modifier'
+                                        : 'Personnaliser'}
+                                    </span>
+                                  </button>
+                                  {row.isStored && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteId(row.id)}
+                                      aria-label={`Supprimer ${row.name}`}
+                                      className="inline-flex items-center justify-center rounded-[8px] border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#8E8E8E] dark:hover:border-rose-800/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 cursor-pointer"
+                                    >
+                                      <Trash2
+                                        className="h-3.5 w-3.5"
+                                        aria-hidden="true"
+                                      />
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -1576,7 +1793,7 @@ export function ExerciseLibraryView({
                     : 'Ajouter un nouvel exercice'}
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
-                  Définissez la catégorie, les objectifs ciblés et les
+                  Définissez la catégorie, le groupe musculaire, les objectifs ciblés et les
                   paramètres par défaut.
                 </p>
               </div>
@@ -1595,7 +1812,7 @@ export function ExerciseLibraryView({
 
             <form onSubmit={handleSubmitExercise} className="mt-4 space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
+                <div className="sm:col-span-2">
                   <label
                     htmlFor="ex-name"
                     className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
@@ -1617,6 +1834,36 @@ export function ExerciseLibraryView({
 
                 <div>
                   <label
+                    htmlFor="ex-group"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                  >
+                    Groupe *
+                  </label>
+                  <select
+                    id="ex-group"
+                    value={formGroup}
+                    onChange={(e) => {
+                      const nextGroup = e.target.value as ExerciseGroup;
+                      setFormGroup(nextGroup);
+                      setFormCategory(
+                        getExerciseGroupMeta(nextGroup).defaultCategory
+                      );
+                    }}
+                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                  >
+                    {EXERCISE_GROUP_ORDER.map((gid) => {
+                      const gm = getExerciseGroupMeta(gid);
+                      return (
+                        <option key={gid} value={gid}>
+                          {gm.numberPrefix}. {gm.label} ({gm.subtitle})
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+
+                <div>
+                  <label
                     htmlFor="ex-category"
                     className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
                   >
@@ -1625,9 +1872,20 @@ export function ExerciseLibraryView({
                   <select
                     id="ex-category"
                     value={formCategory}
-                    onChange={(e) =>
-                      setFormCategory(e.target.value as ExerciseCategory)
-                    }
+                    onChange={(e) => {
+                      const nextCat = e.target.value as ExerciseCategory;
+                      setFormCategory(nextCat);
+                      if (nextCat === 'running') {
+                        setFormGroup('running');
+                      } else if (nextCat === 'mobility') {
+                        setFormGroup('mobility');
+                      } else if (
+                        formGroup === 'running' ||
+                        formGroup === 'mobility'
+                      ) {
+                        setFormGroup('upper_body');
+                      }
+                    }}
                     className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
                   >
                     <option value="strength">Renforcement musculaire</option>
@@ -1916,8 +2174,10 @@ export function ExerciseLibraryView({
           memberCandidates={memberCandidates}
           initialExercises={programInitialExercises}
           onClose={() => setProgramModalOpen(false)}
-          onSaved={(msg) => {
-            setLibraryTab('programs');
+          onSaved={(msg, _targetDate, target) => {
+            if (target !== 'calendar') {
+              setLibraryTab('programs');
+            }
             setFeedback({
               type: 'success',
               text: msg,

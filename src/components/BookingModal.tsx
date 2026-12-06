@@ -9,6 +9,7 @@ import {
   Clock,
   Copy,
   CreditCard,
+  Dumbbell,
   ExternalLink,
   FileDown,
   Lock,
@@ -16,6 +17,7 @@ import {
   Maximize2,
   MessageSquare,
   ShieldCheck,
+  Target,
   Trash2,
   UserCheck,
   UserPlus,
@@ -75,6 +77,10 @@ import {
   validateLuhn,
 } from '../utils/paymentHelpers';
 import { getDisciplineStyle } from '../utils/disciplineColors';
+import {
+  formatExerciseParamsSummary,
+  getExerciseCategoryMeta,
+} from '../utils/exerciseLibrary';
 import { DisciplineIcon } from './DisciplineIcon';
 import {
   EventLocationMap,
@@ -929,6 +935,73 @@ export function BookingModal({
             <p className="text-sm leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
               {event.description}
             </p>
+          )}
+
+          {((Array.isArray(event.exercises) && event.exercises.length > 0) ||
+            Boolean(event.objective)) && (
+            <div className="rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-3.5 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Dumbbell
+                    className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                    aria-hidden="true"
+                  />
+                  <h3 className="font-display text-xs font-bold uppercase tracking-wide text-emerald-900 dark:text-[#4ADE80]">
+                    Programme de la séance sur mesure
+                    {Array.isArray(event.exercises) && event.exercises.length > 0
+                      ? ` (${event.exercises.length} exercice${event.exercises.length > 1 ? 's' : ''})`
+                      : ''}
+                  </h3>
+                </div>
+                {event.objective && (
+                  <span className="inline-flex items-center gap-1 rounded-[6px] border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#161616] dark:text-[#4ADE80]">
+                    <Target className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    {event.objective}
+                  </span>
+                )}
+              </div>
+
+              {Array.isArray(event.exercises) && event.exercises.length > 0 && (
+                <ol className="space-y-2">
+                  {event.exercises.map((ex, idx) => {
+                    const catMeta = getExerciseCategoryMeta(ex.category);
+                    return (
+                      <li
+                        key={`${ex.exerciseId}-${idx}`}
+                        className="rounded-[10px] border border-slate-200/90 bg-white p-2.5 dark:border-[#262626] dark:bg-[#161616]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-slate-700 tabular-nums dark:bg-[#262626] dark:text-[#E5E5E5]">
+                              {idx + 1}
+                            </span>
+                            <span className="text-xs font-semibold text-slate-900 dark:text-[#E5E5E5]">
+                              {ex.name}
+                            </span>
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-[6px] border px-2 py-0.5 text-[10px] font-semibold ${catMeta.badgeClass}`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${catMeta.dotClass}`}
+                            />
+                            {catMeta.shortLabel}
+                          </span>
+                        </div>
+                        <p className="mt-1 pl-7 text-[11px] font-semibold tabular-nums text-emerald-700 dark:text-[#4ADE80]">
+                          {formatExerciseParamsSummary(ex)}
+                        </p>
+                        {ex.notes && (
+                          <p className="mt-1 pl-7 text-[11px] text-slate-600 dark:text-[#A3A3A3]">
+                            {ex.notes}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
           )}
 
           {(() => {

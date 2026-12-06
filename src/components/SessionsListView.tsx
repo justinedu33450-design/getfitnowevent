@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Dumbbell,
   ExternalLink,
   List,
   LocateFixed,
@@ -773,6 +774,12 @@ export function SessionsListView({
                           Inscrit
                         </span>
                       )}
+                      {Array.isArray(ev.exercises) && ev.exercises.length > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 shrink-0 tabular-nums">
+                          <Dumbbell className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          Sur mesure · {ev.exercises.length} ex.
+                        </span>
+                      )}
                       {hasEventDuration(ev) && (
                         <span className="tabular-nums">
                           {ev.durationMinutes} min
@@ -809,6 +816,12 @@ export function SessionsListView({
                   <h3 className="mt-2 font-display text-lg font-bold text-slate-900 dark:text-[#E5E5E5]">
                     {ev.title}
                   </h3>
+
+                  {ev.objective && (
+                    <p className="mt-1 truncate text-xs font-medium text-emerald-700 dark:text-[#4ADE80]">
+                      Objectif : {ev.objective}
+                    </p>
+                  )}
 
                   {ratingSummaryByEventId?.get(ev.id) && (
                     <div className="mt-1">

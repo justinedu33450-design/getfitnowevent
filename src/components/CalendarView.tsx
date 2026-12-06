@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Dumbbell,
   ExternalLink,
   List,
   Lock,
@@ -896,6 +897,12 @@ export function CalendarView({
                               Inscrit
                             </span>
                           )}
+                          {Array.isArray(ev.exercises) && ev.exercises.length > 0 && (
+                            <span className="inline-flex items-center gap-1 rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 shrink-0 tabular-nums">
+                              <Dumbbell className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              Sur mesure · {ev.exercises.length} ex.
+                            </span>
+                          )}
                           <span className="truncate">
                             {ev.city}
                             {ev.region ? ` (${ev.region})` : ''}
@@ -929,6 +936,12 @@ export function CalendarView({
                       <h4 className="mt-1.5 font-display text-base font-semibold text-slate-900 dark:text-[#E5E5E5]">
                         {ev.title}
                       </h4>
+
+                      {ev.objective && (
+                        <p className="mt-1 truncate text-xs font-medium text-emerald-700 dark:text-[#4ADE80]">
+                          Objectif : {ev.objective}
+                        </p>
+                      )}
 
                       {ratingSummaryByEventId?.get(ev.id) && (
                         <div className="mt-1">

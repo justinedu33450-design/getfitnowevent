@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Copy,
   Download,
+  Dumbbell,
   Edit3,
   ExternalLink,
   History,
@@ -375,6 +376,12 @@ export function CoachEventsView({
               >
                 {formatEventPrice(ev)}
               </span>
+              {Array.isArray(ev.exercises) && ev.exercises.length > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 tabular-nums">
+                  <Dumbbell className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  Sur mesure · {ev.exercises.length} ex.
+                </span>
+              )}
             </div>
             {ev.isPaid && (
               <p className="mt-1 text-[11px] text-slate-500 dark:text-[#8E8E8E] tabular-nums">
@@ -606,6 +613,12 @@ export function CoachEventsView({
             >
               {formatEventPrice(ev)}
             </span>
+            {Array.isArray(ev.exercises) && ev.exercises.length > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 tabular-nums whitespace-nowrap">
+                <Dumbbell className="h-3 w-3 shrink-0" aria-hidden="true" />
+                Sur mesure · {ev.exercises.length} ex.
+              </span>
+            )}
           </div>
           {ev.isPaid && (
             <p className="mt-1 text-[11px] text-slate-500 dark:text-[#8E8E8E] tabular-nums">

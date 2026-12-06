@@ -10,12 +10,15 @@ import {
   CreditCard,
   Dumbbell,
   Footprints,
+  Globe,
+  MapPin,
   Plus,
   Search,
   Sparkles,
   Target,
   Trash2,
   UserCheck,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -23,17 +26,20 @@ import {
   DisciplineItem,
   EventPaymentMode,
   ExerciseCategory,
+  ExerciseGroup,
   ExerciseLibraryItem,
   MemberScheduleSession,
   ScheduledExerciseItem,
   VALIDATION_LIMITS,
 } from '../types';
 import {
+  createEvent,
   createMemberScheduleSession,
   updateMemberScheduleSession,
 } from '../services/firestoreService';
 import {
   formatPriceEuros,
+  normalizeBookingCutoffMinutes,
   toLocalDateInputValue,
   toLocalTimeInputValue,
 } from '../utils/dateAndValidation';
@@ -45,8 +51,11 @@ import {
   clampExerciseParams,
   doesExerciseMatchGoal,
   estimateSessionExercisesMinutes,
+  EXERCISE_GROUP_ORDER,
   formatExerciseParamsSummary,
   getExerciseCategoryMeta,
+  getExerciseGroupMeta,
+  resolveExerciseGroup,
   STARTER_EXERCISES,
 } from '../utils/exerciseLibrary';
 
@@ -62,6 +71,7 @@ interface UnifiedExerciseOption {
   id: string;
   name: string;
   category: ExerciseCategory;
+  group: ExerciseGroup;
   targetObjectives: string[];
   description: string;
   intensityHint?: string;
@@ -75,6 +85,8 @@ interface UnifiedExerciseOption {
   isPresetOnly: boolean;
 }
 
+export type CustomProgramDeliveryTarget = 'member' | 'calendar' | 'both';
+
 interface ProgramBuilderModalProps {
   coachUid: string;
   coachName: string;
@@ -87,7 +99,11 @@ interface ProgramBuilderModalProps {
   editingSession?: MemberScheduleSession | null;
   initialExercises?: ScheduledExerciseItem[];
   onClose: () => void;
-  onSaved?: (message: string, targetDate?: Date) => void;
+  onSaved?: (
+    message: string,
+    targetDate?: Date,
+    deliveryTarget?: CustomProgramDeliveryTarget
+  ) => void;
 }
 
 const DURATION_PRESETS = [20, 30, 45, 60, 75, 90, 120];
@@ -113,6 +129,21 @@ export function ProgramBuilderModal({
   onClose,
   onSaved,
 }: ProgramBuilderModalProps) {
+  const [deliveryTarget, setDeliveryTarget] =
+    useState<CustomProgramDeliveryTarget>(() => {
+      if (editingSession) return 'member';
+      if (!initialMember && memberCandidates.length === 0) return 'calendar';
+      return 'member';
+    });
+
+  const showMemberPicker =
+    Boolean(editingSession) ||
+    deliveryTarget === 'member' ||
+    deliveryTarget === 'both';
+  const showCalendarFields =
+    !editingSession &&
+    (deliveryTarget === 'calendar' || deliveryTarget === 'both');
+
   const defaultMemberEmail =
     editingSession?.memberEmail ||
     initialMember?.email ||
@@ -181,6 +212,11 @@ export function ProgramBuilderModal({
     return 45;
   });
   const [location, setLocation] = useState(editingSession?.location || '');
+  const [city, setCity] = useState('Paris');
+  const [region, setRegion] = useState('');
+  const [isUnlimitedCapacity, setIsUnlimitedCapacity] = useState(false);
+  const [maxCapacity, setMaxCapacity] = useState(12);
+  const [bookingCutoffMinutes, setBookingCutoffMinutes] = useState(0);
   const [coachRefUid, setCoachRefUid] = useState(
     editingSession?.coachUid ?? coachUid
   );
@@ -229,6 +265,9 @@ export function ProgramBuilderModal({
   const [libraryCategory, setLibraryCategory] = useState<
     'all' | ExerciseCategory
   >('all');
+  const [libraryGroup, setLibraryGroup] = useState<'all' | ExerciseGroup>(
+    'all'
+  );
   const [matchGoalOnly, setMatchGoalOnly] = useState(false);
 
   const [saving, setSaving] = useState(false);
@@ -241,6 +280,7 @@ export function ProgramBuilderModal({
       id: ex.id,
       name: ex.name,
       category: ex.category,
+      group: resolveExerciseGroup(ex),
       targetObjectives: ex.targetObjectives,
       description: ex.description,
       intensityHint: ex.intensityHint,
@@ -256,6 +296,7 @@ export function ProgramBuilderModal({
           id: tpl.presetId,
           name: tpl.name,
           category: tpl.category,
+          group: tpl.group,
           targetObjectives: tpl.targetObjectives,
           description: tpl.description,
           intensityHint: tpl.intensityHint,
@@ -264,6 +305,13 @@ export function ProgramBuilderModal({
         });
       }
     }
+    list.sort((a, b) => {
+      const groupDiff =
+        EXERCISE_GROUP_ORDER.indexOf(a.group) -
+        EXERCISE_GROUP_ORDER.indexOf(b.group);
+      if (groupDiff !== 0) return groupDiff;
+      return a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
+    });
     return list;
   }, [exercises]);
 
@@ -278,13 +326,17 @@ export function ProgramBuilderModal({
       if (libraryCategory !== 'all' && ex.category !== libraryCategory) {
         return false;
       }
+      if (libraryGroup !== 'all' && ex.group !== libraryGroup) {
+        return false;
+      }
       if (matchGoalOnly && effectiveGoalText) {
         if (!doesExerciseMatchGoal(ex, effectiveGoalText)) {
           return false;
         }
       }
       if (q) {
-        const hay = `${ex.name} ${ex.description} ${ex.targetObjectives.join(' ')}`.toLowerCase();
+        const gMeta = getExerciseGroupMeta(ex.group);
+        const hay = `${ex.name} ${ex.description} ${gMeta.label} ${ex.targetObjectives.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -292,6 +344,7 @@ export function ProgramBuilderModal({
   }, [
     mergedLibrary,
     libraryCategory,
+    libraryGroup,
     matchGoalOnly,
     effectiveGoalText,
     librarySearch,
@@ -386,6 +439,21 @@ export function ProgramBuilderModal({
     e.preventDefault();
     setError(null);
 
+    const cleanTitle = title.trim();
+    if (cleanTitle.length < VALIDATION_LIMITS.TITLE_MIN) {
+      setError('Le titre de la séance doit contenir au moins 2 caractères.');
+      return;
+    }
+
+    const effectiveTarget: CustomProgramDeliveryTarget = editingSession
+      ? 'member'
+      : deliveryTarget;
+    const targetsMember =
+      effectiveTarget === 'member' || effectiveTarget === 'both';
+    const targetsCalendar =
+      !editingSession &&
+      (effectiveTarget === 'calendar' || effectiveTarget === 'both');
+
     const targetEmail =
       editingSession?.memberEmail || selectedMember?.email || selectedMemberEmail;
     const targetName =
@@ -394,9 +462,43 @@ export function ProgramBuilderModal({
       targetEmail.split('@')[0] ||
       'Adhérent';
 
-    if (!targetEmail || !VALIDATION_LIMITS.EMAIL_REGEX.test(targetEmail.trim())) {
+    if (
+      targetsMember &&
+      (!targetEmail || !VALIDATION_LIMITS.EMAIL_REGEX.test(targetEmail.trim()))
+    ) {
       setError('Veuillez sélectionner un adhérent valide.');
       return;
+    }
+
+    const cleanLocation = location.trim();
+    const cleanCity = city.trim();
+    const cleanRegion = region.trim();
+    const parsedMaxCapacity = Math.round(Number(maxCapacity));
+
+    if (targetsCalendar) {
+      if (cleanLocation.length < VALIDATION_LIMITS.LOCATION_MIN) {
+        setError(
+          'Pour publier au calendrier général, renseignez un lieu (2 caractères minimum).'
+        );
+        return;
+      }
+      if (cleanCity.length < VALIDATION_LIMITS.CITY_MIN) {
+        setError(
+          'Pour publier au calendrier général, renseignez une ville (2 caractères minimum).'
+        );
+        return;
+      }
+      if (
+        !isUnlimitedCapacity &&
+        (!Number.isFinite(parsedMaxCapacity) ||
+          parsedMaxCapacity < VALIDATION_LIMITS.CAPACITY_MIN ||
+          parsedMaxCapacity > VALIDATION_LIMITS.CAPACITY_MAX)
+      ) {
+        setError(
+          'Pour le calendrier général, la capacité doit être comprise entre 1 et 200 places.'
+        );
+        return;
+      }
     }
 
     if (!sessionDate || !sessionTime) {
@@ -426,14 +528,21 @@ export function ProgramBuilderModal({
       const parsedPrice = Number(priceEuros.replace(',', '.'));
       if (!Number.isFinite(parsedPrice) || parsedPrice < 1) {
         setError(
-          'Pour un programme payant, saisissez un tarif d’au moins 1,00 € (ou sélectionnez « Offert / gratuit »).'
+          'Pour une séance payante, saisissez un tarif d’au moins 1,00 € (ou sélectionnez « Offert / gratuit »).'
         );
         return;
       }
-      priceCents = Math.min(
-        VALIDATION_LIMITS.PROGRAM_PRICE_MAX_CENTS,
-        Math.round(parsedPrice * 100)
-      );
+      const rawCents = Math.round(parsedPrice * 100);
+      if (targetsCalendar && rawCents > VALIDATION_LIMITS.PRICE_MAX_CENTS) {
+        setError(
+          'Pour une séance publiée au calendrier général, le tarif maximum est de 1 000,00 €.'
+        );
+        return;
+      }
+      const maxAllowedCents = targetsCalendar
+        ? VALIDATION_LIMITS.PRICE_MAX_CENTS
+        : VALIDATION_LIMITS.PROGRAM_PRICE_MAX_CENTS;
+      priceCents = Math.min(maxAllowedCents, rawCents);
     }
 
     const effectiveCoachUid = isPrimaryCoach
@@ -443,19 +552,27 @@ export function ProgramBuilderModal({
     const resolvedCoachUid = effectiveCoachUid;
     const resolvedCoachName =
       selectedCoach?.displayName ||
-      (resolvedCoachUid === coachUid ? coachName : editingSession?.coachName || '');
+      (resolvedCoachUid === coachUid
+        ? coachName
+        : editingSession?.coachName || '') ||
+      'Coach';
+
+    const safeDuration = Math.min(
+      VALIDATION_LIMITS.DURATION_MAX,
+      Math.max(VALIDATION_LIMITS.DURATION_MIN, Math.round(Number(durationMinutes) || 45))
+    );
 
     setSaving(true);
     try {
       if (editingSession) {
         const switchedToPaid = !editingSession.isPaid && isPaid;
         await updateMemberScheduleSession(editingSession.id, {
-          title,
+          title: cleanTitle,
           discipline,
           notes,
-          location,
+          location: cleanLocation,
           startDate,
-          durationMinutes,
+          durationMinutes: safeDuration,
           coachUid: resolvedCoachUid,
           coachName: resolvedCoachName,
           objective,
@@ -469,36 +586,93 @@ export function ProgramBuilderModal({
           completed: editingSession.completed,
         });
         onSaved?.(
-          `Programme « ${title} » mis à jour pour ${targetName}.`,
-          startDate
+          `Programme « ${cleanTitle} » mis à jour pour ${targetName}.`,
+          startDate,
+          'member'
         );
       } else {
-        await createMemberScheduleSession({
-          memberEmail: targetEmail,
-          memberName: targetName,
-          title,
-          discipline,
-          notes,
-          location,
-          startDate,
-          durationMinutes,
-          coachUid: resolvedCoachUid,
-          coachName: resolvedCoachName,
-          objective,
-          exercises: programExercises,
-          isPaid,
-          priceCents,
-          paymentMode,
-          markPaid: isPaid ? markPaid : false,
-          createdByUid: coachUid,
-          createdByRole: 'coach',
-        });
-        onSaved?.(
-          isPaid
-            ? `Programme personnalisé payant envoyé à ${targetName}. Une notification lui a été transmise.`
-            : `Programme personnalisé offert envoyé à ${targetName}. Une notification lui a été transmise.`,
-          startDate
-        );
+        if (targetsMember) {
+          await createMemberScheduleSession({
+            memberEmail: targetEmail,
+            memberName: targetName,
+            title: cleanTitle,
+            discipline,
+            notes,
+            location: cleanLocation,
+            startDate,
+            durationMinutes: safeDuration,
+            coachUid: resolvedCoachUid,
+            coachName: resolvedCoachName,
+            objective,
+            exercises: programExercises,
+            isPaid,
+            priceCents,
+            paymentMode,
+            markPaid: isPaid ? markPaid : false,
+            createdByUid: coachUid,
+            createdByRole: 'coach',
+          });
+        }
+
+        if (targetsCalendar) {
+          await createEvent(
+            {
+              title: cleanTitle,
+              discipline,
+              description: notes.trim().slice(0, VALIDATION_LIMITS.DESCRIPTION_MAX),
+              objective: objective
+                .trim()
+                .slice(0, VALIDATION_LIMITS.SESSION_OBJECTIVE_MAX),
+              exercises: programExercises,
+              location: cleanLocation,
+              city: cleanCity,
+              region: cleanRegion,
+              hasCoords: false,
+              lat: 0,
+              lng: 0,
+              coachName: resolvedCoachName,
+              coachNames: [resolvedCoachName],
+              coachUids: resolvedCoachUid ? [resolvedCoachUid] : [],
+              startDate,
+              durationMinutes: safeDuration,
+              isDurationDisabled: false,
+              isUnlimitedCapacity,
+              maxCapacity: isUnlimitedCapacity ? 0 : parsedMaxCapacity,
+              isPaid,
+              priceCents,
+              paymentMode,
+              bookingCutoffMinutes:
+                normalizeBookingCutoffMinutes(bookingCutoffMinutes),
+            },
+            coachUid
+          );
+        }
+
+        const exerciseSuffix =
+          programExercises.length > 0
+            ? ` (${programExercises.length} exercice${programExercises.length > 1 ? 's' : ''})`
+            : '';
+        if (effectiveTarget === 'both') {
+          onSaved?.(
+            `Séance sur mesure « ${cleanTitle} »${exerciseSuffix} envoyée à ${targetName} et publiée au calendrier général.`,
+            startDate,
+            'both'
+          );
+        } else if (effectiveTarget === 'calendar') {
+          onSaved?.(
+            `Séance sur mesure « ${cleanTitle} »${exerciseSuffix} publiée au calendrier général : tous les adhérents et visiteurs peuvent la consulter.`,
+            startDate,
+            'calendar'
+          );
+        } else {
+          onSaved?.(
+            isPaid
+              ? `Programme personnalisé payant envoyé à ${targetName}. Une notification lui a été transmise.`
+              : `Programme personnalisé offert envoyé à ${targetName}. Une notification lui a été transmise.`,
+            startDate,
+            'member'
+          );
+        }
       }
       onClose();
     } catch (err) {
@@ -601,7 +775,17 @@ export function ProgramBuilderModal({
                   <button
                     key={cat.id}
                     type="button"
-                    onClick={() => setLibraryCategory(cat.id)}
+                    onClick={() => {
+                      setLibraryCategory(cat.id);
+                      if (
+                        cat.id !== 'all' &&
+                        libraryGroup !== 'all' &&
+                        getExerciseGroupMeta(libraryGroup).defaultCategory !==
+                          cat.id
+                      ) {
+                        setLibraryGroup('all');
+                      }
+                    }}
                     className={`rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                       libraryCategory === cat.id
                         ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
@@ -611,6 +795,37 @@ export function ProgramBuilderModal({
                     {cat.label}
                   </button>
                 ))}
+              </div>
+
+              {/* Group filter select */}
+              <div className="mt-2">
+                <select
+                  aria-label="Filtrer par groupe d'exercices"
+                  value={libraryGroup}
+                  onChange={(e) => {
+                    const nextG = e.target.value as 'all' | ExerciseGroup;
+                    setLibraryGroup(nextG);
+                    if (
+                      nextG !== 'all' &&
+                      libraryCategory !== 'all' &&
+                      getExerciseGroupMeta(nextG).defaultCategory !==
+                        libraryCategory
+                    ) {
+                      setLibraryCategory('all');
+                    }
+                  }}
+                  className="min-h-[34px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                >
+                  <option value="all">Tous les groupes</option>
+                  {EXERCISE_GROUP_ORDER.map((gid) => {
+                    const gm = getExerciseGroupMeta(gid);
+                    return (
+                      <option key={gid} value={gid}>
+                        {gm.numberPrefix}. {gm.label} — {gm.subtitle}
+                      </option>
+                    );
+                  })}
+                </select>
               </div>
 
               {/* Goal filter */}
@@ -647,7 +862,7 @@ export function ProgramBuilderModal({
                   </div>
                 ) : (
                   filteredLibrary.map((ex) => {
-                    const meta = getExerciseCategoryMeta(ex.category);
+                    const meta = getExerciseGroupMeta(ex.group);
                     const isRecommended =
                       Boolean(effectiveGoalText) &&
                       doesExerciseMatchGoal(ex, effectiveGoalText);
@@ -735,74 +950,137 @@ export function ProgramBuilderModal({
 
             {/* Right Column: Member + Session Metadata + Configurable Exercises (7 cols) */}
             <div className="space-y-4 p-4 sm:p-5 lg:col-span-7 lg:overflow-y-auto">
-              {/* Member & Objective Section */}
+              {/* Delivery Target + Member & Objective Section */}
               <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {!editingSession && (
                   <div>
-                    <label
-                      htmlFor="pb-member"
-                      className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    <span className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]">
+                      Diffusion de la séance sur mesure
+                    </span>
+                    <div
+                      role="group"
+                      aria-label="Destination de la séance sur mesure"
+                      className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-3"
                     >
-                      Adhérent destinataire *
-                    </label>
-                    {editingSession || initialMember ? (
-                      <div className="mt-1 flex min-h-[40px] items-center gap-2 rounded-[10px] border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]">
-                        <UserCheck
-                          className="h-4 w-4 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">
-                          {selectedMember?.name ||
-                            editingSession?.memberName ||
-                            selectedMemberEmail}
-                        </span>
-                      </div>
-                    ) : memberCandidates.length > 0 ? (
-                      <select
-                        id="pb-member"
-                        value={selectedMemberEmail}
-                        onChange={(e) => handleSelectMember(e.target.value)}
-                        required
-                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                      <button
+                        type="button"
+                        onClick={() => setDeliveryTarget('member')}
+                        className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                          deliveryTarget === 'member'
+                            ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                        }`}
                       >
-                        <option value="">Sélectionner un adhérent...</option>
-                        {memberCandidates.map((m) => (
-                          <option key={m.emailKey} value={m.email}>
-                            {m.name} ({m.email})
-                            {m.goal ? ` · ${m.goal}` : ''}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <div className="mt-1 space-y-1">
-                        <input
-                          id="pb-member"
-                          type="email"
-                          required
-                          value={selectedMemberEmail}
-                          onChange={(e) => setSelectedMemberEmail(e.target.value)}
-                          placeholder="email.adherent@exemple.fr"
-                          className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
-                        />
-                        <p className="text-[11px] text-amber-700 dark:text-amber-400">
-                          Aucun adhérent répertorié pour l’instant : saisissez directement l’adresse email de l’adhérent ou créez sa fiche dans l’onglet Adhérents.
-                        </p>
-                      </div>
-                    )}
-                    {selectedMember && (selectedMember.goal || selectedMember.fitnessLevel) && (
-                      <p className="mt-1 text-[11px] text-emerald-700 dark:text-[#4ADE80]">
-                        {selectedMember.goal
-                          ? `Objectif profil : ${selectedMember.goal}`
-                          : ''}
-                        {selectedMember.goal && selectedMember.fitnessLevel
-                          ? ' · '
-                          : ''}
-                        {selectedMember.fitnessLevel
-                          ? `Niveau : ${fitnessLevelLabel(selectedMember.fitnessLevel)}`
-                          : ''}
-                      </p>
-                    )}
+                        <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Un adhérent</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeliveryTarget('calendar')}
+                        className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                          deliveryTarget === 'calendar'
+                            ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                        }`}
+                      >
+                        <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Calendrier général</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeliveryTarget('both')}
+                        className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                          deliveryTarget === 'both'
+                            ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                        }`}
+                      >
+                        <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Adhérent + Calendrier</span>
+                      </button>
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                      {deliveryTarget === 'member'
+                        ? 'Privé : visible uniquement dans le suivi personnel de l’adhérent choisi.'
+                        : deliveryTarget === 'calendar'
+                          ? 'Public : publié directement au calendrier général pour que tout le monde puisse consulter les exercices et réserver.'
+                          : 'Mixte : ajouté au planning privé de l’adhérent ET publié au calendrier général pour tout le monde.'}
+                    </p>
                   </div>
+                )}
+
+                <div
+                  className={`grid grid-cols-1 gap-3 ${
+                    showMemberPicker ? 'sm:grid-cols-2' : ''
+                  }`}
+                >
+                  {showMemberPicker && (
+                    <div>
+                      <label
+                        htmlFor="pb-member"
+                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                      >
+                        Adhérent destinataire *
+                      </label>
+                      {editingSession || initialMember ? (
+                        <div className="mt-1 flex min-h-[40px] items-center gap-2 rounded-[10px] border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]">
+                          <UserCheck
+                            className="h-4 w-4 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">
+                            {selectedMember?.name ||
+                              editingSession?.memberName ||
+                              selectedMemberEmail}
+                          </span>
+                        </div>
+                      ) : memberCandidates.length > 0 ? (
+                        <select
+                          id="pb-member"
+                          value={selectedMemberEmail}
+                          onChange={(e) => handleSelectMember(e.target.value)}
+                          required
+                          className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                        >
+                          <option value="">Sélectionner un adhérent...</option>
+                          {memberCandidates.map((m) => (
+                            <option key={m.emailKey} value={m.email}>
+                              {m.name} ({m.email})
+                              {m.goal ? ` · ${m.goal}` : ''}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <div className="mt-1 space-y-1">
+                          <input
+                            id="pb-member"
+                            type="email"
+                            required
+                            value={selectedMemberEmail}
+                            onChange={(e) => setSelectedMemberEmail(e.target.value)}
+                            placeholder="email.adherent@exemple.fr"
+                            className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                          />
+                          <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                            Aucun adhérent répertorié pour l’instant : saisissez directement l’adresse email de l’adhérent ou utilisez « Calendrier général ».
+                          </p>
+                        </div>
+                      )}
+                      {selectedMember && (selectedMember.goal || selectedMember.fitnessLevel) && (
+                        <p className="mt-1 text-[11px] text-emerald-700 dark:text-[#4ADE80]">
+                          {selectedMember.goal
+                            ? `Objectif profil : ${selectedMember.goal}`
+                            : ''}
+                          {selectedMember.goal && selectedMember.fitnessLevel
+                            ? ' · '
+                            : ''}
+                          {selectedMember.fitnessLevel
+                            ? `Niveau : ${fitnessLevelLabel(selectedMember.fitnessLevel)}`
+                            : ''}
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   <div>
                     <label
@@ -1224,19 +1502,134 @@ export function ProgramBuilderModal({
                     htmlFor="pb-location"
                     className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
                   >
-                    Lieu (optionnel)
+                    {showCalendarFields ? 'Lieu / Adresse *' : 'Lieu (optionnel)'}
                   </label>
                   <input
                     id="pb-location"
                     type="text"
+                    required={showCalendarFields}
+                    minLength={showCalendarFields ? VALIDATION_LIMITS.LOCATION_MIN : undefined}
                     maxLength={VALIDATION_LIMITS.LOCATION_MAX}
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Ex. Piste, Salle, Domicile..."
+                    placeholder={
+                      showCalendarFields
+                        ? 'Ex. Parc des Buttes-Chaumont, Piste, Salle...'
+                        : 'Ex. Piste, Salle, Domicile...'
+                    }
                     className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
                   />
                 </div>
               </div>
+
+              {showCalendarFields && (
+                <div className="rounded-[12px] border border-sky-200/80 bg-sky-50/40 p-3.5 dark:border-sky-800/60 dark:bg-sky-950/20 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <MapPin
+                      className="h-4 w-4 text-sky-700 dark:text-sky-400"
+                      aria-hidden="true"
+                    />
+                    <span className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
+                      Paramètres du calendrier général (accès public)
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="pb-city"
+                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                      >
+                        Ville *
+                      </label>
+                      <input
+                        id="pb-city"
+                        type="text"
+                        required
+                        minLength={VALIDATION_LIMITS.CITY_MIN}
+                        maxLength={VALIDATION_LIMITS.CITY_MAX}
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder="Ex. Paris, Lyon..."
+                        className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="pb-region"
+                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                      >
+                        Région / Secteur (optionnel)
+                      </label>
+                      <input
+                        id="pb-region"
+                        type="text"
+                        maxLength={VALIDATION_LIMITS.REGION_MAX}
+                        value={region}
+                        onChange={(e) => setRegion(e.target.value)}
+                        placeholder="Ex. Île-de-France"
+                        className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="pb-capacity"
+                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                        >
+                          Capacité (places)
+                        </label>
+                        <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-[#A3A3A3] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={isUnlimitedCapacity}
+                            onChange={(e) => setIsUnlimitedCapacity(e.target.checked)}
+                            className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 dark:border-[#262626] dark:bg-[#161616] dark:accent-[#4ADE80]"
+                          />
+                          <span>Illimitée</span>
+                        </label>
+                      </div>
+                      <input
+                        id="pb-capacity"
+                        type="number"
+                        min={VALIDATION_LIMITS.CAPACITY_MIN}
+                        max={VALIDATION_LIMITS.CAPACITY_MAX}
+                        disabled={isUnlimitedCapacity}
+                        value={isUnlimitedCapacity ? '' : maxCapacity}
+                        placeholder={isUnlimitedCapacity ? 'Places illimitées' : '12'}
+                        onChange={(e) => setMaxCapacity(Number(e.target.value))}
+                        className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs font-semibold tabular-nums text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:disabled:bg-[#1A1A1A] dark:disabled:text-[#737373] dark:focus:border-[#4ADE80]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="pb-cutoff"
+                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                      >
+                        Clôture des inscriptions
+                      </label>
+                      <select
+                        id="pb-cutoff"
+                        value={bookingCutoffMinutes}
+                        onChange={(e) => setBookingCutoffMinutes(Number(e.target.value))}
+                        className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                      >
+                        <option value={0}>Ouvert jusqu’au début</option>
+                        <option value={15}>15 min avant</option>
+                        <option value={30}>30 min avant</option>
+                        <option value={60}>1 h avant</option>
+                        <option value={120}>2 h avant</option>
+                        <option value={360}>6 h avant</option>
+                        <option value={1440}>24 h avant</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div>
                 <label
@@ -1312,7 +1705,7 @@ export function ProgramBuilderModal({
                           id="pb-price"
                           type="number"
                           min={1}
-                          max={2000}
+                          max={showCalendarFields ? 1000 : 2000}
                           step="0.50"
                           required
                           value={priceEuros}
@@ -1367,7 +1760,7 @@ export function ProgramBuilderModal({
                         </select>
                       </div>
                     </div>
-                    {!editingSession && (
+                    {!editingSession && showMemberPicker && (
                       <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-[#E5E5E5] cursor-pointer">
                         <input
                           type="checkbox"
@@ -1381,7 +1774,9 @@ export function ProgramBuilderModal({
                   </>
                 ) : (
                   <p className="rounded-[10px] border border-emerald-200/70 bg-white/80 px-3 py-2 text-xs text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#161616] dark:text-[#E5E5E5]">
-                    Programme offert : aucun paiement demandé à l’adhérent (accès immédiat aux exercices).
+                    {deliveryTarget === 'calendar'
+                      ? 'Séance gratuite : accessible et réservable librement par tous sur le calendrier général.'
+                      : 'Programme offert : aucun paiement demandé (accès immédiat aux exercices).'}
                   </p>
                 )}
               </div>
@@ -1397,11 +1792,35 @@ export function ProgramBuilderModal({
           {/* Footer */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-5 py-3.5 dark:border-[#262626] dark:bg-[#1F1F1F]">
             <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
-              Le programme apparaîtra automatiquement dans l’espace{' '}
-              <strong className="text-slate-700 dark:text-[#E5E5E5]">
-                Mon suivi → Planning de la semaine
-              </strong>{' '}
-              de l’adhérent.
+              {editingSession || deliveryTarget === 'member' ? (
+                <>
+                  Le programme apparaîtra automatiquement dans l’espace{' '}
+                  <strong className="text-slate-700 dark:text-[#E5E5E5]">
+                    Mon suivi → Planning de la semaine
+                  </strong>{' '}
+                  de l’adhérent.
+                </>
+              ) : deliveryTarget === 'calendar' ? (
+                <>
+                  La séance et ses exercices seront visibles dans le{' '}
+                  <strong className="text-slate-700 dark:text-[#E5E5E5]">
+                    Calendrier général
+                  </strong>{' '}
+                  pour tous les utilisateurs.
+                </>
+              ) : (
+                <>
+                  La séance sera ajoutée au{' '}
+                  <strong className="text-slate-700 dark:text-[#E5E5E5]">
+                    suivi de l’adhérent
+                  </strong>{' '}
+                  et publiée au{' '}
+                  <strong className="text-slate-700 dark:text-[#E5E5E5]">
+                    Calendrier général
+                  </strong>
+                  .
+                </>
+              )}
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -1421,7 +1840,11 @@ export function ProgramBuilderModal({
                   ? 'Enregistrement...'
                   : editingSession
                     ? 'Enregistrer le programme'
-                    : 'Ajouter au planning de l’adhérent'}
+                    : deliveryTarget === 'calendar'
+                      ? 'Publier au calendrier général'
+                      : deliveryTarget === 'both'
+                        ? 'Envoyer à l’adhérent et au calendrier'
+                        : 'Ajouter au planning de l’adhérent'}
               </button>
             </div>
           </div>

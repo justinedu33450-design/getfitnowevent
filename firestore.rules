@@ -113,7 +113,7 @@ service cloud.firestore {
         'lastRegId', 'status', 'createdBy', 'createdAt', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'title', 'discipline', 'description', 'externalUrl', 'coverImageUrl', 'coverImagePosition', 'location', 'city', 'region',
+        'title', 'discipline', 'description', 'objective', 'exercises', 'externalUrl', 'coverImageUrl', 'coverImagePosition', 'location', 'city', 'region',
         'hasCoords', 'lat', 'lng', 'coachName', 'coachNames', 'coachUids',
         'startAt', 'durationMinutes', 'isDurationDisabled', 'isUnlimitedCapacity', 'maxCapacity', 'registeredCount',
         'lastRegId', 'likesCount', 'lastLikeId', 'status', 'cancelReason', 'bookingCutoffMinutes', 'disableAutoClose',
@@ -123,6 +123,12 @@ service cloud.firestore {
       data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
       isValidDiscipline(data.discipline) &&
       data.description is string && data.description.size() <= 600 &&
+      (!('objective' in data) || (data.objective is string && data.objective.size() <= 120)) &&
+      (!('exercises' in data) || (
+        data.exercises is list &&
+        data.exercises.size() <= 25 &&
+        (data.exercises.size() == 0 || isValidScheduledExercise(data.exercises[0]))
+      )) &&
       (!('externalUrl' in data) || (
         data.externalUrl is string &&
         data.externalUrl.size() <= 500 &&
@@ -578,7 +584,8 @@ service cloud.firestore {
         'program_paid',
         'vma_submitted',
         'program_session_completed',
-        'session_rescheduled'
+        'session_rescheduled',
+        'member_birthday'
       ] &&
       isValidId(data.eventId) &&
       data.eventTitle is string && data.eventTitle.size() >= 2 && data.eventTitle.size() <= 100 &&
@@ -2275,12 +2282,13 @@ service cloud.firestore {
         'defaultParams', 'createdBy', 'createdAt', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'name', 'category', 'targetObjectives', 'description',
+        'name', 'category', 'group', 'targetObjectives', 'description',
         'defaultParams', 'intensityHint', 'isPreset',
         'createdBy', 'createdAt', 'updatedAt'
       ]) &&
       data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
       data.category in ['strength', 'running', 'mobility'] &&
+      (!('group' in data) || data.group in ['upper_body', 'lower_body', 'core', 'cardio', 'running', 'mobility']) &&
       data.targetObjectives is list &&
       data.targetObjectives.size() <= 8 &&
       (
@@ -2314,7 +2322,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'name', 'category', 'targetObjectives', 'description',
+          'name', 'category', 'group', 'targetObjectives', 'description',
           'defaultParams', 'intensityHint', 'isPreset', 'updatedAt'
         ]);
 

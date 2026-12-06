@@ -1,5 +1,5 @@
 import { FormEvent, PointerEvent as ReactPointerEvent, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, Clock, CreditCard, ImagePlus, Link2, Move, Plus, RotateCcw, Trash2, UserCheck, X } from 'lucide-react';
+import { AlertTriangle, Check, Clock, CreditCard, Dumbbell, ImagePlus, Link2, Move, Plus, RotateCcw, Trash2, UserCheck, X } from 'lucide-react';
 import {
   CoachAdminUser,
   Discipline,
@@ -635,6 +635,10 @@ export function EventFormModal({
         title,
         discipline,
         description,
+        ...(sourceEvent?.objective ? { objective: sourceEvent.objective } : {}),
+        ...(Array.isArray(sourceEvent?.exercises) && sourceEvent.exercises.length > 0
+          ? { exercises: sourceEvent.exercises }
+          : {}),
         externalUrl: normalizedExternalUrl,
         coverImageUrl,
         coverImagePosition: `${coverPosX}% ${coverPosY}%`,
@@ -671,6 +675,11 @@ export function EventFormModal({
           editingEvent.id,
           {
             ...payload,
+            hadObjective: Boolean(editingEvent.objective),
+            hadExercises: Boolean(
+              Array.isArray(editingEvent.exercises) &&
+                editingEvent.exercises.length > 0
+            ),
             hadExternalUrl: Boolean(editingEvent.externalUrl),
             hadCoverImage: Boolean(editingEvent.coverImageUrl),
             status: nextStatus,
@@ -755,6 +764,26 @@ export function EventFormModal({
               Vous dupliquez <strong>{duplicatingEvent?.title}</strong>. Choisissez la nouvelle date (proposée à J+7 par défaut) pour créer une séance indépendante avec 0 inscrit.
             </div>
           )}
+          {Array.isArray(sourceEvent?.exercises) &&
+            sourceEvent.exercises.length > 0 && (
+              <div className="flex items-start gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]">
+                <Dumbbell
+                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-semibold">
+                    Séance sur mesure · {sourceEvent.exercises.length}{' '}
+                    exercice{sourceEvent.exercises.length > 1 ? 's' : ''} inclus
+                  </p>
+                  {sourceEvent.objective && (
+                    <p className="mt-0.5 text-[11px] opacity-90">
+                      Objectif : {sourceEvent.objective}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
           <div>
             <label
               htmlFor="ev-title"

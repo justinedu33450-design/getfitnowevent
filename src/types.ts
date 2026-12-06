@@ -164,6 +164,8 @@ export interface SportEvent {
   title: string;
   discipline: Discipline;
   description: string;
+  objective?: string;
+  exercises?: ScheduledExerciseItem[];
   externalUrl?: string;
   coverImageUrl?: string;
   coverImagePosition?: string;
@@ -413,7 +415,8 @@ export type CoachNotificationType =
   | 'program_paid'
   | 'vma_submitted'
   | 'program_session_completed'
-  | 'session_rescheduled';
+  | 'session_rescheduled'
+  | 'member_birthday';
 
 export type CoachNotificationTargetSection = 'events' | 'members' | 'messages';
 
@@ -587,6 +590,14 @@ export interface PendingMessageTarget {
 
 export type ExerciseCategory = 'strength' | 'running' | 'mobility';
 
+export type ExerciseGroup =
+  | 'upper_body'
+  | 'lower_body'
+  | 'core'
+  | 'cardio'
+  | 'running'
+  | 'mobility';
+
 export interface ExerciseParams {
   repetitions: number;
   durationSeconds: number;
@@ -599,6 +610,7 @@ export interface ExerciseLibraryItem {
   id: string;
   name: string;
   category: ExerciseCategory;
+  group?: ExerciseGroup;
   targetObjectives: string[];
   description: string;
   defaultParams: ExerciseParams;
