@@ -48,7 +48,6 @@ interface ExerciseBlocksEditorProps {
   libraryExercises?: ExerciseLibraryItem[];
   sourceTextToConvert?: string;
   onApplyDurationMinutes?: (minutes: number) => void;
-  maxBlocks?: number;
   compact?: boolean;
 }
 
@@ -111,7 +110,6 @@ export function ExerciseBlocksEditor({
   libraryExercises = [],
   sourceTextToConvert = '',
   onApplyDurationMinutes,
-  maxBlocks = VALIDATION_LIMITS.SESSION_EXERCISES_MAX,
   compact = false,
 }: ExerciseBlocksEditorProps) {
   const [showLibraryPicker, setShowLibraryPicker] = useState(false);
@@ -204,7 +202,6 @@ export function ExerciseBlocksEditor({
   );
 
   const handleAddBlankBlock = () => {
-    if (blocks.length >= maxBlocks) return;
     onChange([...blocks, createBlankBlock(blocks.length, discipline)]);
   };
 
@@ -212,7 +209,6 @@ export function ExerciseBlocksEditor({
     opt: UnifiedPickerOption,
     insertIndex: number
   ) => {
-    if (blocks.length >= maxBlocks) return;
     const nextItem: ScheduledExerciseItem = {
       exerciseId: opt.id,
       name: opt.name,
@@ -291,7 +287,7 @@ export function ExerciseBlocksEditor({
 
   const handleConvertTextToBlocks = () => {
     if (parsedFromSource.length === 0) return;
-    onChange(parsedFromSource.slice(0, maxBlocks));
+    onChange(parsedFromSource);
   };
 
   const handleUpdateField = <K extends keyof ScheduledExerciseItem>(
@@ -317,7 +313,6 @@ export function ExerciseBlocksEditor({
   };
 
   const handleDuplicateBlock = (index: number) => {
-    if (blocks.length >= maxBlocks) return;
     const copy: ScheduledExerciseItem = {
       ...blocks[index],
       exerciseId: `block-${Date.now().toString(36)}-${Math.random()
@@ -348,7 +343,7 @@ export function ExerciseBlocksEditor({
             aria-hidden="true"
           />
           <span className="font-display text-sm font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-            Exercices du programme ({blocks.length}/{maxBlocks})
+            Exercices du programme ({blocks.length})
           </span>
           <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
             · Glissez-déposez pour ajouter ou réorganiser
@@ -654,7 +649,6 @@ export function ExerciseBlocksEditor({
                       </button>
                       <button
                         type="button"
-                        disabled={blocks.length >= maxBlocks}
                         onClick={() => handleDuplicateBlock(idx)}
                         aria-label={`Dupliquer l’exercice ${idx + 1}`}
                         title="Dupliquer"
@@ -866,7 +860,6 @@ export function ExerciseBlocksEditor({
       <div className="flex flex-wrap items-center gap-2 pt-0.5">
         <button
           type="button"
-          disabled={blocks.length >= maxBlocks}
           onClick={handleAddBlankBlock}
           className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-50 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
         >
@@ -954,7 +947,7 @@ export function ExerciseBlocksEditor({
                 const meta = getExerciseCategoryMeta(opt.category);
                 const isBeingDragged =
                   dragState?.kind === 'picker' && dragState.option.id === opt.id;
-                const isDisabled = blocks.length >= maxBlocks;
+                const isDisabled = false;
                 return (
                   <div
                     key={opt.id}

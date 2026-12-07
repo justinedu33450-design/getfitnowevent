@@ -18,6 +18,7 @@ import {
   Target,
   Timer,
   Trash2,
+  UserCheck,
   X,
 } from 'lucide-react';
 import {
@@ -41,6 +42,7 @@ import {
   payTrainingProgram,
   seedStarterExercises,
   updateExercise,
+  updateTrainingProgramTargetTime,
 } from '../services/firestoreService';
 import {
   formatFrenchDateShort,
@@ -63,6 +65,7 @@ import {
 } from '../utils/exerciseLibrary';
 import {
   computeTargetRacePaceSecPerKm,
+  computeVmaGoalPredictionReport,
   computeVmaPaceZones,
   formatDurationHMS,
   formatPaceMinPerKm,
@@ -78,6 +81,7 @@ import {
 } from './ProgramBuilderModal';
 import { RunningProgramBuilderModal } from './RunningProgramBuilderModal';
 import { RunningSessionEditorModal } from './RunningSessionEditorModal';
+import { VmaRacePredictionChart } from './VmaRacePredictionChart';
 import { VmaTestModal } from './VmaTestModal';
 
 interface ExerciseLibraryViewProps {
@@ -92,6 +96,7 @@ interface ExerciseLibraryViewProps {
   memberSchedules?: MemberScheduleSession[];
   nowMs?: number;
   onOpenCoachPricing?: () => void;
+  onOpenPersonalTracking?: () => void;
 }
 
 interface DisplayExerciseRow {
@@ -128,6 +133,7 @@ export function ExerciseLibraryView({
   memberSchedules = [],
   nowMs = Date.now(),
   onOpenCoachPricing,
+  onOpenPersonalTracking,
 }: ExerciseLibraryViewProps) {
   const myCoachDirectoryEntry = useMemo(
     () => coachDirectory.find((c) => c.uid === coachUid) ?? null,
@@ -193,6 +199,8 @@ export function ExerciseLibraryView({
   );
   const [editingSessionsProgramTarget, setEditingSessionsProgramTarget] =
     useState<{ programId: string; sessionKey?: string } | null>(null);
+  const [expandedPredictionProgramIds, setExpandedPredictionProgramIds] =
+    useState<Record<string, boolean>>({});
   const [payingProgramId, setPayingProgramId] = useState<string | null>(null);
   const [confirmDeleteProgramId, setConfirmDeleteProgramId] = useState<
     string | null
@@ -571,7 +579,7 @@ export function ExerciseLibraryView({
     setFeedback(null);
     setDeletingProgramId(program.id);
     try {
-      await deleteTrainingProgram(program.id);
+      await deleteTrainingProgram(program.id, program.memberEmailKey);
       setConfirmDeleteProgramId(null);
       setFeedback({
         type: 'success',
@@ -677,6 +685,17 @@ export function ExerciseLibraryView({
                     ? 'Import...'
                     : `Catalogue de base (${unimportedCount})`}
                 </span>
+              </button>
+            )}
+
+            {onOpenPersonalTracking && (
+              <button
+                type="button"
+                onClick={onOpenPersonalTracking}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <UserCheck className="h-4 w-4 text-emerald-600 dark:text-[#4ADE80]" aria-hidden="true" />
+                <span>Mon suivi perso</span>
               </button>
             )}
 
@@ -976,6 +995,20 @@ export function ExerciseLibraryView({
                         )
                       : null;
                   const delivery = getProgramDeliveryProgress(prog, nowMs);
+                  const predictionReport =
+                    prog.vmaTestStatus === 'completed' && prog.vmaKmh > 0
+                      ? computeVmaGoalPredictionReport({
+                          vmaKmh: prog.vmaKmh,
+                          distance: prog.distance,
+                          targetTimeSeconds: prog.targetTimeSeconds,
+                          durationWeeks: prog.durationWeeks,
+                          sessionsPerWeek: prog.sessionsPerWeek,
+                          level: prog.level ?? 'regular',
+                        })
+                      : null;
+                  const isPredictionExpanded = Boolean(
+                    expandedPredictionProgramIds[prog.id]
+                  );
 
                   return (
                     <div
@@ -1021,6 +1054,11 @@ export function ExerciseLibraryView({
                             <p className="sm:mt-0.5 text-[11px] text-slate-500 dark:text-[#8E8E8E] tabular-nums leading-snug">
                               Démarrage : {formatFrenchDateShort((prog.desiredStartAt ?? prog.startAt).toDate())}
                             </p>
+                            {prog.goalAt && (
+                              <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 tabular-nums leading-snug">
+                                Jour J : {formatFrenchDateShort(prog.goalAt.toDate())}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -1053,6 +1091,22 @@ export function ExerciseLibraryView({
                                 ? `${zones.vmaKmh.toFixed(1)} km/h · Seuil ${formatPaceMinPerKm(zones.seuilSecPerKm)}`
                                 : 'En attente du test'}
                             </p>
+                            {predictionReport && (
+                              <p
+                                className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
+                                  predictionReport.verdict === 'achievable_now'
+                                    ? 'text-emerald-700 dark:text-[#4ADE80]'
+                                    : predictionReport.verdict === 'achievable_with_plan'
+                                      ? 'text-sky-700 dark:text-sky-400'
+                                      : predictionReport.verdict === 'ambitious'
+                                        ? 'text-amber-700 dark:text-amber-400'
+                                        : 'text-rose-700 dark:text-rose-400'
+                                }`}
+                              >
+                                Prédiction : {formatDurationHMS(predictionReport.projectedEndSeconds)} ·{' '}
+                                {predictionReport.verdictShortLabel}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -1179,6 +1233,37 @@ export function ExerciseLibraryView({
                                 : ''}
                             </span>
                           </button>
+
+                          <button
+                            type="button"
+                            aria-expanded={isPredictionExpanded}
+                            onClick={() =>
+                              setExpandedPredictionProgramIds((prev) => ({
+                                ...prev,
+                                [prog.id]: !prev[prog.id],
+                              }))
+                            }
+                            className={`inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                              isPredictionExpanded
+                                ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                                : predictionReport &&
+                                    (predictionReport.verdict === 'ambitious' ||
+                                      predictionReport.verdict === 'unrealistic')
+                                  ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+                                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#222222]'
+                            }`}
+                          >
+                            <Gauge className="h-3 w-3" aria-hidden="true" />
+                            <span>
+                              {isPredictionExpanded
+                                ? 'Masquer prédictions'
+                                : predictionReport &&
+                                    (predictionReport.verdict === 'ambitious' ||
+                                      predictionReport.verdict === 'unrealistic')
+                                  ? 'Revoir l’objectif'
+                                  : 'Prédictions & objectif'}
+                            </span>
+                          </button>
                         </div>
 
                         <div className="flex items-center gap-1.5">
@@ -1226,6 +1311,36 @@ export function ExerciseLibraryView({
                           )}
                         </div>
                       </div>
+
+                      {isPredictionExpanded && (
+                        <div className="mt-3 border-t border-slate-100 pt-3 dark:border-[#262626]">
+                          <VmaRacePredictionChart
+                            distance={prog.distance}
+                            targetTimeSeconds={prog.targetTimeSeconds}
+                            vmaKmh={prog.vmaKmh}
+                            durationWeeks={prog.durationWeeks}
+                            sessionsPerWeek={prog.sessionsPerWeek}
+                            level={prog.level ?? 'regular'}
+                            isVmaMeasured={
+                              prog.vmaTestStatus === 'completed' && prog.vmaKmh > 0
+                            }
+                            allowSimulateVma={true}
+                            compact={true}
+                            canEditTargetTime={prog.status !== 'completed'}
+                            onUpdateTargetTime={async (nextSeconds) => {
+                              await updateTrainingProgramTargetTime({
+                                program: prog,
+                                targetTimeSeconds: nextSeconds,
+                                isCoach: true,
+                              });
+                              setFeedback({
+                                type: 'success',
+                                text: `Objectif chrono de ${prog.memberName} mis à jour : ${formatDurationHMS(nextSeconds)}.`,
+                              });
+                            }}
+                          />
+                        </div>
+                      )}
                     </div>
                   );
                 })}

@@ -522,6 +522,26 @@ export function computeIdealProgramStartDate(params: {
   };
 }
 
+const ONE_DAY_MS = 86400000;
+
+function diffCalendarDays(later: Date, earlier: Date): number {
+  const utcLater = Date.UTC(
+    later.getFullYear(),
+    later.getMonth(),
+    later.getDate()
+  );
+  const utcEarlier = Date.UTC(
+    earlier.getFullYear(),
+    earlier.getMonth(),
+    earlier.getDate()
+  );
+  return Math.round((utcLater - utcEarlier) / ONE_DAY_MS);
+}
+
+function maxCalendarDate(a: Date, b: Date): Date {
+  return diffCalendarDays(a, b) >= 0 ? a : b;
+}
+
 export function resolveProgramStartAnchor(
   program: Pick<TrainingProgram, 'startAt' | 'desiredStartAt' | 'vmaTestStatus' | 'vmaTestedAt'>,
   nowMs: number = Date.now()
@@ -574,6 +594,295 @@ function computeWeekDates(
   }
 
   return weeks;
+}
+
+function compressPreGoalWeeks(
+  preWeeks: Date[][],
+  anchorDay: Date,
+  maxLastPreDay: Date
+): Date[][] {
+  if (preWeeks.length === 0) return preWeeks;
+  const lastPreDate = preWeeks[preWeeks.length - 1][preWeeks[preWeeks.length - 1].length - 1];
+  const rawSpan = diffCalendarDays(lastPreDate, anchorDay);
+  const allowedSpan = Math.max(0, diffCalendarDays(maxLastPreDay, anchorDay));
+  if (rawSpan <= allowedSpan || rawSpan <= 0) {
+    return preWeeks;
+  }
+
+  let prevScaledOffset = -1;
+  return preWeeks.map((week) =>
+    week.map((dt) => {
+      const origOffset = Math.max(0, diffCalendarDays(dt, anchorDay));
+      let scaledOffset = Math.round((origOffset / rawSpan) * allowedSpan);
+      if (scaledOffset <= prevScaledOffset && prevScaledOffset < allowedSpan) {
+        scaledOffset = prevScaledOffset + 1;
+      }
+      scaledOffset = Math.min(allowedSpan, Math.max(0, scaledOffset));
+      prevScaledOffset = scaledOffset;
+      const dayOnly = addDaysAtHour(anchorDay, scaledOffset, 0, 0);
+      const isoDay = toIsoWeekday(dayOnly);
+      return addDaysAtHour(dayOnly, 0, isoDay >= 6 ? 9 : 18, 0);
+    })
+  );
+}
+
+function buildFinalWeekDatesForGoal(params: {
+  anchorDay: Date;
+  goalDay: Date;
+  sessionsPerWeek: number;
+  preferredDays: number[];
+  lastPreDay: Date | null;
+}): Date[] {
+  const { anchorDay, goalDay, sessionsPerWeek, preferredDays, lastPreDay } = params;
+  const normalizedDays = normalizePreferredDays(preferredDays, sessionsPerWeek);
+  const preferredSet = new Set(normalizedDays);
+  const neededBeforeRace = Math.max(0, sessionsPerWeek - 1);
+  const raceDate = addDaysAtHour(goalDay, 0, 9, 0);
+
+  if (neededBeforeRace === 0) {
+    return [raceDate];
+  }
+
+  const idealRaceWeekStart = addDaysAtHour(goalDay, -6, 0, 0);
+  let windowStart = maxCalendarDate(anchorDay, idealRaceWeekStart);
+  if (lastPreDay) {
+    const gapFromPrev = diffCalendarDays(goalDay, lastPreDay);
+    const preferredMinGap = gapFromPrev >= neededBeforeRace + 2 ? 2 : 1;
+    const afterPrevWithGap = addDaysAtHour(lastPreDay, preferredMinGap, 0, 0);
+    const candidateStart = maxCalendarDate(windowStart, afterPrevWithGap);
+    if (diffCalendarDays(goalDay, candidateStart) >= neededBeforeRace) {
+      windowStart = candidateStart;
+    } else {
+      const tightStart = maxCalendarDate(
+        anchorDay,
+        addDaysAtHour(lastPreDay, 1, 0, 0)
+      );
+      windowStart =
+        diffCalendarDays(goalDay, tightStart) >= neededBeforeRace
+          ? tightStart
+          : maxCalendarDate(
+              anchorDay,
+              addDaysAtHour(goalDay, -neededBeforeRace, 0, 0)
+            );
+    }
+  }
+
+  const candidates: Date[] = [];
+  const totalCandidateSpan = diffCalendarDays(goalDay, windowStart);
+  for (let i = 0; i < totalCandidateSpan; i += 1) {
+    candidates.push(addDaysAtHour(windowStart, i, 0, 0));
+  }
+
+  // Emergency fallback if total days from anchor to goal is tiny
+  while (candidates.length < neededBeforeRace) {
+    const earliest = candidates[0] ?? goalDay;
+    const prevDay = addDaysAtHour(earliest, -1, 0, 0);
+    if (diffCalendarDays(prevDay, anchorDay) < 0) break;
+    candidates.unshift(prevDay);
+  }
+
+  const selectedDayKeys = new Set<number>();
+  const picked: Date[] = [];
+
+  const prefAll = candidates.filter((d) => preferredSet.has(toIsoWeekday(d)));
+  const prefNoEve = prefAll.filter((d) => diffCalendarDays(goalDay, d) >= 2);
+
+  // Prefer athlete's chosen days before race day (avoiding J-1 if <=4 sessions/wk and enough non-eve preferred days exist)
+  const preferredPool =
+    sessionsPerWeek <= 4 && prefNoEve.length >= neededBeforeRace
+      ? prefNoEve
+      : prefAll;
+
+  if (preferredPool.length >= neededBeforeRace) {
+    // Take the sessions closest to race week while respecting order
+    const slice = preferredPool.slice(preferredPool.length - neededBeforeRace);
+    for (const d of slice) {
+      const offsetKey = diffCalendarDays(d, anchorDay);
+      if (!selectedDayKeys.has(offsetKey)) {
+        selectedDayKeys.add(offsetKey);
+        picked.push(d);
+      }
+    }
+  } else {
+    // Keep available preferred days (prefer non-eve first when sessionsPerWeek <= 3)
+    const seedPref =
+      sessionsPerWeek <= 3 && prefNoEve.length > 0 ? prefNoEve : preferredPool;
+    for (const d of seedPref) {
+      const offsetKey = diffCalendarDays(d, anchorDay);
+      if (!selectedDayKeys.has(offsetKey) && picked.length < neededBeforeRace) {
+        selectedDayKeys.add(offsetKey);
+        picked.push(d);
+      }
+    }
+
+    // Fill remaining slots using ideal taper spacing before race day
+    const idealOffsetsByCount: Record<number, number[]> = {
+      1: [3, 4, 2, 5, 6, 1],
+      2: [4, 2, 5, 3, 6, 1],
+      3: [5, 3, 2, 6, 4, 1],
+      4: [6, 5, 3, 2, 4, 1],
+      5: [6, 5, 4, 3, 1, 2],
+    };
+    const priorityOffsets =
+      idealOffsetsByCount[neededBeforeRace] ?? [5, 3, 2, 4, 6, 1];
+
+    for (const daysBefore of priorityOffsets) {
+      if (picked.length >= neededBeforeRace) break;
+      const match = candidates.find(
+        (d) =>
+          diffCalendarDays(goalDay, d) === daysBefore &&
+          !selectedDayKeys.has(diffCalendarDays(d, anchorDay))
+      );
+      if (match) {
+        selectedDayKeys.add(diffCalendarDays(match, anchorDay));
+        picked.push(match);
+      }
+    }
+
+    // Any remaining slots from candidates avoiding J-1 first
+    const fallbackOrder = [
+      ...candidates.filter((d) => diffCalendarDays(goalDay, d) >= 2),
+      ...candidates.filter((d) => diffCalendarDays(goalDay, d) < 2),
+    ];
+    for (const d of fallbackOrder) {
+      if (picked.length >= neededBeforeRace) break;
+      const offsetKey = diffCalendarDays(d, anchorDay);
+      if (!selectedDayKeys.has(offsetKey)) {
+        selectedDayKeys.add(offsetKey);
+        picked.push(d);
+      }
+    }
+  }
+
+  picked.sort((a, b) => a.getTime() - b.getTime());
+
+  const finalDates = picked.slice(0, neededBeforeRace).map((d) => {
+    const isoDay = toIsoWeekday(d);
+    return addDaysAtHour(d, 0, isoDay >= 6 ? 9 : 18, 0);
+  });
+
+  // Pad if total span from anchor to goal was fewer days than sessionsPerWeek
+  while (finalDates.length < neededBeforeRace) {
+    finalDates.push(addDaysAtHour(goalDay, 0, 9, 0));
+  }
+
+  finalDates.push(raceDate);
+  return finalDates;
+}
+
+export function computeProgramWeekDates(
+  program: Pick<
+    TrainingProgram,
+    | 'startAt'
+    | 'desiredStartAt'
+    | 'goalAt'
+    | 'vmaTestStatus'
+    | 'vmaTestedAt'
+    | 'durationWeeks'
+    | 'sessionsPerWeek'
+    | 'preferredDays'
+    | 'distance'
+    | 'level'
+  >,
+  nowMs: number = Date.now()
+): {
+  durationWeeks: number;
+  sessionsPerWeek: number;
+  programAnchor: Date;
+  goalDay: Date | null;
+  finalWeekAdaptedToGoal: boolean;
+  weekDates: Date[][];
+} {
+  const durationWeeks = Math.min(
+    VALIDATION_LIMITS.PROGRAM_DURATION_WEEKS_MAX,
+    Math.max(
+      VALIDATION_LIMITS.PROGRAM_DURATION_WEEKS_MIN,
+      Math.round(
+        program.durationWeeks ||
+          getProgramDurationWeeks(program.distance, program.level ?? 'regular')
+      )
+    )
+  );
+  const sessionsPerWeek = Math.min(
+    VALIDATION_LIMITS.PROGRAM_SESSIONS_PER_WEEK_MAX,
+    Math.max(
+      VALIDATION_LIMITS.PROGRAM_SESSIONS_PER_WEEK_MIN,
+      program.sessionsPerWeek ||
+        VALIDATION_LIMITS.PROGRAM_DEFAULT_SESSIONS_PER_WEEK
+    )
+  );
+  const preferredDays =
+    program.preferredDays || getDefaultPreferredDays(sessionsPerWeek);
+  const programAnchor = resolveProgramStartAnchor(program, nowMs);
+  const anchorDay = toStartOfDay(programAnchor);
+
+  const rawGoalDate = program.goalAt?.toDate?.() ?? null;
+  const goalDay =
+    rawGoalDate && !Number.isNaN(rawGoalDate.getTime())
+      ? toStartOfDay(rawGoalDate)
+      : null;
+
+  if (!goalDay || diffCalendarDays(goalDay, anchorDay) < 0) {
+    return {
+      durationWeeks,
+      sessionsPerWeek,
+      programAnchor,
+      goalDay: null,
+      finalWeekAdaptedToGoal: false,
+      weekDates: computeWeekDates(
+        programAnchor,
+        sessionsPerWeek,
+        preferredDays,
+        durationWeeks
+      ),
+    };
+  }
+
+  const neededBeforeRace = Math.max(0, sessionsPerWeek - 1);
+  const rawPreWeeks =
+    durationWeeks > 1
+      ? computeWeekDates(
+          programAnchor,
+          sessionsPerWeek,
+          preferredDays,
+          durationWeeks - 1
+        )
+      : [];
+
+  // Ensure pre-goal weeks leave enough room before goalDay for the final race week
+  const totalDaysSpan = diffCalendarDays(goalDay, anchorDay);
+  const minReservedFinalDays = Math.min(
+    totalDaysSpan,
+    Math.max(neededBeforeRace + 1, Math.min(6, sessionsPerWeek + 1))
+  );
+  const maxPreEndDay = addDaysAtHour(goalDay, -minReservedFinalDays, 0, 0);
+  const preWeeks =
+    rawPreWeeks.length > 0
+      ? compressPreGoalWeeks(rawPreWeeks, anchorDay, maxPreEndDay)
+      : [];
+
+  const lastPreWeek = preWeeks[preWeeks.length - 1];
+  const lastPreDay =
+    lastPreWeek && lastPreWeek.length > 0
+      ? toStartOfDay(lastPreWeek[lastPreWeek.length - 1])
+      : null;
+
+  const finalWeekDates = buildFinalWeekDatesForGoal({
+    anchorDay,
+    goalDay,
+    sessionsPerWeek,
+    preferredDays,
+    lastPreDay,
+  });
+
+  return {
+    durationWeeks,
+    sessionsPerWeek,
+    programAnchor,
+    goalDay,
+    finalWeekAdaptedToGoal: true,
+    weekDates: [...preWeeks, finalWeekDates],
+  };
 }
 
 function getPhaseForWeek(
@@ -734,6 +1043,8 @@ function buildWorkoutForSlot(params: {
   slotIndex: number; // 0-based within week
   sessionsPerWeek: number;
   zones: RunningPaceZones | null;
+  daysUntilRace?: number | null;
+  hasGoalDate?: boolean;
 }): {
   title: string;
   focusZone: ProgramFocusZone;
@@ -744,7 +1055,21 @@ function buildWorkoutForSlot(params: {
   coachNotes: string;
   exercises: ScheduledExerciseItem[];
 } {
-  const { distance, weekNumber, durationWeeks, slotIndex, sessionsPerWeek, zones } = params;
+  const {
+    distance,
+    weekNumber,
+    durationWeeks,
+    slotIndex,
+    sessionsPerWeek,
+    zones,
+    daysUntilRace,
+    hasGoalDate,
+  } = params;
+
+  const countdownPrefix =
+    typeof daysUntilRace === 'number' && daysUntilRace > 0
+      ? `J-${daysUntilRace} · `
+      : '';
 
   // RACE WEEK (Final Week, Last Session) = JOUR DE COURSE
   if (weekNumber === durationWeeks && slotIndex === sessionsPerWeek - 1) {
@@ -766,7 +1091,9 @@ function buildWorkoutForSlot(params: {
               : 55,
       isVmaTest: false,
       isRaceDay: true,
-      coachNotes: `Semaine d’affûtage accomplie : partez prudemment au premier kilomètre puis calez-vous sur ${paceStr}.`,
+      coachNotes: hasGoalDate
+        ? `Jour J calé sur votre date d’objectif : partez prudemment au premier kilomètre puis calez-vous sur ${paceStr}.`
+        : `Semaine d’affûtage accomplie : partez prudemment au premier kilomètre puis calez-vous sur ${paceStr}.`,
       exercises: [
         makeEx(
           'mob-race-warmup',
@@ -800,19 +1127,83 @@ function buildWorkoutForSlot(params: {
     };
   }
 
-  // Final race week taper sessions (before race day)
+  // Final race week taper sessions adapted to daysUntilRace before Jour J
   if (weekNumber === durationWeeks) {
+    // Final session right before Jour J (activation / décrassage)
+    if (slotIndex === sessionsPerWeek - 2) {
+      const isEve = daysUntilRace === 1;
+      return {
+        title: isEve
+          ? 'J-1 · Décrassage ultra-souple & mobilité'
+          : `${countdownPrefix}Affûtage · Activation courte pré-course`,
+        focusZone: 'ef',
+        focusLabel: isEve ? 'Réveil J-1' : 'Activation pré-course',
+        durationMinutes: isEve ? 20 : 25,
+        isVmaTest: false,
+        isRaceDay: false,
+        coachNotes: isEve
+          ? 'Veille de course (J-1) : footing ultra-léger de 10–12 min + mobilité douce pour arriver frais le Jour J.'
+          : 'Footing très léger avant la course accompagné de 3 courtes accélérations sans fatigue pour délier les jambes.',
+        exercises: [
+          makeEx(
+            'run-shakeout',
+            isEve
+              ? 'Trot de décrassage ultra-souple (10–12 min)'
+              : 'Footing de décrassage très souple (15 min)',
+            'running',
+            1,
+            isEve ? 660 : 900,
+            1,
+            0,
+            60,
+            zones
+              ? `Rester plus lent que ${formatPaceMinPerKm(zones.efMinSecPerKm)}.`
+              : 'Allure conversationnelle très facile.'
+          ),
+          ...(!isEve
+            ? [
+                makeEx(
+                  'run-taper-strides',
+                  '3 accélérations progressives fluides',
+                  'running',
+                  3,
+                  15,
+                  1,
+                  45,
+                  60,
+                  zones
+                    ? `À allure ${formatPaceMinPerKm(zones.targetRacePaceSecPerKm)} sans forcer.`
+                    : 'Foulée fluide et dynamique, 0 fatigue.'
+                ),
+              ]
+            : []),
+          makeEx(
+            'mob-hips-ankles',
+            'Mobilité chevilles, hanches & étirements actifs',
+            'mobility',
+            8,
+            40,
+            1,
+            15,
+            0,
+            'Zéro courbature avant la course.'
+          ),
+        ],
+      };
+    }
+
+    // First taper session of the race week (sharpness + race pace touch)
     if (slotIndex === 0) {
       const pace = zones ? formatPaceMinPerKm(zones.efMinSecPerKm) : 'EF Z2';
       return {
-        title: 'Affûtage · Footing souple & rappels d’allure',
+        title: `${countdownPrefix}Affûtage · Footing souple & rappels d’allure`,
         focusZone: 'race_pace',
         focusLabel: 'Affûtage & Jus',
         durationMinutes: 35,
         isVmaTest: false,
         isRaceDay: false,
         coachNotes:
-          'Volume réduit de 50% pour arriver frais le jour J tout en gardant la tonicité neuromusculaire.',
+          'Volume réduit de 50% en début de semaine finale pour conserver la fraîcheur tout en gardant la tonicité neuromusculaire.',
         exercises: [
           makeEx(
             'run-ef-taper',
@@ -827,7 +1218,7 @@ function buildWorkoutForSlot(params: {
           ),
           makeEx(
             'run-strides-taper',
-            'Lignes droites à allure spécifique',
+            'Rappels à allure spécifique',
             'running',
             4,
             30,
@@ -835,44 +1226,54 @@ function buildWorkoutForSlot(params: {
             60,
             0,
             zones
-              ? `4 × 30 sec à ${formatPaceMinPerKm(zones.targetRacePaceSecPerKm)} sans fatigue.`
+              ? `4 × 30 sec à ${formatPaceMinPerKm(zones.targetRacePaceSecPerKm)} avec récupération complète.`
               : '4 × 30 sec fluides et relâchées.'
           ),
         ],
       };
     }
+
+    // Middle taper sessions when sessionsPerWeek >= 4
+    const isMobilityFocus = slotIndex % 2 === 0;
     return {
-      title: 'Affûtage · Activation courte & mobilité',
+      title: isMobilityFocus
+        ? `${countdownPrefix}Affûtage · Mobilité dynamique & gammes légères`
+        : `${countdownPrefix}Affûtage · Footing d’oxygénation Z2 (-50%)`,
       focusZone: 'ef',
-      focusLabel: 'Activation pré-course',
-      durationMinutes: 25,
+      focusLabel: 'Assimilation & Fraîcheur',
+      durationMinutes: isMobilityFocus ? 25 : 30,
       isVmaTest: false,
       isRaceDay: false,
-      coachNotes: 'Footing très léger la veille ou l’avant-veille pour délier les jambes.',
+      coachNotes:
+        'Semaine de course adaptée au Jour J : volume allégé uniquement pour entretenir l’élasticité et l’énergie.',
       exercises: [
         makeEx(
-          'run-shakeout',
-          'Footing de décrassage très souple',
+          'run-ef-taper-mid',
+          isMobilityFocus
+            ? 'Footing court très souple en Z2'
+            : 'Footing d’assimilation facile en Z2',
           'running',
           1,
-          900,
+          isMobilityFocus ? 900 : 1500,
           1,
           0,
           60,
           zones
-            ? `Rester plus lent que ${formatPaceMinPerKm(zones.efMinSecPerKm)}.`
-            : 'Allure conversationnelle.'
+            ? `Allure stricte : ${formatPaceMinPerKm(zones.efMinSecPerKm)} – ${formatPaceMinPerKm(zones.efMaxSecPerKm)}.`
+            : 'Allure très facile et relâchée.'
         ),
         makeEx(
-          'mob-hips-ankles',
-          'Mobilité chevilles, hanches & étirements actifs',
+          'mob-taper-mid',
+          isMobilityFocus
+            ? 'Gammes douces & mobilité bassin / chevilles'
+            : 'Mobilité douce & relâchement respiratoire',
           'mobility',
-          10,
-          45,
+          8,
+          30,
           2,
           15,
-          60,
-          'Zéro courbature avant la course.'
+          30,
+          'Respiration calme, aucune fatigue musculaire.'
         ),
       ],
     };
@@ -1247,29 +1648,9 @@ export function generateRunningProgramSessions(
   program: TrainingProgram,
   nowMs: number = Date.now()
 ): GeneratedProgramSession[] {
-  const durationWeeks = Math.min(
-    VALIDATION_LIMITS.PROGRAM_DURATION_WEEKS_MAX,
-    Math.max(
-      VALIDATION_LIMITS.PROGRAM_DURATION_WEEKS_MIN,
-      Math.round(
-        program.durationWeeks ||
-          getProgramDurationWeeks(program.distance, program.level ?? 'regular')
-      )
-    )
-  );
-  const sessionsPerWeek = Math.min(
-    VALIDATION_LIMITS.PROGRAM_SESSIONS_PER_WEEK_MAX,
-    Math.max(
-      VALIDATION_LIMITS.PROGRAM_SESSIONS_PER_WEEK_MIN,
-      program.sessionsPerWeek || VALIDATION_LIMITS.PROGRAM_DEFAULT_SESSIONS_PER_WEEK
-    )
-  );
-  const programAnchor = resolveProgramStartAnchor(program, nowMs);
-  const weekDates = computeWeekDates(
-    programAnchor,
-    sessionsPerWeek,
-    program.preferredDays || getDefaultPreferredDays(sessionsPerWeek),
-    durationWeeks
+  const { durationWeeks, goalDay, weekDates } = computeProgramWeekDates(
+    program,
+    nowMs
   );
 
   const zones =
@@ -1326,13 +1707,26 @@ export function generateRunningProgramSessions(
     completed: program.vmaTestStatus === 'completed',
   });
 
+  const finalRaceDate =
+    goalDay ??
+    (weekDates[durationWeeks - 1]?.[weekDates[durationWeeks - 1].length - 1]
+      ? toStartOfDay(
+          weekDates[durationWeeks - 1][weekDates[durationWeeks - 1].length - 1]
+        )
+      : null);
+
   for (let w = 0; w < durationWeeks; w += 1) {
     const weekNumber = w + 1;
-    const dates = weekDates[w];
+    const dates = weekDates[w] ?? [];
     const phaseLabel = getPhaseForWeek(program.distance, weekNumber, durationWeeks);
 
     for (let s = 0; s < dates.length; s += 1) {
       const key = `w${weekNumber}-s${s + 1}`;
+      const daysUntilRace =
+        weekNumber === durationWeeks && finalRaceDate
+          ? Math.max(0, diffCalendarDays(finalRaceDate, dates[s]))
+          : null;
+
       const workout = buildWorkoutForSlot({
         distance: program.distance,
         weekNumber,
@@ -1340,6 +1734,8 @@ export function generateRunningProgramSessions(
         slotIndex: s,
         sessionsPerWeek: dates.length,
         zones,
+        daysUntilRace,
+        hasGoalDate: Boolean(goalDay),
       });
       const paceInfo = paceInfoForZone(
         workout.focusZone,
@@ -1570,30 +1966,12 @@ export function getProgramDeliveryProgress(
   nowMs: number = Date.now()
 ): ProgramDeliveryProgress {
   const autoSend = getProgramAutoSendConfig(program);
-  const totalWeeks = Math.min(
-    VALIDATION_LIMITS.PROGRAM_DURATION_WEEKS_MAX,
-    Math.max(
-      VALIDATION_LIMITS.PROGRAM_DURATION_WEEKS_MIN,
-      Math.round(
-        program.durationWeeks ||
-          getProgramDurationWeeks(program.distance, program.level ?? 'regular')
-      )
-    )
-  );
-  const sessionsPerWeek = Math.min(
-    VALIDATION_LIMITS.PROGRAM_SESSIONS_PER_WEEK_MAX,
-    Math.max(
-      VALIDATION_LIMITS.PROGRAM_SESSIONS_PER_WEEK_MIN,
-      program.sessionsPerWeek || VALIDATION_LIMITS.PROGRAM_DEFAULT_SESSIONS_PER_WEEK
-    )
-  );
-  const programAnchor = resolveProgramStartAnchor(program, nowMs);
-  const weekDates = computeWeekDates(
+  const {
+    durationWeeks: totalWeeks,
     programAnchor,
-    sessionsPerWeek,
-    program.preferredDays || getDefaultPreferredDays(sessionsPerWeek),
-    totalWeeks
-  );
+    goalDay,
+    weekDates,
+  } = computeProgramWeekDates(program, nowMs);
 
   const isFree = !program.isPaid || program.paymentStatus === 'free';
   const isPaid = Boolean(program.isPaid) && program.paymentStatus === 'paid';
@@ -1633,9 +2011,9 @@ export function getProgramDeliveryProgress(
 
   for (let w = 1; w <= totalWeeks; w += 1) {
     const idx = w - 1;
-    const dates = weekDates[idx];
-    const firstSessionDate = dates[0];
-    const lastSessionDate = dates[dates.length - 1];
+    const dates = weekDates[idx] ?? [];
+    const firstSessionDate = dates[0] ?? programAnchor;
+    const lastSessionDate = dates[dates.length - 1] ?? firstSessionDate;
 
     const startAtMs = toStartOfDay(firstSessionDate).getTime();
     const endAtMs = new Date(
@@ -1648,7 +2026,7 @@ export function getProgramDeliveryProgress(
       999
     ).getTime();
 
-    const unlockAtMs = !vmaCompleted
+    let unlockAtMs = !vmaCompleted
       ? startAtMs
       : w === 1
         ? week1ReleaseMs
@@ -1660,6 +2038,17 @@ export function getProgramDeliveryProgress(
               autoSend.minute
             ).getTime()
           : startAtMs;
+
+    // If final week (or a compressed week) was shifted earlier to fit goalDay, unlock before its first session
+    if (vmaCompleted && w > 1 && goalDay && unlockAtMs > startAtMs) {
+      const sendBeforeWk = getSendDateBeforeDate(
+        firstSessionDate,
+        autoSend.day,
+        autoSend.hour,
+        autoSend.minute
+      ).getTime();
+      unlockAtMs = Math.max(week1ReleaseMs, Math.min(unlockAtMs, sendBeforeWk));
+    }
 
     const unlocked =
       hasAccess && vmaCompleted && (w === 1 || nowMs >= unlockAtMs);
@@ -1701,4 +2090,293 @@ export function getProgramDeliveryProgress(
     weeks,
   };
 }
+
+export type VmaPredictionVerdict =
+  | 'achievable_now'
+  | 'achievable_with_plan'
+  | 'ambitious'
+  | 'unrealistic';
+
+export interface VmaDistancePrediction {
+  distance: RunningDistanceKey;
+  label: string;
+  shortLabel: string;
+  distanceKm: number;
+  sustainabilityPct: number;
+  currentPredictedSeconds: number;
+  projectedEndSeconds: number;
+  optimisticSeconds: number;
+  conservativeSeconds: number;
+  currentPaceSecPerKm: number;
+  projectedPaceSecPerKm: number;
+}
+
+export interface VmaWeeklyPredictionPoint {
+  weekIndex: number; // 0 = Test VMA, 1..durationWeeks = Semaines 1..N
+  label: string;
+  predictedSeconds: number;
+  optimisticSeconds: number;
+  conservativeSeconds: number;
+  paceSecPerKm: number;
+  effectiveVmaKmh: number;
+}
+
+export interface VmaGoalPredictionReport {
+  vmaKmh: number;
+  distance: RunningDistanceKey;
+  durationWeeks: number;
+  targetTimeSeconds: number;
+  targetPaceSecPerKm: number;
+  requiredVmaKmh: number;
+  currentPredictedSeconds: number;
+  projectedEndSeconds: number;
+  optimisticEndSeconds: number;
+  conservativeEndSeconds: number;
+  deltaSecondsNow: number;
+  deltaSecondsAtEnd: number;
+  verdict: VmaPredictionVerdict;
+  verdictLabel: string;
+  verdictShortLabel: string;
+  verdictExplanation: string;
+  recommendedTargetSeconds: number;
+  weeklyCurve: VmaWeeklyPredictionPoint[];
+  allDistances: VmaDistancePrediction[];
+}
+
+const BASE_SUSTAINABILITY_BY_DISTANCE: Record<
+  RunningDistanceKey,
+  { base: number; conservative: number; maxCap: number }
+> = {
+  '5km': { base: 0.94, conservative: 0.91, maxCap: 0.985 },
+  '10km': { base: 0.9, conservative: 0.87, maxCap: 0.955 },
+  '21km': { base: 0.83, conservative: 0.79, maxCap: 0.895 },
+  '42km': { base: 0.78, conservative: 0.74, maxCap: 0.845 },
+};
+
+function computeCycleGainFraction(params: {
+  durationWeeks: number;
+  sessionsPerWeek: number;
+  level: ProgramRunnerLevel;
+}): number {
+  const baseByLevel: Record<ProgramRunnerLevel, number> = {
+    beginner: 0.048,
+    regular: 0.036,
+    experienced: 0.022,
+  };
+  const base = baseByLevel[params.level] ?? 0.036;
+  const weekFactor = Math.min(1.2, Math.max(0.75, params.durationWeeks / 10));
+  const freqFactor =
+    params.sessionsPerWeek <= 2
+      ? 0.85
+      : params.sessionsPerWeek === 3
+        ? 1.0
+        : params.sessionsPerWeek === 4
+          ? 1.1
+          : 1.18;
+  return Math.min(0.068, base * weekFactor * freqFactor);
+}
+
+export function estimateRequiredVmaForTarget(
+  distance: RunningDistanceKey,
+  targetTimeSeconds: number
+): number {
+  const tpl = RUNNING_DISTANCE_TEMPLATES[distance];
+  const safeTarget = Math.max(
+    VALIDATION_LIMITS.PROGRAM_TARGET_TIME_MIN_SEC,
+    targetTimeSeconds
+  );
+  const targetSpeedKmh = tpl.distanceKm / (safeTarget / 3600);
+  const sustainability = BASE_SUSTAINABILITY_BY_DISTANCE[distance].base;
+  return Math.round((targetSpeedKmh / sustainability) * 10) / 10;
+}
+
+export function computeVmaGoalPredictionReport(params: {
+  vmaKmh: number;
+  distance: RunningDistanceKey;
+  targetTimeSeconds: number;
+  durationWeeks?: number;
+  sessionsPerWeek?: number;
+  level?: ProgramRunnerLevel;
+}): VmaGoalPredictionReport {
+  const safeVma = Math.min(
+    VALIDATION_LIMITS.PROGRAM_VMA_MAX_KMH,
+    Math.max(VALIDATION_LIMITS.PROGRAM_VMA_MIN_KMH, params.vmaKmh)
+  );
+  const level = params.level ?? 'regular';
+  const durationWeeks = Math.min(
+    VALIDATION_LIMITS.PROGRAM_DURATION_WEEKS_MAX,
+    Math.max(
+      VALIDATION_LIMITS.PROGRAM_DURATION_WEEKS_MIN,
+      Math.round(
+        params.durationWeeks || getProgramDurationWeeks(params.distance, level)
+      )
+    )
+  );
+  const sessionsPerWeek = Math.min(
+    VALIDATION_LIMITS.PROGRAM_SESSIONS_PER_WEEK_MAX,
+    Math.max(
+      VALIDATION_LIMITS.PROGRAM_SESSIONS_PER_WEEK_MIN,
+      Math.round(
+        params.sessionsPerWeek ||
+          RUNNING_DISTANCE_TEMPLATES[params.distance].defaultSessionsPerWeek
+      )
+    )
+  );
+  const safeTarget = Math.max(
+    VALIDATION_LIMITS.PROGRAM_TARGET_TIME_MIN_SEC,
+    Math.round(params.targetTimeSeconds)
+  );
+  const gainFraction = computeCycleGainFraction({
+    durationWeeks,
+    sessionsPerWeek,
+    level,
+  });
+
+  const allDistances: VmaDistancePrediction[] = RUNNING_DISTANCE_LIST.map(
+    (tpl) => {
+      const cfg = BASE_SUSTAINABILITY_BY_DISTANCE[tpl.key];
+      const currentSpeedKmh = safeVma * cfg.base;
+      const conservativeSpeedKmh = safeVma * cfg.conservative;
+      const projectedPct = Math.min(cfg.maxCap, cfg.base * (1 + gainFraction));
+      const projectedSpeedKmh = safeVma * projectedPct;
+      const optimisticPct = Math.min(
+        cfg.maxCap + 0.015,
+        projectedPct * 1.022
+      );
+      const optimisticSpeedKmh = safeVma * optimisticPct;
+
+      const currentPredictedSeconds = Math.round(
+        (tpl.distanceKm / currentSpeedKmh) * 3600
+      );
+      const projectedEndSeconds = Math.round(
+        (tpl.distanceKm / projectedSpeedKmh) * 3600
+      );
+      const optimisticSeconds = Math.round(
+        (tpl.distanceKm / optimisticSpeedKmh) * 3600
+      );
+      const conservativeSeconds = Math.round(
+        (tpl.distanceKm / conservativeSpeedKmh) * 3600
+      );
+
+      return {
+        distance: tpl.key,
+        label: tpl.label,
+        shortLabel: tpl.shortLabel,
+        distanceKm: tpl.distanceKm,
+        sustainabilityPct: Math.round(cfg.base * 100),
+        currentPredictedSeconds,
+        projectedEndSeconds,
+        optimisticSeconds,
+        conservativeSeconds,
+        currentPaceSecPerKm: Math.round(currentPredictedSeconds / tpl.distanceKm),
+        projectedPaceSecPerKm: Math.round(projectedEndSeconds / tpl.distanceKm),
+      };
+    }
+  );
+
+  const active =
+    allDistances.find((d) => d.distance === params.distance) ?? allDistances[1];
+  const tpl = RUNNING_DISTANCE_TEMPLATES[params.distance];
+  const cfg = BASE_SUSTAINABILITY_BY_DISTANCE[params.distance];
+
+  const weeklyCurve: VmaWeeklyPredictionPoint[] = [];
+  for (let w = 0; w <= durationWeeks; w += 1) {
+    const t = w / durationWeeks;
+    const progress = w === 0 ? 0 : 1 - Math.pow(1 - t, 1.3);
+    const pctBase = Math.min(
+      cfg.maxCap,
+      cfg.base * (1 + gainFraction * progress)
+    );
+    const pctOptimistic = Math.min(
+      cfg.maxCap + 0.015,
+      pctBase * (1 + 0.022 * (0.4 + 0.6 * progress))
+    );
+    const pctConservative = Math.min(
+      cfg.maxCap,
+      (cfg.conservative + (cfg.base - cfg.conservative) * progress * 0.6) *
+        (1 + gainFraction * progress * 0.45)
+    );
+
+    const predictedSeconds = Math.round(
+      (tpl.distanceKm / (safeVma * pctBase)) * 3600
+    );
+    const optimisticSeconds = Math.round(
+      (tpl.distanceKm / (safeVma * pctOptimistic)) * 3600
+    );
+    const conservativeSeconds = Math.round(
+      (tpl.distanceKm / (safeVma * pctConservative)) * 3600
+    );
+
+    weeklyCurve.push({
+      weekIndex: w,
+      label: w === 0 ? 'VMA' : `S${w}`,
+      predictedSeconds,
+      optimisticSeconds,
+      conservativeSeconds,
+      paceSecPerKm: Math.round(predictedSeconds / tpl.distanceKm),
+      effectiveVmaKmh: Math.round(safeVma * (1 + gainFraction * progress) * 10) / 10,
+    });
+  }
+
+  const targetPaceSecPerKm = computeTargetRacePaceSecPerKm(
+    params.distance,
+    safeTarget
+  );
+  const projectedPctEnd = Math.min(cfg.maxCap, cfg.base * (1 + gainFraction));
+  const targetSpeedKmh = tpl.distanceKm / (safeTarget / 3600);
+  const requiredVmaKmh = Math.round((targetSpeedKmh / projectedPctEnd) * 10) / 10;
+
+  const deltaSecondsNow = active.currentPredictedSeconds - safeTarget;
+  const deltaSecondsAtEnd = active.projectedEndSeconds - safeTarget;
+
+  let verdict: VmaPredictionVerdict;
+  let verdictLabel: string;
+  let verdictShortLabel: string;
+  let verdictExplanation: string;
+
+  if (safeTarget >= active.currentPredictedSeconds * 0.99) {
+    verdict = 'achievable_now';
+    verdictLabel = 'Objectif déjà à portée · Très réalisable';
+    verdictShortLabel = 'Très réalisable';
+    verdictExplanation = `Votre VMA actuelle (${safeVma.toFixed(1)} km/h) situe déjà votre potentiel ${tpl.shortLabel} autour de ${formatDurationHMS(active.currentPredictedSeconds)}, puis vers ${formatDurationHMS(active.projectedEndSeconds)} en fin de cycle (${formatPaceMinPerKm(active.projectedPaceSecPerKm)}).`;
+  } else if (safeTarget >= active.projectedEndSeconds * 0.988) {
+    verdict = 'achievable_with_plan';
+    verdictLabel = `Objectif réalisable sur ${durationWeeks} semaines`;
+    verdictShortLabel = 'Réalisable';
+    verdictExplanation = `Aujourd’hui estimé à ${formatDurationHMS(active.currentPredictedSeconds)}, le cycle de ${durationWeeks} semaines (${sessionsPerWeek} séances/sem.) permet de progresser vers ${formatDurationHMS(active.projectedEndSeconds)} et d’atteindre l’objectif de ${formatDurationHMS(safeTarget)}.`;
+  } else if (safeTarget >= active.projectedEndSeconds * 0.935) {
+    verdict = 'ambitious';
+    verdictLabel = 'Objectif ambitieux · Marge serrée';
+    verdictShortLabel = 'Ambitieux';
+    verdictExplanation = `La prédiction en fin de programme est de ${formatDurationHMS(active.projectedEndSeconds)} (fourchette optimiste ${formatDurationHMS(active.optimisticSeconds)}). L’objectif de ${formatDurationHMS(safeTarget)} demande une régularité maximale (VMA cible ~${requiredVmaKmh.toFixed(1)} km/h).`;
+  } else {
+    verdict = 'unrealistic';
+    verdictLabel = 'Objectif trop ambitieux · Ajustement conseillé';
+    verdictShortLabel = 'Ajustement conseillé';
+    verdictExplanation = `Avec une VMA de ${safeVma.toFixed(1)} km/h, la projection réaliste à ${durationWeeks} semaines est de ${formatDurationHMS(active.projectedEndSeconds)} (${formatPaceMinPerKm(active.projectedPaceSecPerKm)}). Viser ${formatDurationHMS(safeTarget)} nécessiterait une VMA d’environ ${requiredVmaKmh.toFixed(1)} km/h.`;
+  }
+
+  return {
+    vmaKmh: safeVma,
+    distance: params.distance,
+    durationWeeks,
+    targetTimeSeconds: safeTarget,
+    targetPaceSecPerKm,
+    requiredVmaKmh,
+    currentPredictedSeconds: active.currentPredictedSeconds,
+    projectedEndSeconds: active.projectedEndSeconds,
+    optimisticEndSeconds: active.optimisticSeconds,
+    conservativeEndSeconds: active.conservativeSeconds,
+    deltaSecondsNow,
+    deltaSecondsAtEnd,
+    verdict,
+    verdictLabel,
+    verdictShortLabel,
+    verdictExplanation,
+    recommendedTargetSeconds: active.projectedEndSeconds,
+    weeklyCurve,
+    allDistances,
+  };
+}
+
 

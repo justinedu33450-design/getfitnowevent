@@ -67,6 +67,15 @@ export function HeroSection({
             >
               {isCoach ? 'Ouvrir le suivi adhérents' : 'Mon profil'}
             </button>
+            {isCoach && onOpenMemberProfile && (
+              <button
+                type="button"
+                onClick={onOpenMemberProfile}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[10px] border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A] dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616]"
+              >
+                Mon suivi perso
+              </button>
+            )}
           </div>
         </div>
       </div>

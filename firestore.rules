@@ -122,11 +122,10 @@ service cloud.firestore {
       ]) &&
       data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
       isValidDiscipline(data.discipline) &&
-      data.description is string && data.description.size() <= 600 &&
+      data.description is string && data.description.size() <= 4000 &&
       (!('objective' in data) || (data.objective is string && data.objective.size() <= 120)) &&
       (!('exercises' in data) || (
         data.exercises is list &&
-        data.exercises.size() <= 25 &&
         (data.exercises.size() == 0 || isValidScheduledExercise(data.exercises[0]))
       )) &&
       (!('externalUrl' in data) || (
@@ -2129,7 +2128,7 @@ service cloud.firestore {
       data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 125 &&
       data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
       isValidDiscipline(data.discipline) &&
-      data.notes is string && data.notes.size() <= 600 &&
+      data.notes is string && data.notes.size() <= 4000 &&
       data.location is string && data.location.size() <= 120 &&
       data.startAt is timestamp &&
       data.durationMinutes is int && data.durationMinutes >= 15 && data.durationMinutes <= 240 &&
@@ -2139,7 +2138,6 @@ service cloud.firestore {
       (!('objective' in data) || (data.objective is string && data.objective.size() <= 120)) &&
       (!('exercises' in data) || (
         data.exercises is list &&
-        data.exercises.size() <= 25 &&
         (data.exercises.size() == 0 || isValidScheduledExercise(data.exercises[0]))
       )) &&
       (!('isPaid' in data) || data.isPaid is bool) &&
@@ -2405,9 +2403,8 @@ service cloud.firestore {
         item.durationMinutes >= 15 &&
         item.durationMinutes <= 240 &&
         item.coachNotes is string &&
-        item.coachNotes.size() <= 600 &&
+        item.coachNotes.size() <= 4000 &&
         item.exercises is list &&
-        item.exercises.size() <= 25 &&
         (item.exercises.size() == 0 || isValidScheduledExercise(item.exercises[0])) &&
         item.updatedAtMs is int &&
         item.updatedAtMs >= 0;
@@ -2469,7 +2466,7 @@ service cloud.firestore {
         data.sessionOverrides.size() <= 100 &&
         (data.sessionOverrides.size() == 0 || isValidProgramSessionOverride(data.sessionOverrides[0]))
       )) &&
-      data.notes is string && data.notes.size() <= 600 &&
+      data.notes is string && data.notes.size() <= 4000 &&
       isValidId(data.coachUid) &&
       data.coachName is string && data.coachName.size() >= 1 && data.coachName.size() <= 80 &&
       data.isPaid is bool &&
@@ -2611,6 +2608,16 @@ service cloud.firestore {
                   'completedSessionKeys', 'status', 'updatedAt'
                 ]) &&
                 incoming().status in ['awaiting_vma', 'active', 'completed']
+              ) ||
+              (
+                (existing().isPaid == false || existing().paymentStatus == 'paid') &&
+                existing().status in ['awaiting_vma', 'active'] &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'targetTimeSeconds', 'updatedAt'
+                ]) &&
+                incoming().targetTimeSeconds is int &&
+                incoming().targetTimeSeconds >= 600 &&
+                incoming().targetTimeSeconds <= 36000
               )
             )
           )

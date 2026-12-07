@@ -19,7 +19,7 @@
         },
         "description": {
           "type": "string",
-          "maxLength": 600,
+          "maxLength": 4000,
           "description": "Détails du programme et matériel requis."
         },
         "objective": {
@@ -29,7 +29,7 @@
         },
         "exercises": {
           "type": "array",
-          "description": "Programme détaillé optionnel d'exercices pour les séances sur mesure accessibles à tous (max 25 exercices).",
+          "description": "Programme détaillé optionnel d'exercices pour les séances sur mesure accessibles à tous (sans limite de nombre).",
           "items": {
             "type": "object",
             "properties": {
@@ -1505,7 +1505,7 @@
         },
         "notes": {
           "type": "string",
-          "maxLength": 600
+          "maxLength": 4000
         },
         "location": {
           "type": "string",
@@ -1533,7 +1533,7 @@
         },
         "exercises": {
           "type": "array",
-          "description": "Liste structurée et paramétrable (max 25) d'exercices issus de la bibliothèque (répétitions, durée, tours, pause, repos)."
+          "description": "Liste structurée et paramétrable (sans limite de nombre) d'exercices issus de la bibliothèque (répétitions, durée, tours, pause, repos)."
         },
         "isPaid": {
           "type": "boolean",
@@ -1767,7 +1767,7 @@
         },
         "notes": {
           "type": "string",
-          "maxLength": 600
+          "maxLength": 4000
         },
         "coachUid": {
           "type": "string",

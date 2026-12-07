@@ -1,9 +1,12 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { Timestamp } from 'firebase/firestore';
 import {
   AlertTriangle,
   Calendar,
   CalendarPlus,
   Check,
+  ChevronDown,
+  ChevronRight,
   Clock,
   CreditCard,
   Footprints,
@@ -29,8 +32,10 @@ import {
   formatFrenchDateLong,
   formatFrenchDateShort,
   formatPriceEuros,
+  formatTimeRange,
   toLocalDateInputValue,
 } from '../utils/dateAndValidation';
+import { formatExerciseParamsSummary } from '../utils/exerciseLibrary';
 import {
   getCoachRunningProgramPriceCents,
   hasCoachCustomRunningPrice,
@@ -41,10 +46,13 @@ import {
   computeTargetRacePaceSecPerKm,
   DEFAULT_AUTO_SEND_DAY,
   DEFAULT_AUTO_SEND_TIME,
+  estimateRequiredVmaForTarget,
   formatAutoSendLabel,
   formatDurationHMS,
   formatPaceMinPerKm,
   formatPreferredDaysShort,
+  GeneratedProgramSession,
+  generateRunningProgramSessions,
   getDefaultPreferredDays,
   getProgramDurationWeeks,
   getProgramPhases,
@@ -58,6 +66,7 @@ import {
   WEEKDAY_OPTIONS,
 } from '../utils/runningProgramGenerator';
 import { ProgramMemberCandidate } from './ProgramBuilderModal';
+import { VmaRacePredictionChart } from './VmaRacePredictionChart';
 
 interface RunningProgramBuilderModalProps {
   coachUid: string;
@@ -319,6 +328,144 @@ export function RunningProgramBuilderModal({
     () => getProgramPhases(distance, durationWeeks),
     [distance, durationWeeks]
   );
+
+  const [isStructureExpanded, setIsStructureExpanded] = useState(true);
+  const [showBuilderVmaChart, setShowBuilderVmaChart] = useState(
+    Boolean(editingProgram?.vmaTestStatus === 'completed' && editingProgram.vmaKmh > 0)
+  );
+  const [expandedPreviewWeeks, setExpandedPreviewWeeks] = useState<
+    Record<number, boolean>
+  >({ 0: true, 1: true });
+
+  const previewStartDate = useMemo(() => {
+    if (startDateStr) {
+      const parts = startDateStr.split('-').map(Number);
+      if (parts.length === 3 && parts.every((n) => Number.isFinite(n))) {
+        const parsed = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0);
+        if (!Number.isNaN(parsed.getTime())) {
+          return parsed;
+        }
+      }
+    }
+    return new Date();
+  }, [startDateStr]);
+
+  const previewWeeks = useMemo(() => {
+    const startTs = Timestamp.fromDate(previewStartDate);
+    const previewProgram: TrainingProgram = {
+      id: editingProgram?.id ?? 'preview-program',
+      memberEmail:
+        editingProgram?.memberEmail ||
+        selectedMember?.email ||
+        selectedMemberEmail ||
+        'adherent@exemple.fr',
+      memberEmailKey:
+        editingProgram?.memberEmailKey ||
+        selectedMember?.emailKey ||
+        'preview',
+      memberName:
+        editingProgram?.memberName || selectedMember?.name || 'Adhérent',
+      title: title || `${tpl.label} · ${durationWeeks} semaines`,
+      distance,
+      level: runnerLevel,
+      durationWeeks,
+      sessionsPerWeek,
+      preferredDays: normalizePreferredDays(preferredDays, sessionsPerWeek),
+      targetTimeSeconds: Math.max(
+        VALIDATION_LIMITS.PROGRAM_TARGET_TIME_MIN_SEC,
+        targetTotalSeconds
+      ),
+      startAt: startTs,
+      desiredStartAt: startTs,
+      ...(parsedGoalDate ? { goalAt: Timestamp.fromDate(parsedGoalDate) } : {}),
+      autoSendDay,
+      autoSendTime,
+      vmaTestStatus: editingProgram?.vmaTestStatus ?? 'pending',
+      vmaKmh: editingProgram?.vmaKmh ?? 0,
+      vmaTestDistanceMeters: editingProgram?.vmaTestDistanceMeters ?? 0,
+      vmaTestDurationSeconds: editingProgram?.vmaTestDurationSeconds ?? 360,
+      vmaTestedAt: editingProgram?.vmaTestedAt ?? null,
+      completedSessionKeys: editingProgram?.completedSessionKeys ?? [],
+      sessionOverrides: editingProgram?.sessionOverrides ?? [],
+      notes,
+      coachUid: isPrimaryCoach
+        ? (coachRefUid || coachUid).trim()
+        : editingProgram?.coachUid || coachUid,
+      coachName: selectedCoachEntry?.displayName || coachName || 'Coach',
+      isPaid,
+      priceCents: editingProgram?.priceCents ?? 0,
+      currency: 'EUR',
+      paymentMode,
+      paymentStatus: isPaid
+        ? editingProgram?.paymentStatus ?? 'pending'
+        : 'free',
+      paymentMethod: editingProgram?.paymentMethod ?? (isPaid ? 'onsite' : 'free'),
+      paymentReference: editingProgram?.paymentReference ?? '',
+      cardBrand: editingProgram?.cardBrand ?? '',
+      cardLast4: editingProgram?.cardLast4 ?? '',
+      paidAt: editingProgram?.paidAt ?? null,
+      status: editingProgram?.status ?? 'active',
+      createdByUid: editingProgram?.createdByUid ?? coachUid,
+      createdAt: editingProgram?.createdAt ?? startTs,
+      updatedAt: editingProgram?.updatedAt ?? startTs,
+    };
+
+    const generated = generateRunningProgramSessions(previewProgram);
+    const map = new Map<number, GeneratedProgramSession[]>();
+    for (const sess of generated) {
+      const list = map.get(sess.weekNumber) ?? [];
+      list.push(sess);
+      map.set(sess.weekNumber, list);
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
+  }, [
+    editingProgram,
+    selectedMember,
+    selectedMemberEmail,
+    title,
+    tpl.label,
+    durationWeeks,
+    distance,
+    runnerLevel,
+    sessionsPerWeek,
+    preferredDays,
+    targetTotalSeconds,
+    previewStartDate,
+    parsedGoalDate,
+    autoSendDay,
+    autoSendTime,
+    notes,
+    isPrimaryCoach,
+    coachRefUid,
+    coachUid,
+    selectedCoachEntry,
+    coachName,
+    isPaid,
+    paymentMode,
+  ]);
+
+  const allPreviewWeeksExpanded =
+    previewWeeks.length > 0 &&
+    previewWeeks.every(([wk]) => Boolean(expandedPreviewWeeks[wk]));
+
+  const togglePreviewWeek = (weekNum: number) => {
+    setExpandedPreviewWeeks((prev) => ({
+      ...prev,
+      [weekNum]: !prev[weekNum],
+    }));
+  };
+
+  const toggleAllPreviewWeeks = () => {
+    if (allPreviewWeeksExpanded) {
+      setExpandedPreviewWeeks({});
+      return;
+    }
+    const next: Record<number, boolean> = {};
+    for (const [wk] of previewWeeks) {
+      next[wk] = true;
+    }
+    setExpandedPreviewWeeks(next);
+  };
 
   const handleDistanceChange = (nextDist: RunningDistanceKey) => {
     if (editingProgram) return;
@@ -656,12 +803,37 @@ export function RunningProgramBuilderModal({
             {/* Member & Title */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor="rp-member"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                >
-                  Adhérent destinataire *
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="rp-member"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                  >
+                    Adhérent destinataire *
+                  </label>
+                  {!editingProgram &&
+                    !initialMember &&
+                    (() => {
+                      const selfCandidate = memberCandidates.find((m) => m.isSelf);
+                      if (!selfCandidate) return null;
+                      const isSelfSelected =
+                        selectedMemberEmail.trim().toLowerCase() ===
+                        selfCandidate.email.trim().toLowerCase();
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedMemberEmail(selfCandidate.email)}
+                          className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                            isSelfSelected
+                              ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                              : 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20'
+                          }`}
+                        >
+                          <UserCheck className="h-3 w-3" aria-hidden="true" />
+                          <span>M’attribuer</span>
+                        </button>
+                      );
+                    })()}
+                </div>
                 {editingProgram || initialMember ? (
                   <div className="mt-1 flex min-h-[42px] items-center gap-2 rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5]">
                     <UserCheck
@@ -799,6 +971,67 @@ export function RunningProgramBuilderModal({
                     Objectif : {formatDurationHMS(targetTotalSeconds)} · Allure cible :{' '}
                     {formatPaceMinPerKm(targetPaceSecPerKm)}
                   </p>
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-600 dark:text-[#A3A3A3] tabular-nums">
+                      VMA conseillée : ~
+                      {estimateRequiredVmaForTarget(
+                        distance,
+                        Math.max(
+                          VALIDATION_LIMITS.PROGRAM_TARGET_TIME_MIN_SEC,
+                          targetTotalSeconds
+                        )
+                      ).toFixed(1)}{' '}
+                      km/h
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowBuilderVmaChart((prev) => !prev)}
+                      aria-expanded={showBuilderVmaChart}
+                      className="inline-flex items-center gap-1 rounded-[7px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#222222] cursor-pointer"
+                    >
+                      <Gauge className="h-3 w-3 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+                      <span>
+                        {showBuilderVmaChart
+                          ? 'Masquer graphique VMA'
+                          : 'Simuler prédictions VMA'}
+                      </span>
+                    </button>
+                  </div>
+                  {showBuilderVmaChart && (
+                    <div className="mt-2.5">
+                      <VmaRacePredictionChart
+                        distance={distance}
+                        targetTimeSeconds={Math.max(
+                          VALIDATION_LIMITS.PROGRAM_TARGET_TIME_MIN_SEC,
+                          targetTotalSeconds
+                        )}
+                        vmaKmh={
+                          editingProgram?.vmaTestStatus === 'completed'
+                            ? editingProgram.vmaKmh
+                            : 0
+                        }
+                        durationWeeks={durationWeeks}
+                        sessionsPerWeek={sessionsPerWeek}
+                        level={runnerLevel}
+                        isVmaMeasured={Boolean(
+                          editingProgram?.vmaTestStatus === 'completed' &&
+                            editingProgram.vmaKmh > 0
+                        )}
+                        allowSimulateVma={true}
+                        compact={true}
+                        canEditTargetTime={true}
+                        targetSaveLabel="Appliquer à l’objectif"
+                        onUpdateTargetTime={(nextSeconds) => {
+                          const h = Math.floor(nextSeconds / 3600);
+                          const m = Math.floor((nextSeconds % 3600) / 60);
+                          const s = nextSeconds % 60;
+                          setTargetHours(h);
+                          setTargetMinutes(m);
+                          setTargetSeconds(s);
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -828,7 +1061,7 @@ export function RunningProgramBuilderModal({
                     className="mt-1.5 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
                   />
                   <p className="mt-1.5 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
-                    Permet de calculer automatiquement la date idéale de début pour un cycle de {durationWeeks} semaines.
+                    Calcule la date idéale de début et adapte automatiquement la dernière semaine (affûtage avant course et séance Jour J calée sur cette date).
                   </p>
                 </div>
               </div>
@@ -1255,22 +1488,236 @@ export function RunningProgramBuilderModal({
               </div>
             </div>
 
-            {/* 4-Phase dynamic structure preview */}
+            {/* 4-Phase dynamic structure & collapsible weekly sessions preview */}
             <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[#262626] dark:bg-[#1F1F1F]">
-              <p className="text-xs font-bold text-slate-800 dark:text-[#E5E5E5] tabular-nums">
-                Structure générée sur {durationWeeks} semaines ({tpl.shortLabel} ·{' '}
-                {getProgramRunnerLevelLabel(runnerLevel)})
-              </p>
-              <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                {phasesPreview.map((p) => (
-                  <p
-                    key={p}
-                    className="rounded-[8px] border border-slate-200/80 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3]"
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsStructureExpanded((prev) => !prev)}
+                  aria-expanded={isStructureExpanded}
+                  className="flex min-w-0 items-center gap-1.5 text-left text-xs font-bold text-slate-800 hover:text-emerald-700 dark:text-[#E5E5E5] dark:hover:text-[#4ADE80] tabular-nums cursor-pointer"
+                >
+                  {isStructureExpanded ? (
+                    <ChevronDown
+                      className="h-4 w-4 shrink-0 text-slate-500 dark:text-[#8E8E8E]"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <ChevronRight
+                      className="h-4 w-4 shrink-0 text-slate-500 dark:text-[#8E8E8E]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="truncate">
+                    Structure générée sur {durationWeeks} semaines ({tpl.shortLabel} ·{' '}
+                    {getProgramRunnerLevelLabel(runnerLevel)})
+                  </span>
+                </button>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                    Test VMA + {durationWeeks * sessionsPerWeek} séances
+                  </span>
+                  {isStructureExpanded && previewWeeks.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={toggleAllPreviewWeeks}
+                      className="rounded-[7px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                    >
+                      {allPreviewWeeksExpanded ? 'Tout plier' : 'Tout déplier'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsStructureExpanded((prev) => !prev)}
+                    className="rounded-[7px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
                   >
-                    {p}
-                  </p>
-                ))}
+                    {isStructureExpanded ? 'Plier' : 'Déplier'}
+                  </button>
+                </div>
               </div>
+
+              {isStructureExpanded && (
+                <div className="mt-2.5 space-y-3">
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    {phasesPreview.map((p) => (
+                      <p
+                        key={p}
+                        className="rounded-[8px] border border-slate-200/80 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3]"
+                      >
+                        {p}
+                      </p>
+                    ))}
+                  </div>
+
+                  {/* Week-by-week scheduled sessions */}
+                  <div className="space-y-2">
+                    {previewWeeks.map(([weekNum, weekSessions]) => {
+                      const isVmaGroup = weekNum === 0;
+                      const isWeekExpanded = Boolean(expandedPreviewWeeks[weekNum]);
+                      const firstDate = weekSessions[0]?.scheduledDate;
+                      const lastDate =
+                        weekSessions[weekSessions.length - 1]?.scheduledDate;
+                      const phaseText = isVmaGroup
+                        ? 'Effectuable n’importe quel jour avant la Semaine 1'
+                        : weekSessions[0]?.phaseLabel ?? '';
+                      const isAdaptedGoalWeek =
+                        !isVmaGroup &&
+                        weekNum === durationWeeks &&
+                        Boolean(parsedGoalDate);
+                      const compactTitles = weekSessions
+                        .map((s) => s.title)
+                        .join(' · ');
+
+                      return (
+                        <div
+                          key={weekNum}
+                          className={`overflow-hidden rounded-[10px] border bg-white dark:bg-[#161616] ${
+                            isAdaptedGoalWeek
+                              ? 'border-amber-300/90 dark:border-amber-600/40'
+                              : 'border-slate-200 dark:border-[#262626]'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => togglePreviewWeek(weekNum)}
+                            aria-expanded={isWeekExpanded}
+                            className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-slate-50/90 dark:hover:bg-[#1C1C1C] cursor-pointer"
+                          >
+                            <div className="flex min-w-0 flex-1 items-start gap-2">
+                              {isWeekExpanded ? (
+                                <ChevronDown
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <ChevronRight
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-[#8E8E8E]"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                  <span className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                                    {isVmaGroup
+                                      ? 'Séance préalable · Test VMA'
+                                      : `Semaine ${weekNum}/${durationWeeks}`}
+                                  </span>
+                                  {!isVmaGroup && firstDate && lastDate && (
+                                    <span className="text-[11px] font-medium text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                                      {formatFrenchDateShort(firstDate)} →{' '}
+                                      {formatFrenchDateShort(lastDate)}
+                                    </span>
+                                  )}
+                                  {isAdaptedGoalWeek && parsedGoalDate && (
+                                    <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+                                      · Adaptée au Jour J ({formatFrenchDateShort(parsedGoalDate)})
+                                    </span>
+                                  )}
+                                  {phaseText && (
+                                    <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                                      · {phaseText}
+                                    </span>
+                                  )}
+                                </div>
+                                {!isWeekExpanded && compactTitles && (
+                                  <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                                    {compactTitles}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            <span className="shrink-0 text-[11px] font-semibold text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                              {weekSessions.length} séance
+                              {weekSessions.length > 1 ? 's' : ''}
+                            </span>
+                          </button>
+
+                          {isWeekExpanded && (
+                            <div className="grid grid-cols-1 gap-2 border-t border-slate-100 bg-slate-50/40 p-2.5 sm:grid-cols-2 dark:border-[#262626] dark:bg-[#121212]">
+                              {weekSessions.map((sess) => (
+                                <div
+                                  key={sess.key}
+                                  className={`rounded-[9px] border p-2.5 text-xs space-y-1.5 ${
+                                    sess.isRaceDay
+                                      ? 'border-amber-300 bg-amber-50/50 dark:border-amber-600/50 dark:bg-amber-950/20'
+                                      : 'border-slate-200/90 bg-white dark:border-[#262626] dark:bg-[#161616]'
+                                  }`}
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                                      <span
+                                        className={`rounded-[5px] px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                                          sess.isRaceDay
+                                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300'
+                                            : 'bg-emerald-50 text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
+                                        }`}
+                                      >
+                                        {sess.isVmaTest
+                                          ? 'VMA'
+                                          : sess.isRaceDay
+                                            ? `S${sess.weekNumber}·${sess.sessionIndexInWeek} · Jour J`
+                                            : `S${sess.weekNumber}·${sess.sessionIndexInWeek}`}
+                                      </span>
+                                      <span className="text-[11px] font-semibold text-slate-600 dark:text-[#A3A3A3] tabular-nums">
+                                        {sess.isVmaTest
+                                          ? 'Jour libre'
+                                          : `${formatFrenchDateShort(sess.scheduledDate)} · ${formatTimeRange(
+                                              sess.scheduledDate,
+                                              sess.durationMinutes
+                                            )}`}
+                                      </span>
+                                    </div>
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                                      <Clock className="h-3 w-3" aria-hidden="true" />
+                                      {sess.durationMinutes} min
+                                    </span>
+                                  </div>
+
+                                  <p className="font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
+                                    {sess.title}
+                                  </p>
+
+                                  {sess.targetPaceLabel && (
+                                    <p className="text-[11px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                                      {sess.targetPaceLabel}
+                                    </p>
+                                  )}
+
+                                  {sess.exercises.length > 0 && (
+                                    <ul className="space-y-1 rounded-[7px] border border-slate-100 bg-slate-50/70 p-2 dark:border-[#262626] dark:bg-[#1F1F1F]">
+                                      {sess.exercises.map((ex, idx) => (
+                                        <li
+                                          key={`${sess.key}-${ex.exerciseId}-${idx}`}
+                                          className="text-[10px] leading-snug text-slate-700 dark:text-[#CCCCCC]"
+                                        >
+                                          <span className="font-semibold text-slate-900 dark:text-[#E5E5E5]">
+                                            {idx + 1}. {ex.name}
+                                          </span>
+                                          <span className="block text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                                            {formatExerciseParamsSummary(ex)}
+                                          </span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+
+                                  {sess.coachNotes && (
+                                    <p className="text-[10px] leading-relaxed text-slate-500 dark:text-[#8E8E8E]">
+                                      {sess.coachNotes}
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {error && (

@@ -231,23 +231,11 @@ export function ProgramSessionsModal({
     if (!selectedId) return;
     const found = libraryOptions.find((o) => o.id === selectedId);
     if (!found) return;
-    if (editExercises.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) {
-      setFormError(
-        `Maximum ${VALIDATION_LIMITS.SESSION_EXERCISES_MAX} exercices par séance.`
-      );
-      return;
-    }
     setEditExercises((prev) => [...prev, { ...found.defaultParams }]);
     setLibraryPickId('');
   };
 
   const handleAddBlankExercise = () => {
-    if (editExercises.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) {
-      setFormError(
-        `Maximum ${VALIDATION_LIMITS.SESSION_EXERCISES_MAX} exercices par séance.`
-      );
-      return;
-    }
     setEditExercises((prev) => [
       ...prev,
       {
@@ -652,8 +640,7 @@ export function ProgramSessionsModal({
               <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                    Contenu & exercices de la séance ({editExercises.length}/
-                    {VALIDATION_LIMITS.SESSION_EXERCISES_MAX})
+                    Contenu & exercices de la séance ({editExercises.length})
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
                     <select

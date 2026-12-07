@@ -1050,7 +1050,7 @@ export function buildFallbackExercisesForSession(params: {
         parsed[0].setsOrRounds > 1 ||
         hasStructuredHeader);
     if (parsed.length >= 2 || hasStrongSingleInterval) {
-      return { exercises: parsed.slice(0, 25), parsedFromText: true };
+      return { exercises: parsed, parsedFromText: true };
     }
   }
 
@@ -1132,7 +1132,7 @@ export function parseProgramTextToBlocks(
     const item = parseProgramTextSegment(segments[i], i, fallbackDiscipline);
     if (item) parsed.push(item);
   }
-  return parsed.slice(0, 20);
+  return parsed;
 }
 
 export function findStepIndexForExerciseBlock(

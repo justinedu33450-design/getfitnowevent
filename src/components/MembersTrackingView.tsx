@@ -78,6 +78,7 @@ interface MembersTrackingViewProps {
   initialSelectedMemberKey?: string | null;
   onConsumeInitialSelectedMemberKey?: () => void;
   onMessageMember?: (member: MemberAggregate) => void;
+  onOpenPersonalTracking?: () => void;
   onSignOut: () => void;
 }
 
@@ -107,6 +108,7 @@ export function MembersTrackingView({
   initialSelectedMemberKey,
   onConsumeInitialSelectedMemberKey,
   onMessageMember,
+  onOpenPersonalTracking,
   onSignOut,
 }: MembersTrackingViewProps) {
   const [search, setSearch] = useState('');
@@ -542,6 +544,17 @@ export function MembersTrackingView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {onOpenPersonalTracking && (
+            <button
+              type="button"
+              onClick={onOpenPersonalTracking}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-emerald-200 dark:border-[#4ADE80]/30 bg-emerald-50 dark:bg-[#4ADE80]/10 px-3.5 py-2 text-xs font-semibold text-emerald-900 dark:text-[#4ADE80] hover:bg-emerald-100 dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+            >
+              <UserCheck className="h-4 w-4" aria-hidden="true" />
+              Mon suivi perso
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => {

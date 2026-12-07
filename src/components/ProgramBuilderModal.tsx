@@ -72,6 +72,7 @@ export interface ProgramMemberCandidate {
   name: string;
   goal?: string;
   fitnessLevel?: string;
+  isSelf?: boolean;
 }
 
 interface UnifiedExerciseOption {
@@ -420,12 +421,6 @@ export function ProgramBuilderModal({
     ex: UnifiedExerciseOption,
     insertIndex: number
   ) => {
-    if (programExercises.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) {
-      setError(
-        `Maximum ${VALIDATION_LIMITS.SESSION_EXERCISES_MAX} exercices par séance.`
-      );
-      return;
-    }
     setError(null);
     const nextItem = buildProgramExerciseItem(ex);
     const safeIndex = Math.max(0, Math.min(programExercises.length, insertIndex));
@@ -531,9 +526,6 @@ export function ProgramBuilderModal({
   };
 
   const handleDuplicateItem = (index: number) => {
-    if (programExercises.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) {
-      return;
-    }
     setProgramExercises((prev) => {
       const copy = { ...prev[index] };
       const next = [...prev];
@@ -1251,12 +1243,37 @@ export function ProgramBuilderModal({
                 >
                   {showMemberPicker && (
                     <div>
-                      <label
-                        htmlFor="pb-member"
-                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
-                      >
-                        Adhérent destinataire *
-                      </label>
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="pb-member"
+                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                        >
+                          Adhérent destinataire *
+                        </label>
+                        {!editingSession &&
+                          !initialMember &&
+                          (() => {
+                            const selfCandidate = memberCandidates.find((m) => m.isSelf);
+                            if (!selfCandidate) return null;
+                            const isSelfSelected =
+                              selectedMemberEmail.trim().toLowerCase() ===
+                              selfCandidate.email.trim().toLowerCase();
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => handleSelectMember(selfCandidate.email)}
+                                className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                                  isSelfSelected
+                                    ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                                    : 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20'
+                                }`}
+                              >
+                                <UserCheck className="h-3 w-3" aria-hidden="true" />
+                                <span>M’attribuer</span>
+                              </button>
+                            );
+                          })()}
+                      </div>
                       {editingSession || initialMember ? (
                         <div className="mt-1 flex min-h-[40px] items-center gap-2 rounded-[10px] border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]">
                           <UserCheck
@@ -1480,8 +1497,7 @@ export function ProgramBuilderModal({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-display text-sm font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
-                      Exercices du programme ({programExercises.length}/
-                      {VALIDATION_LIMITS.SESSION_EXERCISES_MAX})
+                      Exercices du programme ({programExercises.length})
                     </h3>
                     <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
                       · Glissez-déposez pour ajouter ou réorganiser

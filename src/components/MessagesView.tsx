@@ -69,6 +69,23 @@ interface MessagesViewProps {
   onSelectEvent?: (event: SportEvent) => void;
 }
 
+const CONVERSATION_MESSAGES_CACHE = new Map<string, DirectMessage[]>();
+const MAX_CACHED_CONVERSATION_THREADS = 25;
+
+function setCachedConversationMessages(
+  conversationId: string,
+  list: DirectMessage[]
+) {
+  if (CONVERSATION_MESSAGES_CACHE.has(conversationId)) {
+    CONVERSATION_MESSAGES_CACHE.delete(conversationId);
+  }
+  CONVERSATION_MESSAGES_CACHE.set(conversationId, list);
+  if (CONVERSATION_MESSAGES_CACHE.size > MAX_CACHED_CONVERSATION_THREADS) {
+    const oldestKey = CONVERSATION_MESSAGES_CACHE.keys().next().value;
+    if (oldestKey) CONVERSATION_MESSAGES_CACHE.delete(oldestKey);
+  }
+}
+
 interface ActiveThreadTarget {
   conversationId: string | null;
   coachUid: string;
@@ -519,18 +536,25 @@ export function MessagesView({
       return;
     }
 
-    setMessagesLoading(true);
+    const cached = CONVERSATION_MESSAGES_CACHE.get(activeConversationId);
+    if (cached) {
+      setMessages(cached);
+      setMessagesLoading(false);
+    } else {
+      setMessagesLoading(true);
+    }
     const unsub = subscribeConversationMessages({
       conversationId: activeConversationId,
       isCoach,
       coachUid: activeConvCoachUid,
       memberEmail: activeConvMemberEmail,
       onData: (list) => {
+        setCachedConversationMessages(activeConversationId, list);
         setMessages(list);
         setMessagesLoading(false);
       },
       onError: () => {
-        setMessages([]);
+        if (!cached) setMessages([]);
         setMessagesLoading(false);
       },
     });

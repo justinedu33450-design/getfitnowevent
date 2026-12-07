@@ -56,6 +56,7 @@ import {
   toggleMemberScheduleCompleted,
   toggleTrainingProgramSessionCompleted,
   updateMemberScheduleSession,
+  updateTrainingProgramTargetTime,
 } from '../services/firestoreService';
 import {
   evaluateEventBooking,
@@ -90,6 +91,8 @@ import {
   getExerciseCategoryMeta,
 } from '../utils/exerciseLibrary';
 import {
+  computeVmaGoalPredictionReport,
+  formatDurationHMS,
   GeneratedProgramSession,
   generateRunningProgramSessions,
   getProgramDeliveryProgress,
@@ -106,6 +109,7 @@ import { ProgramBuilderModal } from './ProgramBuilderModal';
 import { PayableProgramTarget, ProgramPaymentModal } from './ProgramPaymentModal';
 import { RunningProgramBuilderModal } from './RunningProgramBuilderModal';
 import { RunningSessionEditorModal } from './RunningSessionEditorModal';
+import { VmaRacePredictionChart } from './VmaRacePredictionChart';
 import { VmaTestModal } from './VmaTestModal';
 
 interface MemberWeeklyScheduleCardProps {
@@ -259,6 +263,8 @@ export function MemberWeeklyScheduleCard({
   );
   const [editingProgramSessionTarget, setEditingProgramSessionTarget] =
     useState<{ programId: string; sessionKey: string } | null>(null);
+  const [expandedPredictionProgramIds, setExpandedPredictionProgramIds] =
+    useState<Record<string, boolean>>({});
   const [payingItemId, setPayingItemId] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<{
     type: 'success' | 'error';
@@ -1140,9 +1146,11 @@ export function MemberWeeklyScheduleCard({
         <div
           key={entry.id}
           className={`rounded-[10px] border p-2.5 text-xs transition-colors ${
-            progSession.isVmaTest
-              ? 'border-sky-300 bg-sky-50/60 dark:border-sky-500/40 dark:bg-sky-500/10'
-              : 'border-sky-200/90 bg-white dark:border-[#262626] dark:bg-[#161616]'
+            progSession.isRaceDay
+              ? 'border-amber-300 bg-amber-50/55 dark:border-amber-500/45 dark:bg-amber-950/20'
+              : progSession.isVmaTest
+                ? 'border-sky-300 bg-sky-50/60 dark:border-sky-500/40 dark:bg-sky-500/10'
+                : 'border-sky-200/90 bg-white dark:border-[#262626] dark:bg-[#161616]'
           } ${entry.attendedOrCompleted ? 'opacity-85' : ''}`}
         >
           <div className="flex items-start justify-between gap-2">
@@ -1914,6 +1922,20 @@ export function MemberWeeklyScheduleCard({
                     delivery && delivery.unlockedWeeks > 0
                       ? delivery.weeks[delivery.unlockedWeeks - 1]?.firstSessionDate ?? startDate
                       : startDate;
+                  const predictionReport =
+                    hasAccess && prog.vmaTestStatus === 'completed' && prog.vmaKmh > 0
+                      ? computeVmaGoalPredictionReport({
+                          vmaKmh: prog.vmaKmh,
+                          distance: prog.distance,
+                          targetTimeSeconds: prog.targetTimeSeconds,
+                          durationWeeks: prog.durationWeeks,
+                          sessionsPerWeek: prog.sessionsPerWeek,
+                          level: prog.level ?? 'regular',
+                        })
+                      : null;
+                  const isPredictionExpanded = Boolean(
+                    expandedPredictionProgramIds[prog.id]
+                  );
 
                   return (
                     <div
@@ -1924,6 +1946,9 @@ export function MemberWeeklyScheduleCard({
                         <div className="min-w-0">
                           <p className="text-[10px] font-semibold uppercase text-sky-700 dark:text-sky-400 tabular-nums">
                             {tpl.shortLabel} · {prog.durationWeeks} sem. · {prog.sessionsPerWeek} séances/sem. · Jour 1 : {formatFrenchDateShort(startDate)}
+                            {prog.goalAt
+                              ? ` · Jour J : ${formatFrenchDateShort(prog.goalAt.toDate())}`
+                              : ''}
                           </p>
                           <p className="mt-0.5 truncate font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
                             {prog.title}
@@ -1931,6 +1956,23 @@ export function MemberWeeklyScheduleCard({
                           <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
                             Coach : {prog.coachName} · {doneCount}/{totalSessions} séances
                           </p>
+                          {predictionReport && (
+                            <p
+                              className={`mt-0.5 text-[10px] font-semibold tabular-nums ${
+                                predictionReport.verdict === 'achievable_now'
+                                  ? 'text-emerald-700 dark:text-[#4ADE80]'
+                                  : predictionReport.verdict === 'achievable_with_plan'
+                                    ? 'text-sky-700 dark:text-sky-400'
+                                    : predictionReport.verdict === 'ambitious'
+                                      ? 'text-amber-700 dark:text-amber-400'
+                                      : 'text-rose-700 dark:text-rose-400'
+                              }`}
+                            >
+                              VMA {prog.vmaKmh.toFixed(1)} km/h · Prédiction{' '}
+                              {formatDurationHMS(predictionReport.projectedEndSeconds)} (
+                              {predictionReport.verdictShortLabel})
+                            </p>
+                          )}
                           {delivery && (
                             <p
                               className={`mt-0.5 text-[10px] font-semibold tabular-nums ${
@@ -2037,7 +2079,70 @@ export function MemberWeeklyScheduleCard({
                             </span>
                           </button>
                         )}
+
+                        {hasAccess && (
+                          <button
+                            type="button"
+                            aria-expanded={isPredictionExpanded}
+                            onClick={() =>
+                              setExpandedPredictionProgramIds((prev) => ({
+                                ...prev,
+                                [prog.id]: !prev[prog.id],
+                              }))
+                            }
+                            className={`inline-flex min-h-[28px] items-center gap-1 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                              isPredictionExpanded
+                                ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                                : predictionReport &&
+                                    (predictionReport.verdict === 'ambitious' ||
+                                      predictionReport.verdict === 'unrealistic')
+                                  ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+                                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+                            }`}
+                          >
+                            <Gauge className="h-3 w-3" aria-hidden="true" />
+                            <span>
+                              {isPredictionExpanded
+                                ? 'Masquer prédictions'
+                                : predictionReport &&
+                                    (predictionReport.verdict === 'ambitious' ||
+                                      predictionReport.verdict === 'unrealistic')
+                                  ? 'Revoir l’objectif'
+                                  : 'Prédictions & objectif'}
+                            </span>
+                          </button>
+                        )}
                       </div>
+
+                      {hasAccess && isPredictionExpanded && (
+                        <div className="mt-1 border-t border-slate-100 pt-2 dark:border-[#262626]">
+                          <VmaRacePredictionChart
+                            distance={prog.distance}
+                            targetTimeSeconds={prog.targetTimeSeconds}
+                            vmaKmh={prog.vmaKmh}
+                            durationWeeks={prog.durationWeeks}
+                            sessionsPerWeek={prog.sessionsPerWeek}
+                            level={prog.level ?? 'regular'}
+                            isVmaMeasured={
+                              prog.vmaTestStatus === 'completed' && prog.vmaKmh > 0
+                            }
+                            allowSimulateVma={true}
+                            compact={true}
+                            canEditTargetTime={hasAccess && prog.status !== 'completed'}
+                            onUpdateTargetTime={async (nextSeconds) => {
+                              await updateTrainingProgramTargetTime({
+                                program: prog,
+                                targetTimeSeconds: nextSeconds,
+                                isCoach: mode === 'coach',
+                              });
+                              setActionFeedback({
+                                type: 'success',
+                                text: `Objectif chrono mis à jour : ${formatDurationHMS(nextSeconds)}.`,
+                              });
+                            }}
+                          />
+                        </div>
+                      )}
                     </div>
                   );
                 })}

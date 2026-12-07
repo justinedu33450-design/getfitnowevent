@@ -90,6 +90,7 @@ import {
   computeVmaFromTest,
   DEFAULT_AUTO_SEND_DAY,
   DEFAULT_AUTO_SEND_TIME,
+  formatDurationHMS,
   GeneratedProgramSession,
   generateRunningProgramSessions,
   getDefaultPreferredDays,
@@ -152,16 +153,50 @@ function isPermissionDeniedError(error: unknown): boolean {
   );
 }
 
-export async function resolveCoachSession(user: User | null): Promise<{
+let lastCoachResolution: {
+  cacheKey: string;
+  promise: Promise<{
+    isCoach: boolean;
+    status: CoachAccessResolution;
+    role: CoachRole | null;
+  }>;
+  resolvedAt: number;
+} | null = null;
+
+export function resolveCoachSession(user: User | null): Promise<{
   isCoach: boolean;
   status: CoachAccessResolution;
   role: CoachRole | null;
 }> {
   if (!user || !user.email) {
-    return { isCoach: false, status: 'none', role: null };
+    lastCoachResolution = null;
+    return Promise.resolve({ isCoach: false, status: 'none', role: null });
   }
 
   const userEmail = user.email.trim().toLowerCase();
+  const cacheKey = `${user.uid}__${userEmail}__${user.emailVerified ? '1' : '0'}`;
+  const now = Date.now();
+  if (
+    lastCoachResolution &&
+    lastCoachResolution.cacheKey === cacheKey &&
+    now - lastCoachResolution.resolvedAt < 15_000
+  ) {
+    return lastCoachResolution.promise;
+  }
+
+  const promise = resolveCoachSessionUncached(user, userEmail);
+  lastCoachResolution = { cacheKey, promise, resolvedAt: now };
+  return promise;
+}
+
+async function resolveCoachSessionUncached(
+  user: User,
+  userEmail: string
+): Promise<{
+  isCoach: boolean;
+  status: CoachAccessResolution;
+  role: CoachRole | null;
+}> {
   const isBootstrapped =
     user.emailVerified &&
     userEmail === BOOTSTRAPPED_COACH_EMAIL.toLowerCase();
@@ -1763,37 +1798,6 @@ function normalizeEventCoaches(input: EventFormInput): {
   return { coachName, coachNames, coachUids };
 }
 
-function buildCompatSessionSummaryText(
-  baseText: string,
-  objective: string,
-  exercises: ScheduledExerciseItem[],
-  maxLen: number
-): string {
-  const parts: string[] = [];
-  const trimmedBase = baseText.trim();
-  if (trimmedBase) {
-    parts.push(trimmedBase);
-  }
-  if (objective.trim() && !trimmedBase.toLowerCase().includes('objectif :')) {
-    parts.push(`Objectif : ${objective.trim()}`);
-  }
-  const alreadyHasPositions = trimmedBase.includes('Positions des exercices :');
-  if (exercises.length > 0 && !alreadyHasPositions) {
-    const itemsSummary = exercises
-      .map((ex, idx) => {
-        const paramLabel = formatExerciseParamsSummary(ex);
-        return `${idx + 1}. ${ex.name} (${paramLabel})`;
-      })
-      .join(' • ');
-    parts.push(
-      `Programme (${exercises.length} exercice${exercises.length > 1 ? 's' : ''}) : ${itemsSummary}`
-    );
-  }
-  const combined = parts.join('\n').trim();
-  if (combined.length <= maxLen) return combined;
-  return `${combined.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
-}
-
 export async function createEvent(
   input: EventFormInput,
   coachUid: string
@@ -1934,56 +1938,7 @@ export async function createEvent(
     });
     return eventRef.id;
   } catch (error) {
-    if (!isPermissionDeniedError(error)) {
-      handleFirestoreError(error, OperationType.CREATE, `events/${eventRef.id}`);
-    }
-
-    const compatDescription = buildCompatSessionSummaryText(
-      description,
-      objective,
-      exercises,
-      VALIDATION_LIMITS.DESCRIPTION_MAX
-    );
-    const baseWithoutProgramFields = { ...basePayload };
-    delete (baseWithoutProgramFields as Record<string, unknown>).objective;
-    delete (baseWithoutProgramFields as Record<string, unknown>).exercises;
-    baseWithoutProgramFields.description = compatDescription;
-
-    const baseWithoutDurationDisabled = { ...baseWithoutProgramFields };
-    delete (baseWithoutDurationDisabled as Record<string, unknown>).isDurationDisabled;
-    if (baseWithoutDurationDisabled.durationMinutes < VALIDATION_LIMITS.DURATION_MIN) {
-      baseWithoutDurationDisabled.durationMinutes = VALIDATION_LIMITS.DURATION_MIN;
-    }
-
-    const baseLegacyMinimal = { ...baseWithoutDurationDisabled };
-    delete (baseLegacyMinimal as Record<string, unknown>).likesCount;
-    delete (baseLegacyMinimal as Record<string, unknown>).lastLikeId;
-    delete (baseLegacyMinimal as Record<string, unknown>).bookingCutoffMinutes;
-    delete (baseLegacyMinimal as Record<string, unknown>).cancelReason;
-
-    const candidates: Array<Record<string, unknown>> = [];
-    if (isPermanent) {
-      candidates.push(basePayload);
-    }
-    if (objective || exercises.length > 0) {
-      candidates.push(baseWithoutProgramFields);
-    }
-    candidates.push(baseWithoutDurationDisabled);
-    candidates.push(baseLegacyMinimal);
-
-    let lastError: unknown = error;
-    for (const candidatePayload of candidates) {
-      try {
-        await setDoc(eventRef, candidatePayload);
-        return eventRef.id;
-      } catch (retryError) {
-        lastError = retryError;
-        if (!isPermissionDeniedError(retryError)) {
-          handleFirestoreError(retryError, OperationType.CREATE, `events/${eventRef.id}`);
-        }
-      }
-    }
-    handleFirestoreError(lastError, OperationType.CREATE, `events/${eventRef.id}`);
+    handleFirestoreError(error, OperationType.CREATE, `events/${eventRef.id}`);
   }
 }
 
@@ -2128,9 +2083,7 @@ export async function updateEvent(
 
   let shouldSyncRegistrations = currentRegisteredCount > 0;
 
-  const liveSnap = await getDocFromServer(eventRef).catch(() =>
-    getDoc(eventRef).catch(() => null)
-  );
+  const liveSnap = await getDoc(eventRef).catch(() => null);
   const healFields: Record<string, unknown> = {};
   const liveData: Record<string, unknown> | null = liveSnap?.exists()
     ? (liveSnap.data() as Record<string, unknown>)
@@ -2347,60 +2300,7 @@ export async function updateEvent(
   try {
     await updateDoc(eventRef, updatePayload);
   } catch (error) {
-    if (!isPermissionDeniedError(error)) {
-      handleFirestoreError(error, OperationType.UPDATE, `events/${eventId}`);
-    }
-
-    const compatDescription = buildCompatSessionSummaryText(
-      description,
-      nextObjective,
-      nextExercises,
-      VALIDATION_LIMITS.DESCRIPTION_MAX
-    );
-    const updateWithoutProgramFields: Record<string, unknown> = {
-      ...baseUpdatePayload,
-      description:
-        hasObjectiveUpdate || hasExercisesUpdate ? compatDescription : description,
-    };
-    delete updateWithoutProgramFields.objective;
-    delete updateWithoutProgramFields.exercises;
-
-    const updateWithoutDurationDisabled: Record<string, unknown> = {
-      ...updateWithoutProgramFields,
-    };
-    delete updateWithoutDurationDisabled.isDurationDisabled;
-    if (
-      typeof updateWithoutDurationDisabled.durationMinutes !== 'number' ||
-      updateWithoutDurationDisabled.durationMinutes < VALIDATION_LIMITS.DURATION_MIN
-    ) {
-      updateWithoutDurationDisabled.durationMinutes = VALIDATION_LIMITS.DURATION_MIN;
-    }
-
-    const candidates: Array<Record<string, unknown>> = [];
-    if ('isPermanent' in updatePayload) {
-      candidates.push(baseUpdatePayload);
-    }
-    if (hasObjectiveUpdate || hasExercisesUpdate) {
-      candidates.push(updateWithoutProgramFields);
-    }
-    candidates.push(updateWithoutDurationDisabled);
-
-    let lastError: unknown = error;
-    for (const candidatePayload of candidates) {
-      try {
-        await updateDoc(eventRef, candidatePayload);
-        lastError = null;
-        break;
-      } catch (retryError) {
-        lastError = retryError;
-        if (!isPermissionDeniedError(retryError)) {
-          handleFirestoreError(retryError, OperationType.UPDATE, `events/${eventId}`);
-        }
-      }
-    }
-    if (lastError) {
-      handleFirestoreError(lastError, OperationType.UPDATE, `events/${eventId}`);
-    }
+    handleFirestoreError(error, OperationType.UPDATE, `events/${eventId}`);
   }
 
   if (shouldSyncRegistrations) {
@@ -2705,6 +2605,16 @@ async function cancelRegistrationsAndDeleteEvent(
   for (let i = 0; i < confirmedRegs.length; i += CHUNK_SIZE) {
     const chunk = confirmedRegs.slice(i, i + CHUNK_SIZE);
     const batch = writeBatch(db);
+    const paidRegs = chunk.filter((reg) => reg.paymentStatus === 'paid');
+    const existingPayIds = new Set<string>();
+    if (paidRegs.length > 0) {
+      const paySnaps = await Promise.all(
+        paidRegs.map((reg) => getDoc(doc(db, 'payments', reg.id)).catch(() => null))
+      );
+      paySnaps.forEach((paySnap) => {
+        if (paySnap?.exists()) existingPayIds.add(paySnap.id);
+      });
+    }
     for (const reg of chunk) {
       const regRef = doc(db, 'registrations', reg.id);
       const nextPayStatus =
@@ -2714,15 +2624,11 @@ async function cancelRegistrationsAndDeleteEvent(
         ...(nextPayStatus ? { paymentStatus: nextPayStatus } : {}),
         updatedAt: serverTimestamp(),
       });
-      if (reg.paymentStatus === 'paid') {
-        const payRef = doc(db, 'payments', reg.id);
-        const paySnap = await getDoc(payRef);
-        if (paySnap.exists()) {
-          batch.update(payRef, {
-            status: 'refunded',
-            updatedAt: serverTimestamp(),
-          });
-        }
+      if (reg.paymentStatus === 'paid' && existingPayIds.has(reg.id)) {
+        batch.update(doc(db, 'payments', reg.id), {
+          status: 'refunded',
+          updatedAt: serverTimestamp(),
+        });
       }
     }
     if (i + CHUNK_SIZE >= confirmedRegs.length) {
@@ -2870,7 +2776,7 @@ export async function deleteAutoCancelledEventIfEligible(
   }
   try {
     const eventRef = doc(db, 'events', eventId);
-    const snap = await getDocFromServer(eventRef);
+    const snap = await getDoc(eventRef);
     if (!snap.exists()) return true;
     const ev = parseLiveSportEventSnapshot(
       snap.id,
@@ -2899,8 +2805,20 @@ export async function notifyMembersOfEndedEvent(
   }
   try {
     if (event.status === 'published' && event.registeredCount > 0) {
-      const regSnap = await getDocs(
-        query(collection(db, 'registrations'), where('eventId', '==', event.id))
+      const [regSnap, existingNotifSnap] = await Promise.all([
+        getDocs(
+          query(collection(db, 'registrations'), where('eventId', '==', event.id))
+        ),
+        getDocs(
+          query(
+            collection(db, 'memberNotifications'),
+            where('eventId', '==', event.id)
+          )
+        ).catch(() => null),
+      ]);
+
+      const existingNotifIds = new Set(
+        existingNotifSnap ? existingNotifSnap.docs.map((d) => d.id) : []
       );
 
       const pendingNotifs: Array<{
@@ -2919,8 +2837,7 @@ export async function notifyMembersOfEndedEvent(
         };
         if (reg.status !== 'confirmed' || reg.attended) continue;
 
-        const notifSnap = await getDoc(doc(db, 'memberNotifications', reg.id));
-        if (!notifSnap.exists()) {
+        if (!existingNotifIds.has(reg.id)) {
           pendingNotifs.push({
             reg,
             eventEndAt: reg.eventEndAt ?? fallbackEndAt,
@@ -3071,11 +2988,17 @@ export async function validateMemberSession(
   const regRef = doc(db, 'registrations', registration.id);
   const notifRef = doc(db, 'memberNotifications', registration.id);
 
+  let cachedNotifSnap: Awaited<ReturnType<typeof getDoc>> | null | undefined =
+    undefined;
+  const loadNotifSnapOnce = async () => {
+    if (cachedNotifSnap !== undefined) return cachedNotifSnap;
+    cachedNotifSnap = await getDoc(notifRef).catch(() => null);
+    return cachedNotifSnap;
+  };
+
   const markNotifValidatedBestEffort = async () => {
     try {
-      const notifSnap = await getDocFromServer(notifRef).catch(() =>
-        getDoc(notifRef).catch(() => null)
-      );
+      const notifSnap = await loadNotifSnapOnce();
       if (notifSnap?.exists()) {
         const notifData = notifSnap.data() as Partial<MemberNotification>;
         if (!notifData.validated || !notifData.read) {
@@ -3093,7 +3016,7 @@ export async function validateMemberSession(
 
   let liveRegData: Partial<Registration> | null = null;
   try {
-    const liveRegSnap = await getDocFromServer(regRef);
+    const liveRegSnap = await getDoc(regRef);
     if (!liveRegSnap.exists()) {
       throw new Error('Inscription introuvable.');
     }
@@ -3124,7 +3047,7 @@ export async function validateMemberSession(
 
   let includedNotifInBatch = false;
   try {
-    const notifSnap = await getDocFromServer(notifRef).catch(() => null);
+    const notifSnap = await loadNotifSnapOnce();
     if (notifSnap?.exists()) {
       includedNotifInBatch = true;
       batch.update(notifRef, {
@@ -5464,10 +5387,21 @@ export function resolveDefaultPrimaryCoach(
   return { uid: '', displayName: 'David Frosio' };
 }
 
+let cachedPrimaryCoachDirEntry: {
+  value: { uid: string; displayName: string };
+  fetchedAt: number;
+} | null = null;
+
 async function fetchDefaultPrimaryCoachFromDirectory(): Promise<{
   uid: string;
   displayName: string;
 }> {
+  if (
+    cachedPrimaryCoachDirEntry &&
+    Date.now() - cachedPrimaryCoachDirEntry.fetchedAt < 5 * 60_000
+  ) {
+    return cachedPrimaryCoachDirEntry.value;
+  }
   try {
     const snap = await getDocs(
       query(collection(db, 'coachDirectory'), where('active', '==', true))
@@ -5476,7 +5410,9 @@ async function fetchDefaultPrimaryCoachFromDirectory(): Promise<{
       id: d.id,
       ...(d.data() as Omit<CoachDirectoryEntry, 'id'>),
     }));
-    return resolveDefaultPrimaryCoach(entries);
+    const resolved = resolveDefaultPrimaryCoach(entries);
+    cachedPrimaryCoachDirEntry = { value: resolved, fetchedAt: Date.now() };
+    return resolved;
   } catch {
     return { uid: '', displayName: 'David Frosio' };
   }
@@ -6294,7 +6230,7 @@ export async function deleteMemberCompletely(params: {
     const missingPayChecks = Array.from(regMap.keys())
       .filter((regId) => !paymentDocIds.has(regId))
       .map(async (regId) => {
-        const paySnap = await getDocFromServer(doc(db, 'payments', regId));
+        const paySnap = await getDoc(doc(db, 'payments', regId));
         if (paySnap.exists()) {
           paymentDocIds.add(paySnap.id);
         }
@@ -6327,7 +6263,7 @@ export async function deleteMemberCompletely(params: {
     await Promise.all(
       Array.from(confirmedCountByEvent.entries()).map(
         async ([eventId, decCount]) => {
-          const evSnap = await getDocFromServer(doc(db, 'events', eventId));
+          const evSnap = await getDoc(doc(db, 'events', eventId));
           if (!evSnap.exists()) return;
           const liveCount = (evSnap.data() as Partial<SportEvent>).registeredCount;
           if (typeof liveCount === 'number' && liveCount > 0) {
@@ -6373,7 +6309,7 @@ export async function deleteMemberCompletely(params: {
     if (currentUid) {
       failingOp = OperationType.LIST;
       failingPath = 'conversations';
-      const coachConvSnap = await getDocsFromServer(
+      const coachConvSnap = await getDocs(
         query(collection(db, 'conversations'), where('coachUid', '==', currentUid))
       );
       const convIds = new Set<string>();
@@ -6392,7 +6328,7 @@ export async function deleteMemberCompletely(params: {
         Array.from(convIds).map(async (convId) => {
           failingOp = OperationType.LIST;
           failingPath = `conversations/${convId}/messages`;
-          const msgsSnap = await getDocsFromServer(
+          const msgsSnap = await getDocs(
             query(
               collection(db, 'conversations', convId, 'messages'),
               where('coachUid', '==', currentUid)
@@ -6413,7 +6349,7 @@ export async function deleteMemberCompletely(params: {
     const scheduleIds = new Set<string>();
     if (isPrimary || !currentCoachUid) {
       const scheduleQueryPromises = [
-        getDocsFromServer(
+        getDocs(
           query(
             collection(db, 'memberSchedules'),
             where('memberEmailKey', '==', params.emailKey)
@@ -6422,7 +6358,7 @@ export async function deleteMemberCompletely(params: {
       ];
       if (cleanEmail) {
         scheduleQueryPromises.push(
-          getDocsFromServer(
+          getDocs(
             query(
               collection(db, 'memberSchedules'),
               where('memberEmail', '==', cleanEmail)
@@ -6435,7 +6371,7 @@ export async function deleteMemberCompletely(params: {
         snap.docs.forEach((d) => scheduleIds.add(d.id));
       });
     } else {
-      const coachSchedSnap = await getDocsFromServer(
+      const coachSchedSnap = await getDocs(
         query(
           collection(db, 'memberSchedules'),
           where('coachUid', '==', currentCoachUid)
@@ -6461,7 +6397,7 @@ export async function deleteMemberCompletely(params: {
     const programIds = new Set<string>();
     if (isPrimary || !currentCoachUid) {
       const programQueryPromises = [
-        getDocsFromServer(
+        getDocs(
           query(
             collection(db, 'trainingPrograms'),
             where('memberEmailKey', '==', params.emailKey)
@@ -6470,7 +6406,7 @@ export async function deleteMemberCompletely(params: {
       ];
       if (cleanEmail) {
         programQueryPromises.push(
-          getDocsFromServer(
+          getDocs(
             query(
               collection(db, 'trainingPrograms'),
               where('memberEmail', '==', cleanEmail)
@@ -6483,7 +6419,7 @@ export async function deleteMemberCompletely(params: {
         snap.docs.forEach((d) => programIds.add(d.id));
       });
     } else {
-      const coachProgSnap = await getDocsFromServer(
+      const coachProgSnap = await getDocs(
         query(
           collection(db, 'trainingPrograms'),
           where('coachUid', '==', currentCoachUid)
@@ -6718,11 +6654,9 @@ export async function toggleEventLike(
   const likeRef = doc(db, 'eventLikes', likeId);
 
   try {
-    const [eventSnap, likeQuerySnap] = await Promise.all([
-      getDocFromServer(eventRef),
-      getDocsFromServer(
-        query(collection(db, 'eventLikes'), where('userId', '==', userId))
-      ),
+    const [eventSnap, likeSnap] = await Promise.all([
+      getDoc(eventRef),
+      getDoc(likeRef),
     ]);
 
     if (!eventSnap.exists()) {
@@ -6738,27 +6672,19 @@ export async function toggleEventLike(
       throw new Error('Impossible d’aimer une séance annulée.');
     }
 
-    const existingLikeDoc =
-      likeQuerySnap.docs.find(
-        (d) =>
-          d.id === likeId ||
-          (d.data() as Partial<EventLike>).eventId === event.id
-      ) ?? null;
-
     const currentLikes = Math.max(0, liveEvent.likesCount ?? 0);
     const batch = writeBatch(db);
 
-    if (existingLikeDoc) {
-      const targetLikeRef = doc(db, 'eventLikes', existingLikeDoc.id);
+    if (likeSnap.exists()) {
       if (currentLikes < 1) {
-        batch.delete(targetLikeRef);
+        batch.delete(likeRef);
         await batch.commit();
         return false;
       }
-      batch.delete(targetLikeRef);
+      batch.delete(likeRef);
       batch.update(eventRef, {
         likesCount: currentLikes - 1,
-        lastLikeId: existingLikeDoc.id,
+        lastLikeId: likeId,
         updatedAt: serverTimestamp(),
       });
       await batch.commit();
@@ -6889,9 +6815,7 @@ export async function upsertEventReview(params: {
   const reviewRef = doc(db, 'eventReviews', reviewId);
 
   try {
-    const existingSnap = await getDocFromServer(reviewRef).catch(() =>
-      getDoc(reviewRef)
-    );
+    const existingSnap = await getDoc(reviewRef);
       if (existingSnap.exists()) {
       await updateDoc(reviewRef, {
         rating,
@@ -7273,6 +7197,7 @@ export async function syncCoachDirectoryFromAdmins(params: {
       });
     });
     await batch.commit();
+    cachedPrimaryCoachDirEntry = null;
   } catch (error) {
     console.warn('Synchronisation annuaire coach impossible:', error);
   }
@@ -7468,23 +7393,21 @@ export async function sendDirectMessage(params: {
   );
 
   try {
-    const existingSnap = await getDocsFromServer(
-      params.senderRole === 'coach'
-        ? query(
-            collection(db, 'conversations'),
-            where('coachUid', '==', params.coachUid)
-          )
-        : query(
-            collection(db, 'conversations'),
-            where('memberEmail', '==', cleanMemberEmail)
-          )
-    );
-    const existingConv =
-      existingSnap.docs.find((d) => d.id === conversationId) ?? null;
-
-    const batch = writeBatch(db);
     const convRef = doc(db, 'conversations', conversationId);
     const msgRef = doc(collection(db, 'conversations', conversationId, 'messages'));
+    let existingConv = false;
+    try {
+      const directConvSnap = await getDoc(convRef);
+      existingConv = directConvSnap.exists();
+    } catch (convErr) {
+      if (!isPermissionDeniedError(convErr)) {
+        throw convErr;
+      }
+      // Rule allow-get requires resource != null; permission-denied indicates new thread
+      existingConv = false;
+    }
+
+    const batch = writeBatch(db);
 
     if (existingConv) {
       if (params.senderRole === 'coach') {
@@ -7880,7 +7803,6 @@ function sanitizeScheduledExercises(
         .trim()
         .slice(0, VALIDATION_LIMITS.SESSION_EXERCISE_NOTES_MAX),
     });
-    if (out.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) break;
   }
   return out;
 }
@@ -8039,27 +7961,6 @@ export async function createMemberScheduleSession(params: {
     await setDoc(sessionRef, payload);
     return sessionRef.id;
   } catch (error) {
-    if ((objective || exercises.length > 0) && isPermissionDeniedError(error)) {
-      const compatPayload = { ...payload };
-      delete compatPayload.objective;
-      delete compatPayload.exercises;
-      compatPayload.notes = buildCompatSessionSummaryText(
-        notes,
-        objective,
-        exercises,
-        VALIDATION_LIMITS.SCHEDULE_NOTES_MAX
-      );
-      try {
-        await setDoc(sessionRef, compatPayload);
-        return sessionRef.id;
-      } catch (retryError) {
-        handleFirestoreError(
-          retryError,
-          OperationType.CREATE,
-          `memberSchedules/${sessionRef.id}`
-        );
-      }
-    }
     handleFirestoreError(
       error,
       OperationType.CREATE,
@@ -10220,6 +10121,59 @@ export async function updateTrainingProgramConfig(
   }
 }
 
+export async function updateTrainingProgramTargetTime(params: {
+  program: TrainingProgram;
+  targetTimeSeconds: number;
+  isCoach?: boolean;
+}): Promise<number> {
+  const nextTargetSeconds = Math.min(
+    VALIDATION_LIMITS.PROGRAM_TARGET_TIME_MAX_SEC,
+    Math.max(
+      VALIDATION_LIMITS.PROGRAM_TARGET_TIME_MIN_SEC,
+      Math.round(Number(params.targetTimeSeconds) || params.program.targetTimeSeconds)
+    )
+  );
+
+  if (nextTargetSeconds === params.program.targetTimeSeconds) {
+    return nextTargetSeconds;
+  }
+
+  try {
+    await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
+      targetTimeSeconds: nextTargetSeconds,
+      updatedAt: serverTimestamp(),
+    });
+    if (!params.isCoach) {
+      const tpl = RUNNING_DISTANCE_TEMPLATES[params.program.distance];
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'vma_submitted',
+        coachUids: params.program.coachUid ? [params.program.coachUid] : [],
+        eventId: params.program.id,
+        eventTitle: params.program.title || `Programme ${tpl.shortLabel}`,
+        eventStartAt: Timestamp.now(),
+        registrationId: sanitizeNotifId(
+          `${params.program.id}_goal`,
+          params.program.id,
+          4
+        ),
+        memberEmail: params.program.memberEmail,
+        memberName: params.program.memberName,
+        details: `Objectif ${tpl.shortLabel} ajusté : ${formatDurationHMS(params.program.targetTimeSeconds)} → ${formatDurationHMS(nextTargetSeconds)}.`,
+        targetSection: 'members',
+        includeReferentCoach: true,
+        skipEventCoachLookup: true,
+      });
+    }
+    return nextTargetSeconds;
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      OperationType.UPDATE,
+      `trainingPrograms/${params.program.id}`
+    );
+  }
+}
+
 export async function payTrainingProgram(params: {
   program: TrainingProgram;
   method: 'card' | 'onsite';
@@ -10667,7 +10621,10 @@ export async function clearTrainingProgramSessionOverride(params: {
   }
 }
 
-export async function deleteTrainingProgram(programId: string): Promise<void> {
+export async function deleteTrainingProgram(
+  programId: string,
+  memberEmailKey?: string
+): Promise<void> {
   try {
     await deleteDoc(doc(db, 'trainingPrograms', programId));
   } catch (error) {
@@ -10690,7 +10647,23 @@ export async function deleteTrainingProgram(programId: string): Promise<void> {
     const isPrimary =
       Boolean(auth.currentUser?.emailVerified) &&
       currentEmail === BOOTSTRAPPED_COACH_EMAIL.toLowerCase();
-    if (isPrimary) {
+    if (isPrimary && memberEmailKey) {
+      const snap = await getDocs(
+        query(
+          collection(db, 'memberSchedules'),
+          where('memberEmailKey', '==', memberEmailKey)
+        )
+      );
+      const matchingDocs = snap.docs.filter((d) => {
+        const obj = String(
+          (d.data() as Partial<MemberScheduleSession>).objective ?? ''
+        );
+        return prefixes.some((p) => obj.startsWith(p));
+      });
+      if (matchingDocs.length > 0) {
+        await Promise.all(matchingDocs.map((d) => deleteDoc(d.ref)));
+      }
+    } else if (isPrimary) {
       for (const prefix of prefixes) {
         const snap = await getDocs(
           query(

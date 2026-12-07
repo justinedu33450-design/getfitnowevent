@@ -328,13 +328,6 @@ export function RunningSessionEditorModal({
       return;
     }
 
-    if (sessionExercises.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) {
-      setFeedback({
-        type: 'error',
-        text: `Maximum ${VALIDATION_LIMITS.SESSION_EXERCISES_MAX} exercices par séance.`,
-      });
-      return;
-    }
     setSessionExercises((prev) => [...prev, buildScheduledFromLibrary(option)]);
     setMobilePane('session');
   };
@@ -402,13 +395,6 @@ export function RunningSessionEditorModal({
       );
       setReplacingIndex(null);
     } else {
-      if (sessionExercises.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) {
-        setFeedback({
-          type: 'error',
-          text: `Maximum ${VALIDATION_LIMITS.SESSION_EXERCISES_MAX} exercices par séance.`,
-        });
-        return;
-      }
       setSessionExercises((prev) => [...prev, newItem]);
     }
 
@@ -433,13 +419,6 @@ export function RunningSessionEditorModal({
     insertIndex: number
   ) => {
     setFeedback(null);
-    if (sessionExercises.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) {
-      setFeedback({
-        type: 'error',
-        text: `Maximum ${VALIDATION_LIMITS.SESSION_EXERCISES_MAX} exercices par séance.`,
-      });
-      return;
-    }
     const safeIndex = Math.max(0, Math.min(sessionExercises.length, insertIndex));
     setSessionExercises((prev) => {
       const next = [...prev];
@@ -537,7 +516,6 @@ export function RunningSessionEditorModal({
   };
 
   const handleDuplicateExercise = (idx: number) => {
-    if (sessionExercises.length >= VALIDATION_LIMITS.SESSION_EXERCISES_MAX) return;
     setSessionExercises((prev) => {
       const next = [...prev];
       next.splice(idx + 1, 0, { ...prev[idx] });
@@ -678,6 +656,9 @@ export function RunningSessionEditorModal({
               <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E] truncate tabular-nums">
                 {program.title} · {tpl.shortLabel} ({totalWeeks} sem. ·{' '}
                 {program.sessionsPerWeek} séances/sem.)
+                {program.goalAt
+                  ? ` · Jour J : ${formatFrenchDateShort(program.goalAt.toDate())}`
+                  : ''}
                 {customizedCount > 0
                   ? ` · ${customizedCount} séance(s) personnalisée(s)`
                   : ''}
@@ -754,10 +735,14 @@ export function RunningSessionEditorModal({
                   <span className="max-w-[170px] truncate">{sess.title}</span>
                   <span
                     className={`text-[10px] tabular-nums ${
-                      active ? 'text-emerald-100 dark:text-[#0A0A0A]/80' : 'text-slate-400 dark:text-[#8E8E8E]'
+                      active
+                        ? 'text-emerald-100 dark:text-[#0A0A0A]/80'
+                        : sess.isRaceDay
+                          ? 'font-semibold text-amber-700 dark:text-amber-400'
+                          : 'text-slate-400 dark:text-[#8E8E8E]'
                     }`}
                   >
-                    ({sess.exercises.length} ex.)
+                    {formatFrenchDateShort(sess.scheduledDate)} · {sess.exercises.length} ex.
                   </span>
                   {sess.isCustomized && (
                     <span
@@ -1302,8 +1287,7 @@ export function RunningSessionEditorModal({
                     <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
                       <Dumbbell className="h-4 w-4 text-emerald-600 dark:text-[#4ADE80]" aria-hidden="true" />
                       <span className="tabular-nums">
-                        Exercices de la séance ({sessionExercises.length}/
-                        {VALIDATION_LIMITS.SESSION_EXERCISES_MAX})
+                        Exercices de la séance ({sessionExercises.length})
                       </span>
                     </h3>
                     <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">

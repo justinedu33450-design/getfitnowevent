@@ -178,6 +178,7 @@ interface TopBarProps {
   onCoachLogin: () => void;
   onCreateEvent: () => void;
   onOpenProfile?: () => void;
+  onOpenPersonalTracking?: () => void;
   onOpenPasswordSettings?: () => void;
   onSignOut?: () => void;
 }
@@ -201,6 +202,7 @@ export function TopBar({
   notificationsOpen = false,
   onToggleNotifications,
   onOpenProfile,
+  onOpenPersonalTracking,
   onOpenPasswordSettings,
   onSignOut,
 }: TopBarProps) {
@@ -512,7 +514,8 @@ export function TopBar({
                 aria-label="Menu des paramètres"
                 className="absolute right-0 top-full z-50 mt-2 w-56 rounded-[12px] border border-slate-200 bg-white p-1.5 shadow-lg dark:border-[#262626] dark:bg-[#161616]"
               >
-                {isSignedIn && (onOpenProfile || onOpenPasswordSettings) && (
+                {isSignedIn &&
+                  (onOpenProfile || onOpenPersonalTracking || onOpenPasswordSettings) && (
                   <div className="mb-1 space-y-0.5 border-b border-slate-100 pb-1 dark:border-[#262626]">
                     {onOpenProfile && (
                       <button
@@ -535,6 +538,29 @@ export function TopBar({
                           aria-hidden="true"
                         />
                         <span>Mon profil</span>
+                      </button>
+                    )}
+
+                    {isCoach && onOpenPersonalTracking && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setSettingsMenuOpen(false);
+                          setOpenSettingsSection(null);
+                          onOpenPersonalTracking();
+                        }}
+                        className={`flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                          activeSection === 'member-profile'
+                            ? 'bg-emerald-50 text-emerald-900 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
+                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F]'
+                        }`}
+                      >
+                        <ClipboardList
+                          className="h-4 w-4 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                          aria-hidden="true"
+                        />
+                        <span>Mon suivi perso</span>
                       </button>
                     )}
 

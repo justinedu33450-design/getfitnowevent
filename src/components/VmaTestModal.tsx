@@ -1,7 +1,10 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { Activity, CheckCircle2, Gauge, Info, X } from 'lucide-react';
 import { TrainingProgram, VALIDATION_LIMITS } from '../types';
-import { submitTrainingProgramVmaTest } from '../services/firestoreService';
+import {
+  submitTrainingProgramVmaTest,
+  updateTrainingProgramTargetTime,
+} from '../services/firestoreService';
 import {
   computeVmaFromTest,
   computeVmaPaceZones,
@@ -12,6 +15,7 @@ import {
   paceSecToKmh,
   RUNNING_DISTANCE_TEMPLATES,
 } from '../utils/runningProgramGenerator';
+import { VmaRacePredictionChart } from './VmaRacePredictionChart';
 
 interface VmaTestModalProps {
   program: TrainingProgram;
@@ -38,6 +42,9 @@ export function VmaTestModal({
   );
   const [directVmaKmh, setDirectVmaKmh] = useState<string>(
     program.vmaKmh > 0 ? String(program.vmaKmh) : '12.0'
+  );
+  const [localTargetSeconds, setLocalTargetSeconds] = useState<number>(
+    program.targetTimeSeconds
   );
 
   const [saving, setSaving] = useState(false);
@@ -68,9 +75,28 @@ export function VmaTestModal({
     return computeVmaPaceZones(
       computedVma,
       program.distance,
-      program.targetTimeSeconds
+      localTargetSeconds
     );
-  }, [isVmaValid, computedVma, program.distance, program.targetTimeSeconds]);
+  }, [isVmaValid, computedVma, program.distance, localTargetSeconds]);
+
+  const hasAccess =
+    !program.isPaid ||
+    program.paymentStatus === 'paid' ||
+    program.paymentStatus === 'free';
+  const canEditGoal =
+    (Boolean(isCoach) || (hasAccess && program.status !== 'completed'));
+
+  const handleSaveGoalFromChart = async (nextSeconds: number) => {
+    const saved = await updateTrainingProgramTargetTime({
+      program: {
+        ...program,
+        targetTimeSeconds: localTargetSeconds,
+      },
+      targetTimeSeconds: nextSeconds,
+      isCoach: Boolean(isCoach),
+    });
+    setLocalTargetSeconds(saved);
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -86,7 +112,10 @@ export function VmaTestModal({
     setSaving(true);
     try {
       const savedVma = await submitTrainingProgramVmaTest({
-        program,
+        program: {
+          ...program,
+          targetTimeSeconds: localTargetSeconds,
+        },
         distanceMeters: inputMode === 'demicooper' ? distanceMeters : undefined,
         durationSeconds:
           inputMode === 'demicooper' ? durationSeconds : undefined,
@@ -132,7 +161,7 @@ export function VmaTestModal({
               </h2>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E] tabular-nums">
                 {program.title} · Objectif {tpl.shortLabel} en{' '}
-                {formatDurationHMS(program.targetTimeSeconds)}
+                {formatDurationHMS(localTargetSeconds)}
               </p>
             </div>
           </div>
@@ -337,6 +366,22 @@ export function VmaTestModal({
               </p>
             )}
           </div>
+
+          {isVmaValid && (
+            <VmaRacePredictionChart
+              distance={program.distance}
+              targetTimeSeconds={localTargetSeconds}
+              vmaKmh={computedVma}
+              durationWeeks={program.durationWeeks}
+              sessionsPerWeek={program.sessionsPerWeek}
+              level={program.level ?? 'regular'}
+              isVmaMeasured={true}
+              allowSimulateVma={false}
+              compact={true}
+              canEditTargetTime={canEditGoal}
+              onUpdateTargetTime={handleSaveGoalFromChart}
+            />
+          )}
 
           {error && (
             <div className="rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200">

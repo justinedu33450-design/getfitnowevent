@@ -4,6 +4,7 @@ import {
   signOut,
   User,
 } from 'firebase/auth';
+import { Timestamp } from 'firebase/firestore';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { BookOpen, Calendar, LogOut, Sparkles, X } from 'lucide-react';
 import { auth, BOOTSTRAPPED_COACH_EMAIL } from './firebase';
@@ -193,7 +194,9 @@ export default function App() {
   const [myMemberProfile, setMyMemberProfile] = useState<MemberProfile | null>(
     null
   );
-  const [myRegistrations, setMyRegistrations] = useState<Registration[]>([]);
+  const [memberMyRegistrations, setMemberMyRegistrations] = useState<
+    Registration[]
+  >([]);
 
   const [coachAdmins, setCoachAdmins] = useState<CoachAdminUser[]>([]);
   const [coachRequests, setCoachRequests] = useState<CoachAccessRequest[]>([]);
@@ -227,6 +230,9 @@ export default function App() {
     []
   );
   const [exercises, setExercises] = useState<ExerciseLibraryItem[]>([]);
+  const [coachExercisesActivated, setCoachExercisesActivated] = useState(false);
+  const [coachInvitesActivated, setCoachInvitesActivated] = useState(false);
+  const [coachPlanningActivated, setCoachPlanningActivated] = useState(false);
   const [manageTab, setManageTab] = useState<'events' | 'exercises'>('events');
   const [sessionsDisplayModeRequest, setSessionsDisplayModeRequest] = useState<{
     mode: SessionsDisplayMode;
@@ -274,10 +280,14 @@ export default function App() {
     if (solarSchedule.polarState === 'always-night') return 'Nuit continue';
     return null;
   }, [solarSchedule]);
+  const nowMinute = Math.floor(nowMs / 60_000);
   const autoDeleteAttemptedRef = useRef<Set<string>>(new Set());
   const endedNotifyAttemptedRef = useRef<Set<string>>(new Set());
   const memberNotifAttemptedRef = useRef<Set<string>>(new Set());
   const syncedEventCountsRef = useRef<Map<string, number>>(new Map());
+  const ensuredMemberUidRef = useRef<string | null>(null);
+  const lastAttendeeSyncSigRef = useRef<string>('');
+  const lastCoachDirSyncSigRef = useRef<string>('');
   const signingOutRef = useRef(false);
   const hadSignedInUserRef = useRef(false);
 
@@ -460,7 +470,7 @@ export default function App() {
         }
       }
     });
-  }, [authLoading, isVerifiedUser, isCoach, user?.uid, eventsLoading, events, nowMs]);
+  }, [authLoading, isVerifiedUser, isCoach, user?.uid, eventsLoading, events, nowMinute]);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
@@ -472,16 +482,21 @@ export default function App() {
         setIsCoach(res.isCoach);
         setCoachStatus(res.status);
         setCoachRole(res.role);
-        if (!res.isCoach) {
+        if (!res.isCoach && ensuredMemberUidRef.current !== nextUser.uid) {
+          ensuredMemberUidRef.current = nextUser.uid;
           void ensureMyMemberProfile(nextUser, true);
         }
       } else {
+        ensuredMemberUidRef.current = null;
         setIsCoach(false);
         setCoachStatus('none');
         setCoachRole(null);
         setMyAccessRequest(null);
         setMyMemberProfile(null);
-        setMyRegistrations([]);
+        setMemberMyRegistrations([]);
+        setCoachExercisesActivated(false);
+        setCoachInvitesActivated(false);
+        setCoachPlanningActivated(false);
         if (wasSignedIn && !signingOutRef.current) {
           void clearAppCache({
             unregisterServiceWorkers: true,
@@ -498,18 +513,18 @@ export default function App() {
 
   // Real-time listener on the signed-in user's own /admins/{uid} status & role
   useEffect(() => {
-    if (authLoading || !user || !user.email) return;
+    if (authLoading || !user?.uid || !user?.email) return;
     const unsub = subscribeMyAdminStatus(user.uid, user.email, (info) => {
       setCoachStatus(info.status);
       setIsCoach(info.status === 'active');
       setCoachRole(info.role);
     });
     return () => unsub();
-  }, [authLoading, user]);
+  }, [authLoading, user?.uid, user?.email]);
 
   // Real-time listener on the signed-in user's own /coachAccessRequests/{uid}
   useEffect(() => {
-    if (authLoading || !user || !user.email || isCoach) {
+    if (authLoading || !user?.uid || !user?.email || isCoach) {
       setMyAccessRequest(null);
       return;
     }
@@ -519,13 +534,13 @@ export default function App() {
       () => setMyAccessRequest(null)
     );
     return () => unsub();
-  }, [authLoading, user, isCoach]);
+  }, [authLoading, user?.uid, user?.email, isCoach]);
 
-  // Real-time listener on signed-in user's registrations (all users) & member-only profile/reminders (non-coaches)
+  // Real-time listener on signed-in member's registrations, profile & reminders (coaches derive myRegistrations from registrations)
   useEffect(() => {
-    if (authLoading || !user || !user.email) {
+    if (authLoading || !user?.uid || !user?.email || isCoach) {
       setMyMemberProfile(null);
-      setMyRegistrations([]);
+      setMemberMyRegistrations([]);
       setMemberNotifications([]);
       setMemberNotificationsLoaded(false);
       setMemberNotificationsPanelOpen(false);
@@ -534,19 +549,9 @@ export default function App() {
 
     const unsubRegs = subscribeMyRegistrations(
       user.email,
-      setMyRegistrations,
-      () => setMyRegistrations([])
+      setMemberMyRegistrations,
+      () => setMemberMyRegistrations([])
     );
-
-    if (isCoach) {
-      setMyMemberProfile(null);
-      setMemberNotifications([]);
-      setMemberNotificationsLoaded(false);
-      setMemberNotificationsPanelOpen(false);
-      return () => {
-        unsubRegs();
-      };
-    }
 
     const unsubProfile = subscribeMyMemberProfile(
       user.email,
@@ -572,7 +577,18 @@ export default function App() {
       unsubRegs();
       unsubMemberNotifs();
     };
-  }, [authLoading, user, isCoach]);
+  }, [authLoading, user?.uid, user?.email, isCoach]);
+
+  const myRegistrations = useMemo(() => {
+    if (!isCoach) return memberMyRegistrations;
+    const emailLower = (user?.email ?? '').trim().toLowerCase();
+    if (!emailLower) return [];
+    return registrations.filter(
+      (r) =>
+        r.email.trim().toLowerCase() === emailLower ||
+        (r.invitedByEmail ?? '').trim().toLowerCase() === emailLower
+    );
+  }, [isCoach, memberMyRegistrations, registrations, user?.email]);
 
   // Ensure every ended confirmed & unvalidated session triggers a validation reminder notification for the member
   useEffect(() => {
@@ -713,6 +729,11 @@ export default function App() {
     ) {
       return;
     }
+    const sig = `${registrations.length}:${memberProfiles.length}:${coachAdmins.length}:${eventAttendeeCards.length}`;
+    if (lastAttendeeSyncSigRef.current === sig) {
+      return;
+    }
+    lastAttendeeSyncSigRef.current = sig;
     void syncCoachEventAttendeeCards({
       registrations,
       memberProfiles,
@@ -794,24 +815,39 @@ export default function App() {
       unsubAdmins();
       unsubNotifs();
     };
-  }, [authLoading, isCoach, isPrimaryBootstrapped, user]);
+  }, [authLoading, isCoach, isPrimaryBootstrapped, user?.uid, user?.email]);
+
+  useEffect(() => {
+    if (!isCoachAdmin || !user?.uid) {
+      setCoachInvitesActivated(false);
+      return;
+    }
+    if (activeSection === 'coaches') {
+      setCoachInvitesActivated(true);
+    }
+  }, [isCoachAdmin, user?.uid, activeSection]);
 
   useEffect(() => {
     if (authLoading || !isCoachAdmin || !user?.email) {
       setCoachRequests([]);
-      setCoachInvites([]);
       return;
     }
     const unsubRequests = subscribeCoachAccessRequests(setCoachRequests);
-    const unsubInvites =
-      activeSection === 'coaches'
-        ? subscribeCoachInvites(setCoachInvites)
-        : () => {};
     return () => {
       unsubRequests();
+    };
+  }, [authLoading, isCoachAdmin, user?.uid, user?.email]);
+
+  useEffect(() => {
+    if (authLoading || !isCoachAdmin || !user?.email || !coachInvitesActivated) {
+      setCoachInvites([]);
+      return;
+    }
+    const unsubInvites = subscribeCoachInvites(setCoachInvites);
+    return () => {
       unsubInvites();
     };
-  }, [authLoading, isCoachAdmin, user, activeSection]);
+  }, [authLoading, isCoachAdmin, user?.uid, user?.email, coachInvitesActivated]);
 
   // Public active coach directory for authenticated member/coach messaging
   useEffect(() => {
@@ -830,6 +866,11 @@ export default function App() {
     if (authLoading || !isCoach || !user?.uid || coachAdmins.length === 0) {
       return;
     }
+    const sig = `${user.uid}:${isCoachAdmin}:${coachAdmins.length}:${coachDirectory.length}:${coachAdmins.map((a) => `${a.uid}:${a.active}`).join(',')}`;
+    if (lastCoachDirSyncSigRef.current === sig) {
+      return;
+    }
+    lastCoachDirSyncSigRef.current = sig;
     void syncCoachDirectoryFromAdmins({
       admins: coachAdmins,
       existingDirectory: coachDirectory,
@@ -854,9 +895,28 @@ export default function App() {
     return () => unsub();
   }, [authLoading, isVerifiedUser, isCoach, user?.uid, user?.email]);
 
-  // Real-time personalized weekly schedule sessions (coach sees own, primary sees all, member sees own)
   useEffect(() => {
-    if (authLoading || !isVerifiedUser || !user?.email) {
+    if (!isCoach || !user?.uid) {
+      setCoachPlanningActivated(false);
+      return;
+    }
+    if (
+      activeSection === 'members' ||
+      activeSection === 'manage' ||
+      activeSection === 'member-profile'
+    ) {
+      setCoachPlanningActivated(true);
+    }
+  }, [isCoach, user?.uid, activeSection]);
+
+  // Real-time personalized weekly schedule sessions (lazy-sticky on coach planning sections, always active for members)
+  useEffect(() => {
+    if (
+      authLoading ||
+      !isVerifiedUser ||
+      !user?.email ||
+      (isCoach && !coachPlanningActivated)
+    ) {
       setMemberSchedules([]);
       return;
     }
@@ -871,11 +931,24 @@ export default function App() {
           setMemberSchedules([])
         );
     return () => unsub();
-  }, [authLoading, isVerifiedUser, isCoach, isPrimaryBootstrapped, user?.uid, user?.email]);
+  }, [
+    authLoading,
+    isVerifiedUser,
+    isCoach,
+    isPrimaryBootstrapped,
+    user?.uid,
+    user?.email,
+    coachPlanningActivated,
+  ]);
 
-  // Real-time 12-week running programs (coach sees own, primary sees all, member sees own)
+  // Real-time 12-week running programs (lazy-sticky on coach planning sections, always active for members)
   useEffect(() => {
-    if (authLoading || !isVerifiedUser || !user?.email) {
+    if (
+      authLoading ||
+      !isVerifiedUser ||
+      !user?.email ||
+      (isCoach && !coachPlanningActivated)
+    ) {
       setTrainingPrograms([]);
       return;
     }
@@ -890,7 +963,15 @@ export default function App() {
           setTrainingPrograms([])
         );
     return () => unsub();
-  }, [authLoading, isVerifiedUser, isCoach, isPrimaryBootstrapped, user?.uid, user?.email]);
+  }, [
+    authLoading,
+    isVerifiedUser,
+    isCoach,
+    isPrimaryBootstrapped,
+    user?.uid,
+    user?.email,
+    coachPlanningActivated,
+  ]);
 
   useEffect(() => {
     if (!user?.uid || isCoach) {
@@ -916,18 +997,34 @@ export default function App() {
     }
   }, [user?.uid, isCoach]);
 
-  // Real-time coach exercise library (loaded only when exercise library or member tracking is active)
   useEffect(() => {
-    const needsExercises =
+    if (!isCoach || !user?.uid) {
+      setCoachExercisesActivated(false);
+      return;
+    }
+    if (
       (activeSection === 'manage' && manageTab === 'exercises') ||
-      activeSection === 'members';
-    if (authLoading || !isVerifiedUser || !isCoach || !needsExercises) {
+      activeSection === 'members' ||
+      eventFormState.open
+    ) {
+      setCoachExercisesActivated(true);
+    }
+  }, [isCoach, user?.uid, activeSection, manageTab, eventFormState.open]);
+
+  // Real-time coach exercise library (lazy-loaded on first use, then kept cached for the coach session)
+  useEffect(() => {
+    if (
+      authLoading ||
+      !isVerifiedUser ||
+      !isCoach ||
+      !coachExercisesActivated
+    ) {
       setExercises([]);
       return;
     }
     const unsub = subscribeExercises(setExercises, () => setExercises([]));
     return () => unsub();
-  }, [authLoading, isVerifiedUser, isCoach, activeSection, manageTab]);
+  }, [authLoading, isVerifiedUser, isCoach, coachExercisesActivated]);
 
   const confirmedRegMetaByEventId = useMemo(() => {
     const map = new Map<string, { count: number; latestRegId?: string }>();
@@ -987,7 +1084,7 @@ export default function App() {
         latestRegistrationId: meta?.latestRegId,
       });
     });
-  }, [isCoach, isVerifiedUser, registrationsLoaded, events, confirmedRegMetaByEventId, nowMs]);
+  }, [isCoach, isVerifiedUser, registrationsLoaded, events, confirmedRegMetaByEventId, nowMinute]);
 
   const activeEvents = useMemo(
     () =>
@@ -1405,7 +1502,8 @@ export default function App() {
     setIsCoach(res.isCoach);
     setCoachStatus(res.status);
     setCoachRole(res.role);
-    if (!res.isCoach) {
+    if (!res.isCoach && ensuredMemberUidRef.current !== signedInUser.uid) {
+      ensuredMemberUidRef.current = signedInUser.uid;
       void ensureMyMemberProfile(signedInUser, true);
     }
     if (res.isCoach) {
@@ -1414,13 +1512,9 @@ export default function App() {
       setBookingMessageAuthStep(false);
       if (
         target === 'coach' &&
-        (activeSection === 'calendar' ||
-          activeSection === 'sessions' ||
-          activeSection === 'member-profile')
+        (activeSection === 'calendar' || activeSection === 'sessions')
       ) {
         setActiveSection('manage');
-      } else if (activeSection === 'member-profile') {
-        setActiveSection('calendar');
       }
     } else if (target === 'member') {
       setCoachGateIntent(false);
@@ -1458,7 +1552,7 @@ export default function App() {
       setCoachRole(null);
       setMyAccessRequest(null);
       setMyMemberProfile(null);
-      setMyRegistrations([]);
+      setMemberMyRegistrations([]);
       setRegistrations([]);
       setRegistrationsLoaded(false);
       setMemberProfiles([]);
@@ -1483,7 +1577,14 @@ export default function App() {
       setCoachDirectory([]);
       setConversations([]);
       setMemberSchedules([]);
+      setTrainingPrograms([]);
       setExercises([]);
+      setCoachExercisesActivated(false);
+      setCoachInvitesActivated(false);
+      setCoachPlanningActivated(false);
+      ensuredMemberUidRef.current = null;
+      lastAttendeeSyncSigRef.current = '';
+      lastCoachDirSyncSigRef.current = '';
       setManageTab('events');
       setSessionsDisplayModeRequest({ mode: 'list', nonce: 0 });
       setPendingMessageTarget(null);
@@ -1623,6 +1724,77 @@ export default function App() {
 
   const coachDisplayName =
     myAdminProfile?.displayName || user?.displayName || 'David Frosio';
+
+  const [selfEmailKey, setSelfEmailKey] = useState('');
+  useEffect(() => {
+    let cancelled = false;
+    const cleanEmail = user?.email?.trim().toLowerCase() ?? '';
+    if (!cleanEmail) {
+      setSelfEmailKey('');
+      return;
+    }
+    void hashEmailKey(cleanEmail).then((key) => {
+      if (!cancelled) setSelfEmailKey(key);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.email]);
+
+  const userEmailLower = (user?.email ?? '').trim().toLowerCase();
+
+  const selfMemberScheduleSessions = useMemo(() => {
+    if (!isCoach || !userEmailLower) return memberSchedules;
+    return memberSchedules.filter(
+      (s) => s.memberEmail.trim().toLowerCase() === userEmailLower
+    );
+  }, [isCoach, memberSchedules, userEmailLower]);
+
+  const selfTrainingPrograms = useMemo(() => {
+    if (!isCoach || !userEmailLower) return effectiveTrainingPrograms;
+    return effectiveTrainingPrograms.filter(
+      (p) => p.memberEmail.trim().toLowerCase() === userEmailLower
+    );
+  }, [isCoach, effectiveTrainingPrograms, userEmailLower]);
+
+  const coachPersonalMemberProfile = useMemo<MemberProfile | null>(() => {
+    if (!isCoach || !user?.email) return myMemberProfile;
+    const matched = memberProfiles.find(
+      (p) =>
+        (selfEmailKey && p.emailKey === selfEmailKey) ||
+        p.email.trim().toLowerCase() === userEmailLower
+    );
+    if (matched) return matched;
+    const parts = coachDisplayName.trim().split(/\s+/).filter(Boolean);
+    const firstName = parts[0] || user.email.split('@')[0] || 'Coach';
+    const lastName = parts.slice(1).join(' ');
+    return {
+      id: selfEmailKey || user.uid,
+      emailKey: selfEmailKey || user.uid,
+      email: user.email,
+      firstName,
+      lastName,
+      phone: '',
+      goal: '',
+      photoUrl: myAdminProfile?.photoUrl || '',
+      notes: '',
+      followUpStatus: 'active',
+      referentCoachUid: user.uid,
+      referentCoachName: coachDisplayName,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now(),
+    };
+  }, [
+    isCoach,
+    user?.email,
+    user?.uid,
+    myMemberProfile,
+    memberProfiles,
+    selfEmailKey,
+    userEmailLower,
+    coachDisplayName,
+    myAdminProfile?.photoUrl,
+  ]);
 
   // Attach any unassigned / legacy member docs to primary administrator David Frosio
   useEffect(() => {
@@ -1767,9 +1939,30 @@ export default function App() {
         });
       });
     }
-    return Array.from(byEmail.values()).sort((a, b) =>
+    const sortedMembers = Array.from(byEmail.values()).sort((a, b) =>
       a.name.localeCompare(b.name, 'fr')
     );
+
+    if (isCoach && user?.email?.trim()) {
+      const selfEmail = user.email.trim();
+      const selfLower = selfEmail.toLowerCase();
+      const existingSelfProfile = memberProfiles.find(
+        (p) =>
+          (selfEmailKey && p.emailKey === selfEmailKey) ||
+          p.email.trim().toLowerCase() === selfLower
+      );
+      const selfCandidate: ProgramMemberCandidate = {
+        email: selfEmail,
+        emailKey: existingSelfProfile?.emailKey || selfEmailKey || selfLower,
+        name: `${coachDisplayName} (Moi · Coach)`,
+        goal: existingSelfProfile?.goal || '',
+        fitnessLevel: existingSelfProfile?.fitnessLevel || '',
+        isSelf: true,
+      };
+      return [selfCandidate, ...sortedMembers];
+    }
+
+    return sortedMembers;
   }, [
     managedMemberProfiles,
     memberProfiles,
@@ -1779,6 +1972,8 @@ export default function App() {
     isPrimaryBootstrapped,
     user?.uid,
     user?.email,
+    selfEmailKey,
+    coachDisplayName,
   ]);
 
   const memberDisplayName = myMemberProfile
@@ -1811,8 +2006,6 @@ export default function App() {
   useEffect(() => {
     if (!authLoading && isVerifiedUser) {
       if (!isCoach && !coachGateIntent && isCoachRoute) {
-        setActiveSection('calendar');
-      } else if (isCoach && activeSection === 'member-profile') {
         setActiveSection('calendar');
       }
     }
@@ -1860,9 +2053,6 @@ export default function App() {
               section === 'members' ||
               section === 'coaches')
           ) {
-            return;
-          }
-          if (isVerifiedUser && isCoach && section === 'member-profile') {
             return;
           }
           if (
@@ -1938,6 +2128,15 @@ export default function App() {
             setActiveSection('member-profile');
           }
         }}
+        onOpenPersonalTracking={
+          isVerifiedUser && isCoach
+            ? () => {
+                setCoachGateIntent(false);
+                setMemberAuthReturnToCalendar(false);
+                setActiveSection('member-profile');
+              }
+            : undefined
+        }
         onOpenPasswordSettings={() => {
           if (!isVerifiedUser) return;
           setPasswordModalOpen(true);
@@ -2270,14 +2469,10 @@ export default function App() {
                     setActiveSection('members');
                   }
                 }}
-                onOpenMemberProfile={
-                  isCoach
-                    ? undefined
-                    : () => {
-                        setMemberAuthReturnToCalendar(false);
-                        setActiveSection('member-profile');
-                      }
-                }
+                onOpenMemberProfile={() => {
+                  setMemberAuthReturnToCalendar(false);
+                  setActiveSection('member-profile');
+                }}
               />
             )}
 
@@ -2365,10 +2560,10 @@ export default function App() {
               />
             )}
 
-            {activeSection === 'member-profile' && user && !isCoach && (
+            {activeSection === 'member-profile' && user && (
               <MemberPortalView
                 user={user}
-                memberProfile={myMemberProfile}
+                memberProfile={isCoach ? coachPersonalMemberProfile : myMemberProfile}
                 registrations={myRegistrations}
                 events={activeEvents}
                 disciplines={disciplineCatalog}
@@ -2392,8 +2587,8 @@ export default function App() {
                 unreadMessagesCount={unreadMessagesCount}
                 recentConversations={conversations}
                 memberNotifications={memberNotifications}
-                customScheduleSessions={memberSchedules}
-                trainingPrograms={effectiveTrainingPrograms}
+                customScheduleSessions={selfMemberScheduleSessions}
+                trainingPrograms={selfTrainingPrograms}
                 coachDirectory={coachDirectory}
                 onRequestCoachProgram={(coach) => {
                   if (coach && user.email) {
@@ -2560,6 +2755,11 @@ export default function App() {
                           setCoachProfileExpandPricing(true);
                           setCoachProfileModalOpen(true);
                         }}
+                        onOpenPersonalTracking={() => {
+                          setCoachGateIntent(false);
+                          setMemberAuthReturnToCalendar(false);
+                          setActiveSection('member-profile');
+                        }}
                       />
                     </section>
                   )}
@@ -2620,6 +2820,11 @@ export default function App() {
                       memberPhotoUrl: member.profile?.photoUrl,
                     });
                     setActiveSection('messages');
+                  }}
+                  onOpenPersonalTracking={() => {
+                    setCoachGateIntent(false);
+                    setMemberAuthReturnToCalendar(false);
+                    setActiveSection('member-profile');
                   }}
                   onSignOut={() => void handleSignOut()}
                 />
