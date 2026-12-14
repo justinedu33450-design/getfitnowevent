@@ -777,6 +777,7 @@ export function MemberWeeklyScheduleCard({
     });
     return {
       total: inWeekAll.length,
+      completed: inWeekAll.filter((i) => i.attendedOrCompleted).length,
       events: inWeekAll.filter((i) => i.kind === 'event').length,
       custom: inWeekAll.filter((i) => i.kind === 'custom').length,
       programs: inWeekAll.filter((i) => i.kind === 'program').length,
@@ -1053,9 +1054,16 @@ export function MemberWeeklyScheduleCard({
     setActionFeedback(null);
     setTogglingId(session.id);
     try {
-      await toggleMemberScheduleCompleted(session.id, !session.completed, {
+      const nextCompleted = !session.completed;
+      await toggleMemberScheduleCompleted(session.id, nextCompleted, {
         actorRole: mode,
         session,
+      });
+      setActionFeedback({
+        type: 'success',
+        text: nextCompleted
+          ? `Séance « ${session.title} » validée.`
+          : `Validation retirée pour « ${session.title} ».`,
       });
     } catch (err) {
       setActionFeedback({
@@ -1073,7 +1081,8 @@ export function MemberWeeklyScheduleCard({
   const handleToggleProgramSessionCompleted = async (
     program: TrainingProgram,
     sessionKey: string,
-    currentlyCompleted: boolean
+    currentlyCompleted: boolean,
+    sessionTitle?: string
   ) => {
     const isFree = !program.isPaid || program.paymentStatus === 'free';
     if (mode === 'member' && !isFree && program.paymentStatus !== 'paid') {
@@ -1089,12 +1098,20 @@ export function MemberWeeklyScheduleCard({
     setActionFeedback(null);
     setTogglingId(idKey);
     try {
+      const nextCompleted = !currentlyCompleted;
       await toggleTrainingProgramSessionCompleted(
         program,
         sessionKey,
-        !currentlyCompleted,
+        nextCompleted,
         { actorRole: mode }
       );
+      const label = sessionTitle ? `« ${sessionTitle} »` : 'du programme';
+      setActionFeedback({
+        type: 'success',
+        text: nextCompleted
+          ? `Séance ${label} validée.`
+          : `Validation retirée pour la séance ${label}.`,
+      });
     } catch (err) {
       setActionFeedback({
         type: 'error',
@@ -1399,7 +1416,8 @@ export function MemberWeeklyScheduleCard({
                   void handleToggleProgramSessionCompleted(
                     prog,
                     progSession.key,
-                    progSession.completed
+                    progSession.completed,
+                    progSession.title
                   )
                 }
                 title={
@@ -2203,6 +2221,12 @@ export function MemberWeeklyScheduleCard({
               séance{weekCounts.total > 1 ? 's' : ''} ({weekCounts.events}{' '}
               événement{weekCounts.events > 1 ? 's' : ''}, {weekCounts.custom}{' '}
               perso, {weekCounts.programs} plan running)
+              {weekCounts.total > 0 && (
+                <span className="ml-1.5 font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                  · {weekCounts.completed}/{weekCounts.total} validée
+                  {weekCounts.completed > 1 ? 's' : ''}
+                </span>
+              )}
               {memberPrograms.length > 0 && (
                 <span className="ml-1.5 font-semibold text-sky-700 dark:text-sky-400">
                   · {memberPrograms.length} programme
