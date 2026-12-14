@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import {
+  ArrowRightLeft,
   BellRing,
   BookOpen,
   CalendarCheck2,
@@ -29,6 +30,7 @@ import {
   Pencil,
   Plus,
   Receipt,
+  RotateCcw,
   SlidersHorizontal,
   Target,
   Trash2,
@@ -48,11 +50,16 @@ import {
   VALIDATION_LIMITS,
 } from '../types';
 import {
+  buildEffectiveProgramSessions,
   createMemberScheduleSession,
   deleteMemberScheduleSession,
+  EffectiveProgramSession,
   isInternalScheduleOverride,
+  parseMoveOverrideTarget,
   payMemberScheduleSession,
   payTrainingProgram,
+  rescheduleMemberSessionDay,
+  resetMemberSessionDay,
   toggleMemberScheduleCompleted,
   toggleTrainingProgramSessionCompleted,
   updateMemberScheduleSession,
@@ -93,8 +100,6 @@ import {
 import {
   computeVmaGoalPredictionReport,
   formatDurationHMS,
-  GeneratedProgramSession,
-  generateRunningProgramSessions,
   getProgramDeliveryProgress,
   ProgramDeliveryProgress,
   RUNNING_DISTANCE_TEMPLATES,
@@ -133,6 +138,8 @@ interface MemberWeeklyScheduleCardProps {
   defaultExpanded?: boolean;
   onSelectEvent?: (event: SportEvent) => void;
   onRequestCoachProgram?: (coach?: CoachDirectoryEntry) => void;
+  onValidateEventSession?: (registration: Registration) => Promise<void>;
+  validatingEventRegId?: string | null;
 }
 
 type ScheduleFilter = 'all' | 'custom' | 'events' | 'programs';
@@ -141,6 +148,7 @@ interface WeeklyScheduleEntry {
   id: string;
   kind: 'event' | 'custom' | 'program';
   startDate: Date;
+  originalStartDate?: Date;
   durationMinutes: number;
   title: string;
   discipline: string;
@@ -152,9 +160,24 @@ interface WeeklyScheduleEntry {
   matchedEvent?: SportEvent | null;
   registration?: Registration;
   customSession?: MemberScheduleSession;
+  customMoveOverrideDoc?: MemberScheduleSession;
   program?: TrainingProgram;
-  programSession?: GeneratedProgramSession;
+  programSession?: EffectiveProgramSession;
 }
+
+type RescheduleSessionTarget =
+  | {
+      kind: 'program';
+      program: TrainingProgram;
+      session: EffectiveProgramSession;
+    }
+  | {
+      kind: 'custom';
+      session: MemberScheduleSession;
+      currentDate: Date;
+      originalDate: Date;
+      existingOverrideDoc?: MemberScheduleSession;
+    };
 
 const DURATION_PRESETS = [30, 45, 60, 75, 90, 120];
 
@@ -208,6 +231,8 @@ export function MemberWeeklyScheduleCard({
   defaultExpanded = true,
   onSelectEvent,
   onRequestCoachProgram,
+  onValidateEventSession,
+  validatingEventRegId = null,
 }: MemberWeeklyScheduleCardProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [weekAnchor, setWeekAnchor] = useState<Date>(() => new Date());
@@ -263,6 +288,12 @@ export function MemberWeeklyScheduleCard({
   );
   const [editingProgramSessionTarget, setEditingProgramSessionTarget] =
     useState<{ programId: string; sessionKey: string } | null>(null);
+  const [rescheduleTarget, setRescheduleTarget] =
+    useState<RescheduleSessionTarget | null>(null);
+  const [rescheduleDateStr, setRescheduleDateStr] = useState('');
+  const [rescheduleTimeStr, setRescheduleTimeStr] = useState('09:00');
+  const [rescheduleSaving, setRescheduleSaving] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
   const [expandedPredictionProgramIds, setExpandedPredictionProgramIds] =
     useState<Record<string, boolean>>({});
   const [payingItemId, setPayingItemId] = useState<string | null>(null);
@@ -452,6 +483,7 @@ export function MemberWeeklyScheduleCard({
         'button, a, input, select, textarea, label, [role="button"]'
       )
     ) {
+      daySuppressClickRef.current = false;
       return;
     }
     const track = dayCarouselRef.current;
@@ -545,28 +577,45 @@ export function MemberWeeklyScheduleCard({
     return list;
   }, [registrations, memberEmailLower, eventsById, nowMs]);
 
+  const customMoveOverridesBySessionId = useMemo(() => {
+    const map = new Map<string, MemberScheduleSession>();
+    customSessions.forEach((sess) => {
+      const moveMeta = parseMoveOverrideTarget(sess);
+      if (moveMeta && moveMeta.kind === 'sched') {
+        map.set(moveMeta.sessionId, sess);
+      }
+    });
+    return map;
+  }, [customSessions]);
+
   const customEntries = useMemo<WeeklyScheduleEntry[]>(() => {
     return customSessions
       .filter((session) => !isInternalScheduleOverride(session))
       .map((session) => {
-      const startDate = session.startAt.toDate();
-      const endMs = startDate.getTime() + session.durationMinutes * 60 * 1000;
-      return {
-        id: `custom-${session.id}`,
-        kind: 'custom',
-        startDate,
-        durationMinutes: session.durationMinutes,
-        title: session.title,
-        discipline: session.discipline,
-        location: session.location,
-        coachName: session.coachName,
-        notes: session.notes,
-        attendedOrCompleted: Boolean(session.completed),
-        isPast: nowMs >= endMs,
-        customSession: session,
-      };
-    });
-  }, [customSessions, nowMs]);
+        const originalStartDate = session.startAt.toDate();
+        const moveOverrideDoc = customMoveOverridesBySessionId.get(session.id);
+        const startDate = moveOverrideDoc
+          ? moveOverrideDoc.startAt.toDate()
+          : originalStartDate;
+        const endMs = startDate.getTime() + session.durationMinutes * 60 * 1000;
+        return {
+          id: `custom-${session.id}`,
+          kind: 'custom',
+          startDate,
+          originalStartDate,
+          durationMinutes: session.durationMinutes,
+          title: session.title,
+          discipline: session.discipline,
+          location: session.location,
+          coachName: session.coachName,
+          notes: session.notes,
+          attendedOrCompleted: Boolean(session.completed),
+          isPast: nowMs >= endMs,
+          customSession: session,
+          customMoveOverrideDoc: moveOverrideDoc,
+        };
+      });
+  }, [customSessions, customMoveOverridesBySessionId, nowMs]);
 
   const memberPrograms = useMemo(() => {
     if (!memberEmailLower || trainingPrograms.length === 0) return [];
@@ -664,8 +713,12 @@ export function MemberWeeklyScheduleCard({
     const list: WeeklyScheduleEntry[] = [];
     memberPrograms.forEach((prog) => {
       const delivery = deliveryByProgramId.get(prog.id);
-      const generated = generateRunningProgramSessions(prog);
-      generated.forEach((gs) => {
+      const effectiveSessions = buildEffectiveProgramSessions(
+        prog,
+        customSessions,
+        nowMs
+      );
+      effectiveSessions.forEach((gs) => {
         if (mode === 'member' && delivery) {
           if (!delivery.hasAccess) {
             if (!gs.isVmaTest) return;
@@ -679,6 +732,7 @@ export function MemberWeeklyScheduleCard({
           id: `program-${prog.id}-${gs.key}`,
           kind: 'program',
           startDate: gs.scheduledDate,
+          originalStartDate: gs.originalScheduledDate,
           durationMinutes: gs.durationMinutes,
           title: gs.title,
           discipline: gs.discipline,
@@ -693,7 +747,7 @@ export function MemberWeeklyScheduleCard({
       });
     });
     return list;
-  }, [memberPrograms, deliveryByProgramId, mode, nowMs]);
+  }, [memberPrograms, customSessions, deliveryByProgramId, mode, nowMs]);
 
   const allEntries = useMemo(() => {
     const combined = [
@@ -1026,6 +1080,11 @@ export function MemberWeeklyScheduleCard({
       setPaymentTarget({ kind: 'program', program });
       return;
     }
+    if (sessionKey === 'vma-test') {
+      setActionFeedback(null);
+      setVmaTestProgram(program);
+      return;
+    }
     const idKey = `program-${program.id}-${sessionKey}`;
     setActionFeedback(null);
     setTogglingId(idKey);
@@ -1046,6 +1105,174 @@ export function MemberWeeklyScheduleCard({
       });
     } finally {
       setTogglingId(null);
+    }
+  };
+
+  const handleValidateEventEntry = async (entry: WeeklyScheduleEntry) => {
+    if (!entry.registration || !onValidateEventSession) return;
+    setActionFeedback(null);
+    setTogglingId(entry.id);
+    try {
+      await onValidateEventSession(entry.registration);
+      setActionFeedback({
+        type: 'success',
+        text: `Séance « ${entry.title} » validée avec succès.`,
+      });
+    } catch (err) {
+      setActionFeedback({
+        type: 'error',
+        text: formatScheduleErrorMessage(
+          err,
+          'Impossible de valider cette séance pour le moment.'
+        ),
+      });
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
+  const openRescheduleModal = (target: RescheduleSessionTarget) => {
+    const activeDate =
+      target.kind === 'program' ? target.session.scheduledDate : target.currentDate;
+    setRescheduleError(null);
+    setRescheduleTarget(target);
+    setRescheduleDateStr(toLocalDateInputValue(activeDate));
+    setRescheduleTimeStr(toLocalTimeInputValue(activeDate) || '09:00');
+  };
+
+  const handleSubmitReschedule = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!rescheduleTarget) return;
+    setRescheduleError(null);
+
+    if (!rescheduleDateStr || !rescheduleTimeStr) {
+      setRescheduleError('Veuillez choisir une date et une heure.');
+      return;
+    }
+
+    const [yStr, mStr, dStr] = rescheduleDateStr.split('-');
+    const [hhStr, mmStr] = rescheduleTimeStr.split(':');
+    const newStartDate = new Date(
+      Number(yStr),
+      Number(mStr) - 1,
+      Number(dStr),
+      Number(hhStr),
+      Number(mmStr),
+      0,
+      0
+    );
+    if (Number.isNaN(newStartDate.getTime())) {
+      setRescheduleError('Date ou heure invalide.');
+      return;
+    }
+
+    setRescheduleSaving(true);
+    try {
+      if (rescheduleTarget.kind === 'program') {
+        const { program, session } = rescheduleTarget;
+        await rescheduleMemberSessionDay({
+          target: {
+            kind: 'prog',
+            programId: program.id,
+            sessionKey: session.key,
+          },
+          memberEmail: program.memberEmail,
+          memberName: program.memberName,
+          title: session.title,
+          discipline: session.discipline,
+          durationMinutes: session.durationMinutes,
+          coachUid: program.coachUid,
+          coachName: program.coachName,
+          newStartDate,
+          currentUserUid,
+          actorRole: mode,
+          existingOverrideDoc: session.memberMoveOverrideDoc,
+        });
+        setActionFeedback({
+          type: 'success',
+          text: `Séance « ${session.title} » déplacée au ${formatFrenchDateLong(newStartDate)} à ${formatFrenchTime(newStartDate)}.`,
+        });
+      } else {
+        const { session, existingOverrideDoc } = rescheduleTarget;
+        await rescheduleMemberSessionDay({
+          target: {
+            kind: 'sched',
+            sessionId: session.id,
+          },
+          memberEmail: session.memberEmail,
+          memberName: session.memberName,
+          title: session.title,
+          discipline: session.discipline,
+          durationMinutes: session.durationMinutes,
+          coachUid: session.coachUid,
+          coachName: session.coachName,
+          newStartDate,
+          currentUserUid,
+          actorRole: mode,
+          existingOverrideDoc,
+        });
+        setActionFeedback({
+          type: 'success',
+          text: `Séance « ${session.title} » déplacée au ${formatFrenchDateLong(newStartDate)} à ${formatFrenchTime(newStartDate)}.`,
+        });
+      }
+
+      setWeekAnchor(newStartDate);
+      if (compact && compactSelectedDayIso !== 'all') {
+        setCompactSelectedDayIso(toLocalDateInputValue(newStartDate));
+      }
+      setRescheduleTarget(null);
+    } catch (err) {
+      setRescheduleError(
+        formatScheduleErrorMessage(
+          err,
+          'Impossible de déplacer cette séance pour le moment.'
+        )
+      );
+    } finally {
+      setRescheduleSaving(false);
+    }
+  };
+
+  const handleResetReschedule = async () => {
+    if (!rescheduleTarget) return;
+    const overrideDoc =
+      rescheduleTarget.kind === 'program'
+        ? rescheduleTarget.session.memberMoveOverrideDoc
+        : rescheduleTarget.existingOverrideDoc;
+    const originalDate =
+      rescheduleTarget.kind === 'program'
+        ? rescheduleTarget.session.coachPlannedDate
+        : rescheduleTarget.originalDate;
+    const sessionTitle = rescheduleTarget.session.title;
+
+    if (!overrideDoc) {
+      setRescheduleTarget(null);
+      return;
+    }
+
+    setRescheduleSaving(true);
+    setRescheduleError(null);
+    try {
+      await resetMemberSessionDay(overrideDoc.id);
+      setWeekAnchor(originalDate);
+      if (compact && compactSelectedDayIso !== 'all') {
+        setCompactSelectedDayIso(toLocalDateInputValue(originalDate));
+      }
+      setActionFeedback({
+        type: 'success',
+        text: `Séance « ${sessionTitle} » rétablie au ${formatFrenchDateLong(originalDate)}.`,
+      });
+      setRescheduleTarget(null);
+    } catch (err) {
+      setRescheduleError(
+        formatScheduleErrorMessage(
+          err,
+          'Impossible de rétablir la date initiale de cette séance.'
+        )
+      );
+    } finally {
+      setRescheduleSaving(false);
     }
   };
 
@@ -1176,19 +1403,27 @@ export function MemberWeeklyScheduleCard({
                   )
                 }
                 title={
-                  progSession.completed
-                    ? 'Marquer comme à faire'
-                    : 'Marquer comme effectuée'
+                  progSession.isVmaTest
+                    ? progSession.completed
+                      ? 'Modifier mon test VMA'
+                      : 'Passer / valider mon test VMA'
+                    : progSession.completed
+                      ? 'Marquer comme à faire'
+                      : 'Valider ma séance'
                 }
                 aria-label={
-                  progSession.completed
-                    ? `Marquer ${progSession.title} comme à faire`
-                    : `Marquer ${progSession.title} comme terminée`
+                  progSession.isVmaTest
+                    ? progSession.completed
+                      ? 'Test VMA validé'
+                      : 'Passer / valider mon test VMA'
+                    : progSession.completed
+                      ? `Marquer ${progSession.title} comme à faire`
+                      : `Valider ${progSession.title}`
                 }
-                className={`inline-flex shrink-0 items-center gap-1 rounded-[8px] px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap cursor-pointer ${
+                className={`inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-[8px] px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                   progSession.completed
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                    : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5]'
+                    ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200/80 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-[#4ADE80]/40 dark:hover:text-[#4ADE80]'
                 }`}
               >
                 {progSession.completed ? (
@@ -1196,9 +1431,19 @@ export function MemberWeeklyScheduleCard({
                 ) : (
                   <Circle className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                {inDrawerCompact && (
-                  <span>{progSession.completed ? 'Terminée' : 'À faire'}</span>
-                )}
+                <span>
+                  {togglingId === entry.id
+                    ? '...'
+                    : progSession.completed
+                      ? inDrawerCompact
+                        ? 'Terminée'
+                        : 'Validée'
+                      : progSession.isVmaTest
+                        ? 'Tester VMA'
+                        : inDrawerCompact
+                          ? 'À faire'
+                          : 'Valider'}
+                </span>
               </button>
             ) : (
               <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
@@ -1287,6 +1532,16 @@ export function MemberWeeklyScheduleCard({
           <p className="mt-0.5 text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3]">
             {progSession.targetPaceLabel}
           </p>
+
+          {progSession.isMovedByMember && (
+            <p className="mt-1 inline-flex items-center gap-1 rounded-[6px] bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 tabular-nums">
+              <ArrowRightLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>
+                Déplacée · prévu initialement le{' '}
+                {formatFrenchDateShort(progSession.originalScheduledDate)}
+              </span>
+            </p>
+          )}
 
           {prog.coachName && (
             <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-slate-500 dark:text-[#8E8E8E]">
@@ -1414,36 +1669,53 @@ export function MemberWeeklyScheduleCard({
                 </p>
               )}
 
-              {isPaid && !isFreeProgram && mode === 'member' && (
-                <div className="mt-2 flex items-center justify-end border-t border-slate-100 pt-1.5 dark:border-[#262626]">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentTarget({ kind: 'program', program: prog })}
-                    className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] whitespace-nowrap cursor-pointer"
-                  >
-                    <Receipt className="h-3 w-3" aria-hidden="true" />
-                    <span>Reçu ({formatPriceEuros(prog.priceCents)})</span>
-                  </button>
-                </div>
-              )}
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 pt-2 dark:border-[#262626]">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openRescheduleModal({
+                      kind: 'program',
+                      program: prog,
+                      session: progSession,
+                    })
+                  }
+                  className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-sky-500/40 dark:hover:bg-sky-950/40 whitespace-nowrap cursor-pointer"
+                >
+                  <ArrowRightLeft className="h-3 w-3" aria-hidden="true" />
+                  <span>
+                    {progSession.isMovedByMember ? 'Changer le jour' : 'Déplacer'}
+                  </span>
+                </button>
 
-              {mode === 'coach' && (
-                <div className="mt-2 flex items-center justify-end border-t border-slate-100 pt-2 dark:border-[#262626]">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setEditingProgramSessionTarget({
-                        programId: prog.id,
-                        sessionKey: progSession.key,
-                      })
-                    }
-                    className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-900 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200 dark:hover:bg-sky-900/60 whitespace-nowrap cursor-pointer"
-                  >
-                    <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
-                    <span>Modifier les exercices</span>
-                  </button>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {isPaid && !isFreeProgram && mode === 'member' && (
+                    <button
+                      type="button"
+                      onClick={() => setPaymentTarget({ kind: 'program', program: prog })}
+                      className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] whitespace-nowrap cursor-pointer"
+                    >
+                      <Receipt className="h-3 w-3" aria-hidden="true" />
+                      <span>Reçu ({formatPriceEuros(prog.priceCents)})</span>
+                    </button>
+                  )}
+
+                  {mode === 'coach' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditingProgramSessionTarget({
+                          programId: prog.id,
+                          sessionKey: progSession.key,
+                        })
+                      }
+                      className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-900 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200 dark:hover:bg-sky-900/60 whitespace-nowrap cursor-pointer"
+                    >
+                      <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
+                      <span>Modifier les exercices</span>
+                    </button>
+                  )}
                 </div>
-              )}
+              </div>
             </>
           )}
         </div>
@@ -1489,17 +1761,17 @@ export function MemberWeeklyScheduleCard({
               title={
                 session.completed
                   ? 'Marquer comme à faire'
-                  : 'Marquer comme terminée'
+                  : 'Valider ma séance'
               }
               aria-label={
                 session.completed
                   ? `Marquer ${session.title} comme à faire`
-                  : `Marquer ${session.title} comme terminée`
+                  : `Valider ${session.title}`
               }
-              className={`inline-flex shrink-0 items-center gap-1 rounded-[8px] px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap cursor-pointer ${
+              className={`inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-[8px] px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 session.completed
-                  ? 'bg-emerald-100 text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5]'
+                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200/80 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-[#4ADE80]/40 dark:hover:text-[#4ADE80]'
               }`}
             >
               {session.completed ? (
@@ -1507,9 +1779,17 @@ export function MemberWeeklyScheduleCard({
               ) : (
                 <Circle className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              {inDrawerCompact && (
-                <span>{session.completed ? 'Terminée' : 'À faire'}</span>
-              )}
+              <span>
+                {togglingId === session.id
+                  ? '...'
+                  : session.completed
+                    ? inDrawerCompact
+                      ? 'Terminée'
+                      : 'Validée'
+                    : inDrawerCompact
+                      ? 'À faire'
+                      : 'Valider'}
+              </span>
             </button>
           )}
 
@@ -1520,11 +1800,57 @@ export function MemberWeeklyScheduleCard({
             </span>
           )}
 
-          {isEvent && (
-            <span className="shrink-0 text-[10px] font-semibold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
-              {entry.attendedOrCompleted ? 'Validée' : 'Inscrit'}
-            </span>
-          )}
+          {isEvent && (() => {
+            const eventReg = entry.registration;
+            const eventEndMs =
+              entry.startDate.getTime() + entry.durationMinutes * 60 * 1000;
+            const canValidateEventNow =
+              mode === 'member' &&
+              Boolean(onValidateEventSession) &&
+              Boolean(eventReg) &&
+              !entry.attendedOrCompleted &&
+              eventReg?.status === 'confirmed' &&
+              !eventReg.isArchivedStat &&
+              eventReg.email.trim().toLowerCase() === memberEmailLower &&
+              nowMs >= eventEndMs - 2 * 60 * 1000;
+            const isValidatingEvent =
+              togglingId === entry.id ||
+              (Boolean(eventReg?.id) && validatingEventRegId === eventReg?.id);
+            const isOngoingEvent =
+              !entry.attendedOrCompleted &&
+              nowMs >= entry.startDate.getTime() &&
+              !canValidateEventNow;
+
+            if (canValidateEventNow) {
+              return (
+                <button
+                  type="button"
+                  disabled={isValidatingEvent}
+                  onClick={() => void handleValidateEventEntry(entry)}
+                  aria-label={`Valider ma séance ${entry.title}`}
+                  className="inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-[8px] bg-emerald-700 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                >
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  <span>{isValidatingEvent ? 'Validation...' : 'Valider'}</span>
+                </button>
+              );
+            }
+
+            if (entry.attendedOrCompleted) {
+              return (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-[8px] bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] tabular-nums">
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  <span>Validée</span>
+                </span>
+              );
+            }
+
+            return (
+              <span className="shrink-0 text-[10px] font-semibold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                {isOngoingEvent ? 'En cours' : 'Inscrit'}
+              </span>
+            );
+          })()}
         </div>
 
         <p
@@ -1568,6 +1894,18 @@ export function MemberWeeklyScheduleCard({
             )}
           </div>
         )}
+
+        {!isEvent &&
+          entry.customMoveOverrideDoc &&
+          entry.originalStartDate &&
+          !isLockedCustomForMember && (
+            <p className="mt-1 inline-flex items-center gap-1 rounded-[6px] bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 tabular-nums">
+              <ArrowRightLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>
+                Déplacée · prévu le {formatFrenchDateShort(entry.originalStartDate)}
+              </span>
+            </p>
+          )}
 
         {!isEvent && session?.objective && !isLockedCustomForMember && (
           <p className="mt-1 inline-flex max-w-full items-center gap-1 rounded-[8px] bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]">
@@ -1695,24 +2033,82 @@ export function MemberWeeklyScheduleCard({
         )}
 
         {/* Footer actions */}
-        {isEvent && entry.matchedEvent && onSelectEvent && (
-          <div className="mt-2 flex items-center justify-end border-t border-emerald-200/60 pt-1.5 dark:border-[#4ADE80]/20">
-            <button
-              type="button"
-              onClick={() => onSelectEvent(entry.matchedEvent!)}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 dark:text-[#4ADE80] dark:hover:text-[#22C55E] whitespace-nowrap cursor-pointer"
-            >
-              <span>Voir la séance</span>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </div>
-        )}
+        {isEvent && (() => {
+          const eventReg = entry.registration;
+          const eventEndMs =
+            entry.startDate.getTime() + entry.durationMinutes * 60 * 1000;
+          const canValidateEventNow =
+            mode === 'member' &&
+            Boolean(onValidateEventSession) &&
+            Boolean(eventReg) &&
+            !entry.attendedOrCompleted &&
+            eventReg?.status === 'confirmed' &&
+            !eventReg.isArchivedStat &&
+            eventReg.email.trim().toLowerCase() === memberEmailLower &&
+            nowMs >= eventEndMs - 2 * 60 * 1000;
+          const isValidatingEvent =
+            togglingId === entry.id ||
+            (Boolean(eventReg?.id) && validatingEventRegId === eventReg?.id);
+          if (!canValidateEventNow && !(entry.matchedEvent && onSelectEvent)) {
+            return null;
+          }
+          return (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/60 pt-1.5 dark:border-[#4ADE80]/20">
+              {canValidateEventNow ? (
+                <button
+                  type="button"
+                  disabled={isValidatingEvent}
+                  onClick={() => void handleValidateEventEntry(entry)}
+                  className="inline-flex min-h-[26px] items-center gap-1 rounded-[8px] bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                >
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  <span>
+                    {isValidatingEvent ? 'Validation...' : 'Valider ma séance'}
+                  </span>
+                </button>
+              ) : (
+                <span />
+              )}
+              {entry.matchedEvent && onSelectEvent && (
+                <button
+                  type="button"
+                  onClick={() => onSelectEvent(entry.matchedEvent!)}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 dark:text-[#4ADE80] dark:hover:text-[#22C55E] whitespace-nowrap cursor-pointer"
+                >
+                  <span>Voir la séance</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          );
+        })()}
 
-        {!isEvent &&
-          session &&
-          (mode === 'coach' ||
-            (isCoachPaidSession && session.paymentStatus === 'paid')) && (
-            <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-100 pt-1.5 dark:border-[#262626]">
+        {!isEvent && session && !isLockedCustomForMember && (
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 pt-1.5 dark:border-[#262626]">
+            {mode === 'member' ? (
+              <button
+                type="button"
+                onClick={() =>
+                  openRescheduleModal({
+                    kind: 'custom',
+                    session,
+                    currentDate: entry.startDate,
+                    originalDate: entry.originalStartDate ?? session.startAt.toDate(),
+                    existingOverrideDoc: entry.customMoveOverrideDoc,
+                  })
+                }
+                className="inline-flex min-h-[26px] items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-sky-500/40 dark:hover:bg-sky-950/40 whitespace-nowrap cursor-pointer"
+              >
+                <ArrowRightLeft className="h-3 w-3" aria-hidden="true" />
+                <span>
+                  {entry.customMoveOverrideDoc ? 'Changer le jour' : 'Déplacer'}
+                </span>
+              </button>
+            ) : (
+              <span />
+            )}
+
+            <div className="flex flex-wrap items-center justify-end gap-1.5">
               {isCoachPaidSession && session.paymentStatus === 'paid' && (
                 <button
                   type="button"
@@ -1766,7 +2162,8 @@ export function MemberWeeklyScheduleCard({
                   </>
                 ))}
             </div>
-          )}
+          </div>
+        )}
       </div>
     );
   };
@@ -2886,10 +3283,18 @@ export function MemberWeeklyScheduleCard({
                 onScroll={updateDayCarouselState}
                 onMouseDown={handleDayTrackMouseDown}
                 onClickCapture={(e) => {
-                  if (daySuppressClickRef.current) {
-                    e.preventDefault();
-                    e.stopPropagation();
+                  if (!daySuppressClickRef.current) return;
+                  const targetEl = e.target as HTMLElement | null;
+                  if (
+                    targetEl?.closest(
+                      'button, a, input, select, textarea, label, [role="button"]'
+                    )
+                  ) {
+                    daySuppressClickRef.current = false;
+                    return;
                   }
+                  e.preventDefault();
+                  e.stopPropagation();
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowRight') {
@@ -3155,12 +3560,237 @@ export function MemberWeeklyScheduleCard({
             <RunningSessionEditorModal
               program={liveProg}
               exercises={exercises}
+              memberSchedules={customSessions}
+              coachUid={currentUserUid}
               initialSessionKey={editingProgramSessionTarget.sessionKey}
               onClose={() => setEditingProgramSessionTarget(null)}
               onSaved={(msg) =>
                 setActionFeedback({ type: 'success', text: msg })
               }
             />
+          );
+        })()}
+
+      {rescheduleTarget &&
+        (() => {
+          const currentDate =
+            rescheduleTarget.kind === 'program'
+              ? rescheduleTarget.session.scheduledDate
+              : rescheduleTarget.currentDate;
+          const originalDate =
+            rescheduleTarget.kind === 'program'
+              ? rescheduleTarget.session.coachPlannedDate
+              : rescheduleTarget.originalDate;
+          const existingOverrideDoc =
+            rescheduleTarget.kind === 'program'
+              ? rescheduleTarget.session.memberMoveOverrideDoc
+              : rescheduleTarget.existingOverrideDoc;
+          const goalAtDate =
+            rescheduleTarget.kind === 'program'
+              ? rescheduleTarget.program.goalAt?.toDate() ?? null
+              : null;
+          const quickOffsets = [
+            { label: '−1 jour', days: -1 },
+            { label: '+1 jour', days: 1 },
+            { label: '+2 jours', days: 2 },
+            { label: '+3 jours', days: 3 },
+          ];
+          const selectedIsoDate = rescheduleDateStr
+            ? (() => {
+                const parts = rescheduleDateStr.split('-').map(Number);
+                if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) {
+                  return null;
+                }
+                return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0);
+              })()
+            : null;
+          const exceedsGoalDate = Boolean(
+            goalAtDate &&
+              selectedIsoDate &&
+              new Date(
+                selectedIsoDate.getFullYear(),
+                selectedIsoDate.getMonth(),
+                selectedIsoDate.getDate()
+              ).getTime() >
+                new Date(
+                  goalAtDate.getFullYear(),
+                  goalAtDate.getMonth(),
+                  goalAtDate.getDate()
+                ).getTime()
+          );
+
+          return (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="reschedule-session-title"
+              className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+              onClick={() => !rescheduleSaving && setRescheduleTarget(null)}
+            >
+              <div
+                className="flex w-full max-w-md flex-col overflow-hidden rounded-t-[16px] border border-slate-200 bg-white shadow-2xl sm:rounded-[16px] dark:border-[#262626] dark:bg-[#161616]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-[#262626]">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
+                      <ArrowRightLeft className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3
+                        id="reschedule-session-title"
+                        className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]"
+                      >
+                        Déplacer la séance
+                      </h3>
+                      <p className="mt-0.5 truncate text-xs font-medium text-slate-600 dark:text-[#A3A3A3]">
+                        {rescheduleTarget.session.title}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={rescheduleSaving}
+                    onClick={() => setRescheduleTarget(null)}
+                    aria-label="Fermer"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5] cursor-pointer"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleSubmitReschedule} className="space-y-4 p-5">
+                  <div className="rounded-[10px] border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-xs dark:border-[#262626] dark:bg-[#1F1F1F] space-y-1">
+                    <p className="text-slate-600 dark:text-[#A3A3A3] tabular-nums">
+                      <span className="font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                        Jour prévu initialement :
+                      </span>{' '}
+                      {formatFrenchDateLong(originalDate)}
+                    </p>
+                    {existingOverrideDoc && (
+                      <p className="font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+                        Actuellement déplacée au {formatFrenchDateLong(currentDate)}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-semibold text-slate-600 dark:text-[#A3A3A3]">
+                      Décalage rapide depuis le jour actuel
+                    </p>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {quickOffsets.map((opt) => {
+                        const candidate = new Date(
+                          currentDate.getFullYear(),
+                          currentDate.getMonth(),
+                          currentDate.getDate() + opt.days
+                        );
+                        const candidateIso = toLocalDateInputValue(candidate);
+                        const isSelected = rescheduleDateStr === candidateIso;
+                        return (
+                          <button
+                            key={opt.label}
+                            type="button"
+                            onClick={() => setRescheduleDateStr(candidateIso)}
+                            className={`min-h-[32px] rounded-[8px] border px-2 py-1 text-[11px] font-semibold tabular-nums transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'border-sky-600 bg-sky-600 text-white dark:border-sky-400 dark:bg-sky-500 dark:text-[#0A0A0A]'
+                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor={`reschedule-date-${mode}`}
+                        className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                      >
+                        Nouveau jour *
+                      </label>
+                      <input
+                        id={`reschedule-date-${mode}`}
+                        type="date"
+                        required
+                        value={rescheduleDateStr}
+                        onChange={(e) => setRescheduleDateStr(e.target.value)}
+                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor={`reschedule-time-${mode}`}
+                        className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                      >
+                        Heure souhaitée *
+                      </label>
+                      <input
+                        id={`reschedule-time-${mode}`}
+                        type="time"
+                        required
+                        value={rescheduleTimeStr}
+                        onChange={(e) => setRescheduleTimeStr(e.target.value)}
+                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                      />
+                    </div>
+                  </div>
+
+                  {exceedsGoalDate && goalAtDate && (
+                    <p className="rounded-[10px] border border-amber-200 bg-amber-50/80 p-2.5 text-[11px] text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200 tabular-nums">
+                      Attention : la date choisie est postérieure au Jour J de l’objectif ({formatFrenchDateShort(goalAtDate)}).
+                    </p>
+                  )}
+
+                  {rescheduleError && (
+                    <div className="rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+                      {rescheduleError}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-[#262626]">
+                    {existingOverrideDoc ? (
+                      <button
+                        type="button"
+                        disabled={rescheduleSaving}
+                        onClick={() => void handleResetReschedule()}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Jour initial</span>
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={rescheduleSaving}
+                        onClick={() => setRescheduleTarget(null)}
+                        className="min-h-[36px] rounded-[10px] border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                      >
+                        Annuler
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={rescheduleSaving}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                      >
+                        <ArrowRightLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {rescheduleSaving ? 'Enregistrement...' : 'Valider le déplacement'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
           );
         })()}
 

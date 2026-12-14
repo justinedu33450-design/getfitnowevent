@@ -2352,6 +2352,8 @@ export function ExerciseLibraryView({
             <RunningSessionEditorModal
               program={liveProg}
               exercises={exercises}
+              memberSchedules={memberSchedules}
+              coachUid={coachUid}
               initialSessionKey={editingSessionsProgramTarget.sessionKey}
               onClose={() => setEditingSessionsProgramTarget(null)}
               onSaved={(msg) =>

@@ -2,6 +2,7 @@ import { DragEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'reac
 import {
   ArrowDown,
   ArrowUp,
+  CalendarClock,
   Check,
   Clock,
   Copy,
@@ -19,15 +20,26 @@ import {
 import {
   ExerciseCategory,
   ExerciseLibraryItem,
+  MemberScheduleSession,
   ScheduledExerciseItem,
   TrainingProgram,
   VALIDATION_LIMITS,
 } from '../types';
 import {
+  buildEffectiveProgramSessions,
   clearTrainingProgramSessionOverride,
+  EffectiveProgramSession,
+  rescheduleMemberSessionDay,
+  resetMemberSessionDay,
   saveProgramSessionExercisesOverride,
 } from '../services/firestoreService';
-import { formatFrenchDateShort } from '../utils/dateAndValidation';
+import {
+  formatFrenchDateLong,
+  formatFrenchDateShort,
+  formatFrenchTime,
+  toLocalDateInputValue,
+  toLocalTimeInputValue,
+} from '../utils/dateAndValidation';
 import {
   findExerciseLibraryDetails,
   formatExerciseParamsSummary,
@@ -36,8 +48,6 @@ import {
 } from '../utils/exerciseLibrary';
 import {
   estimateExercisesDurationMinutes,
-  GeneratedProgramSession,
-  generateRunningProgramSessions,
   RUNNING_DISTANCE_TEMPLATES,
 } from '../utils/runningProgramGenerator';
 
@@ -60,6 +70,8 @@ interface UnifiedLibraryOption {
 interface RunningSessionEditorModalProps {
   program: TrainingProgram;
   exercises: ExerciseLibraryItem[];
+  memberSchedules?: MemberScheduleSession[];
+  coachUid?: string;
   initialSessionKey?: string;
   onClose: () => void;
   onSaved?: (message: string) => void;
@@ -86,14 +98,18 @@ function serializeDraft(
 export function RunningSessionEditorModal({
   program,
   exercises,
+  memberSchedules = [],
+  coachUid,
   initialSessionKey,
   onClose,
   onSaved,
 }: RunningSessionEditorModalProps) {
-  const generatedSessions = useMemo(
+  const generatedSessions = useMemo<EffectiveProgramSession[]>(
     () =>
-      generateRunningProgramSessions(program).filter((s) => s.weekNumber >= 1),
-    [program]
+      buildEffectiveProgramSessions(program, memberSchedules, Date.now()).filter(
+        (s) => s.weekNumber >= 1
+      ),
+    [program, memberSchedules]
   );
 
   const initialKey = useMemo(() => {
@@ -109,7 +125,7 @@ export function RunningSessionEditorModal({
   const [selectedSessionKey, setSelectedSessionKey] =
     useState<string>(initialKey);
 
-  const activeSession: GeneratedProgramSession | undefined = useMemo(
+  const activeSession: EffectiveProgramSession | undefined = useMemo(
     () =>
       generatedSessions.find((s) => s.key === selectedSessionKey) ??
       generatedSessions[0],
@@ -211,10 +227,33 @@ export function RunningSessionEditorModal({
 
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [movePanelOpen, setMovePanelOpen] = useState(false);
+  const [moveDateStr, setMoveDateStr] = useState<string>(() =>
+    activeSession
+      ? toLocalDateInputValue(activeSession.scheduledDate)
+      : toLocalDateInputValue(new Date())
+  );
+  const [moveTimeStr, setMoveTimeStr] = useState<string>(() =>
+    activeSession
+      ? toLocalTimeInputValue(activeSession.scheduledDate) || '09:00'
+      : '09:00'
+  );
+  const [movingSession, setMovingSession] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+
+  const activeScheduledMs = activeSession?.scheduledDate.getTime() ?? 0;
+  useEffect(() => {
+    setMovePanelOpen(false);
+  }, [activeSession?.key]);
+
+  useEffect(() => {
+    if (!activeSession) return;
+    setMoveDateStr(toLocalDateInputValue(activeSession.scheduledDate));
+    setMoveTimeStr(toLocalTimeInputValue(activeSession.scheduledDate) || '09:00');
+  }, [activeSession?.key, activeScheduledMs]);
 
   // Drag-and-drop state
   const [dragState, setDragState] = useState<
@@ -625,6 +664,95 @@ export function RunningSessionEditorModal({
     }
   };
 
+  const handleRescheduleActiveSession = async () => {
+    if (!activeSession) return;
+    setFeedback(null);
+    if (!moveDateStr || !moveTimeStr) {
+      setFeedback({
+        type: 'error',
+        text: 'Veuillez choisir une date et une heure pour déplacer cette séance.',
+      });
+      return;
+    }
+    const [yStr, mStr, dStr] = moveDateStr.split('-');
+    const [hhStr, mmStr] = moveTimeStr.split(':');
+    const newStartDate = new Date(
+      Number(yStr),
+      Number(mStr) - 1,
+      Number(dStr),
+      Number(hhStr),
+      Number(mmStr),
+      0,
+      0
+    );
+    if (Number.isNaN(newStartDate.getTime())) {
+      setFeedback({
+        type: 'error',
+        text: 'Date ou heure de déplacement invalide.',
+      });
+      return;
+    }
+
+    setMovingSession(true);
+    try {
+      await rescheduleMemberSessionDay({
+        target: {
+          kind: 'prog',
+          programId: program.id,
+          sessionKey: activeSession.key,
+        },
+        memberEmail: program.memberEmail,
+        memberName: program.memberName,
+        title: sessionTitle.trim() || activeSession.title,
+        discipline: activeSession.discipline,
+        durationMinutes: durationMinutes || activeSession.durationMinutes,
+        coachUid: coachUid || program.coachUid,
+        coachName: program.coachName,
+        newStartDate,
+        currentUserUid: coachUid || program.coachUid || '',
+        actorRole: 'coach',
+        existingOverrideDoc: activeSession.memberMoveOverrideDoc,
+      });
+      const msg = `Séance S${activeSession.weekNumber}·#${activeSession.sessionIndexInWeek} déplacée au ${formatFrenchDateLong(newStartDate)} à ${formatFrenchTime(newStartDate)}.`;
+      setFeedback({ type: 'success', text: msg });
+      setMovePanelOpen(false);
+      onSaved?.(msg);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text:
+          err instanceof Error
+            ? err.message
+            : 'Impossible de déplacer cette séance pour le moment.',
+      });
+    } finally {
+      setMovingSession(false);
+    }
+  };
+
+  const handleResetActiveSessionDay = async () => {
+    if (!activeSession?.memberMoveOverrideDoc) return;
+    setMovingSession(true);
+    setFeedback(null);
+    try {
+      await resetMemberSessionDay(activeSession.memberMoveOverrideDoc.id);
+      const msg = `Séance S${activeSession.weekNumber}·#${activeSession.sessionIndexInWeek} rétablie au ${formatFrenchDateLong(activeSession.coachPlannedDate)}.`;
+      setFeedback({ type: 'success', text: msg });
+      setMovePanelOpen(false);
+      onSaved?.(msg);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text:
+          err instanceof Error
+            ? err.message
+            : 'Impossible de rétablir la date initiale de cette séance.',
+      });
+    } finally {
+      setMovingSession(false);
+    }
+  };
+
   const tpl = RUNNING_DISTANCE_TEMPLATES[program.distance];
   const customizedCount = program.sessionOverrides?.length ?? 0;
 
@@ -744,6 +872,17 @@ export function RunningSessionEditorModal({
                   >
                     {formatFrenchDateShort(sess.scheduledDate)} · {sess.exercises.length} ex.
                   </span>
+                  {sess.isMovedByMember && (
+                    <span
+                      className={`rounded-[6px] px-1 py-0.5 text-[9px] font-bold uppercase ${
+                        active
+                          ? 'bg-white/20 text-white dark:bg-[#0A0A0A]/15 dark:text-[#0A0A0A]'
+                          : 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300'
+                      }`}
+                    >
+                      Déplacée
+                    </span>
+                  )}
                   {sess.isCustomized && (
                     <span
                       className={`rounded-[6px] px-1 py-0.5 text-[9px] font-bold uppercase ${
@@ -1163,43 +1302,195 @@ export function RunningSessionEditorModal({
               }`}
             >
               {activeSession && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-[#262626] dark:bg-[#1F1F1F]">
-                  <div className="space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
-                        Semaine {activeSession.weekNumber} · Séance{' '}
-                        {activeSession.sessionIndexInWeek} ·{' '}
-                        {formatFrenchDateShort(activeSession.scheduledDate)}
-                      </span>
-                      <span className="rounded-[6px] bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-[#161616] dark:text-[#A3A3A3]">
-                        {activeSession.focusLabel}
-                      </span>
-                      {activeSession.isCustomized && (
-                        <span className="inline-flex items-center gap-1 rounded-[6px] bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                          <Check className="h-3 w-3" aria-hidden="true" />
-                          Personnalisée
+                <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                          Semaine {activeSession.weekNumber} · Séance{' '}
+                          {activeSession.sessionIndexInWeek} ·{' '}
+                          {formatFrenchDateShort(activeSession.scheduledDate)}
                         </span>
+                        <span className="rounded-[6px] bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-[#161616] dark:text-[#A3A3A3]">
+                          {activeSession.focusLabel}
+                        </span>
+                        {activeSession.isMovedByMember && (
+                          <span className="inline-flex items-center gap-1 rounded-[6px] bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                            <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                            Déplacée
+                          </span>
+                        )}
+                        {activeSession.isCustomized && (
+                          <span className="inline-flex items-center gap-1 rounded-[6px] bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                            Personnalisée
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-[#A3A3A3]">
+                        {activeSession.targetPaceLabel}
+                      </p>
+                      {activeSession.isMovedByMember && (
+                        <p className="text-[11px] font-medium text-sky-700 dark:text-sky-300 tabular-nums">
+                          Prévu initialement le{' '}
+                          {formatFrenchDateShort(activeSession.coachPlannedDate)} à{' '}
+                          {formatFrenchTime(activeSession.coachPlannedDate)}
+                        </p>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-[#A3A3A3]">
-                      {activeSession.targetPaceLabel}
-                    </p>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={movingSession || saving}
+                        onClick={() => setMovePanelOpen((v) => !v)}
+                        className={`inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold disabled:opacity-50 cursor-pointer ${
+                          movePanelOpen
+                            ? 'border-sky-600 bg-sky-600 text-white dark:border-sky-500 dark:bg-sky-500 dark:text-[#0A0A0A]'
+                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+                        }`}
+                      >
+                        <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                        <span>Déplacer le jour</span>
+                      </button>
+
+                      {activeSession.isCustomized && (
+                        <button
+                          type="button"
+                          disabled={resetting || saving}
+                          onClick={() => void handleResetToDefault()}
+                          className="inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                        >
+                          <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                          <span>
+                            {resetting
+                              ? 'Réinitialisation...'
+                              : 'Réinitialiser d’origine'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
                   </div>
 
-                  {activeSession.isCustomized && (
-                    <button
-                      type="button"
-                      disabled={resetting || saving}
-                      onClick={() => void handleResetToDefault()}
-                      className="inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
-                    >
-                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                      <span>
-                        {resetting
-                          ? 'Réinitialisation...'
-                          : 'Réinitialiser d’origine'}
-                      </span>
-                    </button>
+                  {movePanelOpen && (
+                    <div className="rounded-[10px] border border-slate-200 bg-white p-3 dark:border-[#262626] dark:bg-[#161616] space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-[#8E8E8E] mr-1">
+                          Décalage rapide :
+                        </span>
+                        {[
+                          { label: '−1 jour', days: -1 },
+                          { label: '+1 jour', days: 1 },
+                          { label: '+2 jours', days: 2 },
+                          { label: '+3 jours', days: 3 },
+                        ].map((opt) => {
+                          const candidate = new Date(activeSession.scheduledDate);
+                          candidate.setDate(candidate.getDate() + opt.days);
+                          const candidateIso = toLocalDateInputValue(candidate);
+                          const selected = moveDateStr === candidateIso;
+                          return (
+                            <button
+                              key={opt.days}
+                              type="button"
+                              onClick={() => setMoveDateStr(candidateIso)}
+                              className={`min-h-[28px] rounded-[7px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums cursor-pointer ${
+                                selected
+                                  ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex flex-wrap items-end gap-2">
+                        <div>
+                          <label
+                            htmlFor="rse-move-date"
+                            className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]"
+                          >
+                            Nouveau jour
+                          </label>
+                          <input
+                            id="rse-move-date"
+                            type="date"
+                            value={moveDateStr}
+                            onChange={(e) => setMoveDateStr(e.target.value)}
+                            className="mt-1 min-h-[34px] rounded-[8px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="rse-move-time"
+                            className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]"
+                          >
+                            Heure
+                          </label>
+                          <input
+                            id="rse-move-time"
+                            type="time"
+                            value={moveTimeStr}
+                            onChange={(e) => setMoveTimeStr(e.target.value)}
+                            className="mt-1 min-h-[34px] rounded-[8px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          disabled={movingSession}
+                          onClick={() => void handleRescheduleActiveSession()}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-[8px] bg-emerald-700 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-50 cursor-pointer"
+                        >
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {movingSession ? 'Déplacement...' : 'Valider le jour'}
+                          </span>
+                        </button>
+                        {activeSession.isMovedByMember &&
+                          activeSession.memberMoveOverrideDoc && (
+                            <button
+                              type="button"
+                              disabled={movingSession}
+                              onClick={() => void handleResetActiveSessionDay()}
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-[8px] border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                            >
+                              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                              <span>Jour initial</span>
+                            </button>
+                          )}
+                      </div>
+
+                      {program.goalAt &&
+                        moveDateStr &&
+                        (() => {
+                          const parts = moveDateStr.split('-').map(Number);
+                          if (
+                            parts.length !== 3 ||
+                            parts.some((n) => !Number.isFinite(n))
+                          ) {
+                            return null;
+                          }
+                          const goalDate = program.goalAt.toDate();
+                          const candidateMs = new Date(
+                            parts[0],
+                            parts[1] - 1,
+                            parts[2]
+                          ).getTime();
+                          const goalMs = new Date(
+                            goalDate.getFullYear(),
+                            goalDate.getMonth(),
+                            goalDate.getDate()
+                          ).getTime();
+                          if (candidateMs <= goalMs) return null;
+                          return (
+                            <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                              Attention : cette date dépasse le jour de l’objectif (
+                              {formatFrenchDateShort(goalDate)}).
+                            </p>
+                          );
+                        })()}
+                    </div>
                   )}
                 </div>
               )}

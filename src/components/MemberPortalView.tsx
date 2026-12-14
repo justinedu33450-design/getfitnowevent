@@ -506,7 +506,10 @@ export function MemberPortalView({
     }
   };
 
-  const handleValidateSession = async (reg: Registration) => {
+  const handleValidateSession = async (
+    reg: Registration,
+    options?: { rethrowOnError?: boolean }
+  ) => {
     if (!onValidateSession) return;
     setValidationError(null);
     setValidatingRegId(reg.id);
@@ -552,6 +555,9 @@ export function MemberPortalView({
         }
       }
       setValidationError(message);
+      if (options?.rethrowOnError) {
+        throw err instanceof Error ? err : new Error(message);
+      }
     } finally {
       setValidatingRegId(null);
     }
@@ -743,6 +749,12 @@ export function MemberPortalView({
           defaultExpanded
           onSelectEvent={onSelectEvent}
           onRequestCoachProgram={onRequestCoachProgram}
+          onValidateEventSession={
+            onValidateSession
+              ? (reg) => handleValidateSession(reg, { rethrowOnError: true })
+              : undefined
+          }
+          validatingEventRegId={validatingRegId}
         />
       </div>
 

@@ -813,17 +813,17 @@ service cloud.firestore {
             (
               (
                 ('eventEndAt' in existing())
-                  ? request.time >= existing().eventEndAt - duration.value(2, 'm')
+                  ? request.time >= existing().eventEndAt - duration.value(10, 'm')
                   : (
                       ('eventDurationMinutes' in existing())
-                        ? request.time >= existing().eventStartAt + duration.value(existing().eventDurationMinutes, 'm') - duration.value(2, 'm')
-                        : request.time >= existing().eventStartAt - duration.value(2, 'm')
+                        ? request.time >= existing().eventStartAt + duration.value(existing().eventDurationMinutes, 'm') - duration.value(10, 'm')
+                        : request.time >= existing().eventStartAt - duration.value(10, 'm')
                     )
               ) ||
               (
                 exists(/databases/$(database)/documents/events/$(existing().eventId)) &&
                 get(/databases/$(database)/documents/events/$(existing().eventId)).data.status == 'published' &&
-                request.time >= get(/databases/$(database)/documents/events/$(existing().eventId)).data.startAt + duration.value(get(/databases/$(database)/documents/events/$(existing().eventId)).data.durationMinutes, 'm') - duration.value(2, 'm')
+                request.time >= get(/databases/$(database)/documents/events/$(existing().eventId)).data.startAt + duration.value(get(/databases/$(database)/documents/events/$(existing().eventId)).data.durationMinutes, 'm') - duration.value(10, 'm')
               )
             ) &&
             incoming().diff(existing()).affectedKeys().hasOnly(['attended', 'memberValidated', 'updatedAt'])
@@ -895,7 +895,7 @@ service cloud.firestore {
           (
             isAdmin() &&
             (
-              incoming().diff(existing()).affectedKeys().hasOnly(['attended', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['attended', 'memberValidated', 'updatedAt']) ||
               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'paidAt', 'updatedAt']) ||
               incoming().diff(existing()).affectedKeys().hasOnly([
                 'eventTitle', 'eventStartAt', 'eventDurationMinutes', 'eventEndAt', 'updatedAt'
@@ -1481,11 +1481,11 @@ service cloud.firestore {
             get(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.eventId == incoming().eventId &&
             get(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.status == 'confirmed' &&
             get(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.attended == false &&
-            request.time >= incoming().eventEndAt - duration.value(2, 'm') &&
+            request.time >= incoming().eventEndAt - duration.value(10, 'm') &&
             (
               ('eventEndAt' in get(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data)
                 ? incoming().eventEndAt == get(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.eventEndAt
-                : request.time >= get(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.eventStartAt - duration.value(2, 'm')
+                : request.time >= get(/databases/$(database)/documents/registrations/$(incoming().registrationId)).data.eventStartAt - duration.value(10, 'm')
             )
           ) ||
           (
@@ -2145,14 +2145,21 @@ service cloud.firestore {
       (!('currency' in data) || data.currency == 'EUR') &&
       (!('paymentMode' in data) || data.paymentMode in ['online', 'onsite', 'both']) &&
       (!('paymentStatus' in data) || data.paymentStatus in ['free', 'paid', 'pending']) &&
-      (!('paymentMethod' in data) || data.paymentMethod in ['free', 'card', 'onsite']) &&
+      (!('paymentMethod' in data) || data.paymentMethod in ['', 'free', 'card', 'onsite']) &&
       (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 64)) &&
       (!('cardBrand' in data) || (data.cardBrand is string && data.cardBrand.size() <= 24)) &&
       (!('cardLast4' in data) || (data.cardLast4 is string && (data.cardLast4.size() == 0 || (data.cardLast4.size() == 4 && data.cardLast4.matches('^[0-9]{4}$'))))) &&
       (!('paidAt' in data) || data.paidAt == null || data.paidAt is timestamp) &&
       (
-        data.get('isPaid', false) == false
-          ? data.get('priceCents', 0) == 0
+        (
+          data.get('isPaid', false) == false ||
+          data.get('paymentStatus', 'free') == 'free' ||
+          data.get('paymentReference', '').matches('^OFFERT-.*')
+        )
+          ? (
+              data.get('priceCents', 0) >= 0 &&
+              data.get('priceCents', 0) <= 200000
+            )
           : (
               data.get('priceCents', 0) >= 100 &&
               data.get('priceCents', 0) <= 200000 &&
@@ -2171,7 +2178,10 @@ service cloud.firestore {
     function isMyAttachedSchedule(sessData) {
       return isBootstrappedAdmin() || (
         isCoach() &&
-        sessData.get('coachUid', '') == request.auth.uid
+        (
+          sessData.get('coachUid', '') == request.auth.uid ||
+          sessData.get('createdByUid', '') == request.auth.uid
+        )
       );
     }
 
@@ -2180,7 +2190,7 @@ service cloud.firestore {
         (resource == null && isAdmin()) ||
         (resource != null && (
           isMyAttachedSchedule(existing()) ||
-          (hasAuthenticatedEmail() && existing().memberEmail == request.auth.token.email.lower())
+          (hasAuthenticatedEmail() && existing().memberEmail.lower() == request.auth.token.email.lower())
         ))
       );
 
@@ -2239,16 +2249,30 @@ service cloud.firestore {
             ])
           ) ||
           (
-            existing().memberEmail == request.auth.token.email.lower() &&
+            existing().memberEmail.lower() == request.auth.token.email.lower() &&
             (
               (
-                (existing().get('isPaid', false) == false || existing().get('paymentStatus', 'free') == 'paid') &&
+                (
+                  existing().get('isPaid', false) == false ||
+                  existing().get('paymentStatus', 'free') in ['free', 'paid'] ||
+                  existing().get('paymentReference', '').matches('^OFFERT-.*')
+                ) &&
                 incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
               ) ||
               (
                 sessionId.matches('^(ack__|move__p__|move__s__|vma__p__).+') &&
                 existing().createdByRole == 'member' &&
                 existing().createdByUid == request.auth.uid &&
+                incoming().get('isPaid', false) == false &&
+                incoming().get('priceCents', 0) == 0 &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'title', 'discipline', 'notes', 'startAt',
+                  'durationMinutes', 'objective', 'completed', 'updatedAt'
+                ])
+              ) ||
+              (
+                sessionId.matches('^(move__p__|move__s__).+') &&
+                existing().get('isPaid', false) == false &&
                 incoming().get('isPaid', false) == false &&
                 incoming().get('priceCents', 0) == 0 &&
                 incoming().diff(existing()).affectedKeys().hasOnly([
@@ -2290,10 +2314,15 @@ service cloud.firestore {
         isMyAttachedSchedule(existing()) ||
         (
           hasAuthenticatedEmail() &&
-          sessionId.matches('^(ack__|move__p__|move__s__|vma__p__).+') &&
-          existing().memberEmail == request.auth.token.email.lower() &&
-          existing().createdByRole == 'member' &&
-          existing().createdByUid == request.auth.uid
+          existing().memberEmail.lower() == request.auth.token.email.lower() &&
+          (
+            sessionId.matches('^(move__p__|move__s__).+') ||
+            (
+              sessionId.matches('^(ack__|vma__p__).+') &&
+              existing().createdByRole == 'member' &&
+              existing().createdByUid == request.auth.uid
+            )
+          )
         )
       );
     }
@@ -2467,7 +2496,7 @@ service cloud.firestore {
         (data.sessionOverrides.size() == 0 || isValidProgramSessionOverride(data.sessionOverrides[0]))
       )) &&
       data.notes is string && data.notes.size() <= 4000 &&
-      isValidId(data.coachUid) &&
+      (data.coachUid == '' || isValidId(data.coachUid)) &&
       data.coachName is string && data.coachName.size() >= 1 && data.coachName.size() <= 80 &&
       data.isPaid is bool &&
       data.priceCents is int && data.priceCents >= 0 && data.priceCents <= 200000 &&
@@ -2487,6 +2516,13 @@ service cloud.firestore {
           data.priceCents >= 100 &&
           data.paymentStatus in ['pending', 'paid'] &&
           data.paymentMethod in ['', 'card', 'onsite']
+        ) ||
+        (
+          data.isPaid == true &&
+          data.paymentReference.matches('^OFFERT-.*') &&
+          data.priceCents >= 0 &&
+          data.paymentStatus in ['free', 'paid'] &&
+          data.paymentMethod in ['', 'free', 'onsite']
         )
       ) &&
       data.paymentReference is string && data.paymentReference.size() <= 64 &&
@@ -2502,7 +2538,10 @@ service cloud.firestore {
     function isMyAttachedProgram(progData) {
       return isBootstrappedAdmin() || (
         isCoach() &&
-        progData.get('coachUid', '') == request.auth.uid
+        (
+          progData.get('coachUid', '') == request.auth.uid ||
+          progData.get('createdByUid', '') == request.auth.uid
+        )
       );
     }
 
@@ -2511,7 +2550,7 @@ service cloud.firestore {
         (resource == null && isAdmin()) ||
         (resource != null && (
           isMyAttachedProgram(existing()) ||
-          (hasAuthenticatedEmail() && existing().memberEmail == request.auth.token.email.lower())
+          (hasAuthenticatedEmail() && existing().memberEmail.lower() == request.auth.token.email.lower())
         ))
       );
 
@@ -2558,7 +2597,7 @@ service cloud.firestore {
             )
           ) ||
           (
-            existing().memberEmail == request.auth.token.email.lower() &&
+            existing().memberEmail.lower() == request.auth.token.email.lower() &&
             incoming().durationWeeks == existing().durationWeeks &&
             incoming().get('level', '') == existing().get('level', '') &&
             (
@@ -2590,8 +2629,11 @@ service cloud.firestore {
                 )
               ) ||
               (
-                (existing().isPaid == false || existing().paymentStatus == 'paid') &&
-                request.time >= existing().startAt &&
+                (
+                  existing().isPaid == false ||
+                  existing().paymentStatus in ['free', 'paid'] ||
+                  existing().paymentReference.matches('^OFFERT-.*')
+                ) &&
                 incoming().diff(existing()).affectedKeys().hasOnly([
                   'vmaTestStatus', 'vmaKmh', 'vmaTestDistanceMeters',
                   'vmaTestDurationSeconds', 'vmaTestedAt', 'status', 'updatedAt'
@@ -2603,15 +2645,27 @@ service cloud.firestore {
                 incoming().status == 'active'
               ) ||
               (
-                (existing().isPaid == false || existing().paymentStatus == 'paid') &&
+                (
+                  existing().isPaid == false ||
+                  existing().paymentStatus in ['free', 'paid'] ||
+                  existing().paymentReference.matches('^OFFERT-.*')
+                ) &&
                 incoming().diff(existing()).affectedKeys().hasOnly([
                   'completedSessionKeys', 'status', 'updatedAt'
                 ]) &&
                 incoming().status in ['awaiting_vma', 'active', 'completed']
               ) ||
               (
-                (existing().isPaid == false || existing().paymentStatus == 'paid') &&
-                existing().status in ['awaiting_vma', 'active'] &&
+                (
+                  existing().isPaid == false ||
+                  existing().paymentStatus == 'paid' ||
+                  existing().paymentReference.matches('^OFFERT-.*')
+                ) &&
+                (
+                  existing().status in ['awaiting_vma', 'active'] ||
+                  existing().isPaid == false ||
+                  existing().paymentReference.matches('^OFFERT-.*')
+                ) &&
                 incoming().diff(existing()).affectedKeys().hasOnly([
                   'targetTimeSeconds', 'updatedAt'
                 ]) &&

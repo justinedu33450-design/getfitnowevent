@@ -8186,10 +8186,43 @@ export async function toggleMemberScheduleCompleted(
   }
 ): Promise<void> {
   try {
-    await updateDoc(doc(db, 'memberSchedules', sessionId), {
-      completed,
-      updatedAt: serverTimestamp(),
-    });
+    try {
+      await updateDoc(doc(db, 'memberSchedules', sessionId), {
+        completed,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (firstError) {
+      const sess = options?.session;
+      const canRepair =
+        isFirestorePermissionDenied(firstError) &&
+        canActAsCoachForDoc(
+          sess?.coachUid,
+          options?.actorRole,
+          sess?.createdByUid
+        ) &&
+        (!sess ||
+          !sess.isPaid ||
+          sess.paymentStatus === 'free' ||
+          isGiftPaymentRef(sess.paymentReference));
+      if (canRepair) {
+        await updateDoc(doc(db, 'memberSchedules', sessionId), {
+          isPaid: false,
+          priceCents: 0,
+          currency: 'EUR',
+          paymentMode: 'both',
+          paymentStatus: 'free',
+          paymentMethod: 'free',
+          paymentReference: '',
+          cardBrand: '',
+          cardLast4: '',
+          paidAt: null,
+          completed,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        throw firstError;
+      }
+    }
     if (options?.actorRole === 'member' && options.session) {
       const sess = options.session;
       void notifyCoachesOfMemberActivityBestEffort({
@@ -8316,25 +8349,33 @@ export async function rescheduleMemberSessionDay(params: {
   coachName?: string;
   newStartDate: Date;
   currentUserUid: string;
+  actorRole?: 'coach' | 'member';
   existingOverrideDoc?: MemberScheduleSession | null;
 }): Promise<string> {
   if (Number.isNaN(params.newStartDate.getTime())) {
     throw new Error('Date cible invalide.');
   }
 
+  const actorRole: 'coach' | 'member' =
+    params.actorRole === 'coach' ? 'coach' : 'member';
   const resolvedUid = (auth.currentUser?.uid || params.currentUserUid || '').trim();
-  const cleanEmail = (auth.currentUser?.email || params.memberEmail || '')
+  const cleanEmail = (
+    actorRole === 'coach'
+      ? params.memberEmail || auth.currentUser?.email || ''
+      : auth.currentUser?.email || params.memberEmail || ''
+  )
     .trim()
     .toLowerCase()
     .slice(0, VALIDATION_LIMITS.EMAIL_MAX);
 
   if (!resolvedUid || !VALIDATION_LIMITS.EMAIL_REGEX.test(cleanEmail)) {
     throw new Error(
-      'Compte adhérent non authentifié. Reconnectez-vous puis réessayez.'
+      'Compte non authentifié ou adresse email invalide. Reconnectez-vous puis réessayez.'
     );
   }
 
   const overrideId = params.existingOverrideDoc?.id || buildMoveOverrideDocId(params.target);
+  const overrideDocRef = doc(db, 'memberSchedules', overrideId);
   const objective = (
     params.target.kind === 'prog'
       ? `${MOVE_OVERRIDE_PROG_PREFIX}${params.target.programId}:${params.target.sessionKey}`
@@ -8361,7 +8402,10 @@ export async function rescheduleMemberSessionDay(params: {
     )
   );
   const rawCoachUid = (params.coachUid ?? '').trim().slice(0, 128);
-  const coachUid = /^[a-zA-Z0-9_\-]+$/.test(rawCoachUid) ? rawCoachUid : '';
+  let coachUid = /^[a-zA-Z0-9_\-]+$/.test(rawCoachUid) ? rawCoachUid : '';
+  if (actorRole === 'coach' && !coachUid) {
+    coachUid = resolvedUid;
+  }
   const coachName = (params.coachName ?? '')
     .trim()
     .slice(0, VALIDATION_LIMITS.DISPLAY_NAME_MAX);
@@ -8370,14 +8414,24 @@ export async function rescheduleMemberSessionDay(params: {
     cleanEmail.split('@')[0] ||
     'Adhérent'
   ).slice(0, 125);
-  const notes = 'Séance déplacée par l’adhérent';
+  const notes =
+    actorRole === 'coach'
+      ? 'Séance déplacée par le coach'
+      : 'Séance déplacée par l’adhérent';
 
-  if (
-    params.existingOverrideDoc &&
-    params.existingOverrideDoc.createdByRole === 'member'
-  ) {
+  let alreadyExists = Boolean(params.existingOverrideDoc);
+  if (!alreadyExists) {
     try {
-      await updateDoc(doc(db, 'memberSchedules', overrideId), {
+      const existingSnap = await getDoc(overrideDocRef);
+      alreadyExists = existingSnap.exists();
+    } catch {
+      alreadyExists = false;
+    }
+  }
+
+  if (alreadyExists) {
+    try {
+      await updateDoc(overrideDocRef, {
         title,
         discipline,
         notes,
@@ -8386,20 +8440,22 @@ export async function rescheduleMemberSessionDay(params: {
         objective,
         updatedAt: serverTimestamp(),
       });
-      void notifyCoachesOfMemberActivityBestEffort({
-        type: 'session_rescheduled',
-        coachUids: coachUid ? [coachUid] : [],
-        eventId: overrideId,
-        eventTitle: title,
-        eventStartAt: Timestamp.fromDate(params.newStartDate),
-        registrationId: overrideId,
-        memberEmail: cleanEmail,
-        memberName,
-        details: `Séance replanifiée au ${formatFrenchDateShort(params.newStartDate)} à ${formatFrenchTime(params.newStartDate)}.`,
-        targetSection: 'members',
-        includeReferentCoach: true,
-        skipEventCoachLookup: true,
-      });
+      if (actorRole === 'member' && coachUid !== resolvedUid) {
+        void notifyCoachesOfMemberActivityBestEffort({
+          type: 'session_rescheduled',
+          coachUids: coachUid ? [coachUid] : [],
+          eventId: overrideId,
+          eventTitle: title,
+          eventStartAt: Timestamp.fromDate(params.newStartDate),
+          registrationId: overrideId,
+          memberEmail: cleanEmail,
+          memberName,
+          details: `Séance replanifiée au ${formatFrenchDateShort(params.newStartDate)} à ${formatFrenchTime(params.newStartDate)}.`,
+          targetSection: 'members',
+          includeReferentCoach: true,
+          skipEventCoachLookup: true,
+        });
+      }
       return overrideId;
     } catch (error) {
       handleFirestoreError(
@@ -8412,7 +8468,7 @@ export async function rescheduleMemberSessionDay(params: {
 
   try {
     const memberEmailKey = await hashEmailKey(cleanEmail);
-    await setDoc(doc(db, 'memberSchedules', overrideId), {
+    await setDoc(overrideDocRef, {
       memberEmail: cleanEmail,
       memberEmailKey,
       memberName,
@@ -8428,25 +8484,27 @@ export async function rescheduleMemberSessionDay(params: {
       isPaid: false,
       priceCents: 0,
       createdByUid: resolvedUid,
-      createdByRole: 'member',
+      createdByRole: actorRole,
       completed: false,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-    void notifyCoachesOfMemberActivityBestEffort({
-      type: 'session_rescheduled',
-      coachUids: coachUid ? [coachUid] : [],
-      eventId: overrideId,
-      eventTitle: title,
-      eventStartAt: Timestamp.fromDate(params.newStartDate),
-      registrationId: overrideId,
-      memberEmail: cleanEmail,
-      memberName,
-      details: `Séance déplacée au ${formatFrenchDateShort(params.newStartDate)} à ${formatFrenchTime(params.newStartDate)}.`,
-      targetSection: 'members',
-      includeReferentCoach: true,
-      skipEventCoachLookup: true,
-    });
+    if (actorRole === 'member' && coachUid !== resolvedUid) {
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'session_rescheduled',
+        coachUids: coachUid ? [coachUid] : [],
+        eventId: overrideId,
+        eventTitle: title,
+        eventStartAt: Timestamp.fromDate(params.newStartDate),
+        registrationId: overrideId,
+        memberEmail: cleanEmail,
+        memberName,
+        details: `Séance déplacée au ${formatFrenchDateShort(params.newStartDate)} à ${formatFrenchTime(params.newStartDate)}.`,
+        targetSection: 'members',
+        includeReferentCoach: true,
+        skipEventCoachLookup: true,
+      });
+    }
     return overrideId;
   } catch (error) {
     handleFirestoreError(
@@ -8830,7 +8888,9 @@ export function buildEffectiveProgramSessions(
       Boolean(memberMove) &&
       (effectiveDate.getFullYear() !== coachPlannedDate.getFullYear() ||
         effectiveDate.getMonth() !== coachPlannedDate.getMonth() ||
-        effectiveDate.getDate() !== coachPlannedDate.getDate());
+        effectiveDate.getDate() !== coachPlannedDate.getDate() ||
+        effectiveDate.getHours() !== coachPlannedDate.getHours() ||
+        effectiveDate.getMinutes() !== coachPlannedDate.getMinutes());
 
     return {
       ...gs,
@@ -10090,10 +10150,23 @@ export async function updateTrainingProgramConfig(
       status: 'awaiting_payment' as TrainingProgramStatus,
     };
   } else {
+    const repairedPaymentStatus =
+      params.existingProgram?.paymentStatus === 'paid' ? 'paid' : 'pending';
+    const rawMethod = params.existingProgram?.paymentMethod;
+    const repairedPaymentMethod =
+      rawMethod === 'card' || rawMethod === 'onsite' || rawMethod === ''
+        ? rawMethod
+        : repairedPaymentStatus === 'paid'
+          ? 'onsite'
+          : '';
     paymentPatch = {
       isPaid: true,
       priceCents,
       paymentMode: params.paymentMode,
+      ...(params.existingProgram?.paymentStatus === 'free'
+        ? { paymentStatus: repairedPaymentStatus }
+        : {}),
+      ...(rawMethod === 'free' ? { paymentMethod: repairedPaymentMethod } : {}),
     };
   }
 
@@ -10121,6 +10194,61 @@ export async function updateTrainingProgramConfig(
   }
 }
 
+function buildCoachGiftPaymentRepairPatch(
+  program: TrainingProgram
+): Record<string, unknown> | null {
+  const isFreeOrGift = !program.isPaid || program.paymentStatus === 'free';
+  if (!isFreeOrGift) return null;
+  const repairedStatus: TrainingProgramStatus =
+    program.vmaTestStatus === 'completed'
+      ? program.status === 'completed'
+        ? 'completed'
+        : 'active'
+      : 'awaiting_vma';
+  return {
+    isPaid: false,
+    priceCents: 0,
+    paymentMode: 'both',
+    paymentStatus: 'free',
+    paymentMethod: 'free',
+    paymentReference: '',
+    cardBrand: '',
+    cardLast4: '',
+    paidAt: null,
+    status: repairedStatus,
+  };
+}
+
+function isFirestorePermissionDenied(error: unknown): boolean {
+  const errCode = (error as { code?: string })?.code ?? '';
+  const errMsg = error instanceof Error ? error.message.toLowerCase() : '';
+  return (
+    errCode === 'permission-denied' ||
+    errMsg.includes('missing or insufficient permissions')
+  );
+}
+
+function canActAsCoachForDoc(
+  coachUid?: string,
+  actorRole?: 'coach' | 'member',
+  createdByUid?: string
+): boolean {
+  if (actorRole === 'coach') return true;
+  const currentEmail = auth.currentUser?.email?.trim().toLowerCase() ?? '';
+  const currentUid = auth.currentUser?.uid ?? '';
+  if (
+    Boolean(auth.currentUser?.emailVerified) &&
+    currentEmail === BOOTSTRAPPED_COACH_EMAIL.toLowerCase()
+  ) {
+    return true;
+  }
+  return (
+    Boolean(currentUid) &&
+    ((Boolean(coachUid) && coachUid === currentUid) ||
+      (Boolean(createdByUid) && createdByUid === currentUid))
+  );
+}
+
 export async function updateTrainingProgramTargetTime(params: {
   program: TrainingProgram;
   targetTimeSeconds: number;
@@ -10139,10 +10267,30 @@ export async function updateTrainingProgramTargetTime(params: {
   }
 
   try {
-    await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
-      targetTimeSeconds: nextTargetSeconds,
-      updatedAt: serverTimestamp(),
-    });
+    try {
+      await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
+        targetTimeSeconds: nextTargetSeconds,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (firstError) {
+      const canRepair = canActAsCoachForDoc(
+        params.program.coachUid,
+        params.isCoach ? 'coach' : undefined,
+        params.program.createdByUid
+      );
+      const repairPatch = canRepair
+        ? buildCoachGiftPaymentRepairPatch(params.program)
+        : null;
+      if (repairPatch && isFirestorePermissionDenied(firstError)) {
+        await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
+          ...repairPatch,
+          targetTimeSeconds: nextTargetSeconds,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        throw firstError;
+      }
+    }
     if (!params.isCoach) {
       const tpl = RUNNING_DISTANCE_TEMPLATES[params.program.distance];
       void notifyCoachesOfMemberActivityBestEffort({
@@ -10189,7 +10337,18 @@ export async function payTrainingProgram(params: {
 
   try {
     if (params.isCoach) {
+      const safePriceCents =
+        typeof params.program.priceCents === 'number' &&
+        Number.isFinite(params.program.priceCents) &&
+        params.program.priceCents >= VALIDATION_LIMITS.PROGRAM_PRICE_MIN_CENTS
+          ? Math.min(
+              VALIDATION_LIMITS.PROGRAM_PRICE_MAX_CENTS,
+              Math.round(params.program.priceCents)
+            )
+          : RUNNING_DISTANCE_TEMPLATES[params.program.distance].defaultPriceCents;
       await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
+        isPaid: true,
+        priceCents: safePriceCents,
         paymentStatus: 'paid',
         paymentMethod:
           params.program.paymentMethod === 'card' ? 'card' : 'onsite',
@@ -10296,15 +10455,40 @@ export async function submitTrainingProgramVmaTest(params: {
   }
 
   try {
-    await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
-      vmaTestStatus: 'completed' as VmaTestStatus,
-      vmaKmh,
-      vmaTestDistanceMeters: distanceMeters,
-      vmaTestDurationSeconds: durationSeconds,
-      vmaTestedAt: serverTimestamp(),
-      status: 'active' as TrainingProgramStatus,
-      updatedAt: serverTimestamp(),
-    });
+    try {
+      await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
+        vmaTestStatus: 'completed' as VmaTestStatus,
+        vmaKmh,
+        vmaTestDistanceMeters: distanceMeters,
+        vmaTestDurationSeconds: durationSeconds,
+        vmaTestedAt: serverTimestamp(),
+        status: 'active' as TrainingProgramStatus,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (firstError) {
+      const canRepair = canActAsCoachForDoc(
+        params.program.coachUid,
+        params.isCoach ? 'coach' : undefined,
+        params.program.createdByUid
+      );
+      const repairPatch = canRepair
+        ? buildCoachGiftPaymentRepairPatch(params.program)
+        : null;
+      if (repairPatch && isFirestorePermissionDenied(firstError)) {
+        await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
+          ...repairPatch,
+          vmaTestStatus: 'completed' as VmaTestStatus,
+          vmaKmh,
+          vmaTestDistanceMeters: distanceMeters,
+          vmaTestDurationSeconds: durationSeconds,
+          vmaTestedAt: serverTimestamp(),
+          status: 'active' as TrainingProgramStatus,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        throw firstError;
+      }
+    }
     if (!params.isCoach) {
       void notifyCoachesOfMemberActivityBestEffort({
         type: 'vma_submitted',
@@ -10489,11 +10673,54 @@ export async function toggleTrainingProgramSessionCompleted(
         : 'active';
 
   try {
-    await updateDoc(doc(db, 'trainingPrograms', program.id), {
-      completedSessionKeys: nextKeys,
-      status: nextStatus,
-      updatedAt: serverTimestamp(),
-    });
+    try {
+      await updateDoc(doc(db, 'trainingPrograms', program.id), {
+        completedSessionKeys: nextKeys,
+        status: nextStatus,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (firstError) {
+      const canRepairAsCoach = canActAsCoachForDoc(
+        program.coachUid,
+        options?.actorRole,
+        program.createdByUid
+      );
+      const repairPatch = canRepairAsCoach
+        ? buildCoachGiftPaymentRepairPatch(program)
+        : null;
+      const vmaSyncPatch =
+        canRepairAsCoach &&
+        program.vmaTestStatus === 'completed' &&
+        program.vmaKmh >= VALIDATION_LIMITS.PROGRAM_VMA_MIN_KMH
+          ? {
+              vmaTestStatus: 'completed' as VmaTestStatus,
+              vmaKmh: program.vmaKmh,
+              vmaTestDistanceMeters: Math.max(
+                0,
+                Math.min(10000, Math.round(program.vmaTestDistanceMeters || 0))
+              ),
+              vmaTestDurationSeconds: Math.max(
+                0,
+                Math.min(3600, Math.round(program.vmaTestDurationSeconds || 360))
+              ),
+              vmaTestedAt: program.vmaTestedAt ?? serverTimestamp(),
+            }
+          : null;
+      if (
+        (repairPatch || vmaSyncPatch) &&
+        isFirestorePermissionDenied(firstError)
+      ) {
+        await updateDoc(doc(db, 'trainingPrograms', program.id), {
+          ...(repairPatch ?? {}),
+          ...(vmaSyncPatch ?? {}),
+          completedSessionKeys: nextKeys,
+          status: nextStatus,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        throw firstError;
+      }
+    }
     if (options?.actorRole === 'member') {
       const match = /^w(\d+)-s(\d+)$/i.exec(cleanKey);
       const sessionHumanLabel = match
@@ -10527,6 +10754,41 @@ export async function toggleTrainingProgramSessionCompleted(
 
 function programIdFallback(program: TrainingProgram): string {
   return program.id;
+}
+
+function sanitizeProgramSessionOverrideItem(
+  ov: ProgramSessionOverride
+): ProgramSessionOverride | null {
+  if (!ov || typeof ov.sessionKey !== 'string') return null;
+  const cleanKey = ov.sessionKey.trim().slice(0, 32);
+  if (!/^w\d{1,2}-s[1-6]$/.test(cleanKey)) return null;
+  const cleanTitle = (ov.title ?? '').trim().slice(0, VALIDATION_LIMITS.TITLE_MAX);
+  if (cleanTitle.length < VALIDATION_LIMITS.TITLE_MIN) return null;
+  const durationMinutes = Math.min(
+    VALIDATION_LIMITS.DURATION_MAX,
+    Math.max(
+      VALIDATION_LIMITS.DURATION_MIN,
+      Math.round(Number(ov.durationMinutes) || 45)
+    )
+  );
+  const coachNotes = (ov.coachNotes ?? '')
+    .trim()
+    .slice(0, VALIDATION_LIMITS.SCHEDULE_NOTES_MAX);
+  const exercises = sanitizeScheduledExercises(ov.exercises);
+  const updatedAtMs =
+    typeof ov.updatedAtMs === 'number' &&
+    Number.isFinite(ov.updatedAtMs) &&
+    ov.updatedAtMs >= 0
+      ? Math.round(ov.updatedAtMs)
+      : Date.now();
+  return {
+    sessionKey: cleanKey,
+    title: cleanTitle,
+    durationMinutes,
+    coachNotes,
+    exercises,
+    updatedAtMs,
+  };
 }
 
 export async function saveProgramSessionExercisesOverride(params: {
@@ -10570,20 +10832,38 @@ export async function saveProgramSessionExercisesOverride(params: {
     updatedAtMs: Date.now(),
   };
 
-  const existingList = Array.isArray(params.program.sessionOverrides)
-    ? params.program.sessionOverrides.filter(
-        (ov) => ov && ov.sessionKey !== cleanKey
-      )
-    : [];
+  const existingList = (
+    Array.isArray(params.program.sessionOverrides)
+      ? params.program.sessionOverrides
+      : []
+  )
+    .map(sanitizeProgramSessionOverrideItem)
+    .filter(
+      (ov): ov is ProgramSessionOverride =>
+        ov !== null && ov.sessionKey !== cleanKey
+    );
   const nextOverrides = [...existingList, nextOverride].slice(
     -VALIDATION_LIMITS.PROGRAM_OVERRIDES_MAX
   );
 
   try {
-    await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
-      sessionOverrides: nextOverrides,
-      updatedAt: serverTimestamp(),
-    });
+    try {
+      await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
+        sessionOverrides: nextOverrides,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (firstError) {
+      const repairPatch = buildCoachGiftPaymentRepairPatch(params.program);
+      if (repairPatch && isFirestorePermissionDenied(firstError)) {
+        await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
+          ...repairPatch,
+          sessionOverrides: nextOverrides,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        throw firstError;
+      }
+    }
   } catch (error) {
     handleFirestoreError(
       error,
@@ -10600,18 +10880,35 @@ export async function clearTrainingProgramSessionOverride(params: {
   const cleanKey = params.sessionKey.trim().slice(0, 32);
   if (!cleanKey) return;
 
-  const existingList = Array.isArray(params.program.sessionOverrides)
-    ? params.program.sessionOverrides
-    : [];
-  const nextOverrides = existingList.filter(
-    (ov) => ov && ov.sessionKey !== cleanKey
-  );
+  const existingList = (
+    Array.isArray(params.program.sessionOverrides)
+      ? params.program.sessionOverrides
+      : []
+  )
+    .map(sanitizeProgramSessionOverrideItem)
+    .filter(
+      (ov): ov is ProgramSessionOverride =>
+        ov !== null && ov.sessionKey !== cleanKey
+    );
 
   try {
-    await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
-      sessionOverrides: nextOverrides,
-      updatedAt: serverTimestamp(),
-    });
+    try {
+      await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
+        sessionOverrides: existingList,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (firstError) {
+      const repairPatch = buildCoachGiftPaymentRepairPatch(params.program);
+      if (repairPatch && isFirestorePermissionDenied(firstError)) {
+        await updateDoc(doc(db, 'trainingPrograms', params.program.id), {
+          ...repairPatch,
+          sessionOverrides: existingList,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        throw firstError;
+      }
+    }
   } catch (error) {
     handleFirestoreError(
       error,
