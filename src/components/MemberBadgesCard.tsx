@@ -197,37 +197,37 @@ export function MemberBadgesCard({
     return (
       <div
         key={badge.id}
-        className={`flex flex-col justify-between gap-2.5 rounded-[16px] border p-3.5 transition-colors ${
+        className={`flex flex-col justify-between gap-2.5 rounded-[12px] border p-3.5 transition-colors ${
           isHighlighted
-            ? 'border-[#34C759] bg-white ring-1 ring-[#34C759]/30 dark:border-[#30D158] dark:bg-[#2C2C2E] dark:ring-[#30D158]/30'
-            : 'border-[var(--ios-separator)] bg-white dark:bg-[#2C2C2E]'
+            ? 'border-emerald-500 bg-emerald-50/80 ring-1 ring-emerald-500/30 dark:border-[#B8ECE4] dark:bg-[#B8ECE4]/10 dark:ring-[#B8ECE4]/30'
+            : 'border-emerald-200 bg-emerald-50/45 dark:border-[#B8ECE4]/25 dark:bg-[#2C3236]'
         }`}
       >
         <div className="flex items-start gap-3">
           <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border ${
               badge.category === 'discipline' && disciplinePreset
                 ? `${disciplinePreset.softBg} ${disciplinePreset.border} ${disciplinePreset.text}`
                 : badge.category === 'streak'
-                  ? 'border-[#FF9500]/25 bg-[#FF9500]/12 text-[#B25000] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
-                  : 'border-[#34C759]/25 bg-[#34C759]/12 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                  ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/80 dark:bg-amber-950/60 dark:text-amber-300'
+                  : 'border-emerald-200 bg-emerald-100/80 text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4]'
             }`}
           >
-            <IconComponent className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <IconComponent className="h-4 w-4" aria-hidden="true" />
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-[13px] font-bold leading-snug text-black dark:text-white">
+              <p className="text-xs font-bold leading-snug text-slate-900 dark:text-[#F2F5F5]">
                 {displayTitle}
               </p>
-              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#248A3D] dark:text-[#30D158]">
+              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-[#B8ECE4]">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {isHighlighted ? 'Nouveau' : 'Validé'}
               </span>
             </div>
 
-            <p className="mt-0.5 text-[12px] text-[var(--ios-label-secondary)]">
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
               {badge.subtitle}
             </p>
           </div>
@@ -235,15 +235,15 @@ export function MemberBadgesCard({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-[var(--ios-label-secondary)] capitalize">
+            <span className="text-slate-500 dark:text-[#7E8A8F] capitalize">
               {unlockedDateText ? `Obtenu le ${unlockedDateText}` : 'Validé'}
             </span>
-            <span className="font-semibold text-[#248A3D] dark:text-[#30D158] tabular-nums">
+            <span className="font-semibold text-emerald-700 dark:text-[#B8ECE4] tabular-nums">
               {`${formatCountShort(badge.target)}/${formatCountShort(badge.target)}`}
             </span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#34C759]/15 dark:bg-white/10">
-            <div className="h-full w-full bg-[#34C759] dark:bg-[#30D158]" />
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#14181A]/[0.1] dark:bg-[#30373B]">
+            <div className="h-full w-full rounded-full bg-[#1F6E65] dark:bg-[#DCE8E6]" />
           </div>
         </div>
       </div>
@@ -269,10 +269,10 @@ export function MemberBadgesCard({
               }))
             }
             aria-expanded={isGroupOpen}
-            className="flex flex-1 min-h-[44px] items-center gap-3 text-left min-w-0 cursor-pointer"
+            className="flex flex-1 items-center gap-3 text-left min-w-0 cursor-pointer"
           >
             <div
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border ${preset.softBg} ${preset.border} ${preset.text}`}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border ${preset.softBg} ${preset.border} ${preset.text}`}
             >
               <DisciplineIcon
                 disciplineName={group.disciplineName}
@@ -283,14 +283,14 @@ export function MemberBadgesCard({
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <p className="text-[15px] font-bold text-black dark:text-white truncate">
+                <p className="text-sm font-bold text-slate-900 dark:text-[#F2F5F5] truncate">
                   {group.disciplineName}
                 </p>
-                <span className="text-[13px] font-semibold text-[#248A3D] dark:text-[#30D158] tabular-nums">
+                <span className="text-xs font-semibold text-emerald-700 dark:text-[#B8ECE4] tabular-nums">
                   {group.unlockedCount} badge{group.unlockedCount > 1 ? 's' : ''} validé{group.unlockedCount > 1 ? 's' : ''}
                 </span>
               </div>
-              <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)] tabular-nums">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                 {formatCountShort(group.validatedCount)} séance
                 {group.validatedCount > 1 ? 's' : ''} validée
                 {group.validatedCount > 1 ? 's' : ''}
@@ -312,7 +312,7 @@ export function MemberBadgesCard({
                 ? `Replier les badges ${group.disciplineName}`
                 : `Déplier les badges ${group.disciplineName}`
             }
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#1C1C1E] dark:hover:text-white cursor-pointer"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
           >
             <ChevronDown
               className={`h-4 w-4 transition-transform duration-200 ${
@@ -325,7 +325,7 @@ export function MemberBadgesCard({
 
         {isGroupOpen && (
           <div
-            className={`mt-3.5 grid grid-cols-1 gap-2.5 border-t border-[var(--ios-separator)] pt-3.5 ${
+            className={`mt-3.5 grid grid-cols-1 gap-2.5 border-t border-slate-100 pt-3.5 dark:border-[#2C3236] ${
               compact ? 'sm:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-3'
             }`}
           >
@@ -344,11 +344,11 @@ export function MemberBadgesCard({
     visibleDisciplineGroups.length > 0;
 
   return (
-    <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-5 dark:bg-[#1C1C1E]">
+    <div className="rounded-[28px] border border-[#14181A]/[0.08] bg-white p-5 dark:border-[#F2F5F5]/[0.08] dark:bg-[#252A2E]">
       <div
         className={
           expanded
-            ? 'border-b border-[var(--ios-separator)] pb-4'
+            ? 'border-b border-[#14181A]/[0.08] pb-4 dark:border-[#F2F5F5]/[0.08]'
             : ''
         }
       >
@@ -358,16 +358,16 @@ export function MemberBadgesCard({
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
             aria-controls="member-badges-details"
-            className="flex flex-1 min-h-[44px] items-start gap-3 text-left min-w-0 cursor-pointer"
+            className="flex flex-1 items-start gap-3 text-left min-w-0 cursor-pointer"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#34C759]/12 text-[#248A3D] dark:bg-[#30D158]/15 dark:text-[#30D158]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#B8ECE4]/25 text-[#1F6E65] dark:bg-[#B8ECE4]/16 dark:text-[#B8ECE4]">
               <Trophy className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="ios-headline text-black dark:text-white">
+              <h3 className="ios-title-3 text-[#14181A] dark:text-[#F2F5F5]">
                 {title}
               </h3>
-              <p className="mt-0.5 ios-footnote text-[var(--ios-label-secondary)]">
+              <p className="mt-0.5 text-[13px] text-[#546062] dark:text-[#7E8A8F]">
                 {subtitle ?? collapsedSummaryText}
               </p>
             </div>
@@ -381,7 +381,7 @@ export function MemberBadgesCard({
             aria-label={
               expanded ? 'Replier les badges' : 'Déplier les badges'
             }
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-white text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
+            className="ios-glass-chip inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#14181A] hover:bg-[#14181A]/[0.08] dark:text-[#F2F5F5] dark:hover:bg-[#F2F5F5]/[0.14] cursor-pointer"
           >
             <ChevronDown
               className={`h-5 w-5 transition-transform duration-200 ${
@@ -398,7 +398,7 @@ export function MemberBadgesCard({
             <div
               role="group"
               aria-label="Filtrer les catégories de badges"
-              className="inline-flex flex-wrap items-center gap-1 rounded-[12px] bg-black/5 p-1 dark:bg-[#2C2C2E]"
+              className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#14181A]/[0.05] p-1 dark:bg-[#1E2225]"
             >
               {(
                 [
@@ -424,10 +424,10 @@ export function MemberBadgesCard({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`min-h-[36px] rounded-[10px] px-3 py-1 text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[40px] rounded-full px-3.5 py-1 text-[12px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-white text-[#007AFF] font-semibold shadow-xs dark:bg-[#1C1C1E] dark:text-[#0A84FF]'
-                      : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
+                      ? 'bg-[#B8ECE4] text-[#14181A] shadow-xs'
+                      : 'text-[#546062] hover:text-[#14181A] dark:text-[#7E8A8F] dark:hover:text-[#F2F5F5]'
                   }`}
                 >
                   {tab.label}
@@ -441,41 +441,41 @@ export function MemberBadgesCard({
       {expanded && (
         <div id="member-badges-details" className="mt-4 space-y-5">
           {/* Compact Achievement Summary Strip */}
-          <div className="grid grid-cols-1 divide-y divide-[var(--ios-separator)] rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#2C2C2E] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="grid grid-cols-1 divide-y divide-[#14181A]/[0.08] rounded-[20px] border border-[#14181A]/[0.08] bg-[#F2F5F5]/60 dark:divide-[#F2F5F5]/[0.08] dark:border-[#F2F5F5]/[0.08] dark:bg-[#2C3236] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="p-3.5">
-              <p className="text-[12px] font-medium text-[var(--ios-label-secondary)]">
+              <p className="text-[11px] font-medium text-[#546062] dark:text-[#9BA4A6]">
                 Badges validés
               </p>
-              <p className="mt-0.5 text-[20px] font-bold text-black dark:text-white tabular-nums">
+              <p className="mt-0.5 text-[20px] font-bold text-[#14181A] dark:text-[#F2F5F5] tabular-nums">
                 {summary.unlockedCount}
               </p>
             </div>
             <div className="p-3.5">
-              <p className="text-[12px] font-medium text-[var(--ios-label-secondary)]">
+              <p className="text-[11px] font-medium text-[#546062] dark:text-[#9BA4A6]">
                 Série en cours / Record
               </p>
-              <p className="mt-0.5 text-[20px] font-bold text-[#FF9500] dark:text-[#FF9F0A] tabular-nums">
+              <p className="mt-0.5 text-[20px] font-bold text-[#1F6E65] dark:text-[#B8ECE4] tabular-nums">
                 {summary.currentStreakDays} j
-                <span className="text-[13px] font-medium text-[var(--ios-label-secondary)]">
+                <span className="text-[12px] font-medium text-[#546062] dark:text-[#9BA4A6]">
                   {' '}
                   · record {summary.bestStreakDays} j
                 </span>
               </p>
             </div>
             <div className="p-3.5">
-              <p className="text-[12px] font-medium text-[var(--ios-label-secondary)]">
+              <p className="text-[11px] font-medium text-[#546062] dark:text-[#9BA4A6]">
                 Disciplines validées
               </p>
-              <p className="mt-0.5 text-[20px] font-bold text-[#34C759] dark:text-[#30D158] tabular-nums">
+              <p className="mt-0.5 text-[20px] font-bold text-[#1F6E65] dark:text-[#B8ECE4] tabular-nums">
                 {summary.unlockedDisciplinesCount}
               </p>
             </div>
           </div>
 
           {highlightedSet.size > 0 && (
-            <div className="flex items-center gap-2 rounded-[12px] border border-[#34C759]/30 bg-[#34C759]/10 px-3.5 py-2.5 text-[13px] font-medium text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]">
+            <div className="flex items-center gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#F2F5F5]">
               <Sparkles
-                className="h-4 w-4 shrink-0"
+                className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#B8ECE4]"
                 aria-hidden="true"
               />
               <span>
@@ -487,17 +487,17 @@ export function MemberBadgesCard({
           )}
 
           {!hasVisibleBadgesInTab ? (
-            <div className="rounded-[16px] border border-dashed border-[var(--ios-separator)] bg-white px-4 py-8 text-center dark:bg-[#2C2C2E]">
+            <div className="rounded-[10px] border border-dashed border-slate-200 px-4 py-8 text-center dark:border-[#2C3236]">
               <Trophy
-                className="mx-auto h-7 w-7 text-[var(--ios-label-tertiary)]"
+                className="mx-auto h-7 w-7 text-slate-300 dark:text-[#525252]"
                 aria-hidden="true"
               />
-              <p className="mt-2.5 text-[15px] font-semibold text-black dark:text-white">
+              <p className="mt-2.5 text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]">
                 {summary.unlockedCount === 0
                   ? 'Aucun badge validé pour le moment'
                   : 'Aucun badge validé dans cette catégorie pour le moment'}
               </p>
-              <p className="mt-1 ios-footnote text-[var(--ios-label-secondary)]">
+              <p className="mt-1 text-xs text-slate-500 dark:text-[#7E8A8F]">
                 Les badges et récompenses apparaîtront ici automatiquement au fur et à mesure des paliers franchis.
               </p>
             </div>
@@ -507,10 +507,10 @@ export function MemberBadgesCard({
               {visibleMilestoneBadges.length > 0 && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--ios-label-secondary)]">
+                    <h4 className="font-display text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-[#9BA4A6]">
                       Paliers d’événements validés
                     </h4>
-                    <span className="text-[13px] text-[var(--ios-label-secondary)] tabular-nums">
+                    <span className="text-xs text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                       {formatCountShort(summary.totalValidatedEvents)} validé
                       {summary.totalValidatedEvents > 1 ? 's' : ''}
                     </span>
@@ -529,10 +529,10 @@ export function MemberBadgesCard({
               {visibleStreakBadges.length > 0 && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--ios-label-secondary)]">
+                    <h4 className="font-display text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-[#9BA4A6]">
                       Enchaînements consécutifs
                     </h4>
-                    <span className="text-[13px] text-[var(--ios-label-secondary)] tabular-nums">
+                    <span className="text-xs text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                       Record : {summary.bestStreakDays} j d’affilée
                     </span>
                   </div>
@@ -546,15 +546,15 @@ export function MemberBadgesCard({
               {visibleDisciplineGroups.length > 0 && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--ios-label-secondary)]">
+                    <h4 className="font-display text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-[#9BA4A6]">
                       Paliers par discipline validés
                     </h4>
-                    <span className="text-[13px] text-[var(--ios-label-secondary)] tabular-nums">
+                    <span className="text-xs text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                       {summary.unlockedDisciplineBadgesCount} validé
                       {summary.unlockedDisciplineBadgesCount > 1 ? 's' : ''}
                     </span>
                   </div>
-                  <div className="divide-y divide-[var(--ios-separator)] rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#2C2C2E]">
+                  <div className="divide-y divide-[#14181A]/[0.08] rounded-[20px] border border-[#14181A]/[0.08] bg-white dark:divide-[#F2F5F5]/[0.08] dark:border-[#F2F5F5]/[0.08] dark:bg-[#2C3236]">
                     {visibleDisciplineGroups.map(renderDisciplineGroup)}
                   </div>
                 </div>

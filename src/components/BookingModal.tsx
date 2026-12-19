@@ -814,25 +814,27 @@ export function BookingModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 dark:bg-black/75 p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl dark:bg-[#1C1C1E] sm:rounded-[24px]"
+        className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-[24px] border border-black/[0.08] bg-white shadow-2xl dark:border-white/[0.12] dark:bg-[#252A2E] sm:rounded-[24px]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile sheet drag affordance */}
-        <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-black/20 dark:bg-white/25 sm:hidden" />
 
         {/* Header */}
-        <div className="overflow-hidden border-b border-[var(--ios-separator)] sm:rounded-t-[24px]">
+        <div
+          className={`overflow-hidden border-b border-black/[0.08] border-t-4 dark:border-white/[0.1] ${discStyle.leftBorder.replace('border-l-', 'border-t-')} sm:rounded-t-[24px]`}
+        >
           {coverImageSrc && (
-            <div className="relative aspect-[16/7] min-h-[150px] max-h-[240px] w-full overflow-hidden border-b border-[var(--ios-separator)] bg-black">
+            <div className="relative aspect-[16/7] min-h-[150px] max-h-[240px] w-full overflow-hidden border-b border-black/[0.08] bg-black dark:border-white/[0.1]">
               <button
                 type="button"
                 onClick={() => setImageLightboxOpen(true)}
                 aria-label={`Agrandir le visuel de ${event.title}`}
-                className="group block h-full w-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#007AFF]"
+                className="group block h-full w-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1F6E65]"
               >
                 <img
                   src={coverImageSrc}
@@ -840,8 +842,8 @@ export function BookingModal({
                   className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
                   style={{ objectPosition: coverImagePosition }}
                 />
-                <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-[8px] bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md transition-colors group-hover:bg-black/85">
-                  <Maximize2 className="h-3 w-3" aria-hidden="true" />
+                <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-[10px] bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white transition-colors group-hover:bg-black/85">
+                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Agrandir
                 </span>
               </button>
@@ -857,9 +859,9 @@ export function BookingModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Fermer la fenêtre"
-                  className="ios-material flex h-11 w-11 items-center justify-center rounded-[12px] text-black shadow-sm transition-opacity hover:opacity-85 dark:text-white cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-white text-black shadow-sm hover:bg-white dark:bg-[#30373B] dark:text-white dark:hover:bg-[#465053] cursor-pointer"
                 >
-                  <X className="h-5 w-5" aria-hidden="true" />
+                  <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -867,14 +869,14 @@ export function BookingModal({
 
           <div className="flex items-start justify-between gap-4 p-4 sm:p-6">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--ios-label-secondary)]">
+              <div className="flex flex-wrap items-center gap-2 ios-footnote text-black/60 dark:text-white/60">
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
                 >
                   <DisciplineIcon
                     disciplineName={event.discipline}
                     catalog={disciplines}
-                    className="h-3 w-3 shrink-0"
+                    className="h-3.5 w-3.5 shrink-0"
                   />
                   {event.discipline}
                 </span>
@@ -889,7 +891,7 @@ export function BookingModal({
               </div>
               <h2
                 id="booking-modal-title"
-                className="ios-title-3 mt-1.5 font-semibold text-black dark:text-white"
+                className="mt-1.5 ios-title-2 text-black dark:text-white"
               >
                 {event.title}
               </h2>
@@ -906,9 +908,9 @@ export function BookingModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Fermer la fenêtre"
-                  className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:bg-black/10 hover:text-black dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] dark:hover:text-white shrink-0 cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-black/75 hover:bg-[#E5E5EA] hover:text-black dark:bg-[#30373B] dark:text-white/85 dark:hover:bg-[#30373B] shrink-0 cursor-pointer"
                 >
-                  <X className="h-5 w-5" aria-hidden="true" />
+                  <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -917,16 +919,16 @@ export function BookingModal({
 
         {/* Body */}
         <div className="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-6">
-          <div className="grid grid-cols-1 gap-2.5 rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 text-[15px] text-black dark:bg-[#2C2C2E] dark:text-white">
+          <div className="grid grid-cols-1 gap-2.5 rounded-[12px] border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-700 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] sm:p-4">
             <div className="flex items-center gap-2.5">
-              <Clock className="h-4 w-4 text-[var(--ios-label-secondary)] shrink-0" aria-hidden="true" />
+              <Clock className="h-4 w-4 text-slate-400 dark:text-[#7E8A8F] shrink-0" aria-hidden="true" />
               <span className={isPermanentEvent ? 'font-medium' : 'capitalize font-medium'}>
                 {isPermanentEvent
                   ? 'Accès permanent · Sans date ni horaire imposé'
                   : formatFrenchDateLong(startDate)}
               </span>
             </div>
-            <div className="pl-6 text-[13px] text-[var(--ios-label-secondary)] tabular-nums">
+            <div className="pl-6 text-xs text-slate-600 dark:text-[#9BA4A6] tabular-nums">
               {isPermanentEvent ? (
                 evaluation.state === 'cancelled'
                   ? 'Inscriptions clôturées : cette séance est actuellement suspendue.'
@@ -953,14 +955,14 @@ export function BookingModal({
             </div>
             <div className="pl-6">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-0.5 text-[11px] font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold ${
                   evaluation.state === 'open'
-                    ? 'bg-[#34C759]/15 text-[#248A3D] dark:bg-[#30D158]/20 dark:text-[#30D158]'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]'
                     : evaluation.state === 'closed'
-                      ? 'bg-[#FF9500]/15 text-[#C93400] dark:bg-[#FF9F0A]/20 dark:text-[#FF9F0A]'
+                      ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300'
                       : evaluation.state === 'cancelled' || evaluation.state === 'full'
-                        ? 'bg-[#FF3B30]/15 text-[#D70015] dark:bg-[#FF453A]/20 dark:text-[#FF453A]'
-                        : 'bg-white text-[var(--ios-label-secondary)] dark:bg-[#1C1C1E]'
+                        ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300'
+                        : 'border-slate-200 bg-white text-slate-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6]'
                 }`}
               >
                 {evaluation.statusLabel}
@@ -968,14 +970,14 @@ export function BookingModal({
             </div>
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-start gap-2.5 min-w-0">
-                <MapPin className="mt-0.5 h-4 w-4 text-[var(--ios-label-secondary)] shrink-0" aria-hidden="true" />
+                <MapPin className="mt-0.5 h-4 w-4 text-slate-400 dark:text-[#7E8A8F] shrink-0" aria-hidden="true" />
                 {isPermanentEvent ? (
-                  <span className="min-w-0 font-medium text-[#248A3D] dark:text-[#30D158]">
+                  <span className="min-w-0 font-medium text-emerald-700 dark:text-[#B8ECE4]">
                     Accessible à tout le monde, peu importe le lieu (sans ville)
                   </span>
                 ) : (
                   <span className="min-w-0">
-                    {event.location} · <strong className="text-black dark:text-white">{event.city}</strong>
+                    {event.location} · <strong className="text-slate-900 dark:text-[#F2F5F5]">{event.city}</strong>
                     {event.region ? ` (${event.region})` : ''}
                   </span>
                 )}
@@ -989,7 +991,7 @@ export function BookingModal({
                     event.title
                   )}
                   {...getExternalMapLinkProps()}
-                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-1 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-[#0A84FF] dark:hover:bg-white/10 touch-manipulation"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#B8ECE4] dark:hover:bg-[#2C3236] touch-manipulation"
                 >
                   Carte
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -997,22 +999,22 @@ export function BookingModal({
               )}
             </div>
             <div className="flex items-center gap-2.5">
-              <UserCheck className="h-4 w-4 text-[var(--ios-label-secondary)] shrink-0" aria-hidden="true" />
+              <UserCheck className="h-4 w-4 text-slate-400 dark:text-[#7E8A8F] shrink-0" aria-hidden="true" />
               <span>{getEventCoachNames(event).join(', ') || 'Coach'}</span>
             </div>
-            <div className="flex items-center justify-between gap-2.5 border-t border-[var(--ios-separator)] pt-2.5">
+            <div className="flex items-center justify-between gap-2.5 border-t border-slate-200/80 pt-2.5 dark:border-[#2C3236]">
               <div className="flex items-center gap-2.5">
-                <CreditCard className="h-4 w-4 text-[var(--ios-label-secondary)] shrink-0" aria-hidden="true" />
-                <span className="text-[13px] font-medium text-[var(--ios-label-secondary)]">
+                <CreditCard className="h-4 w-4 text-slate-400 dark:text-[#7E8A8F] shrink-0" aria-hidden="true" />
+                <span className="text-xs font-medium text-slate-600 dark:text-[#9BA4A6]">
                   Tarif de la séance
                   {isPaidEvent ? ` · ${formatPaymentModeLabel(allowedMode)}` : ''}
                 </span>
               </div>
               <span
-                className={`text-[15px] font-bold tabular-nums ${
+                className={`text-sm font-bold tabular-nums ${
                   isPaidEvent
-                    ? 'text-black dark:text-white'
-                    : 'text-[#248A3D] dark:text-[#30D158]'
+                    ? 'text-slate-900 dark:text-[#F2F5F5]'
+                    : 'text-emerald-700 dark:text-[#B8ECE4]'
                 }`}
               >
                 {priceLabel}
@@ -1027,20 +1029,20 @@ export function BookingModal({
                 Boolean(event.objective)) && (
                 <div
                   aria-disabled="true"
-                  className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 text-[var(--ios-label-secondary)] opacity-70 select-none pointer-events-none cursor-not-allowed dark:bg-[#2C2C2E] space-y-1.5"
+                  className="rounded-[12px] border border-slate-200 bg-slate-100 p-3.5 text-slate-400 grayscale opacity-65 select-none pointer-events-none cursor-not-allowed dark:border-[#2C3236] dark:bg-[#121517] dark:text-[#7E8A8F] space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <h3 className="text-[15px] font-semibold">
+                      <h3 className="font-display text-sm font-bold text-slate-500 dark:text-[#7E8A8F]">
                         Exercices du programme
                       </h3>
                     </div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wide">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-[#666666]">
                       Verrouillé
                     </span>
                   </div>
-                  <p className="text-[13px] leading-relaxed">
+                  <p className="text-xs leading-relaxed text-slate-500 dark:text-[#7E8A8F]">
                     Séance payante ({priceLabel}) : les exercices du programme et le chronomètre guidé sont masqués tant que le règlement n’est pas effectué.
                   </p>
                 </div>
@@ -1051,18 +1053,18 @@ export function BookingModal({
                 Boolean(fallbackExercisesBundle?.parsedFromText)) && (
                 <div
                   aria-disabled="true"
-                  className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 text-[var(--ios-label-secondary)] opacity-70 select-none pointer-events-none cursor-not-allowed dark:bg-[#2C2C2E] space-y-1.5"
+                  className="rounded-[12px] border border-slate-200 bg-slate-100 p-3.5 text-slate-400 grayscale opacity-65 select-none pointer-events-none cursor-not-allowed dark:border-[#2C3236] dark:bg-[#121517] dark:text-[#7E8A8F] space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide">
+                    <h4 className="flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                       <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       Description de la séance
                     </h4>
-                    <span className="text-[11px] font-semibold uppercase tracking-wide">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-[#666666]">
                       Masquée
                     </span>
                   </div>
-                  <p className="text-[13px] italic leading-relaxed">
+                  <p className="text-xs italic leading-relaxed text-slate-500 dark:text-[#7E8A8F]">
                     La description détaillée est masquée tant que la séance n’est pas payée.
                   </p>
                 </div>
@@ -1073,21 +1075,21 @@ export function BookingModal({
               {(hasStructuredExercises ||
                 Boolean(fallbackExercisesBundle?.parsedFromText) ||
                 Boolean(event.objective)) && (
-                <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] space-y-3">
+                <div className="rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-3.5 dark:border-[#2C3236] dark:bg-[#252A2E] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
                       <Dumbbell
-                        className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+                        className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#B8ECE4]"
                         aria-hidden="true"
                       />
-                      <h3 className="text-[15px] font-semibold tabular-nums text-black dark:text-white">
+                      <h3 className="font-display text-sm font-bold tabular-nums text-slate-900 dark:text-[#F2F5F5]">
                         {hasStructuredExercises ||
                         Boolean(fallbackExercisesBundle?.parsedFromText)
                           ? `Exercices du programme (${timerExercises.length})`
                           : 'Exercices du programme'}
                       </h3>
                       {event.objective && (
-                        <span className="inline-flex items-center gap-1 rounded-[8px] border border-[var(--ios-separator)] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#007AFF] dark:bg-[#1C1C1E] dark:text-[#0A84FF]">
+                        <span className="inline-flex items-center gap-1 rounded-[6px] border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#121517] dark:text-[#B8ECE4]">
                           <Target className="h-3 w-3 shrink-0" aria-hidden="true" />
                           {event.objective}
                         </span>
@@ -1104,7 +1106,7 @@ export function BookingModal({
                           );
                           if (totalSec <= 0) return null;
                           return (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 tabular-nums dark:text-[#9BA4A6]">
                               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                               Charge estimée : ~{formatClockMmSs(totalSec)}
                             </span>
@@ -1125,7 +1127,7 @@ export function BookingModal({
                               }
                               setCollapsedExercises(next);
                             }}
-                            className="min-h-[34px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-1 text-[12px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-[#0A84FF] cursor-pointer"
+                            className="rounded-[6px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5] cursor-pointer"
                           >
                             {timerExercises.every((_, i) => collapsedExercises[i])
                               ? 'Tout déplier'
@@ -1166,9 +1168,9 @@ export function BookingModal({
                         <button
                           type="button"
                           onClick={() => setShowTimerModal(true)}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                         >
-                          <Timer className="h-4 w-4" aria-hidden="true" />
+                          <Timer className="h-3.5 w-3.5" aria-hidden="true" />
                           Lancer le chronomètre guidé
                         </button>
                       </div>
@@ -1196,11 +1198,11 @@ export function BookingModal({
                 if (!fullText) return null;
 
                 return (
-                  <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] space-y-1.5">
-                    <h4 className="text-[13px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)]">
+                  <div className="rounded-[12px] border border-slate-200 bg-slate-50/60 p-3.5 dark:border-[#2C3236] dark:bg-[#2C3236] space-y-1.5">
+                    <h4 className="font-display text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-[#9BA4A6]">
                       Description de la séance
                     </h4>
-                    <p className="whitespace-pre-line text-[15px] leading-relaxed text-black dark:text-white">
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-[#D4D4D4]">
                       {fullText}
                     </p>
                   </div>
@@ -1217,7 +1219,7 @@ export function BookingModal({
                 href={safeExternalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[44px] items-center justify-between gap-3 rounded-[12px] bg-[#007AFF]/10 px-4 py-2.5 text-[15px] font-medium text-[#007AFF] transition-opacity hover:opacity-85 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]"
+                className="flex items-center justify-between gap-3 rounded-[10px] border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-sm font-medium text-emerald-800 transition-colors hover:bg-emerald-100/80 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/20"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1225,7 +1227,7 @@ export function BookingModal({
                     Lien associé : {formatExternalUrlLabel(safeExternalUrl)}
                   </span>
                 </span>
-                <span className="shrink-0 text-[13px] font-semibold underline underline-offset-2">
+                <span className="shrink-0 text-xs font-semibold underline underline-offset-2">
                   Ouvrir
                 </span>
               </a>
@@ -1235,7 +1237,7 @@ export function BookingModal({
           {/* Interactive Event Location Map */}
           {!isPermanentEvent && (
             <div>
-              <h3 className="mb-2 text-[13px] font-semibold text-[var(--ios-label-secondary)]">
+              <h3 className="mb-2 text-xs font-semibold text-slate-700 dark:text-[#9BA4A6]">
                 Emplacement de l’événement
               </h3>
               <EventLocationMap
@@ -1247,12 +1249,12 @@ export function BookingModal({
           )}
 
           {isCoach && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-4 py-3 dark:bg-[#2C2C2E]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-3 dark:border-[#2C3236] dark:bg-[#2C3236]">
               <div className="space-y-0.5">
-                <span className="block text-[13px] font-medium text-[var(--ios-label-secondary)]">
+                <span className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]">
                   {isCoachAdmin ? 'Mode administrateur actif' : 'Mode coach actif'}
                 </span>
-                <span className="block text-[13px] font-semibold text-black tabular-nums dark:text-white">
+                <span className="block text-xs font-semibold text-slate-900 tabular-nums dark:text-[#F2F5F5]">
                   {evaluation.capacityLabel}
                 </span>
               </div>
@@ -1261,7 +1263,7 @@ export function BookingModal({
                   <button
                     type="button"
                     onClick={() => onDuplicateEvent(event)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-black hover:opacity-75 dark:text-white underline underline-offset-2 cursor-pointer"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 dark:text-[#F2F5F5] dark:hover:text-white underline underline-offset-2 cursor-pointer"
                   >
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     {isPermanentEvent
@@ -1272,7 +1274,7 @@ export function BookingModal({
                 <button
                   type="button"
                   onClick={() => onOpenCoachRoster(event)}
-                  className="min-h-[44px] text-[13px] font-semibold text-[#007AFF] hover:opacity-80 dark:text-[#0A84FF] underline underline-offset-2 cursor-pointer"
+                  className="min-h-[36px] text-xs font-semibold text-emerald-700 hover:text-emerald-800 dark:text-[#B8ECE4] dark:hover:text-[#22C55E] underline underline-offset-2 cursor-pointer"
                 >
                   Voir les inscrits & pointage ({event.registeredCount})
                 </button>
@@ -1283,8 +1285,8 @@ export function BookingModal({
           {isSignedIn &&
             canMessageCoachNow &&
             onMessageCoach && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-4 py-3 dark:bg-[#2C2C2E]">
-                <span className="text-[13px] text-[var(--ios-label-secondary)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
+                <span className="text-xs text-slate-600 dark:text-[#9BA4A6]">
                   {isClosedBeforeStart && !isPermanentEvent
                     ? `Inscriptions clôturées — vous pouvez contacter le coach jusqu’à ${formatFrenchTime(startDate)}.`
                     : 'Une question sur cette séance ?'}
@@ -1292,9 +1294,9 @@ export function BookingModal({
                 <button
                   type="button"
                   onClick={() => onMessageCoach(event)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-[#007AFF] hover:opacity-80 dark:text-[#0A84FF] underline underline-offset-2 cursor-pointer"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 dark:text-[#B8ECE4] dark:hover:text-[#22C55E] underline underline-offset-2 cursor-pointer"
                 >
-                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                   Écrire au coach
                 </button>
               </div>
@@ -1341,14 +1343,14 @@ export function BookingModal({
                 evaluation.state !== 'cancelled';
 
               return (
-                <div className="rounded-[16px] border border-[#34C759]/30 bg-[#34C759]/10 p-4 dark:border-[#30D158]/30 dark:bg-[#30D158]/15 sm:p-5">
+                <div className="rounded-[16px] border border-emerald-200 bg-emerald-50 p-4 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 sm:p-5">
                   <div className="flex items-start gap-3">
                     <CheckCircle2
-                      className="mt-0.5 h-5 w-5 text-[#248A3D] dark:text-[#30D158] shrink-0"
+                      className="mt-0.5 h-5 w-5 text-emerald-700 dark:text-[#B8ECE4] shrink-0"
                       aria-hidden="true"
                     />
                     <div className="min-w-0 flex-1">
-                      <h3 className="ios-headline text-black dark:text-white">
+                      <h3 className="font-display text-base font-bold text-emerald-950 dark:text-emerald-100">
                         {confirmedMember.totalAmountCents > 0
                           ? confirmedMember.paymentStatus === 'paid'
                             ? 'Réservation et paiement confirmés'
@@ -1357,12 +1359,12 @@ export function BookingModal({
                             ? `Réservation gratuite confirmée (${1 + confirmedMember.guests.length} places)`
                             : 'Réservation gratuite confirmée'}
                       </h3>
-                      <p className="mt-1 text-[15px] text-black/80 dark:text-white/85">
+                      <p className="mt-1 text-sm text-emerald-900 dark:text-emerald-200">
                         Merci {confirmedMember.firstName} {confirmedMember.lastName}. Votre place est enregistrée pour cette séance ({confirmedMember.email}).
                       </p>
                       {confirmedMember.guests.length > 0 && (
-                        <div className="mt-3 rounded-[12px] border border-[var(--ios-separator)] bg-white p-3 text-[13px] text-black dark:bg-[#1C1C1E] dark:text-white space-y-1.5">
-                          <p className="font-semibold">
+                        <div className="mt-3 rounded-[10px] border border-emerald-200/80 bg-white/80 p-3 text-xs text-slate-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] space-y-1.5">
+                          <p className="font-semibold text-slate-900 dark:text-[#F2F5F5]">
                             Invités inscrits ({confirmedMember.guests.length})
                           </p>
                           <ul className="space-y-1">
@@ -1376,14 +1378,14 @@ export function BookingModal({
                                   {g.email && !isTechnicalGuestEmail(g.email) && (
                                     <>
                                       {' '}
-                                      <span className="text-[var(--ios-label-secondary)]">
+                                      <span className="text-slate-500 dark:text-[#7E8A8F]">
                                         ({g.email})
                                       </span>
                                     </>
                                   )}
                                 </span>
                                 {g.paymentReference && (
-                                  <span className="text-[11px] text-[var(--ios-label-secondary)] tabular-nums">
+                                  <span className="text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                                     Réf. {g.paymentReference}
                                   </span>
                                 )}
@@ -1393,13 +1395,13 @@ export function BookingModal({
                         </div>
                       )}
                       {confirmedMember.totalAmountCents > 0 && (
-                        <div className="mt-3 rounded-[12px] border border-[var(--ios-separator)] bg-white p-3 text-[13px] text-black dark:bg-[#1C1C1E] dark:text-white space-y-1">
+                        <div className="mt-3 rounded-[10px] border border-emerald-200/80 bg-white/80 p-3 text-xs text-slate-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] space-y-1">
                           <div className="flex items-center justify-between gap-2">
                             <span>
                               Montant total ({1 + confirmedMember.guests.length}{' '}
                               place{confirmedMember.guests.length > 0 ? 's' : ''})
                             </span>
-                            <span className="font-bold tabular-nums">
+                            <span className="font-bold tabular-nums text-slate-900 dark:text-[#F2F5F5]">
                               {formatPriceEuros(confirmedMember.totalAmountCents)}
                             </span>
                           </div>
@@ -1414,7 +1416,7 @@ export function BookingModal({
                           {confirmedMember.paymentReference && (
                             <div className="flex items-center justify-between gap-2">
                               <span>Référence</span>
-                              <span className="text-[11px] text-[var(--ios-label-secondary)] tabular-nums">
+                              <span className="text-[11px] text-slate-600 dark:text-[#9BA4A6] tabular-nums">
                                 {confirmedMember.paymentReference}
                               </span>
                             </div>
@@ -1427,16 +1429,16 @@ export function BookingModal({
                   {errorMsg && (
                     <div
                       role="alert"
-                      className="mt-3 flex items-start gap-2 rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-[13px] text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF453A]"
+                      className="mt-3 flex items-start gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200"
                     >
-                      <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                       <span>{errorMsg}</span>
                     </div>
                   )}
 
                   {confirmingCancel && canCancelConfirmedHere && (
-                    <div className="mt-4 rounded-[12px] border border-[#FF3B30]/30 bg-white p-3.5 dark:bg-[#1C1C1E]">
-                      <p className="text-[13px] text-black dark:text-white">
+                    <div className="mt-4 rounded-[10px] border border-rose-200 bg-white p-3.5 dark:border-rose-900/60 dark:bg-[#252A2E]">
+                      <p className="text-xs text-slate-800 dark:text-[#F2F5F5]">
                         <strong>Confirmer l’annulation de votre inscription ?</strong> Votre place sera immédiatement libérée.
                         {confirmedMember.paymentStatus === 'paid' &&
                         confirmedMember.amountCents > 0
@@ -1448,7 +1450,7 @@ export function BookingModal({
                           type="button"
                           disabled={cancelling}
                           onClick={() => void handleCancelRegistration(targetRegForCancel)}
-                          className="min-h-[44px] rounded-[12px] bg-[#FF3B30] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer"
+                          className="min-h-[38px] rounded-[10px] bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
                         >
                           {cancelling ? 'Annulation...' : 'Confirmer l’annulation'}
                         </button>
@@ -1456,7 +1458,7 @@ export function BookingModal({
                           type="button"
                           disabled={cancelling}
                           onClick={() => setConfirmingCancel(false)}
-                          className="min-h-[44px] rounded-[12px] bg-[#F2F2F7] px-4 py-2 text-[13px] font-medium text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] cursor-pointer"
+                          className="min-h-[38px] rounded-[10px] border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                         >
                           Conserver ma place
                         </button>
@@ -1469,7 +1471,7 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={() => downloadEventIcs(event)}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                       >
                         <CalendarPlus className="h-4 w-4" aria-hidden="true" />
                         Ajouter à mon agenda (.ics)
@@ -1497,7 +1499,7 @@ export function BookingModal({
                             cardLast4: confirmedMember.cardLast4,
                           })
                         }
-                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-[#0A84FF] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border border-emerald-700 bg-white px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100/60 dark:border-[#B8ECE4]/40 dark:bg-[#252A2E] dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/15 cursor-pointer"
                       >
                         <FileDown className="h-4 w-4" aria-hidden="true" />
                         Télécharger le reçu
@@ -1507,7 +1509,7 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={onOpenMemberTracking}
-                        className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-[#0A84FF] cursor-pointer"
+                        className="min-h-[44px] rounded-[10px] border border-emerald-700 bg-white px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100/60 dark:border-[#B8ECE4]/40 dark:bg-[#252A2E] dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/15 cursor-pointer"
                       >
                         Voir dans Mon suivi
                       </button>
@@ -1516,7 +1518,7 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={onOpenCoachRegistrations}
-                        className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-[#0A84FF] cursor-pointer"
+                        className="min-h-[44px] rounded-[10px] border border-emerald-700 bg-white px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100/60 dark:border-[#B8ECE4]/40 dark:bg-[#252A2E] dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/15 cursor-pointer"
                       >
                         Voir mes inscriptions
                       </button>
@@ -1528,7 +1530,7 @@ export function BookingModal({
                           setErrorMsg(null);
                           setConfirmingCancel(true);
                         }}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[#FF3B30]/30 bg-white px-4 py-2 text-[13px] font-semibold text-[#FF3B30] hover:bg-[#FF3B30]/10 dark:border-[#FF453A]/30 dark:bg-[#1C1C1E] dark:text-[#FF453A] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:border-rose-900 dark:bg-[#252A2E] dark:text-rose-300 dark:hover:bg-rose-950/50 cursor-pointer"
                       >
                         <XCircle className="h-4 w-4" aria-hidden="true" />
                         Annuler mon inscription
@@ -1537,7 +1539,7 @@ export function BookingModal({
                     <button
                       type="button"
                       onClick={onClose}
-                      className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-medium text-black hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
+                      className="min-h-[44px] rounded-[10px] border border-emerald-300 bg-white px-4 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100/60 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                     >
                       Fermer
                     </button>
@@ -1559,24 +1561,24 @@ export function BookingModal({
                 evaluation.state !== 'cancelled';
 
               return (
-                <div className="rounded-[16px] border border-[#34C759]/30 bg-[#34C759]/10 p-4 dark:border-[#30D158]/30 dark:bg-[#30D158]/15 sm:p-5">
+                <div className="rounded-[16px] border border-emerald-200 bg-emerald-50 p-4 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 sm:p-5">
                   <div className="flex items-start gap-3">
                     <CheckCircle2
-                      className="mt-0.5 h-5 w-5 text-[#248A3D] dark:text-[#30D158] shrink-0"
+                      className="mt-0.5 h-5 w-5 text-emerald-700 dark:text-[#B8ECE4] shrink-0"
                       aria-hidden="true"
                     />
                     <div className="min-w-0 flex-1">
-                      <h3 className="ios-headline text-black dark:text-white">
+                      <h3 className="font-display text-base font-bold text-emerald-950 dark:text-[#F2F5F5]">
                         Vous êtes déjà inscrit à cette séance
                       </h3>
-                      <p className="mt-1 text-[15px] text-black/80 dark:text-white/85">
+                      <p className="mt-1 text-sm text-emerald-900 dark:text-[#9BA4A6]">
                         Place réservée pour {existingRegistration.firstName} {existingRegistration.lastName} ({existingRegistration.email}).
                       </p>
                       {(existingRegistration.amountCents ?? 0) > 0 && (
-                        <div className="mt-3 rounded-[12px] border border-[var(--ios-separator)] bg-white p-3 text-[13px] text-black dark:bg-[#1C1C1E] dark:text-white space-y-1">
+                        <div className="mt-3 rounded-[10px] border border-emerald-200/80 bg-white/80 p-3 text-xs text-slate-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] space-y-1">
                           <div className="flex items-center justify-between gap-2">
                             <span>Montant</span>
-                            <span className="font-bold tabular-nums">
+                            <span className="font-bold tabular-nums text-slate-900 dark:text-[#F2F5F5]">
                               {payInfo.amountLabel}
                             </span>
                           </div>
@@ -1587,7 +1589,7 @@ export function BookingModal({
                           {existingRegistration.paymentReference && (
                             <div className="flex items-center justify-between gap-2">
                               <span>Référence</span>
-                              <span className="text-[11px] text-[var(--ios-label-secondary)] tabular-nums">
+                              <span className="text-[11px] text-slate-600 dark:text-[#9BA4A6] tabular-nums">
                                 {existingRegistration.paymentReference}
                               </span>
                             </div>
@@ -1598,8 +1600,8 @@ export function BookingModal({
                   </div>
 
                   {invitedGuestRegistrations.length > 0 && (
-                    <div className="mt-3 rounded-[12px] border border-[var(--ios-separator)] bg-white p-3 text-[13px] text-black dark:bg-[#1C1C1E] dark:text-white space-y-2">
-                      <p className="font-semibold">
+                    <div className="mt-3 rounded-[10px] border border-emerald-200/80 bg-white/85 p-3 text-xs text-slate-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] space-y-2">
+                      <p className="font-semibold text-slate-900 dark:text-[#F2F5F5]">
                         Personnes invitées ({invitedGuestRegistrations.length})
                       </p>
                       <div className="space-y-2">
@@ -1616,16 +1618,16 @@ export function BookingModal({
                           return (
                             <div
                               key={guestReg.id}
-                              className="rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-2.5 dark:bg-[#2C2C2E]"
+                              className="rounded-[8px] border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-[#2C3236] dark:bg-[#2C3236]"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="min-w-0">
-                                  <p className="font-semibold text-black dark:text-white">
+                                  <p className="font-semibold text-slate-900 dark:text-[#F2F5F5]">
                                     {guestReg.firstName} {guestReg.lastName}
                                   </p>
                                   {(!isTechnicalGuestEmail(guestReg.email) ||
                                     (guestReg.amountCents ?? 0) > 0) && (
-                                    <p className="text-[11px] text-[var(--ios-label-secondary)] truncate">
+                                    <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F] truncate">
                                       {!isTechnicalGuestEmail(guestReg.email)
                                         ? guestReg.email
                                         : ''}
@@ -1643,7 +1645,7 @@ export function BookingModal({
                                       setGuestSuccessMsg(null);
                                       setConfirmingCancelGuestId(guestReg.id);
                                     }}
-                                    className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#FF3B30]/30 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#FF3B30] hover:bg-[#FF3B30]/10 dark:border-[#FF453A]/30 dark:bg-[#1C1C1E] dark:text-[#FF453A] cursor-pointer"
+                                    className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900/60 dark:bg-[#252A2E] dark:text-rose-300 dark:hover:bg-rose-950/40 cursor-pointer"
                                   >
                                     <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                                     Annuler
@@ -1651,8 +1653,8 @@ export function BookingModal({
                                 )}
                               </div>
                               {isConfirmingGuestCancel && canCancelGuest && (
-                                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-separator)] pt-2">
-                                  <span className="text-[11px] text-[var(--ios-label-secondary)]">
+                                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 dark:border-[#2C3236]">
+                                  <span className="text-[11px] text-slate-700 dark:text-[#9BA4A6]">
                                     Libérer la place de {guestReg.firstName} ?
                                   </span>
                                   <div className="flex items-center gap-1.5">
@@ -1662,7 +1664,7 @@ export function BookingModal({
                                       onClick={() =>
                                         void handleCancelGuestRegistration(guestReg)
                                       }
-                                      className="min-h-[34px] rounded-[10px] bg-[#FF3B30] px-3 py-1 text-[11px] font-semibold text-white hover:opacity-90 dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer"
+                                      className="min-h-[30px] rounded-[8px] bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
                                     >
                                       {isCancellingGuest ? 'Annulation...' : 'Confirmer'}
                                     </button>
@@ -1670,7 +1672,7 @@ export function BookingModal({
                                       type="button"
                                       disabled={isCancellingGuest}
                                       onClick={() => setConfirmingCancelGuestId(null)}
-                                      className="min-h-[34px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-1 text-[11px] text-black dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
+                                      className="min-h-[30px] rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] cursor-pointer"
                                     >
                                       Non
                                     </button>
@@ -1687,9 +1689,9 @@ export function BookingModal({
                   {guestSuccessMsg && (
                     <div
                       role="status"
-                      className="mt-3 flex items-start gap-2 rounded-[12px] border border-[#34C759]/30 bg-white p-3 text-[13px] text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#1C1C1E] dark:text-[#30D158]"
+                      className="mt-3 flex items-start gap-2 rounded-[10px] border border-emerald-300 bg-white p-3 text-xs text-emerald-900 dark:border-[#B8ECE4]/30 dark:bg-[#252A2E] dark:text-[#B8ECE4]"
                     >
-                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#B8ECE4]" aria-hidden="true" />
                       <span>{guestSuccessMsg}</span>
                     </div>
                   )}
@@ -1698,9 +1700,9 @@ export function BookingModal({
                     <div
                       ref={errorAlertRef}
                       role="alert"
-                      className="mt-3 flex items-start gap-2 rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-[13px] text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF453A]"
+                      className="mt-3 flex items-start gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200"
                     >
-                      <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                       <span>{errorMsg}</span>
                     </div>
                   )}
@@ -1709,14 +1711,14 @@ export function BookingModal({
                     <form
                       onSubmit={handleSubmitAdditionalGuests}
                       noValidate
-                      className="mt-4 space-y-3 rounded-[16px] border border-[var(--ios-separator)] bg-white p-3.5 dark:bg-[#1C1C1E]"
+                      className="mt-4 space-y-3 rounded-[12px] border border-emerald-200 bg-white p-3.5 dark:border-[#2C3236] dark:bg-[#252A2E]"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <h4 className="text-[13px] font-bold text-black dark:text-white">
+                          <h4 className="text-xs font-bold text-slate-900 dark:text-[#F2F5F5]">
                             Inviter une ou plusieurs personnes
                           </h4>
-                          <p className="text-[11px] text-[var(--ios-label-secondary)]">
+                          <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                             Renseignez le prénom et le nom de chaque invité.
                           </p>
                         </div>
@@ -1724,7 +1726,7 @@ export function BookingModal({
                           type="button"
                           disabled={additionalGuests.length >= maxAdditionalGuests}
                           onClick={() => handleAddGuestRow(true)}
-                          className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] bg-[#007AFF]/10 px-3 py-1 text-[12px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/20 disabled:opacity-50 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] cursor-pointer"
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-[8px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4] cursor-pointer"
                         >
                           <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                           Ajouter un invité
@@ -1734,18 +1736,18 @@ export function BookingModal({
                       {additionalGuests.map((guest, idx) => (
                         <div
                           key={guest.id}
-                          className="space-y-2.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3 dark:bg-[#2C2C2E]"
+                          className="space-y-2.5 rounded-[10px] border border-slate-200 bg-slate-50/70 p-3 dark:border-[#2C3236] dark:bg-[#2C3236]"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-[12px] font-semibold text-black dark:text-white">
+                            <span className="text-[11px] font-semibold text-slate-700 dark:text-[#F2F5F5]">
                               Invité {idx + 1}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleRemoveGuestRow(guest.id, true)}
-                              className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--ios-label-secondary)] hover:text-[#FF3B30] dark:hover:text-[#FF453A] cursor-pointer"
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-rose-700 dark:text-[#7E8A8F] dark:hover:text-rose-400 cursor-pointer"
                             >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <Trash2 className="h-3 w-3" aria-hidden="true" />
                               Retirer
                             </button>
                           </div>
@@ -1761,7 +1763,7 @@ export function BookingModal({
                               }
                               placeholder="Prénom *"
                               aria-label={`Prénom de l’invité ${idx + 1}`}
-                              className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
+                              className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                             />
                             <input
                               id={`additional-guest-last-${guest.id}`}
@@ -1774,20 +1776,20 @@ export function BookingModal({
                               }
                               placeholder="Nom *"
                               aria-label={`Nom de l’invité ${idx + 1}`}
-                              className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
+                              className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                             />
                           </div>
                         </div>
                       ))}
 
                       {isPaidEvent && additionalGuests.length > 0 && (
-                        <div className="space-y-3 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3 dark:bg-[#2C2C2E]">
+                        <div className="space-y-3 rounded-[10px] border border-slate-200 bg-slate-50/80 p-3 dark:border-[#2C3236] dark:bg-[#2C3236]">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[13px] font-semibold text-black dark:text-white">
+                            <span className="text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]">
                               Règlement ({additionalGuests.length} invité
                               {additionalGuests.length > 1 ? 's' : ''})
                             </span>
-                            <span className="text-[13px] font-bold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
+                            <span className="text-xs font-bold tabular-nums text-emerald-700 dark:text-[#B8ECE4]">
                               Total : {totalAddGuestsPriceLabel}
                             </span>
                           </div>
@@ -1796,39 +1798,39 @@ export function BookingModal({
                               <button
                                 type="button"
                                 onClick={() => setSelectedPayMethod('card')}
-                                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border px-3 py-1.5 text-[13px] font-semibold cursor-pointer ${
+                                className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                                   selectedPayMethod === 'card'
-                                    ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                                    : 'border-[var(--ios-separator)] bg-white text-black dark:bg-[#1C1C1E] dark:text-white'
+                                    ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                                    : 'border-slate-300 bg-white text-slate-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5]'
                                 }`}
                               >
-                                <CreditCard className="h-4 w-4" aria-hidden="true" />
+                                <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                                 Carte en ligne
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setSelectedPayMethod('onsite')}
-                                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border px-3 py-1.5 text-[13px] font-semibold cursor-pointer ${
+                                className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                                   selectedPayMethod === 'onsite'
-                                    ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                                    : 'border-[var(--ios-separator)] bg-white text-black dark:bg-[#1C1C1E] dark:text-white'
+                                    ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                                    : 'border-slate-300 bg-white text-slate-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5]'
                                 }`}
                               >
-                                <Wallet className="h-4 w-4" aria-hidden="true" />
+                                <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
                                 Sur place
                               </button>
                             </div>
                           )}
                           {selectedPayMethod === 'card' ? (
-                            <div className="space-y-2.5 rounded-[12px] border border-[var(--ios-separator)] bg-white p-3 dark:bg-[#1C1C1E]">
+                            <div className="space-y-2.5 rounded-[10px] border border-slate-200 bg-white p-3 dark:border-[#2C3236] dark:bg-[#252A2E]">
                               <div className="flex items-center justify-between">
-                                <span className="text-[12px] font-semibold text-black dark:text-white">
+                                <span className="text-[11px] font-semibold text-slate-700 dark:text-[#F2F5F5]">
                                   Carte ({cardBrand})
                                 </span>
                                 <button
                                   type="button"
                                   onClick={handleFillTestCard}
-                                  className="text-[12px] font-semibold text-[#007AFF] underline dark:text-[#0A84FF] cursor-pointer"
+                                  className="text-[11px] font-semibold text-emerald-700 underline dark:text-[#B8ECE4] cursor-pointer"
                                 >
                                   Remplir carte test
                                 </button>
@@ -1844,7 +1846,7 @@ export function BookingModal({
                                   setCardHolder(e.target.value);
                                 }}
                                 placeholder="Titulaire de la carte *"
-                                className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-black dark:bg-[#2C2C2E] dark:text-white"
+                                className="min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-xs text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]"
                               />
                               <input
                                 id="additional-card-number"
@@ -1858,7 +1860,7 @@ export function BookingModal({
                                   setCardNumber(formatCardNumberInput(e.target.value))
                                 }
                                 placeholder="Numéro de carte *"
-                                className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] tabular-nums text-black dark:bg-[#2C2C2E] dark:text-white"
+                                className="min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-xs tabular-nums text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]"
                               />
                               <div className="grid grid-cols-2 gap-2">
                                 <input
@@ -1873,7 +1875,7 @@ export function BookingModal({
                                     setCardExpiry(formatCardExpiryInput(e.target.value))
                                   }
                                   placeholder="MM/AA *"
-                                  className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] tabular-nums text-black dark:bg-[#2C2C2E] dark:text-white"
+                                  className="min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-xs tabular-nums text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]"
                                 />
                                 <input
                                   id="additional-card-cvc"
@@ -1889,12 +1891,12 @@ export function BookingModal({
                                     )
                                   }
                                   placeholder="CVC *"
-                                  className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] tabular-nums text-black dark:bg-[#2C2C2E] dark:text-white"
+                                  className="min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-xs tabular-nums text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]"
                                 />
                               </div>
                             </div>
                           ) : (
-                            <p className="text-[12px] text-[#C93400] dark:text-[#FF9F0A]">
+                            <p className="text-[11px] text-amber-900 dark:text-amber-200">
                               À régler sur place : <strong>{totalAddGuestsPriceLabel}</strong>
                             </p>
                           )}
@@ -1910,14 +1912,14 @@ export function BookingModal({
                             setAdditionalGuests([]);
                             setErrorMsg(null);
                           }}
-                          className="min-h-[44px] touch-manipulation rounded-[12px] bg-[#F2F2F7] px-4 py-2 text-[13px] font-medium text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
+                          className="min-h-[36px] touch-manipulation rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] cursor-pointer"
                         >
                           Fermer
                         </button>
                         <button
                           type="submit"
                           disabled={addingGuests || additionalGuests.length === 0}
-                          className="min-h-[44px] touch-manipulation rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60 dark:bg-[#0A84FF] cursor-pointer"
+                          className="min-h-[36px] touch-manipulation rounded-[10px] bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                         >
                           {addingGuests
                             ? 'Enregistrement...'
@@ -1930,8 +1932,8 @@ export function BookingModal({
                   )}
 
                   {confirmingCancel && canCancelHere && (
-                    <div className="mt-4 rounded-[12px] border border-[#FF3B30]/30 bg-white p-3.5 dark:bg-[#1C1C1E]">
-                      <p className="text-[13px] text-black dark:text-white">
+                    <div className="mt-4 rounded-[10px] border border-rose-200 bg-white p-3.5 dark:border-rose-900/60 dark:bg-[#252A2E]">
+                      <p className="text-xs text-slate-800 dark:text-[#F2F5F5]">
                         <strong>Confirmer l’annulation de votre inscription ?</strong> Votre place sera immédiatement libérée.
                         {existingRegistration.paymentStatus === 'paid' &&
                         (existingRegistration.amountCents ?? 0) > 0
@@ -1943,7 +1945,7 @@ export function BookingModal({
                           type="button"
                           disabled={cancelling}
                           onClick={() => void handleCancelRegistration(existingRegistration)}
-                          className="min-h-[44px] rounded-[12px] bg-[#FF3B30] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer"
+                          className="min-h-[38px] rounded-[10px] bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
                         >
                           {cancelling ? 'Annulation...' : 'Confirmer l’annulation'}
                         </button>
@@ -1951,7 +1953,7 @@ export function BookingModal({
                           type="button"
                           disabled={cancelling}
                           onClick={() => setConfirmingCancel(false)}
-                          className="min-h-[44px] rounded-[12px] bg-[#F2F2F7] px-4 py-2 text-[13px] font-medium text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
+                          className="min-h-[38px] rounded-[10px] border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                         >
                           Conserver ma place
                         </button>
@@ -1973,7 +1975,7 @@ export function BookingModal({
                               setAdditionalGuests([createEmptyGuestRow()]);
                             }
                           }}
-                          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-[#0A84FF] cursor-pointer"
+                          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border border-emerald-700 bg-white px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100/60 dark:border-[#B8ECE4]/40 dark:bg-[#252A2E] dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/15 cursor-pointer"
                         >
                           <UserPlus className="h-4 w-4" aria-hidden="true" />
                           Inviter une personne
@@ -1983,7 +1985,7 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={() => downloadEventIcs(event)}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                       >
                         <CalendarPlus className="h-4 w-4" aria-hidden="true" />
                         Ajouter à mon agenda (.ics)
@@ -2012,7 +2014,7 @@ export function BookingModal({
                             cardLast4: existingRegistration.cardLast4,
                           })
                         }
-                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-[#0A84FF] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border border-emerald-700 bg-white px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100/60 dark:border-[#B8ECE4]/40 dark:bg-[#252A2E] dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/15 cursor-pointer"
                       >
                         <FileDown className="h-4 w-4" aria-hidden="true" />
                         Télécharger le reçu
@@ -2022,7 +2024,7 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={onOpenMemberTracking}
-                        className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-[#0A84FF] cursor-pointer"
+                        className="min-h-[44px] rounded-[10px] border border-emerald-700 bg-white px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100/60 dark:border-[#B8ECE4]/40 dark:bg-[#252A2E] dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/15 cursor-pointer"
                       >
                         Voir dans Mon suivi
                       </button>
@@ -2031,7 +2033,7 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={onOpenCoachRegistrations}
-                        className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-[#0A84FF] cursor-pointer"
+                        className="min-h-[44px] rounded-[10px] border border-emerald-700 bg-white px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100/60 dark:border-[#B8ECE4]/40 dark:bg-[#252A2E] dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/15 cursor-pointer"
                       >
                         Voir mes inscriptions
                       </button>
@@ -2043,7 +2045,7 @@ export function BookingModal({
                           setErrorMsg(null);
                           setConfirmingCancel(true);
                         }}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[#FF3B30]/30 bg-white px-4 py-2 text-[13px] font-semibold text-[#FF3B30] hover:bg-[#FF3B30]/10 dark:border-[#FF453A]/30 dark:bg-[#1C1C1E] dark:text-[#FF453A] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:border-rose-900 dark:bg-[#252A2E] dark:text-rose-300 dark:hover:bg-rose-950/50 cursor-pointer"
                       >
                         <XCircle className="h-4 w-4" aria-hidden="true" />
                         Annuler mon inscription
@@ -2052,7 +2054,7 @@ export function BookingModal({
                     <button
                       type="button"
                       onClick={onClose}
-                      className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-medium text-black hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
+                      className="min-h-[44px] rounded-[10px] border border-emerald-300 bg-white px-4 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100/60 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                     >
                       Fermer
                     </button>
@@ -2061,11 +2063,11 @@ export function BookingModal({
               );
             })()
           ) : cancelledFeedback ? (
-            <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] sm:p-5">
-              <h3 className="ios-headline text-black dark:text-white">
+            <div className="rounded-[16px] border border-slate-200 bg-slate-50 p-4 dark:border-[#2C3236] dark:bg-[#2C3236] sm:p-5">
+              <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5]">
                 Inscription annulée
               </h3>
-              <p className="mt-1 text-[15px] text-[var(--ios-label-secondary)]">
+              <p className="mt-1 text-sm text-slate-700 dark:text-[#9BA4A6]">
                 {cancelledFeedback}
               </p>
               <div className="mt-4 flex flex-wrap gap-2.5">
@@ -2073,7 +2075,7 @@ export function BookingModal({
                   <button
                     type="button"
                     onClick={() => setCancelledFeedback(null)}
-                    className="min-h-[44px] rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                    className="min-h-[42px] rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                   >
                     Me réinscrire
                   </button>
@@ -2082,7 +2084,7 @@ export function BookingModal({
                   <button
                     type="button"
                     onClick={onOpenMemberTracking}
-                    className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-semibold text-black hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
+                    className="min-h-[42px] rounded-[10px] border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                   >
                     Voir dans Mon suivi
                   </button>
@@ -2091,7 +2093,7 @@ export function BookingModal({
                   <button
                     type="button"
                     onClick={onOpenCoachRegistrations}
-                    className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-semibold text-black hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
+                    className="min-h-[42px] rounded-[10px] border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                   >
                     Voir mes inscriptions
                   </button>
@@ -2099,25 +2101,25 @@ export function BookingModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[13px] font-medium text-black hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
+                  className="min-h-[42px] rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                 >
                   Fermer
                 </button>
               </div>
             </div>
           ) : canBookInModal && isPermanentEvent && !isPaidEvent ? (
-            <div className="space-y-4 border-t border-[var(--ios-separator)] pt-4">
-              <div className="rounded-[16px] border border-[#34C759]/30 bg-[#34C759]/10 p-4 dark:border-[#30D158]/30 dark:bg-[#30D158]/15">
+            <div className="space-y-4 border-t border-slate-100 pt-4 dark:border-[#2C3236]">
+              <div className="rounded-[14px] border border-emerald-200 bg-emerald-50/80 p-4 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10">
                 <div className="flex items-start gap-3">
                   <CheckCircle2
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[#248A3D] dark:text-[#30D158]"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-[#B8ECE4]"
                     aria-hidden="true"
                   />
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-[15px] font-semibold text-black dark:text-white">
+                    <h3 className="font-display text-sm font-bold text-emerald-950 dark:text-[#F2F5F5]">
                       Accès permanent libre · Aucune identification requise
                     </h3>
-                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--ios-label-secondary)]">
+                    <p className="mt-1 text-xs leading-relaxed text-emerald-900/90 dark:text-[#9BA4A6]">
                       Cette séance est accessible directement à tout le monde, sans date imposée, sans ville, sans limite de places et sans création de compte.
                     </p>
                   </div>
@@ -2127,29 +2129,29 @@ export function BookingModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] rounded-[12px] bg-[#007AFF] px-5 py-2 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                  className="min-h-[44px] rounded-[10px] bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                 >
                   Fermer
                 </button>
               </div>
             </div>
           ) : canBookInModal && !isSignedIn ? (
-            <div className="space-y-4 border-t border-[var(--ios-separator)] pt-4">
+            <div className="space-y-4 border-t border-slate-100 pt-4 dark:border-[#2C3236]">
               {!showAuthStep ? (
                 <div className="space-y-4">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                    <h3 className="ios-headline text-black dark:text-white">
+                    <h3 className="font-display text-base font-semibold text-slate-900 dark:text-[#F2F5F5]">
                       {isPermanentEvent
                         ? `Accès permanent · ${priceLabel}`
                         : isPaidEvent
                           ? `Inscription · ${priceLabel}`
                           : 'Inscription gratuite'}
                     </h3>
-                    <span className="text-[13px] font-medium text-[#248A3D] dark:text-[#30D158]">
+                    <span className="text-xs font-medium text-emerald-700 dark:text-[#B8ECE4]">
                       {evaluation.helperText}
                     </span>
                   </div>
-                  <p className="text-[15px] text-[var(--ios-label-secondary)]">
+                  <p className="text-sm text-slate-600 dark:text-[#9BA4A6]">
                     {isPermanentEvent
                       ? `Cette séance est accessible librement sans identification. Tarif indicatif : ${priceLabel} (${formatPaymentModeLabel(allowedMode).toLowerCase()}) — vous pouvez régler sur place ou vous connecter si vous souhaitez enregistrer un reçu dans votre suivi personnel.`
                       : isPaidEvent
@@ -2165,14 +2167,14 @@ export function BookingModal({
                             setAuthIntent('book');
                             setShowAuthStep(true);
                           }}
-                          className="min-h-[44px] rounded-[12px] bg-[#F2F2F7] px-4 py-2 text-[13px] font-semibold text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
+                          className="min-h-[44px] rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                         >
                           Se connecter pour un reçu ({priceLabel})
                         </button>
                         <button
                           type="button"
                           onClick={onClose}
-                          className="min-h-[44px] rounded-[12px] bg-[#007AFF] px-5 py-2 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                          className="min-h-[44px] rounded-[10px] bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                         >
                           Fermer
                         </button>
@@ -2182,7 +2184,7 @@ export function BookingModal({
                         <button
                           type="button"
                           onClick={onClose}
-                          className="min-h-[44px] rounded-[12px] bg-[#F2F2F7] px-4 py-2 text-[15px] font-medium text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
+                          className="min-h-[44px] rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                         >
                           Fermer
                         </button>
@@ -2192,7 +2194,7 @@ export function BookingModal({
                             setAuthIntent('book');
                             setShowAuthStep(true);
                           }}
-                          className="min-h-[44px] rounded-[12px] bg-[#007AFF] px-5 py-2 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                          className="min-h-[44px] rounded-[10px] bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                         >
                           {isPaidEvent
                             ? `S’inscrire (${priceLabel})`
@@ -2206,17 +2208,17 @@ export function BookingModal({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <h3 className="ios-headline text-black dark:text-white">
+                      <h3 className="font-display text-base font-semibold text-slate-900 dark:text-[#F2F5F5]">
                         Identifiez-vous pour vous inscrire
                       </h3>
-                      <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
+                      <p className="mt-0.5 text-xs text-slate-600 dark:text-[#9BA4A6]">
                         Connectez-vous ou créez un compte, puis confirmez votre inscription.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowAuthStep(false)}
-                      className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] bg-[#F2F2F7] px-3 py-1.5 text-[13px] font-medium text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white shrink-0 cursor-pointer"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] shrink-0 cursor-pointer"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                       Retour
@@ -2233,14 +2235,14 @@ export function BookingModal({
               )}
             </div>
           ) : canBookInModal ? (
-            <form onSubmit={handleSubmit} noValidate className="space-y-4 border-t border-[var(--ios-separator)] pt-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4 border-t border-slate-100 pt-4 dark:border-[#2C3236]">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="ios-headline text-black dark:text-white">
+                <h3 className="font-display text-base font-semibold text-slate-900 dark:text-[#F2F5F5]">
                   {isPaidEvent
                     ? `Inscription & paiement · ${priceLabel}`
                     : 'Inscription gratuite'}
                 </h3>
-                <span className="text-[13px] font-medium text-[#248A3D] dark:text-[#30D158]">
+                <span className="text-xs font-medium text-emerald-700 dark:text-[#B8ECE4]">
                   {evaluation.helperText}
                 </span>
               </div>
@@ -2249,7 +2251,7 @@ export function BookingModal({
                 <div>
                   <label
                     htmlFor="booking-first-name"
-                    className="block text-[13px] font-medium text-black dark:text-white"
+                    className="block text-xs font-medium text-slate-700 dark:text-[#F2F5F5]"
                   >
                     Prénom *
                   </label>
@@ -2261,13 +2263,13 @@ export function BookingModal({
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="Camille"
-                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="booking-last-name"
-                    className="block text-[13px] font-medium text-black dark:text-white"
+                    className="block text-xs font-medium text-slate-700 dark:text-[#F2F5F5]"
                   >
                     Nom *
                   </label>
@@ -2279,7 +2281,7 @@ export function BookingModal({
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="Laurent"
-                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                   />
                 </div>
               </div>
@@ -2287,7 +2289,7 @@ export function BookingModal({
               <div>
                 <label
                   htmlFor="booking-email"
-                  className="block text-[13px] font-medium text-black dark:text-white"
+                  className="block text-xs font-medium text-slate-700 dark:text-[#F2F5F5]"
                 >
                   Adresse email *
                 </label>
@@ -2300,33 +2302,33 @@ export function BookingModal({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="camille.laurent@exemple.fr"
-                  className={`mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] px-3.5 text-[15px] focus:border-[#007AFF] focus:outline-none dark:focus:border-[#0A84FF] ${
+                  className={`mt-1 min-h-[44px] w-full rounded-[10px] border px-3 text-base sm:text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20 ${
                     !isCoachAdmin && Boolean(userEmail)
-                      ? 'bg-[#F2F2F7]/70 text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]/60'
-                      : 'bg-[#F2F2F7] text-black placeholder:text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E] dark:text-white'
+                      ? 'border-slate-200 bg-slate-50 text-slate-600 dark:border-[#2C3236] dark:bg-[#2C3236]/60 dark:text-[#9BA4A6]'
+                      : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252]'
                   }`}
                 />
                 {!isCoachAdmin && Boolean(userEmail) ? (
-                  <p className="mt-1 text-[11px] text-[var(--ios-label-secondary)]">
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                     {isCoach
                       ? 'Email de votre compte coach connecté — retrouvez vos inscriptions dans votre espace coach.'
                       : 'Email de votre profil connecté — la réservation apparaîtra dans Mon suivi.'}
                   </p>
                 ) : isCoachAdmin && Boolean(userEmail) ? (
-                  <p className="mt-1 text-[11px] text-[var(--ios-label-secondary)]">
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                     Prérempli avec votre email coach (modifiable si vous inscrivez un tiers).
                   </p>
                 ) : null}
               </div>
 
               {/* Accompanying Guests Section */}
-              <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3.5 space-y-3 dark:bg-[#2C2C2E]">
+              <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 space-y-3 dark:border-[#2C3236] dark:bg-[#2C3236]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-[13px] font-semibold text-black dark:text-white">
+                    <p className="text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]">
                       Inviter une ou plusieurs personnes (optionnel)
                     </p>
-                    <p className="text-[11px] text-[var(--ios-label-secondary)]">
+                    <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                       Renseignez le prénom et le nom de chaque accompagnant.
                     </p>
                   </div>
@@ -2334,15 +2336,15 @@ export function BookingModal({
                     type="button"
                     disabled={guests.length >= maxGuestsInitial}
                     onClick={() => handleAddGuestRow(false)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 disabled:opacity-50 dark:bg-[#1C1C1E] dark:text-[#0A84FF] cursor-pointer"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50 dark:border-[#B8ECE4]/30 dark:bg-[#252A2E] dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/15 cursor-pointer"
                   >
-                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                    <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                     Ajouter un invité
                   </button>
                 </div>
 
                 {maxGuestsInitial === 0 && guests.length === 0 && (
-                  <p className="text-[11px] text-[#C93400] dark:text-[#FF9F0A]">
+                  <p className="text-[11px] text-amber-800 dark:text-amber-300">
                     Il ne reste qu’une seule place disponible pour cette séance : il n’est plus possible d’ajouter d’invité.
                   </p>
                 )}
@@ -2350,16 +2352,16 @@ export function BookingModal({
                 {guests.map((guest, idx) => (
                   <div
                     key={guest.id}
-                    className="space-y-2.5 rounded-[12px] border border-[var(--ios-separator)] bg-white p-3 dark:bg-[#1C1C1E]"
+                    className="space-y-2.5 rounded-[10px] border border-slate-200 bg-white p-3 dark:border-[#2C3236] dark:bg-[#252A2E]"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[13px] font-semibold text-black dark:text-white">
+                      <span className="text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]">
                         Invité {idx + 1}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleRemoveGuestRow(guest.id, false)}
-                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--ios-label-secondary)] hover:text-[#FF3B30] dark:hover:text-[#FF453A] cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-rose-700 dark:text-[#7E8A8F] dark:hover:text-rose-400 cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Retirer
@@ -2369,7 +2371,7 @@ export function BookingModal({
                       <div>
                         <label
                           htmlFor={`booking-guest-first-${guest.id}`}
-                          className="block text-[11px] font-medium text-[var(--ios-label-secondary)]"
+                          className="block text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]"
                         >
                           Prénom *
                         </label>
@@ -2383,13 +2385,13 @@ export function BookingModal({
                             handleUpdateGuestRow(guest.id, 'firstName', e.target.value, false)
                           }
                           placeholder="Prénom de l’invité"
-                          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
+                          className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor={`booking-guest-last-${guest.id}`}
-                          className="block text-[11px] font-medium text-[var(--ios-label-secondary)]"
+                          className="block text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]"
                         >
                           Nom *
                         </label>
@@ -2403,7 +2405,7 @@ export function BookingModal({
                             handleUpdateGuestRow(guest.id, 'lastName', e.target.value, false)
                           }
                           placeholder="Nom de l’invité"
-                          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
+                          className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                         />
                       </div>
                     </div>
@@ -2412,15 +2414,15 @@ export function BookingModal({
               </div>
 
               {isPaidEvent && (
-                <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 space-y-3.5 dark:bg-[#2C2C2E]">
+                <div className="rounded-[12px] border border-slate-200 bg-slate-50/80 p-4 space-y-3.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[13px] font-semibold text-black dark:text-white">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]">
                       Mode de règlement
                       {guests.length > 0
                         ? ` (${totalBookingParticipants} places × ${priceLabel})`
                         : ''}
                     </span>
-                    <span className="text-[15px] font-bold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
+                    <span className="text-sm font-bold tabular-nums text-emerald-700 dark:text-[#B8ECE4]">
                       Total : {totalBookingPriceLabel}
                     </span>
                   </div>
@@ -2430,10 +2432,10 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={() => setSelectedPayMethod('card')}
-                        className={`flex min-h-[44px] touch-manipulation items-center justify-center gap-2 rounded-[12px] border px-3 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
+                        className={`flex min-h-[44px] touch-manipulation items-center justify-center gap-2 rounded-[10px] border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                           selectedPayMethod === 'card'
-                            ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                            : 'border-[var(--ios-separator)] bg-white text-black hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-white'
+                            ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236]'
                         }`}
                       >
                         <CreditCard className="h-4 w-4" aria-hidden="true" />
@@ -2442,10 +2444,10 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={() => setSelectedPayMethod('onsite')}
-                        className={`flex min-h-[44px] touch-manipulation items-center justify-center gap-2 rounded-[12px] border px-3 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
+                        className={`flex min-h-[44px] touch-manipulation items-center justify-center gap-2 rounded-[10px] border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                           selectedPayMethod === 'onsite'
-                            ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                            : 'border-[var(--ios-separator)] bg-white text-black hover:bg-black/5 dark:bg-[#1C1C1E] dark:text-white'
+                            ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236]'
                         }`}
                       >
                         <Wallet className="h-4 w-4" aria-hidden="true" />
@@ -2455,16 +2457,16 @@ export function BookingModal({
                   )}
 
                   {selectedPayMethod === 'card' ? (
-                    <div className="space-y-3 rounded-[12px] border border-[var(--ios-separator)] bg-white p-3.5 dark:bg-[#1C1C1E]">
+                    <div className="space-y-3 rounded-[10px] border border-slate-200 bg-white p-3.5 dark:border-[#2C3236] dark:bg-[#252A2E]">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-black dark:text-white">
-                          <ShieldCheck className="h-4 w-4 text-[#34C759] dark:text-[#30D158]" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]">
+                          <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-[#B8ECE4]" aria-hidden="true" />
                           Paiement par carte ({cardBrand})
                         </span>
                         <button
                           type="button"
                           onClick={handleFillTestCard}
-                          className="text-[12px] font-semibold text-[#007AFF] hover:opacity-80 dark:text-[#0A84FF] underline underline-offset-2 cursor-pointer"
+                          className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 dark:text-[#B8ECE4] dark:hover:text-[#22C55E] underline underline-offset-2 cursor-pointer"
                         >
                           Remplir carte test
                         </button>
@@ -2473,7 +2475,7 @@ export function BookingModal({
                       <div>
                         <label
                           htmlFor="booking-card-holder"
-                          className="block text-[11px] font-medium text-[var(--ios-label-secondary)]"
+                          className="block text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]"
                         >
                           Titulaire de la carte *
                         </label>
@@ -2488,14 +2490,14 @@ export function BookingModal({
                             setCardHolder(e.target.value);
                           }}
                           placeholder="Camille Laurent"
-                          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
+                          className="mt-1 min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="booking-card-number"
-                          className="block text-[11px] font-medium text-[var(--ios-label-secondary)]"
+                          className="block text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]"
                         >
                           Numéro de carte *
                         </label>
@@ -2511,7 +2513,7 @@ export function BookingModal({
                             setCardNumber(formatCardNumberInput(e.target.value))
                           }
                           placeholder="4242 4242 4242 4242"
-                          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] tabular-nums text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
+                          className="mt-1 min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                         />
                       </div>
 
@@ -2519,7 +2521,7 @@ export function BookingModal({
                         <div>
                           <label
                             htmlFor="booking-card-expiry"
-                            className="block text-[11px] font-medium text-[var(--ios-label-secondary)]"
+                            className="block text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]"
                           >
                             Expiration (MM/AA) *
                           </label>
@@ -2535,13 +2537,13 @@ export function BookingModal({
                               setCardExpiry(formatCardExpiryInput(e.target.value))
                             }
                             placeholder="12/28"
-                            className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] tabular-nums text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
+                            className="mt-1 min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                           />
                         </div>
                         <div>
                           <label
                             htmlFor="booking-card-cvc"
-                            className="block text-[11px] font-medium text-[var(--ios-label-secondary)]"
+                            className="block text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]"
                           >
                             CVC *
                           </label>
@@ -2557,17 +2559,17 @@ export function BookingModal({
                               setCardCvc(e.target.value.replace(/\D/g, '').slice(0, 4))
                             }
                             placeholder="123"
-                            className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] tabular-nums text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
+                            className="mt-1 min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-base sm:text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                           />
                         </div>
                       </div>
 
-                      <p className="text-[11px] text-[var(--ios-label-secondary)]">
+                      <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                         Validation locale sécurisée : seuls les 4 derniers chiffres et le réseau sont conservés sur votre reçu (aucun numéro complet ni CVC n’est enregistré).
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-[12px] border border-[#FF9500]/30 bg-[#FF9500]/10 p-3 text-[13px] text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]">
+                    <div className="rounded-[10px] border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/45 dark:text-amber-200">
                       {guests.length > 0
                         ? `${totalBookingParticipants} places sont réservées immédiatement. Vous réglerez `
                         : 'Votre place est réservée immédiatement. Vous réglerez '}
@@ -2581,9 +2583,9 @@ export function BookingModal({
                 <div
                   ref={errorAlertRef}
                   role="alert"
-                  className="flex items-start gap-2 rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-[13px] text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF453A]"
+                  className="flex items-start gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
                 >
-                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                   <span>{errorMsg}</span>
                 </div>
               )}
@@ -2592,14 +2594,14 @@ export function BookingModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] touch-manipulation rounded-[12px] bg-[#F2F2F7] px-4 py-2 text-[15px] font-medium text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
+                  className="min-h-[44px] touch-manipulation rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="min-h-[44px] touch-manipulation rounded-[12px] bg-[#007AFF] px-5 py-2 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#0A84FF] disabled:opacity-60 cursor-pointer"
+                  className="min-h-[44px] touch-manipulation rounded-[10px] bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 cursor-pointer"
                 >
                   {submitting
                     ? isPaidEvent && selectedPayMethod === 'card'
@@ -2618,21 +2620,21 @@ export function BookingModal({
           ) : (
             <div className="space-y-3">
               <div
-                className={`rounded-[16px] border p-4 ${
+                className={`rounded-[12px] border p-4 ${
                   evaluation.state === 'cancelled'
-                    ? 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF453A]'
+                    ? 'border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-100'
                     : evaluation.state === 'closed'
-                      ? 'border-[#FF9500]/30 bg-[#FF9500]/10 text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
-                      : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-black dark:bg-[#2C2C2E] dark:text-white'
+                      ? 'border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-100'
+                      : 'border-slate-200 bg-slate-50 text-slate-800 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]'
                 }`}
               >
                 <div className="flex items-start gap-3">
                   <Lock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-[15px] font-semibold">
+                    <h3 className="font-display text-sm font-bold">
                       {evaluation.statusLabel}
                     </h3>
-                    <p className="mt-1 text-[15px]">
+                    <p className="mt-1 text-sm">
                       {evaluation.helperText}
                     </p>
                   </div>
@@ -2640,7 +2642,7 @@ export function BookingModal({
 
                 {canMessageCoachNow && (
                   <div className="mt-3 flex flex-col gap-2.5 border-t border-current/15 pt-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-[13px] leading-relaxed opacity-90">
+                    <p className="text-xs leading-relaxed opacity-90">
                       {isPermanentEvent
                         ? 'Vous pouvez envoyer un message au coach.'
                         : isClosedBeforeStart
@@ -2651,9 +2653,9 @@ export function BookingModal({
                       <button
                         type="button"
                         onClick={() => onMessageCoach(event)}
-                        className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                        className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                       >
-                        <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                        <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                         Envoyer un message au coach
                       </button>
                     ) : !isSignedIn && !showAuthStep ? (
@@ -2663,9 +2665,9 @@ export function BookingModal({
                           setAuthIntent('message');
                           setShowAuthStep(true);
                         }}
-                        className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                        className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                       >
-                        <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                        <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                         Se connecter pour écrire au coach
                       </button>
                     ) : null}
@@ -2677,13 +2679,13 @@ export function BookingModal({
                 !isSignedIn &&
                 showAuthStep &&
                 authIntent === 'message' && (
-                  <div className="space-y-4 rounded-[16px] border border-[var(--ios-separator)] bg-white p-4 dark:bg-[#1C1C1E]">
+                  <div className="space-y-4 rounded-[16px] border border-slate-200 bg-white p-4 dark:border-[#2C3236] dark:bg-[#252A2E]">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <h3 className="ios-headline text-black dark:text-white">
+                        <h3 className="font-display text-base font-semibold text-slate-900 dark:text-[#F2F5F5]">
                           Identifiez-vous pour écrire au coach
                         </h3>
-                        <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
+                        <p className="mt-0.5 text-xs text-slate-600 dark:text-[#9BA4A6]">
                           {isPermanentEvent
                             ? 'Connectez-vous ou créez votre profil adhérent pour envoyer un message.'
                             : `Connectez-vous ou créez votre profil adhérent pour envoyer un message jusqu’à ${formatFrenchTime(startDate)}.`}
@@ -2695,7 +2697,7 @@ export function BookingModal({
                           setShowAuthStep(false);
                           setAuthIntent('book');
                         }}
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] bg-[#F2F2F7] px-3 py-1.5 text-[13px] font-medium text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white shrink-0 cursor-pointer"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] shrink-0 cursor-pointer"
                       >
                         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         Retour
@@ -2720,13 +2722,13 @@ export function BookingModal({
               !isCoach &&
               existingRegistration?.status === 'confirmed' &&
               !existingRegistration.attended ? (
-                <div className="space-y-2.5 border-t border-[var(--ios-separator)] pt-4">
-                  <div className="flex flex-col gap-3 rounded-[16px] border border-[#FF9500]/30 bg-[#FF9500]/10 p-3.5 dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="space-y-0.5 text-[13px] text-black dark:text-white">
+                <div className="space-y-2.5 border-t border-slate-200 pt-4 dark:border-[#2C3236]">
+                  <div className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50/80 p-3.5 dark:border-amber-800/80 dark:bg-amber-950/40 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-0.5 text-xs text-amber-950 dark:text-amber-100">
                       <p className="font-semibold">
                         Séance terminée — validation requise
                       </p>
-                      <p className="text-[var(--ios-label-secondary)]">
+                      <p className="text-amber-900/85 dark:text-amber-200/85">
                         Validez votre séance pour laisser un avis et consulter les commentaires des participants.
                       </p>
                     </div>
@@ -2757,9 +2759,9 @@ export function BookingModal({
                             setValidatingSession(false);
                           }
                         }}
-                        className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[12px] bg-[#34C759] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 dark:bg-[#30D158] dark:text-black disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                        className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 whitespace-nowrap cursor-pointer"
                       >
-                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                         {validatingSession ? 'Validation...' : 'Valider ma séance'}
                       </button>
                     ) : (
@@ -2767,7 +2769,7 @@ export function BookingModal({
                         <button
                           type="button"
                           onClick={onOpenMemberTracking}
-                          className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[12px] bg-[#34C759] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 dark:bg-[#30D158] dark:text-black whitespace-nowrap cursor-pointer"
+                          className="inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-[10px] bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] whitespace-nowrap cursor-pointer"
                         >
                           Valider dans Mon suivi
                         </button>
@@ -2777,7 +2779,7 @@ export function BookingModal({
                   {validationSessionError && (
                     <div
                       role="alert"
-                      className="rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-[13px] text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF453A]"
+                      className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
                     >
                       {validationSessionError}
                     </div>

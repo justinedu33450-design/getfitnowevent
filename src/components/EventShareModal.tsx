@@ -68,7 +68,7 @@ function SocialNetworkIcon({ id }: { id: SocialShareTarget['id'] }) {
     case 'whatsapp':
       return (
         <svg
-          className="h-4 w-4 text-[#34C759] dark:text-[#30D158] shrink-0"
+          className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -83,7 +83,7 @@ function SocialNetworkIcon({ id }: { id: SocialShareTarget['id'] }) {
     case 'email':
       return (
         <Mail
-          className="h-4 w-4 text-[var(--ios-label-secondary)] shrink-0"
+          className="h-4 w-4 text-slate-600 dark:text-[#9BA4A6] shrink-0"
           aria-hidden="true"
         />
       );
@@ -172,28 +172,28 @@ export function EventShareModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-share-modal-title"
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/60 p-0 dark:bg-black/75 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl dark:bg-[#1C1C1E] sm:rounded-[24px]"
+        className="w-full max-w-md rounded-t-[16px] border border-slate-200 bg-white shadow-2xl dark:border-[#2C3236] dark:bg-[#252A2E] sm:rounded-[16px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-300 dark:bg-[#2C3236] sm:hidden" />
 
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] p-4 sm:p-5">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
-              <Share2 className="h-5 w-5" aria-hidden="true" />
+        <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-4 dark:border-[#2C3236] sm:p-5">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-emerald-50 text-emerald-700 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]">
+              <Share2 className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
                 id="event-share-modal-title"
-                className="ios-headline text-black dark:text-white"
+                className="font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5]"
               >
                 Partager cette séance
               </h2>
-              <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
                 Invitez vos amis ou votre communauté sur les réseaux sociaux.
               </p>
             </div>
@@ -203,15 +203,15 @@ export function EventShareModal({
             type="button"
             onClick={onClose}
             aria-label="Fermer la fenêtre de partage"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:bg-black/10 hover:text-black dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] dark:hover:text-white cursor-pointer"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#7E8A8F] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-5">
+        <div className="space-y-4 p-4 sm:p-5">
           {/* Event Preview Card */}
-          <div className="overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E]">
+          <div className="overflow-hidden rounded-[12px] border border-slate-200 bg-slate-50/80 dark:border-[#2C3236] dark:bg-[#2C3236]">
             {(() => {
               const coverSrc = getSafeEventCoverImageSrc(event.coverImageUrl);
               if (!coverSrc) return null;
@@ -220,7 +220,7 @@ export function EventShareModal({
                   type="button"
                   onClick={() => setImageLightboxOpen(true)}
                   aria-label={`Agrandir le visuel de ${event.title}`}
-                  className="group relative block aspect-[16/7] w-full overflow-hidden border-b border-[var(--ios-separator)] bg-black cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#007AFF]"
+                  className="group relative block aspect-[16/7] w-full overflow-hidden border-b border-slate-200 bg-slate-900 dark:border-[#2C3236] cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4ADE80]"
                 >
                   <img
                     src={coverSrc}
@@ -232,7 +232,7 @@ export function EventShareModal({
                       ),
                     }}
                   />
-                  <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[8px] bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md transition-colors group-hover:bg-black/85">
+                  <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[8px] bg-slate-950/65 px-2 py-1 text-[11px] font-medium text-white/95 transition-colors group-hover:bg-slate-950/85">
                     <Maximize2 className="h-3 w-3" aria-hidden="true" />
                     Agrandir
                   </span>
@@ -240,41 +240,41 @@ export function EventShareModal({
               );
             })()}
             <div className="p-3.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
-                >
-                  <DisciplineIcon
-                    disciplineName={event.discipline}
-                    catalog={disciplines}
-                    className="h-3 w-3 shrink-0"
-                  />
-                  {event.discipline}
-                </span>
-                <span className="text-[12px] font-semibold text-[var(--ios-label-secondary)] tabular-nums">
-                  {formatEventPrice(event)}
-                </span>
-              </div>
-              <h3 className="mt-1.5 text-[15px] font-semibold text-black dark:text-white">
-                {event.title}
-              </h3>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--ios-label-secondary)]">
-                <span className="inline-flex items-center gap-1 tabular-nums">
-                  <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  {isPermanent ? (
-                    'Accès permanent · Sans date'
-                  ) : (
-                    <span className="capitalize">
-                      {formatFrenchDateShort(startDate)} ·{' '}
-                      {formatTimeRange(startDate, event.durationMinutes)}
-                    </span>
-                  )}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  {isPermanent ? 'Accessible partout' : event.city}
-                </span>
-              </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
+              >
+                <DisciplineIcon
+                  disciplineName={event.discipline}
+                  catalog={disciplines}
+                  className="h-3 w-3 shrink-0"
+                />
+                {event.discipline}
+              </span>
+              <span className="text-[11px] font-semibold text-slate-600 dark:text-[#9BA4A6] tabular-nums">
+                {formatEventPrice(event)}
+              </span>
+            </div>
+            <h3 className="mt-1.5 font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
+              {event.title}
+            </h3>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-[#9BA4A6]">
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Calendar className="h-3.5 w-3.5 text-slate-400 dark:text-[#7E8A8F]" aria-hidden="true" />
+                {isPermanent ? (
+                  'Accès permanent · Sans date'
+                ) : (
+                  <span className="capitalize">
+                    {formatFrenchDateShort(startDate)} ·{' '}
+                    {formatTimeRange(startDate, event.durationMinutes)}
+                  </span>
+                )}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-slate-400 dark:text-[#7E8A8F]" aria-hidden="true" />
+                {isPermanent ? 'Accessible partout' : event.city}
+              </span>
+            </div>
             </div>
           </div>
 
@@ -282,7 +282,7 @@ export function EventShareModal({
             <button
               type="button"
               onClick={() => void handleNativeShare()}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+              className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
             >
               <Share2 className="h-4 w-4" aria-hidden="true" />
               Partager via mon appareil…
@@ -290,14 +290,14 @@ export function EventShareModal({
           )}
 
           {nativeError && (
-            <p className="text-[13px] text-[#C93400] dark:text-[#FF9F0A]">
+            <p className="text-xs text-amber-700 dark:text-amber-300">
               {nativeError}
             </p>
           )}
 
           {/* Social Network Links (rendered as anchors, never window.open) */}
           <div>
-            <p className="mb-2 text-[13px] font-semibold text-[var(--ios-label-secondary)]">
+            <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-[#9BA4A6]">
               Réseaux sociaux & messageries
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -312,7 +312,7 @@ export function EventShareModal({
                       ? () => void handleInstagramShare()
                       : undefined
                   }
-                  className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[13px] font-semibold text-black transition-colors hover:bg-black/5 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C]"
+                  className="inline-flex min-h-[42px] items-center justify-between gap-2 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:border-[#30373B] dark:hover:bg-[#2C3236]"
                 >
                   <span className="inline-flex items-center gap-2 min-w-0">
                     <SocialNetworkIcon id={target.id} />
@@ -320,7 +320,7 @@ export function EventShareModal({
                   </span>
                   {target.external && (
                     <ExternalLink
-                      className="h-3.5 w-3.5 shrink-0 text-[var(--ios-label-secondary)]"
+                      className="h-3 w-3 shrink-0 text-slate-400 dark:text-[#7E8A8F]"
                       aria-hidden="true"
                     />
                   )}
@@ -328,18 +328,18 @@ export function EventShareModal({
               ))}
             </div>
             {instagramCopied && (
-              <p className="mt-2 rounded-[12px] border border-pink-200 bg-pink-50 px-3 py-2 text-[12px] font-medium text-pink-900 dark:border-pink-800/60 dark:bg-pink-950/40 dark:text-pink-200">
+              <p className="mt-2 rounded-[10px] border border-pink-200 bg-pink-50 px-3 py-2 text-[11px] font-medium text-pink-900 dark:border-pink-800/60 dark:bg-pink-950/40 dark:text-pink-200">
                 Message et lien copiés ! Collez-les directement dans votre story, publication ou message Instagram.
               </p>
             )}
           </div>
 
           {/* Direct Link + Invitation Text Copy */}
-          <div className="space-y-2.5 border-t border-[var(--ios-separator)] pt-3.5">
+          <div className="space-y-2.5 border-t border-slate-100 pt-3.5 dark:border-[#2C3236]">
             <div>
               <label
                 htmlFor="event-share-link-input"
-                className="block text-[13px] font-medium text-[var(--ios-label-secondary)]"
+                className="block text-xs font-semibold text-slate-700 dark:text-[#9BA4A6]"
               >
                 Lien direct de l’événement
               </label>
@@ -350,25 +350,25 @@ export function EventShareModal({
                   readOnly
                   value={shareContent.url}
                   onFocus={(e) => e.currentTarget.select()}
-                  className="min-h-[44px] flex-1 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[13px] text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
+                  className="min-h-[40px] flex-1 rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-xs text-slate-700 focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                 />
                 <button
                   type="button"
                   onClick={() => void handleCopyLink()}
-                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[12px] border px-3.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     copiedLink
-                      ? 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/40 dark:bg-[#30D158]/15 dark:text-[#30D158]'
-                      : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[#007AFF] hover:bg-black/5 dark:bg-[#2C2C2E] dark:text-[#0A84FF] dark:hover:bg-[#3A3A3C]'
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-[#B8ECE4]/40 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236]'
                   }`}
                 >
                   {copiedLink ? (
                     <>
-                      <Check className="h-4 w-4" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       Copié
                     </>
                   ) : (
                     <>
-                      <Copy className="h-4 w-4" aria-hidden="true" />
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                       Copier
                     </>
                   )}
@@ -379,20 +379,20 @@ export function EventShareModal({
             <button
               type="button"
               onClick={() => void handleCopyFullMessage()}
-              className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[12px] border px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                 copiedText
-                  ? 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/40 dark:bg-[#30D158]/15 dark:text-[#30D158]'
-                  : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-black hover:bg-black/5 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C]'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-[#B8ECE4]/40 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4]'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236]'
               }`}
             >
               {copiedText ? (
                 <>
-                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   Message d’invitation copié (prêt pour Instagram, SMS…)
                 </>
               ) : (
                 <>
-                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   Copier le message d’invitation complet
                 </>
               )}

@@ -35,7 +35,7 @@ export function EventImageLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={title ? `Visuel en plein écran : ${title}` : 'Visuel de l’événement en plein écran'}
-      className="fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col items-center justify-center bg-black/95 backdrop-blur-xs cursor-zoom-out"
+      className="fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col items-center justify-center bg-black/95 cursor-zoom-out"
       onClick={(e) => {
         e.stopPropagation();
         onClose();
@@ -45,7 +45,7 @@ export function EventImageLightbox({
         className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-center justify-between gap-3 bg-gradient-to-b from-black/85 via-black/40 to-transparent px-4 py-3 sm:px-6 sm:py-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="min-w-0 truncate text-sm font-semibold text-white drop-shadow-xs">
+        <p className="min-w-0 truncate text-sm font-semibold text-[#E5E5E5] drop-shadow-xs">
           {title}
         </p>
         <button
@@ -55,7 +55,7 @@ export function EventImageLightbox({
             onClose();
           }}
           aria-label="Fermer l’image en plein écran"
-          className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-white/15 bg-[#1C1C1E]/85 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-[#2C2C2E] cursor-pointer"
+          className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#2C3236] bg-[#252A2E]/90 text-[#E5E5E5] shadow-lg transition-colors hover:bg-[#2C3236] cursor-pointer"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>

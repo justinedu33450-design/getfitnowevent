@@ -115,21 +115,21 @@ export function EmailPasswordAuthForm({
 
   return (
     <div className="space-y-4">
-      {/* iOS Segmented Control */}
+      {/* Mode Switcher */}
       <div
         role="tablist"
         aria-label="Mode d’authentification"
-        className="grid grid-cols-2 rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]"
+        className="grid grid-cols-2 rounded-[10px] bg-slate-100 p-1 dark:border dark:border-[#2C3236] dark:bg-[#2C3236]"
       >
         <button
           type="button"
           role="tab"
           aria-selected={mode === 'login'}
           onClick={() => switchMode('login')}
-          className={`min-h-[36px] rounded-[8px] px-3 py-1.5 text-[13px] font-semibold transition-all cursor-pointer ${
+          className={`min-h-[38px] rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
             mode === 'login'
-              ? 'bg-white text-black shadow-sm dark:bg-[#3A3A3C] dark:text-white'
-              : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
+              ? 'bg-white text-slate-900 shadow-xs dark:bg-[#252A2E] dark:text-[#F2F5F5]'
+              : 'text-slate-600 hover:text-slate-900 dark:text-[#7E8A8F] dark:hover:text-[#E5E5E5]'
           }`}
         >
           Se connecter
@@ -139,10 +139,10 @@ export function EmailPasswordAuthForm({
           role="tab"
           aria-selected={mode === 'register'}
           onClick={() => switchMode('register')}
-          className={`min-h-[36px] rounded-[8px] px-3 py-1.5 text-[13px] font-semibold transition-all cursor-pointer ${
+          className={`min-h-[38px] rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
             mode === 'register'
-              ? 'bg-white text-black shadow-sm dark:bg-[#3A3A3C] dark:text-white'
-              : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
+              ? 'bg-white text-slate-900 shadow-xs dark:bg-[#252A2E] dark:text-[#F2F5F5]'
+              : 'text-slate-600 hover:text-slate-900 dark:text-[#7E8A8F] dark:hover:text-[#E5E5E5]'
           }`}
         >
           Créer un compte
@@ -156,7 +156,7 @@ export function EmailPasswordAuthForm({
               <div>
                 <label
                   htmlFor={`${audience}-auth-firstname`}
-                  className="block text-[13px] font-medium text-[var(--ios-label-secondary)]"
+                  className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
                 >
                   Prénom *
                 </label>
@@ -169,13 +169,13 @@ export function EmailPasswordAuthForm({
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="Camille"
-                  className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/25"
+                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                 />
               </div>
               <div>
                 <label
                   htmlFor={`${audience}-auth-lastname`}
-                  className="block text-[13px] font-medium text-[var(--ios-label-secondary)]"
+                  className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
                 >
                   Nom *
                 </label>
@@ -188,7 +188,7 @@ export function EmailPasswordAuthForm({
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="Laurent"
-                  className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/25"
+                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                 />
               </div>
             </div>
@@ -196,7 +196,7 @@ export function EmailPasswordAuthForm({
             <div>
               <label
                 htmlFor={`${audience}-auth-fullname`}
-                className="block text-[13px] font-medium text-[var(--ios-label-secondary)]"
+                className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
               >
                 Nom complet *
               </label>
@@ -209,7 +209,7 @@ export function EmailPasswordAuthForm({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="David Frosio"
-                className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/25"
+                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
               />
             </div>
           ))}
@@ -217,7 +217,7 @@ export function EmailPasswordAuthForm({
         <div>
           <label
             htmlFor={`${audience}-auth-email`}
-            className="block text-[13px] font-medium text-[var(--ios-label-secondary)]"
+            className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
           >
             Adresse email *
           </label>
@@ -230,7 +230,7 @@ export function EmailPasswordAuthForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nom@exemple.fr"
-            className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/25"
+            className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
           />
         </div>
 
@@ -239,7 +239,7 @@ export function EmailPasswordAuthForm({
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor={`${audience}-auth-password`}
-                className="block text-[13px] font-medium text-[var(--ios-label-secondary)]"
+                className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
               >
                 Mot de passe *
               </label>
@@ -247,13 +247,13 @@ export function EmailPasswordAuthForm({
                 <button
                   type="button"
                   onClick={() => switchMode('reset')}
-                  className="min-h-[32px] text-[13px] font-medium text-[#007AFF] hover:opacity-80 dark:text-[#0A84FF] cursor-pointer"
+                  className="text-[11px] font-medium text-emerald-700 hover:underline dark:text-[#B8ECE4] cursor-pointer"
                 >
                   Mot de passe oublié ?
                 </button>
               )}
             </div>
-            <div className="relative mt-1.5">
+            <div className="relative mt-1">
               <input
                 id={`${audience}-auth-password`}
                 type={showPassword ? 'text' : 'password'}
@@ -263,7 +263,7 @@ export function EmailPasswordAuthForm({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="6 caractères minimum"
-                className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] pl-3.5 pr-11 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/25"
+                className="min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white pl-3 pr-10 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
               />
               <button
                 type="button"
@@ -273,7 +273,7 @@ export function EmailPasswordAuthForm({
                     ? 'Masquer le mot de passe'
                     : 'Afficher le mot de passe'
                 }
-                className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[10px] text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white cursor-pointer"
+                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-[8px] text-slate-400 hover:text-slate-700 dark:text-[#7E8A8F] dark:hover:text-[#E5E5E5] cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -289,7 +289,7 @@ export function EmailPasswordAuthForm({
           <div>
             <label
               htmlFor={`${audience}-auth-confirm`}
-              className="block text-[13px] font-medium text-[var(--ios-label-secondary)]"
+              className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
             >
               Confirmer le mot de passe *
             </label>
@@ -302,7 +302,7 @@ export function EmailPasswordAuthForm({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Répétez votre mot de passe"
-              className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/25"
+              className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
             />
           </div>
         )}
@@ -310,52 +310,52 @@ export function EmailPasswordAuthForm({
         {displayedError && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-[12px] border border-[#FF3B30]/25 bg-[#FF3B30]/10 p-3 text-[13px] text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF6961]"
+            className="flex items-start gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200"
           >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF3B30] dark:text-[#FF453A]" aria-hidden="true" />
+            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
             <span>{displayedError}</span>
           </div>
         )}
 
         {resetSent && (
-          <div className="flex items-start gap-2.5 rounded-[12px] border border-[#34C759]/25 bg-[#34C759]/10 p-3 text-[13px] text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#34C759] dark:text-[#30D158]" aria-hidden="true" />
+          <div className="flex items-start gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#F2F5F5]">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#B8ECE4]" aria-hidden="true" />
             <span>
               Si un compte existe pour cette adresse, un email de réinitialisation vient d’être envoyé.
             </span>
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#007AFF] px-4 py-2.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80 dark:bg-[#0A84FF] disabled:opacity-60 cursor-pointer"
-        >
-          {mode === 'login' && <LogIn className="h-4 w-4" aria-hidden="true" />}
-          {mode === 'register' && (
-            <UserPlus className="h-4 w-4" aria-hidden="true" />
-          )}
-          {mode === 'reset' && (
-            <KeyRound className="h-4 w-4" aria-hidden="true" />
-          )}
-          {submitting
-            ? 'Validation en cours...'
-            : mode === 'login'
-              ? 'Se connecter'
-              : mode === 'register'
-                ? 'Créer mon profil avec mot de passe'
-                : 'Envoyer le lien de réinitialisation'}
-        </button>
-
-        {mode === 'reset' && (
           <button
-            type="button"
-            onClick={() => switchMode('login')}
-            className="min-h-[44px] w-full text-center text-[13px] font-medium text-[#007AFF] hover:opacity-80 dark:text-[#0A84FF] cursor-pointer"
+            type="submit"
+            disabled={submitting}
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 cursor-pointer"
           >
-            Retour à la connexion
+            {mode === 'login' && <LogIn className="h-4 w-4" aria-hidden="true" />}
+            {mode === 'register' && (
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+            )}
+            {mode === 'reset' && (
+              <KeyRound className="h-4 w-4" aria-hidden="true" />
+            )}
+            {submitting
+              ? 'Validation en cours...'
+              : mode === 'login'
+                ? 'Se connecter'
+                : mode === 'register'
+                  ? 'Créer mon profil avec mot de passe'
+                  : 'Envoyer le lien de réinitialisation'}
           </button>
-        )}
+
+          {mode === 'reset' && (
+            <button
+              type="button"
+              onClick={() => switchMode('login')}
+              className="w-full text-center text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-[#7E8A8F] dark:hover:text-[#E5E5E5] cursor-pointer"
+            >
+              Retour à la connexion
+            </button>
+          )}
       </form>
     </div>
   );

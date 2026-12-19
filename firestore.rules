@@ -237,7 +237,7 @@ service cloud.firestore {
       (!('amountCents' in data) || (data.amountCents is int && data.amountCents >= 0 && data.amountCents <= 100000)) &&
       (!('currency' in data) || data.currency == 'EUR') &&
       (!('paymentStatus' in data) || data.paymentStatus in ['free', 'paid', 'pending', 'refunded']) &&
-      (!('paymentMethod' in data) || data.paymentMethod in ['free', 'card', 'onsite']) &&
+      (!('paymentMethod' in data) || data.paymentMethod in ['', 'free', 'card', 'onsite']) &&
       (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 64)) &&
       (!('cardBrand' in data) || (data.cardBrand is string && data.cardBrand.size() <= 24)) &&
       (!('cardLast4' in data) || (data.cardLast4 is string && (data.cardLast4.size() == 0 || (data.cardLast4.size() == 4 && data.cardLast4.matches('^[0-9]{4}$'))))) &&
@@ -813,17 +813,17 @@ service cloud.firestore {
             (
               (
                 ('eventEndAt' in existing())
-                  ? request.time >= existing().eventEndAt - duration.value(15, 'm')
+                  ? request.time >= existing().eventEndAt - duration.value(10, 'm')
                   : (
                       ('eventDurationMinutes' in existing())
-                        ? request.time >= existing().eventStartAt + duration.value(existing().eventDurationMinutes, 'm') - duration.value(15, 'm')
-                        : request.time >= existing().eventStartAt - duration.value(15, 'm')
+                        ? request.time >= existing().eventStartAt + duration.value(existing().eventDurationMinutes, 'm') - duration.value(10, 'm')
+                        : request.time >= existing().eventStartAt - duration.value(10, 'm')
                     )
               ) ||
               (
                 exists(/databases/$(database)/documents/events/$(existing().eventId)) &&
                 get(/databases/$(database)/documents/events/$(existing().eventId)).data.status == 'published' &&
-                request.time >= get(/databases/$(database)/documents/events/$(existing().eventId)).data.startAt + duration.value(get(/databases/$(database)/documents/events/$(existing().eventId)).data.durationMinutes, 'm') - duration.value(15, 'm')
+                request.time >= get(/databases/$(database)/documents/events/$(existing().eventId)).data.startAt + duration.value(get(/databases/$(database)/documents/events/$(existing().eventId)).data.durationMinutes, 'm') - duration.value(10, 'm')
               )
             ) &&
             incoming().diff(existing()).affectedKeys().hasOnly(['attended', 'memberValidated', 'updatedAt'])
@@ -1526,7 +1526,7 @@ service cloud.firestore {
         (
           (
             hasAuthenticatedEmail() &&
-            existing().memberEmail.lower() == request.auth.token.email.lower() &&
+            existing().memberEmail == request.auth.token.email.lower() &&
             (
               (
                 incoming().validated == existing().validated &&
@@ -1549,7 +1549,7 @@ service cloud.firestore {
 
       allow delete: if isValidId(notificationId) && (
         isAdmin() ||
-        (hasAuthenticatedEmail() && existing().memberEmail.lower() == request.auth.token.email.lower())
+        (hasAuthenticatedEmail() && existing().memberEmail == request.auth.token.email.lower())
       );
     }
 
@@ -2131,10 +2131,10 @@ service cloud.firestore {
       data.notes is string && data.notes.size() <= 4000 &&
       data.location is string && data.location.size() <= 120 &&
       data.startAt is timestamp &&
-      data.durationMinutes is int && data.durationMinutes >= 15 && data.durationMinutes <= 480 &&
+      data.durationMinutes is int && data.durationMinutes >= 15 && data.durationMinutes <= 240 &&
       data.coachUid is string && data.coachUid.size() <= 128 &&
       (data.coachUid == '' || isValidId(data.coachUid)) &&
-      data.coachName is string && data.coachName.size() <= 120 &&
+      data.coachName is string && data.coachName.size() <= 80 &&
       (!('objective' in data) || (data.objective is string && data.objective.size() <= 120)) &&
       (!('exercises' in data) || (
         data.exercises is list &&
@@ -2218,7 +2218,7 @@ service cloud.firestore {
             )
           ) ||
           (
-            sessionId.matches('^(ack__|move__p__|move__s__|vma__p__|progcomp__).+') &&
+            sessionId.matches('^(ack__|move__p__|move__s__|vma__p__|done__p__|done__s__).+') &&
             incoming().memberEmail == request.auth.token.email.lower() &&
             incoming().createdByRole == 'member' &&
             incoming().get('isPaid', false) == false &&
@@ -2260,7 +2260,7 @@ service cloud.firestore {
                 incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
               ) ||
               (
-                sessionId.matches('^(ack__|move__p__|move__s__|vma__p__|progcomp__).+') &&
+                sessionId.matches('^(ack__|move__p__|move__s__|vma__p__|done__p__|done__s__).+') &&
                 existing().createdByRole == 'member' &&
                 existing().createdByUid == request.auth.uid &&
                 incoming().get('isPaid', false) == false &&
@@ -2318,7 +2318,7 @@ service cloud.firestore {
           (
             sessionId.matches('^(move__p__|move__s__).+') ||
             (
-              sessionId.matches('^(ack__|vma__p__|progcomp__).+') &&
+              sessionId.matches('^(ack__|vma__p__|done__p__|done__s__).+') &&
               existing().createdByRole == 'member' &&
               existing().createdByUid == request.auth.uid
             )
@@ -2454,7 +2454,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'memberEmail', 'memberEmailKey', 'memberName',
         'title', 'distance', 'level', 'durationWeeks', 'sessionsPerWeek', 'preferredDays',
-        'targetTimeSeconds', 'startAt',
+        'targetTimeSeconds', 'startAt', 'desiredStartAt', 'goalAt', 'autoSendDay', 'autoSendTime',
         'vmaTestStatus', 'vmaKmh', 'vmaTestDistanceMeters', 'vmaTestDurationSeconds', 'vmaTestedAt',
         'completedSessionKeys', 'sessionOverrides', 'notes', 'coachUid', 'coachName',
         'isPaid', 'priceCents', 'currency', 'paymentMode',
@@ -2475,6 +2475,10 @@ service cloud.firestore {
       data.preferredDays[0] is int && data.preferredDays[0] >= 1 && data.preferredDays[0] <= 7 &&
       data.targetTimeSeconds is int && data.targetTimeSeconds >= 600 && data.targetTimeSeconds <= 36000 &&
       data.startAt is timestamp &&
+      (!('desiredStartAt' in data) || data.desiredStartAt == null || data.desiredStartAt is timestamp) &&
+      (!('goalAt' in data) || data.goalAt == null || data.goalAt is timestamp) &&
+      (!('autoSendDay' in data) || (data.autoSendDay is int && data.autoSendDay >= 1 && data.autoSendDay <= 7)) &&
+      (!('autoSendTime' in data) || (data.autoSendTime is string && data.autoSendTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))) &&
       data.vmaTestStatus in ['pending', 'completed'] &&
       (data.vmaKmh is int || data.vmaKmh is float) &&
       (
@@ -2485,19 +2489,19 @@ service cloud.firestore {
       data.vmaTestDurationSeconds is int && data.vmaTestDurationSeconds >= 0 && data.vmaTestDurationSeconds <= 3600 &&
       (!('vmaTestedAt' in data) || data.vmaTestedAt == null || data.vmaTestedAt is timestamp) &&
       data.completedSessionKeys is list &&
-      data.completedSessionKeys.size() <= 120 &&
+      data.completedSessionKeys.size() <= 100 &&
       (
         data.completedSessionKeys.size() == 0 ||
         (data.completedSessionKeys[0] is string && data.completedSessionKeys[0].size() >= 3 && data.completedSessionKeys[0].size() <= 32)
       ) &&
       (!('sessionOverrides' in data) || (
         data.sessionOverrides is list &&
-        data.sessionOverrides.size() <= 120 &&
+        data.sessionOverrides.size() <= 100 &&
         (data.sessionOverrides.size() == 0 || isValidProgramSessionOverride(data.sessionOverrides[0]))
       )) &&
       data.notes is string && data.notes.size() <= 4000 &&
       (data.coachUid == '' || isValidId(data.coachUid)) &&
-      data.coachName is string && data.coachName.size() >= 1 && data.coachName.size() <= 120 &&
+      data.coachName is string && data.coachName.size() <= 80 &&
       data.isPaid is bool &&
       data.priceCents is int && data.priceCents >= 0 && data.priceCents <= 200000 &&
       data.currency == 'EUR' &&
@@ -2509,7 +2513,7 @@ service cloud.firestore {
           data.isPaid == false &&
           data.priceCents == 0 &&
           data.paymentStatus == 'free' &&
-          data.paymentMethod in ['', 'free']
+          data.paymentMethod in ['', 'free', 'onsite']
         ) ||
         (
           data.isPaid == true &&
@@ -2519,7 +2523,7 @@ service cloud.firestore {
         ) ||
         (
           data.isPaid == true &&
-          data.paymentReference.matches('^OFFERT-.*') &&
+          (data.paymentReference.matches('^OFFERT-.*') || data.paymentStatus == 'free') &&
           data.priceCents >= 0 &&
           data.paymentStatus in ['free', 'paid'] &&
           data.paymentMethod in ['', 'free', 'onsite']
@@ -2585,7 +2589,8 @@ service cloud.firestore {
             (isBootstrappedAdmin() || incoming().coachUid == existing().coachUid) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'memberName', 'title', 'level', 'durationWeeks', 'sessionsPerWeek', 'preferredDays',
-              'targetTimeSeconds', 'startAt', 'notes', 'coachUid', 'coachName',
+              'targetTimeSeconds', 'startAt', 'desiredStartAt', 'goalAt', 'autoSendDay', 'autoSendTime',
+              'notes', 'coachUid', 'coachName',
               'isPaid', 'priceCents', 'paymentMode', 'paymentStatus', 'paymentMethod',
               'paymentReference', 'cardBrand', 'cardLast4', 'paidAt',
               'vmaTestStatus', 'vmaKmh', 'vmaTestDistanceMeters', 'vmaTestDurationSeconds', 'vmaTestedAt',

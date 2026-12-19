@@ -1,51 +1,49 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
+  Bike,
   Calendar as CalendarIcon,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Dumbbell,
-  ExternalLink,
-  List,
-  Lock,
-  Map as MapIcon,
+  Flame,
+  Footprints,
+  HeartPulse,
   MapPin,
   Maximize2,
-  MessageSquare,
+  Minimize2,
+  Mountain,
+  Music,
   Plus,
+  Target,
+  Timer,
+  Trophy,
   User,
-  UserCheck,
+  Waves,
+  Zap,
 } from 'lucide-react';
+import { HairlineList, HairlineListItem } from './HairlineList';
 import {
+  DisciplineIconKey,
   DisciplineItem,
   EventAttendeeAvatar,
   EventRatingSummary,
   SportEvent,
 } from '../types';
 import {
-  canMemberMessageEventCoach,
   evaluateEventBooking,
-  formatEventCoachesLabel,
   formatEventPrice,
-  formatExternalUrlLabel,
   formatFrenchDateLong,
-  formatFrenchTime,
-  formatPaymentModeLabel,
   formatTimeRange,
-  getEventCoachNames,
   getEventDurationMinutes,
   getMonthDaysGrid,
-  getSafeEventCoverImageSrc,
-  getSafeExternalHref,
   getWeekDays,
   hasEventDuration,
   isPermanentGeneralEvent,
   isSameCalendarDay,
-  normalizeCoverImagePosition,
 } from '../utils/dateAndValidation';
-import { getDisciplineStyle } from '../utils/disciplineColors';
-import { DisciplineIcon } from './DisciplineIcon';
+import { getDisciplineIconKey, getDisciplineStyle } from '../utils/disciplineColors';
 import { EventsOverviewMap } from './EventLocationMap';
 import {
   EventRatingInline,
@@ -57,6 +55,7 @@ interface CalendarViewProps {
   events: SportEvent[];
   disciplines: DisciplineItem[];
   viewMode?: 'month' | 'week';
+  onViewModeChange?: (mode: 'month' | 'week') => void;
   nowMs: number;
   isCoach: boolean;
   isCoachAdmin?: boolean;
@@ -72,13 +71,46 @@ interface CalendarViewProps {
   onOpenNearbyMap?: () => void;
 }
 
-const WEEKDAY_LABELS = ['LU', 'MA', 'ME', 'JE', 'VE', 'SA', 'DI'];
+const WEEKDAY_HEADERS = ['LU', 'MA', 'ME', 'JE', 'VE', 'SA', 'DI'];
+const WEEKDAY_CAPSULE_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+
+function getDisciplineIcon(iconKey?: DisciplineIconKey) {
+  switch (iconKey) {
+    case 'running-shoe':
+    case 'footprints':
+      return Footprints;
+    case 'flame':
+      return Flame;
+    case 'bike':
+      return Bike;
+    case 'waves':
+      return Waves;
+    case 'heart-pulse':
+    case 'yoga':
+      return HeartPulse;
+    case 'zap':
+    case 'boxing':
+      return Zap;
+    case 'mountain':
+      return Mountain;
+    case 'music':
+      return Music;
+    case 'timer':
+      return Timer;
+    case 'target':
+      return Target;
+    case 'trophy':
+    case 'ball':
+      return Trophy;
+    case 'dumbbell':
+      return Dumbbell;
+    default:
+      return Activity;
+  }
+}
 
 function getAttendeeInitials(name: string): string {
-  const parts = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+  const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '?';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
@@ -103,7 +135,7 @@ function AttendeeAvatarCircle({ attendee }: { attendee: EventAttendeeAvatar }) {
         title={attendee.name}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
-        className="relative h-7 w-7 shrink-0 rounded-full bg-[#F2F2F7] object-cover ring-2 ring-white dark:bg-[#2C2C2E] dark:ring-[#1C1C1E]"
+        className="relative h-6 w-6 shrink-0 rounded-full bg-[#ECECF0] object-cover ring-2 ring-[#F2F5F5] dark:ring-[#1E2225]"
       />
     );
   }
@@ -113,9 +145,9 @@ function AttendeeAvatarCircle({ attendee }: { attendee: EventAttendeeAvatar }) {
       <span
         title={attendee.name}
         aria-label={attendee.name}
-        className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] ring-2 ring-white dark:bg-[#2C2C2E] dark:ring-[#1C1C1E]"
+        className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E5E5EA] text-[#1E2225]/55 ring-2 ring-[#F2F5F5] dark:bg-[#2C3236] dark:text-[#7E8A8F] dark:ring-[#1E2225]"
       >
-        <User className="h-3.5 w-3.5" aria-hidden="true" />
+        <User className="h-3 w-3" aria-hidden="true" />
       </span>
     );
   }
@@ -124,20 +156,40 @@ function AttendeeAvatarCircle({ attendee }: { attendee: EventAttendeeAvatar }) {
     <span
       title={attendee.name}
       aria-label={attendee.name}
-      className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#007AFF]/20 bg-[#007AFF]/12 text-[10px] font-semibold text-[#007AFF] ring-2 ring-white select-none dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/20 dark:text-[#0A84FF] dark:ring-[#1C1C1E]"
+      className="relative inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#B8ECE4]/30 text-[11px] font-bold text-[#14181A] ring-2 ring-[#F2F5F5] select-none dark:bg-[#B8ECE4]/20 dark:text-[#B8ECE4] dark:ring-[#1E2225]"
     >
       {getAttendeeInitials(attendee.name)}
     </span>
   );
 }
 
+function getMondayWeekdayIndex(date: Date): number {
+  const jsDay = date.getDay();
+  return jsDay === 0 ? 6 : jsDay - 1;
+}
+
+function formatShortFrenchDate(date: Date): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'short',
+  }).format(date);
+}
+
+function formatCompactEventDate(date: Date): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(date);
+}
+
 export function CalendarView({
   events,
   disciplines,
-  viewMode = 'month',
+  viewMode: controlledViewMode = 'month',
+  onViewModeChange,
   nowMs,
   isCoach,
-  isCoachAdmin = false,
   registeredEventIds,
   attendeesByEventId,
   onShareEvent,
@@ -146,26 +198,223 @@ export function CalendarView({
   hasMapsApiKey,
   onSelectEvent,
   onCreateEventForDate,
-  onMessageCoach,
+  onOpenNearbyMap,
 }: CalendarViewProps) {
-  const [dayDisplayMode, setDayDisplayMode] = useState<'list' | 'map'>('list');
+  const [dashboardTab, setDashboardTab] = useState<'events' | 'calendar' | 'map'>(
+    'events'
+  );
+  const [selectedDiscipline, setSelectedDiscipline] = useState<string | null>(
+    null
+  );
+  const [internalViewMode, setInternalViewMode] = useState<'month' | 'week'>(
+    controlledViewMode
+  );
   const [anchorDate, setAnchorDate] = useState<Date>(() => new Date());
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
-  const [dayAgendaExpanded, setDayAgendaExpanded] = useState(false);
-  const [carouselIndex, setCarouselIndex] = useState(0);
+  const [monthScope, setMonthScope] = useState<'day' | 'month'>('day');
+  const [weekDayFilterActive, setWeekDayFilterActive] = useState(false);
+  const [pastEventsExpanded, setPastEventsExpanded] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<{
     src: string;
     title: string;
   } | null>(null);
-  const prevSelectedDayKeyRef = useRef<string | null>(null);
-  const prevHasEventsRef = useRef<boolean>(false);
-  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const initialModeSyncRef = useRef(true);
+
+  // Sync when parent switches Mois / Semaine from the menu
+  useEffect(() => {
+    setInternalViewMode(controlledViewMode);
+    if (initialModeSyncRef.current) {
+      initialModeSyncRef.current = false;
+      return;
+    }
+    setDashboardTab('calendar');
+  }, [controlledViewMode]);
+
+  const activeViewMode = internalViewMode;
+
+  const setViewMode = (next: 'month' | 'week') => {
+    setInternalViewMode(next);
+    onViewModeChange?.(next);
+    if (next === 'week') {
+      setAnchorDate(new Date(selectedDate));
+      setWeekDayFilterActive(false);
+    } else {
+      setAnchorDate(
+        new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
+      );
+      setMonthScope('day');
+    }
+  };
+
+  const today = useMemo(() => new Date(nowMs), [nowMs]);
+
+  const isEventPast = (ev: SportEvent): boolean => {
+    const startMs = ev.startAt.toMillis();
+    const endMs = startMs + getEventDurationMinutes(ev) * 60 * 1000;
+    return endMs <= nowMs;
+  };
 
   const filteredEvents = useMemo(
-    () => events.filter((ev) => !isPermanentGeneralEvent(ev)),
+    () =>
+      events
+        .filter((ev) => !isPermanentGeneralEvent(ev))
+        .slice()
+        .sort((a, b) => a.startAt.toMillis() - b.startAt.toMillis()),
     [events]
   );
 
+  // Real upcoming active events (non-past, non-cancelled) for KPI & capacity gauge
+  const upcomingActiveEvents = useMemo(
+    () =>
+      filteredEvents.filter(
+        (ev) => !isEventPast(ev) && ev.status !== 'cancelled'
+      ),
+    [filteredEvents, nowMs]
+  );
+
+  const pastEvents = useMemo(
+    () =>
+      filteredEvents
+        .filter((ev) => isEventPast(ev))
+        .slice()
+        .sort((a, b) => b.startAt.toMillis() - a.startAt.toMillis()),
+    [filteredEvents, nowMs]
+  );
+
+  const cancelledUpcomingEvents = useMemo(
+    () =>
+      filteredEvents.filter(
+        (ev) => !isEventPast(ev) && ev.status === 'cancelled'
+      ),
+    [filteredEvents, nowMs]
+  );
+
+  // Aggregate real KPI metrics strictly from existing Firestore snapshot (0 extra reads)
+  const kpiStats = useMemo(() => {
+    const activePool = selectedDiscipline
+      ? upcomingActiveEvents.filter(
+          (ev) => ev.discipline.toLowerCase() === selectedDiscipline.toLowerCase()
+        )
+      : upcomingActiveEvents;
+
+    let totalRegistered = 0;
+    let totalCapacity = 0;
+    let hasLimitedCapacity = false;
+    let unlimitedCount = 0;
+
+    for (const ev of activePool) {
+      totalRegistered += Math.max(0, ev.registeredCount ?? 0);
+      if (!ev.isUnlimitedCapacity && ev.maxCapacity > 0) {
+        totalCapacity += ev.maxCapacity;
+        hasLimitedCapacity = true;
+      } else {
+        unlimitedCount += 1;
+      }
+    }
+
+    const nextEvent = activePool[0] ?? null;
+    const fillRatio =
+      hasLimitedCapacity && totalCapacity > 0
+        ? Math.min(1, totalRegistered / totalCapacity)
+        : activePool.length > 0
+          ? Math.min(1, totalRegistered / Math.max(totalRegistered, 1))
+          : 0;
+
+    // Clamped gauge pill position so it stays cleanly inside the horizontal track
+    const pct = Math.round(fillRatio * 100);
+    const pillLeftPct = Math.min(82, Math.max(18, pct));
+
+    return {
+      totalRegistered,
+      totalCapacity,
+      hasLimitedCapacity,
+      unlimitedCount,
+      upcomingCount: activePool.length,
+      nextEvent,
+      pct,
+      pillLeftPct,
+    };
+  }, [upcomingActiveEvents, selectedDiscipline]);
+
+  // Format / discipline cards for the horizontal icy-mint carousel
+  const disciplineCards = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        name: string;
+        iconKey: DisciplineIconKey;
+        registered: number;
+        capacity: number;
+        hasLimited: boolean;
+        eventCount: number;
+      }
+    >();
+
+    for (const ev of upcomingActiveEvents) {
+      const key = ev.discipline.trim().toLowerCase();
+      const iconKey = getDisciplineIconKey(ev.discipline, disciplines);
+      const existing = map.get(key);
+      const reg = Math.max(0, ev.registeredCount ?? 0);
+      const limited = !ev.isUnlimitedCapacity && ev.maxCapacity > 0;
+      if (existing) {
+        existing.registered += reg;
+        existing.eventCount += 1;
+        if (limited) {
+          existing.capacity += ev.maxCapacity;
+          existing.hasLimited = true;
+        }
+      } else {
+        map.set(key, {
+          name: ev.discipline,
+          iconKey,
+          registered: reg,
+          capacity: limited ? ev.maxCapacity : 0,
+          hasLimited: limited,
+          eventCount: 1,
+        });
+      }
+    }
+
+    // If no upcoming events yet, show top disciplines from the catalog so the carousel stays honest
+    if (map.size === 0) {
+      for (const disc of disciplines.slice(0, 6)) {
+        const key = disc.name.trim().toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            name: disc.name,
+            iconKey: disc.iconKey,
+            registered: 0,
+            capacity: 0,
+            hasLimited: false,
+            eventCount: 0,
+          });
+        }
+      }
+    }
+
+    return Array.from(map.values()).sort(
+      (a, b) => b.eventCount - a.eventCount || b.registered - a.registered
+    );
+  }, [upcomingActiveEvents, disciplines]);
+
+  const listUpcomingEvents = useMemo(() => {
+    const base = [...upcomingActiveEvents, ...cancelledUpcomingEvents].sort(
+      (a, b) => a.startAt.toMillis() - b.startAt.toMillis()
+    );
+    if (!selectedDiscipline) return base;
+    return base.filter(
+      (ev) => ev.discipline.toLowerCase() === selectedDiscipline.toLowerCase()
+    );
+  }, [upcomingActiveEvents, cancelledUpcomingEvents, selectedDiscipline]);
+
+  const listPastEvents = useMemo(() => {
+    if (!selectedDiscipline) return pastEvents;
+    return pastEvents.filter(
+      (ev) => ev.discipline.toLowerCase() === selectedDiscipline.toLowerCase()
+    );
+  }, [pastEvents, selectedDiscipline]);
+
+  // Calendar grid memos (month / week)
   const monthDays = useMemo(
     () => getMonthDaysGrid(anchorDate.getFullYear(), anchorDate.getMonth()),
     [anchorDate]
@@ -173,999 +422,1125 @@ export function CalendarView({
 
   const weekDays = useMemo(() => getWeekDays(anchorDate), [anchorDate]);
 
-  const eventsForSelectedDay = useMemo(() => {
-    return filteredEvents.filter((ev) =>
-      isSameCalendarDay(ev.startAt.toDate(), selectedDate)
-    );
-  }, [filteredEvents, selectedDate]);
-
-  const selectedDayKey = `${selectedDate.getFullYear()}-${selectedDate.getMonth()}-${selectedDate.getDate()}`;
-  const hasEventsForSelectedDay = eventsForSelectedDay.length > 0;
-
-  useEffect(() => {
-    const dayChanged = prevSelectedDayKeyRef.current !== selectedDayKey;
-    const eventsPresenceChanged =
-      prevHasEventsRef.current !== hasEventsForSelectedDay;
-
-    prevSelectedDayKeyRef.current = selectedDayKey;
-    prevHasEventsRef.current = hasEventsForSelectedDay;
-
-    if (dayChanged || eventsPresenceChanged) {
-      setDayAgendaExpanded(hasEventsForSelectedDay);
+  const eventsByDayKey = useMemo(() => {
+    const map = new Map<string, SportEvent[]>();
+    for (const ev of filteredEvents) {
+      const d = ev.startAt.toDate();
+      const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      const list = map.get(key);
+      if (list) list.push(ev);
+      else map.set(key, [ev]);
     }
-    if (dayChanged) {
-      setCarouselIndex(0);
-      if (carouselRef.current) {
-        carouselRef.current.scrollTo({ left: 0, behavior: 'auto' });
-      }
-    }
-  }, [selectedDayKey, hasEventsForSelectedDay]);
+    return map;
+  }, [filteredEvents]);
 
-  const scrollCarouselToIndex = (targetIdx: number) => {
-    const container = carouselRef.current;
-    if (!container) return;
-    const clamped = Math.max(
-      0,
-      Math.min(targetIdx, eventsForSelectedDay.length - 1)
-    );
-    const cardEl = container.children[clamped] as HTMLElement | undefined;
-    if (cardEl) {
-      container.scrollTo({
-        left: cardEl.offsetLeft,
-        behavior: 'smooth',
-      });
-    }
-    setCarouselIndex(clamped);
+  const getEventsForDate = (date: Date): SportEvent[] => {
+    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    return eventsByDayKey.get(key) ?? [];
   };
 
-  const handleCarouselScroll = () => {
-    const container = carouselRef.current;
-    if (!container || container.children.length === 0) return;
-    const scrollLeft = container.scrollLeft;
-    let closestIdx = 0;
-    let closestDist = Infinity;
-    for (let i = 0; i < container.children.length; i++) {
-      const child = container.children[i] as HTMLElement;
-      const dist = Math.abs(child.offsetLeft - scrollLeft);
-      if (dist < closestDist) {
-        closestDist = dist;
-        closestIdx = i;
-      }
-    }
-    if (closestIdx !== carouselIndex) {
-      setCarouselIndex(closestIdx);
-    }
-  };
+  const eventsForSelectedDay = useMemo(
+    () => getEventsForDate(selectedDate),
+    [eventsByDayKey, selectedDate]
+  );
 
-  const headerTitle = useMemo(() => {
-    if (viewMode === 'month') {
-      return new Intl.DateTimeFormat('fr-FR', {
-        month: 'long',
-        year: 'numeric',
-      }).format(anchorDate);
+  const eventsForCurrentMonth = useMemo(() => {
+    const targetYear = anchorDate.getFullYear();
+    const targetMonth = anchorDate.getMonth();
+    return filteredEvents.filter((ev) => {
+      const d = ev.startAt.toDate();
+      return d.getFullYear() === targetYear && d.getMonth() === targetMonth;
+    });
+  }, [filteredEvents, anchorDate]);
+
+  const weekGroupedEvents = useMemo(() => {
+    return weekDays
+      .map((date) => ({
+        date,
+        events: getEventsForDate(date),
+      }))
+      .filter((group) =>
+        weekDayFilterActive
+          ? isSameCalendarDay(group.date, selectedDate)
+          : group.events.length > 0
+      );
+  }, [weekDays, eventsByDayKey, weekDayFilterActive, selectedDate]);
+
+  const allWeekEventsFlat = useMemo(() => {
+    if (weekDayFilterActive) return eventsForSelectedDay;
+    const list: SportEvent[] = [];
+    for (const d of weekDays) {
+      list.push(...getEventsForDate(d));
     }
+    return list;
+  }, [weekDays, eventsByDayKey, weekDayFilterActive, eventsForSelectedDay]);
+
+  const mapEvents = useMemo(() => {
+    if (activeViewMode === 'week') return allWeekEventsFlat;
+    return monthScope === 'month' ? eventsForCurrentMonth : eventsForSelectedDay;
+  }, [
+    activeViewMode,
+    allWeekEventsFlat,
+    monthScope,
+    eventsForCurrentMonth,
+    eventsForSelectedDay,
+  ]);
+
+  const activeSelectedDayCount = useMemo(
+    () => eventsForSelectedDay.filter((ev) => !isEventPast(ev)).length,
+    [eventsForSelectedDay, nowMs]
+  );
+
+  const activeWeekCount = useMemo(
+    () => allWeekEventsFlat.filter((ev) => !isEventPast(ev)).length,
+    [allWeekEventsFlat, nowMs]
+  );
+
+  const activeMapEventsCount = useMemo(
+    () => mapEvents.filter((ev) => !isEventPast(ev)).length,
+    [mapEvents, nowMs]
+  );
+
+  const monthTitle = useMemo(() => {
+    const formatted = new Intl.DateTimeFormat('fr-FR', {
+      month: 'long',
+      year: 'numeric',
+    }).format(anchorDate);
+    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+  }, [anchorDate]);
+
+  const selectedMonthShort = useMemo(() => {
+    const formatted = new Intl.DateTimeFormat('fr-FR', {
+      month: 'long',
+    }).format(selectedDate);
+    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+  }, [selectedDate]);
+
+  const selectedWeekdayLabel = useMemo(() => {
+    const formatted = new Intl.DateTimeFormat('fr-FR', {
+      weekday: 'long',
+    }).format(selectedDate);
+    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+  }, [selectedDate]);
+
+  const weekRangeLabel = useMemo(() => {
     const start = weekDays[0];
     const end = weekDays[6];
-    const fmtDay = new Intl.DateTimeFormat('fr-FR', {
+    const fmtShort = new Intl.DateTimeFormat('fr-FR', {
       day: 'numeric',
       month: 'short',
     });
-    return `Semaine du ${fmtDay.format(start)} au ${fmtDay.format(end)} ${end.getFullYear()}`;
-  }, [viewMode, anchorDate, weekDays]);
+    if (start.getMonth() === end.getMonth()) {
+      const monthName = new Intl.DateTimeFormat('fr-FR', {
+        month: 'long',
+        year: 'numeric',
+      }).format(end);
+      return `${start.getDate()} – ${end.getDate()} ${monthName}`;
+    }
+    return `${fmtShort.format(start)} – ${fmtShort.format(end)} ${end.getFullYear()}`;
+  }, [weekDays]);
 
   const handlePrev = () => {
-    if (viewMode === 'month') {
+    if (activeViewMode === 'month') {
       setAnchorDate(
         new Date(anchorDate.getFullYear(), anchorDate.getMonth() - 1, 1)
       );
     } else {
-      setAnchorDate(
-        new Date(
-          anchorDate.getFullYear(),
-          anchorDate.getMonth(),
-          anchorDate.getDate() - 7
-        )
+      const nextAnchor = new Date(
+        anchorDate.getFullYear(),
+        anchorDate.getMonth(),
+        anchorDate.getDate() - 7
       );
+      setAnchorDate(nextAnchor);
+      if (weekDayFilterActive) {
+        const nextSel = new Date(
+          selectedDate.getFullYear(),
+          selectedDate.getMonth(),
+          selectedDate.getDate() - 7
+        );
+        setSelectedDate(nextSel);
+      }
     }
   };
 
   const handleNext = () => {
-    if (viewMode === 'month') {
+    if (activeViewMode === 'month') {
       setAnchorDate(
         new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 1)
       );
     } else {
-      setAnchorDate(
-        new Date(
-          anchorDate.getFullYear(),
-          anchorDate.getMonth(),
-          anchorDate.getDate() + 7
-        )
+      const nextAnchor = new Date(
+        anchorDate.getFullYear(),
+        anchorDate.getMonth(),
+        anchorDate.getDate() + 7
       );
+      setAnchorDate(nextAnchor);
+      if (weekDayFilterActive) {
+        const nextSel = new Date(
+          selectedDate.getFullYear(),
+          selectedDate.getMonth(),
+          selectedDate.getDate() + 7
+        );
+        setSelectedDate(nextSel);
+      }
     }
   };
 
-  const today = new Date(nowMs);
-
-  const getEventVisualState = (ev: SportEvent) => {
-    const evalState = evaluateEventBooking(ev, nowMs, {
-      hideRegisteredCount: !isCoach,
-    }).state;
-    const discStyle = getDisciplineStyle(ev.discipline, disciplines);
-    const isMuted = evalState === 'cancelled' || evalState === 'past';
-
-    const statusColor =
-      evalState === 'open'
-        ? 'text-[#34C759] dark:text-[#30D158]'
-        : evalState === 'closed'
-          ? 'text-[#FF9500] dark:text-[#FF9F0A]'
-          : evalState === 'full' || evalState === 'cancelled'
-            ? 'text-[#FF3B30] dark:text-[#FF453A]'
-            : 'text-[var(--ios-label-secondary)]';
-
-    const container =
-      evalState === 'cancelled'
-        ? 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] line-through hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E]'
-        : isMuted
-          ? 'border-[var(--ios-separator)] bg-[#F2F2F7]/70 text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E]/70 dark:hover:bg-[#1C1C1E]'
-          : `${discStyle.border} ${discStyle.cardBg} text-black dark:text-white`;
-
-    return {
-      discStyle,
-      container,
-      dotColor: discStyle.swatchBg,
-      statusColor,
-      evalState,
-    };
+  const handleSelectToday = () => {
+    const now = new Date(nowMs);
+    setSelectedDate(now);
+    setAnchorDate(
+      activeViewMode === 'month'
+        ? new Date(now.getFullYear(), now.getMonth(), 1)
+        : now
+    );
+    setMonthScope('day');
+    setWeekDayFilterActive(false);
   };
+
+  const handleMonthDayClick = (dayDate: Date) => {
+    setSelectedDate(dayDate);
+    if (dayDate.getMonth() !== anchorDate.getMonth()) {
+      setAnchorDate(new Date(dayDate.getFullYear(), dayDate.getMonth(), 1));
+    }
+    setMonthScope('day');
+  };
+
+  const handleWeekCapsuleClick = (dayDate: Date) => {
+    const clickedSame = isSameCalendarDay(dayDate, selectedDate);
+    setSelectedDate(dayDate);
+    if (clickedSame && weekDayFilterActive) {
+      setWeekDayFilterActive(false);
+    } else {
+      setWeekDayFilterActive(true);
+    }
+  };
+
+  const isSelectedToday = isSameCalendarDay(selectedDate, today);
+
+  /** Flat borderless event row placed directly on #1E2225 */
+  const renderMinimalEventRow = (ev: SportEvent) => {
+    const evalInfo = evaluateEventBooking(ev, nowMs, {
+      hideRegisteredCount: !isCoach,
+    });
+    const isCancelled = evalInfo.state === 'cancelled';
+    const isPast = evalInfo.state === 'past';
+    const isRegistered = Boolean(registeredEventIds?.has(ev.id));
+    const regCount = Math.max(0, ev.registeredCount ?? 0);
+    const hasCap = !ev.isUnlimitedCapacity && ev.maxCapacity > 0;
+    const placeLabel = [ev.city, ev.location].find((v) => v && v.trim()) || '';
+
+    let rightPrimary = '';
+    let rightClass = 'text-[#14181A] dark:text-[#F2F5F5]';
+    if (isCancelled) {
+      rightPrimary = 'Annulé';
+      rightClass = 'text-[#D63638] dark:text-[#FF7A75]';
+    } else if (isPast) {
+      rightPrimary = hasCap && isCoach ? `${regCount}/${ev.maxCapacity}` : 'Passé';
+      rightClass = 'text-[#546062] dark:text-[#7E8A8F]';
+    } else if (evalInfo.state === 'full') {
+      rightPrimary = hasCap ? `${regCount}/${ev.maxCapacity}` : 'Complet';
+      rightClass = 'text-[#D63638] dark:text-[#FF7A75]';
+    } else if (isCoach) {
+      rightPrimary = hasCap ? `${regCount}/${ev.maxCapacity}` : `${regCount}`;
+      rightClass = 'text-[#14181A] dark:text-[#F2F5F5]';
+    } else if (isRegistered) {
+      rightPrimary = 'Inscrit';
+      rightClass = 'text-[#1F6E65] dark:text-[#B8ECE4]';
+    } else if (hasCap) {
+      rightPrimary = `${regCount}/${ev.maxCapacity}`;
+      rightClass = 'text-[#14181A] dark:text-[#F2F5F5]';
+    } else {
+      rightPrimary = evalInfo.statusLabel;
+      rightClass = 'text-[#1F6E65] dark:text-[#B8ECE4]';
+    }
+
+    const secondaryLine = [
+      formatCompactEventDate(ev.startAt.toDate()),
+      formatTimeRange(ev.startAt.toDate(), getEventDurationMinutes(ev)),
+      placeLabel,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
+    return (
+      <button
+        key={ev.id}
+        type="button"
+        onClick={() => onSelectEvent(ev)}
+        className={`group flex min-h-[64px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors duration-150 hover:bg-[#14181A]/[0.03] dark:hover:bg-[#F2F5F5]/[0.03] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4] rounded-xl ${
+          isCancelled || isPast ? 'opacity-55' : ''
+        }`}
+      >
+        <div className="min-w-0 flex-1">
+          <h4
+            className={`truncate text-[15px] font-semibold leading-[21px] text-[#14181A] dark:text-[#F2F5F5] ${
+              isCancelled ? 'line-through' : ''
+            }`}
+          >
+            {ev.title}
+          </h4>
+          <p className="mt-0.5 truncate text-[13px] leading-[18px] text-[#546062] tabular-nums dark:text-[#7E8A8F]">
+            {secondaryLine}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 flex-col items-end text-right">
+          <span
+            className={`text-[15px] font-semibold leading-[21px] tabular-nums whitespace-nowrap ${rightClass}`}
+          >
+            {rightPrimary}
+          </span>
+          {!isPast && !isCancelled && isCoach && hasCap && (
+            <span className="mt-0.5 text-[11px] font-medium text-[#546062] tabular-nums dark:text-[#7E8A8F]">
+              inscrits
+            </span>
+          )}
+          {!isPast && !isCancelled && !isCoach && (
+            <span className="mt-0.5 text-[11px] font-medium text-[#546062] tabular-nums dark:text-[#7E8A8F]">
+              {formatEventPrice(ev)}
+            </span>
+          )}
+        </div>
+      </button>
+    );
+  };
+
+  /** Calendar sub-view event row */
+  const renderCalendarEventRow = (
+    ev: SportEvent,
+    showDatePrefix = false,
+    isLast = false
+  ) => {
+    const evalInfo = evaluateEventBooking(ev, nowMs, {
+      hideRegisteredCount: !isCoach,
+    });
+    const discStyle = getDisciplineStyle(ev.discipline, disciplines);
+    const ratingSummary = ratingSummaryByEventId?.get(ev.id);
+    const isCancelled = evalInfo.state === 'cancelled';
+    const isPast = evalInfo.state === 'past';
+    const isRegistered = Boolean(registeredEventIds?.has(ev.id));
+    const knownAttendees = attendeesByEventId?.get(ev.id) ?? [];
+    const totalAttendees = Math.max(
+      knownAttendees.length,
+      Math.max(0, ev.registeredCount ?? 0)
+    );
+
+    const statusToneClass =
+      evalInfo.state === 'open'
+        ? 'text-[#1F6E65] dark:text-[#B8ECE4]'
+        : evalInfo.state === 'closed'
+          ? 'text-[#B86A00] dark:text-[#F5B951]'
+          : evalInfo.state === 'full' || evalInfo.state === 'cancelled'
+            ? 'text-[#D63638] dark:text-[#FF7A75]'
+            : 'text-[#546062] dark:text-[#7E8A8F]';
+
+    return (
+      <HairlineListItem
+        key={ev.id}
+        isLast={isLast}
+        dividerInset="icon"
+        onClick={() => onSelectEvent(ev)}
+        className={`group ${isCancelled || isPast ? 'opacity-60' : ''}`}
+        leading={
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#14181A]/[0.05] dark:bg-[#121517]"
+          >
+            <span
+              className="h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: discStyle.hex }}
+            />
+          </span>
+        }
+        trailing={
+          <div className="flex shrink-0 items-center gap-1 self-center">
+            {!isCancelled && onShareEvent && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+              >
+                <EventShareButton
+                  compact
+                  eventTitle={ev.title}
+                  onClick={() => onShareEvent(ev)}
+                />
+              </div>
+            )}
+            <ChevronRight
+              className="h-5 w-5 text-[#546062] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#1F6E65] dark:text-[#7E8A8F] dark:group-hover:text-[#B8ECE4]"
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
+          </div>
+        }
+      >
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] leading-[17px] text-[#546062] tabular-nums dark:text-[#7E8A8F]">
+            <span className="font-semibold text-[#14181A] dark:text-[#F2F5F5]">
+              {showDatePrefix
+                ? `${formatCompactEventDate(ev.startAt.toDate())} · `
+                : ''}
+              {formatTimeRange(ev.startAt.toDate(), getEventDurationMinutes(ev))}
+              {hasEventDuration(ev) ? ` (${ev.durationMinutes} min)` : ''}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="font-medium text-[#546062] dark:text-[#B8ECE4]">
+              {ev.discipline}
+            </span>
+            {ev.city && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="truncate">{ev.city}</span>
+              </>
+            )}
+          </div>
+
+          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h4
+              className={`text-[15px] font-semibold text-[#14181A] dark:text-[#F2F5F5] ${
+                isCancelled ? 'line-through' : ''
+              }`}
+            >
+              {ev.title}
+            </h4>
+            {ratingSummary && <EventRatingInline summary={ratingSummary} />}
+          </div>
+
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-[17px]">
+            <span className={`font-semibold ${statusToneClass}`}>
+              {evalInfo.statusLabel}
+            </span>
+            <span aria-hidden="true" className="text-[#546062] dark:text-[#7E8A8F]">
+              ·
+            </span>
+            <span className="font-medium text-[#546062] tabular-nums dark:text-[#7E8A8F]">
+              {formatEventPrice(ev)}
+            </span>
+            {isRegistered && (
+              <>
+                <span aria-hidden="true" className="text-[#546062] dark:text-[#7E8A8F]">
+                  ·
+                </span>
+                <span className="font-semibold text-[#1F6E65] dark:text-[#B8ECE4]">
+                  Inscrit
+                </span>
+              </>
+            )}
+            {totalAttendees > 0 && (
+              <div className="ml-auto flex items-center -space-x-1.5">
+                {knownAttendees.slice(0, 3).map((att) => (
+                  <AttendeeAvatarCircle key={att.id} attendee={att} />
+                ))}
+                {totalAttendees > 3 && (
+                  <span className="relative inline-flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full bg-[#DCE8E6] px-1 text-[11px] font-semibold tabular-nums text-[#14181A] ring-2 ring-[#F2F5F5] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:ring-[#1E2225]">
+                    +{totalAttendees - 3}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </HairlineListItem>
+    );
+  };
+
+  const floatingPillLabel = kpiStats.nextEvent
+    ? `${kpiStats.totalRegistered} inscrit${kpiStats.totalRegistered > 1 ? 's' : ''} · ${formatShortFrenchDate(
+        kpiStats.nextEvent.startAt.toDate()
+      )}`
+    : `${kpiStats.totalRegistered} inscrit${kpiStats.totalRegistered > 1 ? 's' : ''}`;
 
   return (
     <section
       id="calendrier-section"
-      className="w-full flex-1 bg-white px-4 py-6 dark:bg-black sm:px-6 sm:py-8 lg:px-8"
+      className="w-full flex-1 bg-[#F2F5F5] px-5 pt-4 pb-8 dark:bg-[#1E2225] sm:px-6 sm:pt-7 lg:px-8"
     >
-      <div className="mx-auto max-w-4xl space-y-5">
-      <div className="flex flex-col gap-5">
-        <div className="overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#1C1C1E] sm:p-5">
-          <div className="flex items-center justify-between rounded-[12px] bg-white px-2 py-1.5 dark:bg-[#2C2C2E]">
-            <button
-              type="button"
-              onClick={handlePrev}
-              aria-label="Période précédente"
-              className="flex h-11 w-11 items-center justify-center rounded-[12px] text-[#007AFF] transition-colors hover:bg-[#F2F2F7] dark:text-[#0A84FF] dark:hover:bg-[#3A3A3C] cursor-pointer"
-            >
-              <ChevronLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            </button>
+      <div className="mx-auto max-w-2xl lg:max-w-4xl">
+        {/* 1. BLOC KPI : label discret + grand compteur gras central + bouton rond menthe #B8ECE4 */}
+        <div className="relative flex items-center justify-between gap-4 pt-2 pb-7 sm:pt-4 sm:pb-9">
+          <div className="w-11 shrink-0" aria-hidden="true" />
 
-            <h2 className="ios-headline text-black capitalize dark:text-white">
-              {headerTitle}
-            </h2>
-
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label="Période suivante"
-              className="flex h-11 w-11 items-center justify-center rounded-[12px] text-[#007AFF] transition-colors hover:bg-[#F2F2F7] dark:text-[#0A84FF] dark:hover:bg-[#3A3A3C] cursor-pointer"
-            >
-              <ChevronRight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            </button>
+          <div className="flex flex-1 flex-col items-center text-center">
+            <p className="text-[13px] font-medium tracking-[0.01em] text-[#546062] dark:text-[#7E8A8F]">
+              {selectedDiscipline
+                ? `Inscrits · ${selectedDiscipline}`
+                : 'Inscrits actifs'}
+            </p>
+            <div className="mt-1.5 font-display text-[48px] font-bold leading-none tracking-[-0.03em] text-[#14181A] tabular-nums dark:text-[#F2F5F5] sm:text-[56px]">
+              {loading ? '—' : kpiStats.totalRegistered}
+            </div>
           </div>
 
-          {loading ? (
-            <div className="pt-4 space-y-3">
-              <div className="grid grid-cols-7 gap-2">
-                {Array.from({ length: 35 }).map((_, i) => (
+          <button
+            type="button"
+            onClick={() => {
+              if (isCoach) {
+                onCreateEventForDate(selectedDate);
+              } else if (onOpenNearbyMap) {
+                onOpenNearbyMap();
+              } else {
+                setDashboardTab('map');
+              }
+            }}
+            aria-label={isCoach ? 'Créer un événement' : 'Explorer sur la carte'}
+            title={isCoach ? 'Créer un événement' : 'Explorer sur la carte'}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#B8ECE4] text-[#14181A] transition-transform duration-150 hover:bg-[#C5F1EA] active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1E2225]"
+          >
+            {isCoach ? (
+              <Plus className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <MapPin className="h-[19px] w-[19px]" strokeWidth={1.85} aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        {/* 2. JAUGE DE CAPACITÉ : rail #121517, remplissage #B8ECE4, pastille flottante menthe */}
+        <div className="mb-8 sm:mb-10">
+          <div className="relative h-8 w-full">
+            <span
+              className="absolute bottom-0 inline-flex items-center rounded-full bg-[#B8ECE4] px-3 py-1 text-[11px] font-bold leading-none text-[#14181A] tabular-nums whitespace-nowrap transition-[left] duration-300 -translate-x-1/2"
+              style={{ left: `${kpiStats.pillLeftPct}%` }}
+            >
+              {loading ? 'Chargement' : floatingPillLabel}
+            </span>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-label="Taux de remplissage des séances à venir"
+            aria-valuenow={kpiStats.pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#DCE4E4] dark:bg-[#121517]"
+          >
+            <div
+              className="h-full rounded-full bg-[#1F6E65] transition-[width] duration-300 dark:bg-[#B8ECE4]"
+              style={{
+                width: `${
+                  loading
+                    ? 0
+                    : kpiStats.totalRegistered > 0
+                      ? Math.max(8, kpiStats.pct)
+                      : 0
+                }%`,
+              }}
+            />
+          </div>
+
+          <div className="mt-2 flex items-center justify-between text-[12px] font-medium text-[#546062] tabular-nums dark:text-[#7E8A8F]">
+            <span>
+              {kpiStats.upcomingCount === 0
+                ? 'Aucune séance à venir'
+                : `${kpiStats.upcomingCount} séance${kpiStats.upcomingCount > 1 ? 's' : ''} à venir`}
+            </span>
+            <span>
+              {kpiStats.hasLimitedCapacity
+                ? `${kpiStats.totalRegistered}/${kpiStats.totalCapacity} places (${kpiStats.pct}%)`
+                : 'Capacité ouverte'}
+            </span>
+          </div>
+        </div>
+
+        {/* 3. CARROUSEL HORIZONTAL DE CARTES CATÉGORIES (#B8ECE4, 16px radius, débordement partiel à droite) */}
+        <div className="mb-8 sm:mb-10">
+          <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 no-scrollbar sm:mx-0 sm:px-0">
+            {loading
+              ? Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-11 sm:h-12 animate-pulse rounded-full bg-white dark:bg-[#2C2C2E]"
+                    className="h-[68px] w-[176px] shrink-0 animate-pulse rounded-2xl bg-[#B8ECE4]/40"
                   />
-                ))}
-              </div>
-            </div>
-          ) : viewMode === 'month' ? (
-            <div className="pt-4">
-              {/* Weekday Headers (2-letter uppercase, Monday start) */}
-              <div className="grid grid-cols-7 pb-2">
-                {WEEKDAY_LABELS.map((day) => (
-                  <div
-                    key={day}
-                    className="py-1 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-label-secondary)]"
-                  >
-                    {day}
-                  </div>
-                ))}
-              </div>
-
-              {/* Numeric Calendar Grid (7x5 / dynamic exact weeks) */}
-              <div className="grid grid-cols-7 gap-y-1.5 sm:gap-y-2">
-                {monthDays.map((dayDate) => {
-                  const isCurrentMonth =
-                    dayDate.getMonth() === anchorDate.getMonth();
-                  const isToday = isSameCalendarDay(dayDate, today);
-                  const isSelected = isSameCalendarDay(dayDate, selectedDate);
-                  const dayEvents = filteredEvents.filter((ev) =>
-                    isSameCalendarDay(ev.startAt.toDate(), dayDate)
-                  );
-                  const hasEvents = dayEvents.length > 0;
+                ))
+              : disciplineCards.map((card) => {
+                  const Icon = getDisciplineIcon(card.iconKey);
+                  const isActive =
+                    selectedDiscipline !== null &&
+                    selectedDiscipline.toLowerCase() === card.name.toLowerCase();
+                  const isDimmed =
+                    selectedDiscipline !== null && !isActive;
+                  const countText = card.hasLimited
+                    ? `${card.registered}/${card.capacity}`
+                    : `${card.eventCount}`;
 
                   return (
-                    <div
-                      key={dayDate.toISOString()}
-                      onClick={() => setSelectedDate(dayDate)}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`${formatFrenchDateLong(dayDate)}${
-                        hasEvents
-                          ? `, ${dayEvents.length} séance${dayEvents.length > 1 ? 's' : ''}`
-                          : ''
+                    <button
+                      key={card.name}
+                      type="button"
+                      onClick={() =>
+                        setSelectedDiscipline((prev) =>
+                          prev && prev.toLowerCase() === card.name.toLowerCase()
+                            ? null
+                            : card.name
+                        )
+                      }
+                      aria-pressed={isActive}
+                      className={`flex h-[68px] min-w-[168px] shrink-0 items-center justify-between gap-3 rounded-2xl bg-[#B8ECE4] px-4 text-left text-[#14181A] transition-all duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#F2F5F5] ${
+                        isActive
+                          ? 'ring-2 ring-[#14181A] dark:ring-[#F2F5F5]'
+                          : isDimmed
+                            ? 'opacity-45 hover:opacity-80'
+                            : 'hover:bg-[#C5F1EA]'
                       }`}
-                      aria-pressed={isSelected}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          setSelectedDate(dayDate);
-                        }
-                      }}
-                      className="group relative flex min-h-[48px] items-center justify-center rounded-[12px] transition-colors cursor-pointer sm:min-h-[56px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]"
                     >
-                      <span
-                        className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full text-[15px] tabular-nums transition-all ${
-                          isSelected
-                            ? 'bg-[#007AFF] font-semibold text-white dark:bg-[#0A84FF]'
-                            : isToday
-                              ? 'bg-[#007AFF]/12 font-semibold text-[#007AFF] hover:bg-[#007AFF]/20 dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
-                              : isCurrentMonth
-                                ? 'font-normal text-black hover:bg-white dark:text-white dark:hover:bg-[#2C2C2E]'
-                                : 'font-normal text-[var(--ios-label-tertiary)] hover:bg-white/60 dark:hover:bg-[#2C2C2E]/60'
-                        }`}
-                      >
-                        {dayDate.getDate()}
-                        {hasEvents && (
-                          <span
-                            aria-hidden="true"
-                            className={`absolute -right-1 -top-1 inline-flex items-center justify-center rounded-full ring-2 tabular-nums leading-none ${
-                              dayEvents.length > 1
-                                ? 'h-[17px] min-w-[17px] px-1 text-[11px] font-semibold text-white'
-                                : 'h-[12px] w-[12px]'
-                            } ${
-                              isSelected
-                                ? 'bg-[#34C759] ring-[#F2F2F7] dark:bg-[#30D158] dark:ring-[#1C1C1E]'
-                                : 'bg-[#007AFF] ring-[#F2F2F7] dark:bg-[#0A84FF] dark:ring-[#1C1C1E]'
-                            }`}
-                          >
-                            {dayEvents.length > 1 ? dayEvents.length : null}
-                          </span>
-                        )}
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <Icon
+                          className="h-5 w-5 shrink-0 text-[#14181A]"
+                          strokeWidth={1.65}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate text-[14px] font-semibold leading-tight text-[#14181A]">
+                          {card.name}
+                        </span>
                       </span>
-
-                      {isCoach && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onCreateEventForDate(dayDate);
-                          }}
-                          title="Planifier une séance ce jour"
-                          aria-label={`Planifier une séance le ${formatFrenchDateLong(dayDate)}`}
-                          className="hidden h-5 w-5 items-center justify-center rounded-full text-[var(--ios-label-secondary)] hover:bg-black/[0.06] hover:text-[#007AFF] dark:hover:bg-white/[0.1] dark:hover:text-[#0A84FF] sm:group-hover:inline-flex absolute right-1 bottom-1 cursor-pointer"
-                        >
-                          <Plus className="h-3 w-3" aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
+                      <span className="shrink-0 text-[13px] font-bold text-[#14181A]/85 tabular-nums whitespace-nowrap">
+                        {countText}
+                      </span>
+                    </button>
                   );
                 })}
-              </div>
-            </div>
-          ) : (
-            /* Week View */
-            <div className="mt-4 divide-y divide-[var(--ios-separator)] overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#2C2C2E]">
-              {weekDays.map((dayDate) => {
-                const isToday = isSameCalendarDay(dayDate, today);
-                const isSelected = isSameCalendarDay(dayDate, selectedDate);
-                const dayEvents = filteredEvents.filter((ev) =>
-                  isSameCalendarDay(ev.startAt.toDate(), dayDate)
-                );
+          </div>
+        </div>
 
-                return (
-                  <div
-                    key={dayDate.toISOString()}
-                    onClick={() => setSelectedDate(dayDate)}
-                    className={`flex flex-col gap-3 p-3.5 sm:p-4 md:flex-row md:items-start md:gap-4 transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#007AFF]/[0.06] dark:bg-[#0A84FF]/[0.1]'
-                        : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 md:w-36 md:shrink-0 xl:w-44">
-                      <div className="min-w-0">
-                        <p
-                          className={`text-sm font-semibold capitalize ${
-                            isSelected
-                              ? 'text-[#007AFF] dark:text-[#0A84FF]'
-                              : 'text-black dark:text-white'
-                          }`}
-                        >
-                          {new Intl.DateTimeFormat('fr-FR', {
-                            weekday: 'long',
-                            day: 'numeric',
-                            month: 'short',
-                          }).format(dayDate)}
-                        </p>
-                        {isToday && (
-                          <span className="text-xs font-medium text-[#007AFF] dark:text-[#0A84FF]">
-                            Aujourd’hui
-                          </span>
-                        )}
-                      </div>
-                      {isCoach && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onCreateEventForDate(dayDate);
-                          }}
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[#007AFF] dark:bg-[#1C1C1E] dark:hover:text-[#0A84FF] cursor-pointer"
-                          title="Ajouter une séance ce jour"
-                        >
-                          <Plus className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
+        {/* Clean Unboxed View Switcher (Événements | Calendrier | Carte) */}
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Mode d’affichage des événements"
+            className="flex items-center gap-5"
+          >
+            {(
+              [
+                { id: 'events', label: 'Événements' },
+                { id: 'calendar', label: 'Calendrier' },
+                { id: 'map', label: 'Carte' },
+              ] as const
+            ).map((tab) => {
+              const active = dashboardTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setDashboardTab(tab.id)}
+                  className={`relative min-h-[40px] pb-1 text-[14px] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4] rounded-sm ${
+                    active
+                      ? 'font-semibold text-[#14181A] dark:text-[#F2F5F5]'
+                      : 'font-medium text-[#546062] hover:text-[#14181A] dark:text-[#7E8A8F] dark:hover:text-[#F2F5F5]'
+                  }`}
+                >
+                  {tab.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#1F6E65] dark:bg-[#B8ECE4]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-                    <div className="min-w-0 flex-1 space-y-2.5">
-                      {dayEvents.length === 0 ? (
-                        <p className="py-1 text-xs text-[var(--ios-label-tertiary)]">
-                          Aucune séance programmée
-                        </p>
-                      ) : (
-                        dayEvents.map((ev) => {
-                          const evalInfo = evaluateEventBooking(ev, nowMs, {
-                            hideRegisteredCount: !isCoach,
-                          });
-                          const style = getEventVisualState(ev);
-                          const ratingSummary = ratingSummaryByEventId?.get(ev.id);
-                          const coverImageSrc = getSafeEventCoverImageSrc(
-                            ev.coverImageUrl
-                          );
-                          const coverImagePosition = normalizeCoverImagePosition(
-                            ev.coverImagePosition
-                          );
-                          return (
-                            <div
-                              key={ev.id}
-                              role="button"
-                              tabIndex={0}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onSelectEvent(ev);
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  onSelectEvent(ev);
-                                }
-                              }}
-                              className={`flex w-full min-w-0 flex-col gap-3 rounded-[14px] border p-3 sm:p-3.5 text-left transition-colors cursor-pointer xl:flex-row xl:items-center xl:justify-between xl:gap-4 ${style.container}`}
-                            >
-                              <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start">
-                                {coverImageSrc && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setLightboxImage({
-                                        src: coverImageSrc,
-                                        title: ev.title,
-                                      });
-                                    }}
-                                    aria-label={`Agrandir le visuel de ${ev.title}`}
-                                    className="group relative aspect-[16/9] w-full overflow-hidden rounded-[10px] border border-[var(--ios-separator)] bg-black sm:aspect-auto sm:h-20 sm:w-28 sm:shrink-0 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]"
-                                  >
-                                    <img
-                                      src={coverImageSrc}
-                                      alt={ev.title}
-                                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
-                                      style={{ objectPosition: coverImagePosition }}
-                                      loading="lazy"
-                                    />
-                                    <span className="pointer-events-none absolute bottom-1 right-1 inline-flex items-center justify-center rounded-[6px] bg-black/65 p-1 text-white/95 backdrop-blur-md">
-                                      <Maximize2 className="h-3 w-3" aria-hidden="true" />
-                                    </span>
-                                  </button>
-                                )}
-                                <div className="min-w-0 flex-1 space-y-1.5">
-                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium">
-                                    <span className="font-semibold tabular-nums whitespace-nowrap">
-                                      {formatTimeRange(
-                                        ev.startAt.toDate(),
-                                        ev.durationMinutes
-                                      )}
-                                    </span>
-                                    <span
-                                      className={`inline-flex items-center gap-1 rounded-[6px] border px-1.5 py-0.5 text-[11px] font-semibold bg-white dark:bg-[#1C1C1E] shrink-0 ${style.discStyle.border} ${style.discStyle.text}`}
-                                    >
-                                      <DisciplineIcon
-                                        disciplineName={ev.discipline}
-                                        catalog={disciplines}
-                                        className="h-3 w-3 shrink-0"
-                                      />
-                                      {ev.discipline}
-                                    </span>
-                                  </div>
-
-                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                    <p className="text-sm font-semibold leading-snug break-words">
-                                      {ev.title}
-                                    </p>
-                                    {ratingSummary && (
-                                      <EventRatingInline summary={ratingSummary} />
-                                    )}
-                                  </div>
-
-                                  <div className="space-y-0.5 text-xs text-[var(--ios-label-secondary)]">
-                                    <p className="flex items-start gap-1.5 min-w-0">
-                                      <MapPin
-                                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ios-label-tertiary)]"
-                                        aria-hidden="true"
-                                      />
-                                      <span className="break-words">
-                                        {ev.city}
-                                        {ev.region ? ` (${ev.region})` : ''} — {ev.location}
-                                      </span>
-                                    </p>
-                                    <p className="flex items-center gap-1.5 min-w-0 text-[11px]">
-                                      <UserCheck
-                                        className="h-3.5 w-3.5 shrink-0 text-[var(--ios-label-tertiary)]"
-                                        aria-hidden="true"
-                                      />
-                                      <span className="truncate">
-                                        {formatEventCoachesLabel(ev)}
-                                      </span>
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-separator)] pt-2.5 xl:border-t-0 xl:pt-0 xl:flex-nowrap xl:shrink-0 xl:justify-end">
-                                <div className="flex flex-wrap items-center gap-1.5 xl:justify-end">
-                                  {registeredEventIds?.has(ev.id) && (
-                                    <span className="inline-flex items-center rounded-[6px] border border-[#34C759]/25 bg-[#34C759]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]">
-                                      Inscrit
-                                    </span>
-                                  )}
-                                  <span
-                                    className={`inline-flex items-center rounded-[6px] border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
-                                      ev.isPaid
-                                        ? 'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
-                                        : 'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]'
-                                    }`}
-                                  >
-                                    {formatEventPrice(ev)}
-                                  </span>
-                                  <p className={`text-xs font-semibold ${style.statusColor}`}>
-                                    {evalInfo.statusLabel}
-                                  </p>
-                                </div>
-                                {evalInfo.state !== 'cancelled' && onShareEvent && (
-                                  <div className="flex items-center gap-1.5 shrink-0">
-                                    <EventShareButton
-                                      compact
-                                      eventTitle={ev.title}
-                                      onClick={() => onShareEvent(ev)}
-                                    />
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          {selectedDiscipline && dashboardTab === 'events' && (
+            <button
+              type="button"
+              onClick={() => setSelectedDiscipline(null)}
+              className="min-h-[36px] text-[12px] font-semibold text-[#1F6E65] hover:underline dark:text-[#B8ECE4] cursor-pointer whitespace-nowrap"
+            >
+              Tout afficher
+            </button>
           )}
         </div>
 
-        <aside
-          id="day-agenda-panel"
-          className="flex flex-col rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#1C1C1E] sm:p-5"
-        >
-          <div>
-            <div
-              className={`flex items-center justify-between gap-3 ${
-                dayAgendaExpanded
-                  ? 'border-b border-[var(--ios-separator)] pb-4'
-                  : ''
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => setDayAgendaExpanded((prev) => !prev)}
-                aria-expanded={dayAgendaExpanded}
-                aria-controls="day-agenda-panel-body"
-                className="min-h-[44px] flex-1 text-left min-w-0 cursor-pointer"
-              >
-                <div className="flex items-center gap-2 text-[#007AFF] dark:text-[#0A84FF]">
-                  <CalendarIcon className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <h3 className="ios-title-3 font-semibold capitalize text-black dark:text-white">
-                    {formatFrenchDateLong(selectedDate)}
-                  </h3>
-                </div>
-                <p className="ios-footnote mt-1 text-[var(--ios-label-secondary)] tabular-nums">
-                  {eventsForSelectedDay.length === 0
-                    ? 'Aucune séance ce jour'
-                    : `${eventsForSelectedDay.length} séance${eventsForSelectedDay.length > 1 ? 's' : ''} ce jour`}
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDayAgendaExpanded((prev) => !prev)}
-                aria-expanded={dayAgendaExpanded}
-                aria-controls="day-agenda-panel-body"
-                aria-label={
-                  dayAgendaExpanded
-                    ? 'Replier le programme du jour sélectionné'
-                    : 'Déplier le programme du jour sélectionné'
-                }
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-white text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
-              >
-                <ChevronDown
-                  className={`h-5 w-5 transition-transform duration-200 ${
-                    dayAgendaExpanded ? 'rotate-180' : ''
-                  }`}
+        {/* 4. CONTENU PRINCIPAL */}
+        {dashboardTab === 'events' ? (
+          /* LISTE SANS BORDURES NI CARTES INDIVIDUELLES posée directement sur #1E2225 */
+          <div className="pt-1">
+            {loading ? (
+              <div className="space-y-4 py-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-12 w-full animate-pulse rounded-xl bg-[#14181A]/[0.05] dark:bg-[#F2F5F5]/[0.05]"
+                  />
+                ))}
+              </div>
+            ) : listUpcomingEvents.length === 0 && listPastEvents.length === 0 ? (
+              <div className="py-12 text-center">
+                <CalendarIcon
+                  className="mx-auto h-7 w-7 text-[#546062] dark:text-[#7E8A8F]"
+                  strokeWidth={1.6}
                   aria-hidden="true"
                 />
-              </button>
-            </div>
-
-            {dayAgendaExpanded && (
-              <div id="day-agenda-panel-body">
-                {(eventsForSelectedDay.length > 0 || isCoach) && (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    {eventsForSelectedDay.length > 0 ? (
-                      <div
-                        role="group"
-                        aria-label="Afficher le programme du jour en liste ou sur une carte"
-                        className="flex items-center gap-1 rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setDayDisplayMode('list')}
-                          className={`inline-flex min-h-[32px] items-center gap-1 rounded-[8px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                            dayDisplayMode === 'list'
-                              ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
-                              : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
-                          }`}
-                        >
-                          <List className="h-3.5 w-3.5" aria-hidden="true" />
-                          Liste
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDayDisplayMode('map')}
-                          className={`inline-flex min-h-[32px] items-center gap-1 rounded-[8px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                            dayDisplayMode === 'map'
-                              ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
-                              : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
-                          }`}
-                        >
-                          <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                          Carte
-                        </button>
-                      </div>
-                    ) : (
-                      <span />
-                    )}
-
-                    {isCoach && (
-                      <button
-                        type="button"
-                        onClick={() => onCreateEventForDate(selectedDate)}
-                        className="inline-flex min-h-[38px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-1.5 text-xs font-semibold text-black hover:bg-black/[0.04] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        Planifier
-                      </button>
-                    )}
+                <p className="mt-3 text-[15px] font-semibold text-[#14181A] dark:text-[#F2F5F5]">
+                  {selectedDiscipline
+                    ? `Aucune séance pour ${selectedDiscipline}`
+                    : 'Aucun événement planifié'}
+                </p>
+                <p className="mt-1 text-[13px] text-[#546062] dark:text-[#7E8A8F]">
+                  {selectedDiscipline
+                    ? 'Sélectionnez une autre catégorie ou affichez toutes les séances.'
+                    : 'Les prochaines séances apparaîtront ici.'}
+                </p>
+                {isCoach && !selectedDiscipline && (
+                  <button
+                    type="button"
+                    onClick={() => onCreateEventForDate(selectedDate)}
+                    className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#B8ECE4] px-5 text-[14px] font-semibold text-[#14181A] hover:bg-[#C5F1EA] cursor-pointer"
+                  >
+                    <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                    Créer un événement
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div>
+                {listUpcomingEvents.length > 0 && (
+                  <div>
+                    <p className="mb-1 text-[12px] font-medium text-[#546062] dark:text-[#7E8A8F]">
+                      Séances à venir
+                    </p>
+                    <div>{listUpcomingEvents.map((ev) => renderMinimalEventRow(ev))}</div>
                   </div>
                 )}
 
-            <div className="mt-4 space-y-3">
-              {eventsForSelectedDay.length === 0 ? (
-                <div className="rounded-[16px] bg-white p-6 text-center dark:bg-[#2C2C2E]">
-                  <CalendarIcon
-                    className="mx-auto h-7 w-7 text-[var(--ios-label-secondary)]"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <p className="ios-headline mt-2 text-black dark:text-white">
-                    Aucune séance ce jour
-                  </p>
-                  <p className="ios-footnote mt-1 text-[var(--ios-label-secondary)]">
-                    Sélectionnez une autre date sur le calendrier ou consultez la liste des séances.
-                  </p>
-                  {isCoach && (
+                {listPastEvents.length > 0 && (
+                  <div className={listUpcomingEvents.length > 0 ? 'mt-8' : ''}>
                     <button
                       type="button"
-                      onClick={() => onCreateEventForDate(selectedDate)}
-                      className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[15px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
+                      onClick={() => setPastEventsExpanded((prev) => !prev)}
+                      aria-expanded={pastEventsExpanded}
+                      className="mb-1 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg py-1 pr-2 text-[12px] font-medium text-[#546062] transition-colors hover:text-[#14181A] dark:text-[#7E8A8F] dark:hover:text-[#F2F5F5] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4]"
                     >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                      Créer une séance ce jour
-                    </button>
-                  )}
-                </div>
-              ) : dayDisplayMode === 'map' ? (
-                <div className="space-y-3">
-                  <EventsOverviewMap
-                    events={eventsForSelectedDay}
-                    disciplines={disciplines}
-                    hasMapsApiKey={hasMapsApiKey}
-                    heightClass="h-[300px] sm:h-[360px]"
-                    onSelectEvent={onSelectEvent}
-                  />
-                  <p className="text-xs text-[var(--ios-label-secondary)]">
-                    {eventsForSelectedDay.length} séance
-                    {eventsForSelectedDay.length > 1 ? 's' : ''} ce jour · Touchez un repère sur la carte pour ouvrir la réservation.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <div
-                    ref={carouselRef}
-                    onScroll={handleCarouselScroll}
-                    role="region"
-                    aria-label="Carrousel des séances du jour"
-                    className="no-scrollbar relative flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1"
-                  >
-                    {eventsForSelectedDay.map((ev) => {
-                      const evalInfo = evaluateEventBooking(ev, nowMs, {
-                        hideRegisteredCount: !isCoach,
-                      });
-                      const discStyle = getDisciplineStyle(
-                        ev.discipline,
-                        disciplines
-                      );
-                      const coverImageSrc = getSafeEventCoverImageSrc(
-                        ev.coverImageUrl
-                      );
-                      const coverImagePosition = normalizeCoverImagePosition(
-                        ev.coverImagePosition
-                      );
-                      return (
-                        <div
-                          key={ev.id}
-                          className={`flex flex-col overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-white transition-colors dark:bg-[#2C2C2E] shrink-0 snap-start ${
-                            eventsForSelectedDay.length > 1
-                              ? 'w-[88%] sm:w-[76%] md:w-[68%]'
-                              : 'w-full'
-                          }`}
-                        >
-                      {coverImageSrc && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setLightboxImage({
-                              src: coverImageSrc,
-                              title: ev.title,
-                            })
-                          }
-                          aria-label={`Agrandir le visuel de ${ev.title}`}
-                          className="group relative block aspect-[16/7] w-full overflow-hidden border-b border-[var(--ios-separator)] bg-black cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#007AFF]"
-                        >
-                          <img
-                            src={coverImageSrc}
-                            alt={ev.title}
-                            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-                            style={{ objectPosition: coverImagePosition }}
-                            loading="lazy"
-                          />
-                          <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[8px] bg-black/65 px-2 py-1 text-[11px] font-medium text-white/95 backdrop-blur-md transition-colors group-hover:bg-black/85">
-                            <Maximize2 className="h-3 w-3" aria-hidden="true" />
-                            Agrandir
-                          </span>
-                        </button>
-                      )}
-                      <div className="flex flex-1 flex-col p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ios-label-secondary)]">
-                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold shrink-0 ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
-                          >
-                            <DisciplineIcon
-                              disciplineName={ev.discipline}
-                              catalog={disciplines}
-                              className="h-3 w-3 shrink-0"
-                            />
-                            {ev.discipline}
-                          </span>
-                          <span
-                            className={`inline-flex items-center rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 ${
-                              ev.isPaid
-                                ? 'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
-                                : 'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]'
-                            }`}
-                          >
-                            {formatEventPrice(ev)}
-                          </span>
-                          {registeredEventIds?.has(ev.id) && (
-                            <span className="inline-flex items-center rounded-[6px] border border-[#34C759]/25 bg-[#34C759]/10 px-2 py-0.5 text-[11px] font-semibold text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158] shrink-0">
-                              Inscrit
-                            </span>
-                          )}
-                          {Array.isArray(ev.exercises) && ev.exercises.length > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded-[6px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] shrink-0 tabular-nums">
-                              <Dumbbell className="h-3 w-3 shrink-0" aria-hidden="true" />
-                              Sur mesure · {ev.exercises.length} ex.
-                            </span>
-                          )}
-                          <span className="truncate">
-                            {ev.city}
-                            {ev.region ? ` (${ev.region})` : ''}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span
-                            className={`inline-flex items-center gap-1 font-semibold shrink-0 ${
-                              evalInfo.state === 'open'
-                                ? 'text-[#248A3D] dark:text-[#30D158]'
-                                : evalInfo.state === 'closed'
-                                  ? 'text-[#C93400] dark:text-[#FF9F0A]'
-                                  : evalInfo.state === 'full' ||
-                                      evalInfo.state === 'cancelled'
-                                    ? 'text-[#D70015] dark:text-[#FF453A]'
-                                    : 'text-[var(--ios-label-secondary)]'
-                            }`}
-                          >
-                            {evalInfo.statusLabel}
-                          </span>
-                          {evalInfo.state !== 'cancelled' && onShareEvent && (
-                            <EventShareButton
-                              compact
-                              eventTitle={ev.title}
-                              onClick={() => onShareEvent(ev)}
-                            />
-                          )}
-                        </div>
-                      </div>
-
-                      <h4 className="ios-headline mt-1.5 text-black dark:text-white">
-                        {ev.title}
-                      </h4>
-
-                      {ev.objective && (
-                        <p className="mt-1 truncate text-xs font-medium text-[#007AFF] dark:text-[#0A84FF]">
-                          Objectif : {ev.objective}
-                        </p>
-                      )}
-
-                      {ratingSummaryByEventId?.get(ev.id) && (
-                        <div className="mt-1">
-                          <EventRatingInline
-                            summary={ratingSummaryByEventId.get(ev.id)}
-                          />
-                        </div>
-                      )}
-
-                      <div className="mt-2.5 space-y-1.5 text-xs text-[var(--ios-label-secondary)]">
-                        <div className="flex items-center gap-2 tabular-nums">
-                          <Clock className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
-                          <span>
-                            {formatTimeRange(
-                              ev.startAt.toDate(),
-                              getEventDurationMinutes(ev)
-                            )}
-                            {hasEventDuration(ev)
-                              ? ` (${ev.durationMinutes} min)`
-                              : ''}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
-                          <span className="truncate">
-                            {ev.location} · {ev.city}
-                            {ev.region ? `, ${ev.region}` : ''}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <UserCheck className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
-                          <span className="truncate">
-                            {(() => {
-                              const names = getEventCoachNames(ev);
-                              const creatorIdx =
-                                Array.isArray(ev.coachUids) && ev.createdBy
-                                  ? ev.coachUids.indexOf(ev.createdBy)
-                                  : -1;
-                              return (
-                                (creatorIdx >= 0 && names[creatorIdx]) ||
-                                names[0] ||
-                                'Coach'
-                              );
-                            })()}
-                          </span>
-                        </div>
-                        {(() => {
-                          const safeExternalUrl = getSafeExternalHref(ev.externalUrl);
-                          if (!safeExternalUrl) return null;
-                          return (
-                            <div className="flex items-center gap-2">
-                              <ExternalLink className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF] shrink-0" aria-hidden="true" />
-                              <a
-                                href={safeExternalUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="truncate font-medium text-[#007AFF] hover:underline dark:text-[#0A84FF]"
-                              >
-                                {formatExternalUrlLabel(safeExternalUrl)}
-                              </a>
-                            </div>
-                          );
-                        })()}
-                      </div>
-
-                      {ev.isPaid && (
-                        <p className="mt-2 text-[11px] text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
-                          Séance payante · {formatEventPrice(ev)} ({formatPaymentModeLabel(ev.paymentMode)})
-                        </p>
-                      )}
-
-                      <p
-                        className={`mt-2 text-xs ${
-                          evalInfo.state === 'cancelled'
-                            ? 'font-medium text-[#D70015] dark:text-[#FF453A]'
-                            : 'text-[var(--ios-label-secondary)]'
+                      <span>Séances passées</span>
+                      <span className="tabular-nums opacity-80">
+                        ({listPastEvents.length})
+                      </span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 ${
+                          pastEventsExpanded ? 'rotate-180' : ''
                         }`}
-                      >
-                        {evalInfo.helperText}
-                      </p>
-
-                      {(() => {
-                        const knownAttendees = attendeesByEventId?.get(ev.id) ?? [];
-                        const totalAttendees = Math.max(
-                          knownAttendees.length,
-                          Math.max(0, ev.registeredCount ?? 0)
-                        );
-                        if (totalAttendees === 0) return null;
-
-                        const maxDisplayed = 5;
-                        const visibleSlots = Math.min(maxDisplayed, totalAttendees);
-                        const displayedAttendees: EventAttendeeAvatar[] =
-                          knownAttendees.slice(0, visibleSlots);
-                        while (displayedAttendees.length < visibleSlots) {
-                          displayedAttendees.push({
-                            id: `anon-${ev.id}-${displayedAttendees.length}`,
-                            name: 'Participant inscrit',
-                            isAnonymousPlaceholder: true,
-                          });
-                        }
-                        const extraCount =
-                          totalAttendees > maxDisplayed
-                            ? totalAttendees - maxDisplayed
-                            : 0;
-
-                        return (
-                          <div
-                            className="mt-2.5 flex items-center"
-                            aria-label={`${totalAttendees} ${totalAttendees > 1 ? 'inscrits' : 'inscrit'} à cet événement`}
-                          >
-                            <div className="flex items-center -space-x-2">
-                              {displayedAttendees.map((attendee) => (
-                                <AttendeeAvatarCircle
-                                  key={attendee.id}
-                                  attendee={attendee}
-                                />
-                              ))}
-                              {extraCount > 0 && (
-                                <span
-                                  title={`+${extraCount} autre${extraCount > 1 ? 's' : ''} inscrit${extraCount > 1 ? 's' : ''}`}
-                                  className="relative inline-flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-full border border-[var(--ios-separator)] bg-[#F2F2F7] px-1 text-[11px] font-bold tabular-nums text-black ring-2 ring-white dark:bg-[#1C1C1E] dark:text-white dark:ring-[#2C2C2E]"
-                                >
-                                  +{extraCount}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })()}
-
-                      {(() => {
-                        const hasSpots =
-                          evalInfo.isUnlimited || (evalInfo.remainingSpots ?? 0) > 0;
-                        const canBookFromCard =
-                          hasSpots && evalInfo.state === 'open';
-                        const isClosedBeforeStart =
-                          (evalInfo.state === 'closed' ||
-                            (evalInfo.state === 'cancelled' &&
-                              evalInfo.isAutoCancelledNoRegistrants)) &&
-                          nowMs < evalInfo.startMs;
-                        const showClosedMessageCta =
-                          !isCoach &&
-                          Boolean(onMessageCoach) &&
-                          isClosedBeforeStart &&
-                          canMemberMessageEventCoach(ev, nowMs, evalInfo);
-                        return (
-                          <div className="mt-auto pt-3 space-y-2">
-                            {showClosedMessageCta && (
-                              <p className="text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
-                                Message au coach possible jusqu’à {formatFrenchTime(ev.startAt.toDate())}
-                              </p>
-                            )}
-                            <div className="flex flex-col gap-2 sm:flex-row">
-                              {showClosedMessageCta && onMessageCoach && (
-                                <button
-                                  type="button"
-                                  onClick={() => onMessageCoach(ev)}
-                                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#F2F2F7] px-3 py-2 text-[15px] font-semibold text-[#007AFF] transition-colors hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:text-[#0A84FF] dark:hover:bg-[#3A3A3C] cursor-pointer"
-                                >
-                                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                                  Écrire au coach
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => onSelectEvent(ev)}
-                                className={`min-h-[44px] flex-1 rounded-[12px] px-4 py-2 text-[15px] font-semibold transition-colors cursor-pointer ${
-                                  canBookFromCard
-                                    ? 'bg-[#007AFF] text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0]'
-                                    : 'bg-[#F2F2F7] text-black hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-[#3A3A3C]'
-                                }`}
-                              >
-                                {evalInfo.state === 'open' && hasSpots
-                                  ? ev.isPaid
-                                    ? `Réserver (${formatEventPrice(ev)})`
-                                    : 'Réserver & voir la carte'
-                                  : evalInfo.state === 'cancelled'
-                                    ? 'Séance annulée · Voir détails'
-                                    : 'Voir la carte et détails'}
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })()}
-                      </div>
-                    </div>
-                  );
-                })}
+                        strokeWidth={1.85}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {pastEventsExpanded && (
+                      <div>{listPastEvents.map((ev) => renderMinimalEventRow(ev))}</div>
+                    )}
                   </div>
-
-                  {eventsForSelectedDay.length > 1 && (
-                    <div className="flex items-center justify-center gap-1.5 pt-1">
-                      {eventsForSelectedDay.map((ev, idx) => (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          onClick={() => scrollCarouselToIndex(idx)}
-                          aria-label={`Aller à la séance ${idx + 1} : ${ev.title}`}
-                          aria-current={carouselIndex === idx ? 'true' : undefined}
-                          className={`h-2 rounded-full transition-all cursor-pointer ${
-                            carouselIndex === idx
-                              ? 'w-5 bg-[#007AFF] dark:bg-[#0A84FF]'
-                              : 'w-2 bg-black/20 hover:bg-black/40 dark:bg-white/25 dark:hover:bg-white/40'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+                )}
               </div>
             )}
           </div>
+        ) : dashboardTab === 'map' ? (
+          <div className="pt-2 space-y-2.5">
+            {filteredEvents.length === 0 ? (
+              <p className="py-10 text-center text-[14px] text-[#546062] dark:text-[#7E8A8F]">
+                Aucun événement à afficher sur la carte.
+              </p>
+            ) : (
+              <>
+                <EventsOverviewMap
+                  events={
+                    selectedDiscipline
+                      ? filteredEvents.filter(
+                          (ev) =>
+                            ev.discipline.toLowerCase() ===
+                            selectedDiscipline.toLowerCase()
+                        )
+                      : filteredEvents
+                  }
+                  disciplines={disciplines}
+                  hasMapsApiKey={hasMapsApiKey}
+                  heightClass="h-[340px] sm:h-[420px]"
+                  onSelectEvent={onSelectEvent}
+                />
+                <p className="text-[12px] text-[#546062] dark:text-[#7E8A8F]">
+                  Touchez un repère sur la carte pour ouvrir le détail de la séance.
+                </p>
+              </>
+            )}
+          </div>
+        ) : (
+          /* VUE CALENDRIER INTERACTIVE (Mois / Semaine) */
+          <div className="mt-2 overflow-hidden rounded-3xl border border-[#14181A]/[0.07] bg-white dark:border-[#F2F5F5]/[0.07] dark:bg-[#252A2E]">
+            <div key={activeViewMode} className="timer-step-enter">
+              {loading ? (
+                <div className="p-5 sm:p-6">
+                  <div className="grid grid-cols-7 gap-2">
+                    {Array.from({ length: 35 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="h-11 animate-pulse rounded-full bg-[#14181A]/[0.06] dark:bg-[#F2F5F5]/[0.06]"
+                      />
+                    ))}
+                  </div>
+                </div>
+              ) : activeViewMode === 'month' ? (
+                <div className="grid grid-cols-1 md:grid-cols-[216px_1fr] lg:grid-cols-[240px_1fr]">
+                  {/* Selected Day Recap */}
+                  <div className="flex flex-row items-center justify-between gap-4 border-b border-[#14181A]/[0.07] p-5 dark:border-[#F2F5F5]/[0.07] md:flex-col md:items-start md:justify-between md:border-b-0 md:border-r md:p-6">
+                    <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-4">
+                      <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#B8ECE4] text-[#14181A]">
+                        <CalendarIcon
+                          className="h-5 w-5"
+                          strokeWidth={1.7}
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold text-[#1F6E65] dark:text-[#B8ECE4]">
+                          {selectedMonthShort} {selectedDate.getFullYear()}
+                        </p>
+                        <p className="mt-0.5 text-[14px] text-[#546062] dark:text-[#7E8A8F]">
+                          {selectedWeekdayLabel}
+                        </p>
+                      </div>
+                    </div>
 
-          {dayAgendaExpanded && (
-            <div className="mt-6 border-t border-[var(--ios-separator)] pt-4 text-xs text-[var(--ios-label-secondary)]">
-              Règle d’inscription : chaque séance reste ouverte jusqu’à l’heure de début ou selon le délai de clôture défini par le coach lors de sa création. Les événements passés ou annulés restent affichés puis sont supprimés 30 jours après la fin de la séance.
+                    <div className="flex flex-col items-end md:mt-3 md:items-start">
+                      <div className="font-display text-[52px] font-bold leading-none tracking-tight text-[#14181A] tabular-nums dark:text-[#F2F5F5] md:text-[68px]">
+                        {selectedDate.getDate()}
+                      </div>
+                      <p className="mt-1.5 text-[12px] font-medium text-[#546062] tabular-nums dark:text-[#7E8A8F] md:mt-2">
+                        {activeSelectedDayCount === 0
+                          ? 'Aucune séance'
+                          : `${activeSelectedDayCount} séance${activeSelectedDayCount > 1 ? 's' : ''}`}
+                      </p>
+                      {!isSelectedToday && (
+                        <button
+                          type="button"
+                          onClick={handleSelectToday}
+                          className="mt-2 min-h-[36px] rounded-full bg-[#14181A]/[0.06] px-3.5 text-[12px] font-semibold text-[#14181A] hover:bg-[#14181A]/[0.12] dark:bg-[#121517] dark:text-[#B8ECE4] dark:hover:bg-[#1E2225] cursor-pointer"
+                        >
+                          Aujourd’hui
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Month Grid */}
+                  <div className="p-4 sm:p-6">
+                    <div className="flex items-center justify-between gap-2 pb-4">
+                      <h2 className="text-[18px] font-semibold text-[#14181A] dark:text-[#F2F5F5]">
+                        {monthTitle}
+                      </h2>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handlePrev}
+                          aria-label="Mois précédent"
+                          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#14181A]/[0.05] text-[#14181A] hover:bg-[#14181A]/[0.1] dark:bg-[#121517] dark:text-[#F2F5F5] dark:hover:bg-[#1E2225] cursor-pointer"
+                        >
+                          <ChevronLeft className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleNext}
+                          aria-label="Mois suivant"
+                          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#14181A]/[0.05] text-[#14181A] hover:bg-[#14181A]/[0.1] dark:bg-[#121517] dark:text-[#F2F5F5] dark:hover:bg-[#1E2225] cursor-pointer"
+                        >
+                          <ChevronRight className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setViewMode('week')}
+                          aria-label="Réduire en vue semaine"
+                          className="ml-0.5 inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#14181A]/[0.06] px-3 text-[12px] font-semibold text-[#14181A] hover:bg-[#14181A]/[0.12] dark:bg-[#121517] dark:text-[#F2F5F5] dark:hover:bg-[#1E2225] whitespace-nowrap cursor-pointer"
+                        >
+                          <Minimize2 className="h-4 w-4 text-[#1F6E65] dark:text-[#B8ECE4]" strokeWidth={1.7} aria-hidden="true" />
+                          <span className="hidden sm:inline">Semaine</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-7 pb-1.5">
+                      {WEEKDAY_HEADERS.map((day) => (
+                        <div
+                          key={day}
+                          className="py-1 text-center text-[11px] font-semibold tracking-wider text-[#546062] dark:text-[#7E8A8F]"
+                        >
+                          {day}
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-y-1">
+                      {monthDays.map((dayDate) => {
+                        const isCurrentMonth =
+                          dayDate.getMonth() === anchorDate.getMonth();
+                        const isToday = isSameCalendarDay(dayDate, today);
+                        const isSelected = isSameCalendarDay(dayDate, selectedDate);
+                        const dayEvents = getEventsForDate(dayDate);
+                        const hasEvents = dayEvents.length > 0;
+                        const firstDiscHex = hasEvents
+                          ? getDisciplineStyle(dayEvents[0].discipline, disciplines).hex
+                          : undefined;
+
+                        return (
+                          <div
+                            key={dayDate.toISOString()}
+                            className="group relative flex min-h-[46px] items-center justify-center sm:min-h-[50px]"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handleMonthDayClick(dayDate)}
+                              aria-label={`${formatFrenchDateLong(dayDate)}${
+                                hasEvents
+                                  ? `, ${dayEvents.length} séance${dayEvents.length > 1 ? 's' : ''}`
+                                  : ''
+                              }`}
+                              aria-pressed={isSelected}
+                              className={`relative inline-flex h-10 w-10 flex-col items-center justify-center rounded-full text-[14px] tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4] ${
+                                isSelected
+                                  ? 'bg-[#B8ECE4] font-bold text-[#14181A]'
+                                  : isToday
+                                    ? 'ring-1 ring-[#1F6E65] font-semibold text-[#1F6E65] hover:bg-[#14181A]/[0.06] dark:ring-[#B8ECE4] dark:text-[#B8ECE4] dark:hover:bg-[#1E2225]'
+                                    : isCurrentMonth
+                                      ? 'font-medium text-[#14181A] hover:bg-[#14181A]/[0.06] dark:text-[#F2F5F5] dark:hover:bg-[#1E2225]'
+                                      : 'font-normal text-[#546062]/40 hover:bg-[#14181A]/[0.04] dark:text-[#7E8A8F]/40 dark:hover:bg-[#1E2225]/60'
+                              }`}
+                            >
+                              <span className="leading-none">{dayDate.getDate()}</span>
+                              {hasEvents && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute bottom-1 flex items-center gap-0.5"
+                                >
+                                  {dayEvents.slice(0, 3).map((ev) => {
+                                    const color = isSelected
+                                      ? '#14181A'
+                                      : getDisciplineStyle(
+                                          ev.discipline,
+                                          disciplines
+                                        ).hex || firstDiscHex;
+                                    return (
+                                      <span
+                                        key={ev.id}
+                                        className="h-1 w-1 rounded-full"
+                                        style={{ backgroundColor: color }}
+                                      />
+                                    );
+                                  })}
+                                </span>
+                              )}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-4 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={handlePrev}
+                        aria-label="Semaine précédente"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#14181A]/[0.05] text-[#14181A] hover:bg-[#14181A]/[0.1] dark:bg-[#121517] dark:text-[#F2F5F5] dark:hover:bg-[#1E2225] cursor-pointer"
+                      >
+                        <ChevronLeft className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
+                      </button>
+                      <h2 className="truncate capitalize text-[18px] font-semibold text-[#14181A] dark:text-[#F2F5F5] px-1">
+                        {weekRangeLabel}
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        aria-label="Semaine suivante"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#14181A]/[0.05] text-[#14181A] hover:bg-[#14181A]/[0.1] dark:bg-[#121517] dark:text-[#F2F5F5] dark:hover:bg-[#1E2225] cursor-pointer"
+                      >
+                        <ChevronRight className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {!isSelectedToday && (
+                        <button
+                          type="button"
+                          onClick={handleSelectToday}
+                          className="min-h-[40px] rounded-full px-3 text-[12px] font-semibold text-[#1F6E65] dark:text-[#B8ECE4] cursor-pointer whitespace-nowrap"
+                        >
+                          Aujourd’hui
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setViewMode('month')}
+                        aria-label="Afficher la vue mois"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#14181A]/[0.06] px-3 text-[12px] font-semibold text-[#14181A] hover:bg-[#14181A]/[0.12] dark:bg-[#121517] dark:text-[#F2F5F5] dark:hover:bg-[#1E2225] whitespace-nowrap cursor-pointer"
+                      >
+                        <Maximize2 className="h-4 w-4 text-[#1F6E65] dark:text-[#B8ECE4]" strokeWidth={1.7} aria-hidden="true" />
+                        <span>Mois</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    role="tablist"
+                    aria-label="Jours de la semaine"
+                    className="grid grid-cols-7 gap-1.5 sm:gap-2.5"
+                  >
+                    {weekDays.map((dayDate) => {
+                      const isToday = isSameCalendarDay(dayDate, today);
+                      const isSelected = isSameCalendarDay(dayDate, selectedDate);
+                      const dayEvents = getEventsForDate(dayDate);
+                      const weekdayIdx = getMondayWeekdayIndex(dayDate);
+
+                      return (
+                        <button
+                          key={dayDate.toISOString()}
+                          type="button"
+                          role="tab"
+                          aria-selected={isSelected}
+                          aria-label={`${formatFrenchDateLong(dayDate)}${
+                            dayEvents.length > 0
+                              ? `, ${dayEvents.length} séance${dayEvents.length > 1 ? 's' : ''}`
+                              : ''
+                          }`}
+                          onClick={() => handleWeekCapsuleClick(dayDate)}
+                          className={`relative flex min-h-[68px] sm:min-h-[74px] flex-col items-center justify-center gap-1 rounded-full px-1 py-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4] ${
+                            isSelected
+                              ? 'bg-[#B8ECE4] text-[#14181A]'
+                              : isToday
+                                ? 'bg-[#B8ECE4]/14 text-[#1F6E65] ring-1 ring-[#1F6E65]/50 dark:text-[#B8ECE4] dark:ring-[#B8ECE4]/50'
+                                : 'bg-[#14181A]/[0.04] text-[#14181A] hover:bg-[#14181A]/[0.08] dark:bg-[#121517] dark:text-[#F2F5F5] dark:hover:bg-[#1E2225]'
+                          }`}
+                        >
+                          <span
+                            className={`text-[11px] font-semibold ${
+                              isSelected
+                                ? 'text-[#14181A]/80'
+                                : isToday
+                                  ? 'text-[#1F6E65] dark:text-[#B8ECE4]'
+                                  : 'text-[#546062] dark:text-[#7E8A8F]'
+                            }`}
+                          >
+                            {WEEKDAY_CAPSULE_SHORT[weekdayIdx]}
+                          </span>
+                          <span className="font-display text-[17px] font-bold leading-none tabular-nums">
+                            {dayDate.getDate()}
+                          </span>
+                          <span className="flex h-1.5 items-center gap-0.5">
+                            {dayEvents.slice(0, 3).map((ev) => (
+                              <span
+                                key={ev.id}
+                                aria-hidden="true"
+                                className="h-1.5 w-1.5 rounded-full"
+                                style={{
+                                  backgroundColor: isSelected
+                                    ? '#14181A'
+                                    : getDisciplineStyle(ev.discipline, disciplines)
+                                        .hex,
+                                }}
+                              />
+                            ))}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </aside>
-      </div>
 
+            <div className="border-t border-[#14181A]/[0.07] dark:border-[#F2F5F5]/[0.07]" />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+              <div className="min-w-0">
+                <h3 className="text-[16px] font-semibold capitalize text-[#14181A] dark:text-[#F2F5F5]">
+                  {activeViewMode === 'week'
+                    ? weekDayFilterActive
+                      ? formatFrenchDateLong(selectedDate)
+                      : 'Séances de la semaine'
+                    : monthScope === 'month'
+                      ? `Séances — ${monthTitle}`
+                      : formatFrenchDateLong(selectedDate)}
+                </h3>
+                <p className="mt-0.5 text-[12px] font-medium text-[#546062] tabular-nums dark:text-[#7E8A8F]">
+                  {activeViewMode === 'week'
+                    ? activeWeekCount === 0
+                      ? 'Aucune séance à venir'
+                      : `${activeWeekCount} séance${activeWeekCount > 1 ? 's' : ''}`
+                    : activeMapEventsCount === 0
+                      ? 'Aucune séance à venir'
+                      : `${activeMapEventsCount} séance${activeMapEventsCount > 1 ? 's' : ''}`}
+                </p>
+              </div>
+              {activeViewMode === 'week' && weekDayFilterActive && (
+                <button
+                  type="button"
+                  onClick={() => setWeekDayFilterActive(false)}
+                  className="min-h-[38px] rounded-full bg-[#B8ECE4] px-3.5 text-[12px] font-semibold text-[#14181A] hover:bg-[#C5F1EA] cursor-pointer"
+                >
+                  Toute la semaine
+                </button>
+              )}
+            </div>
+
+            {activeViewMode === 'week' ? (
+              allWeekEventsFlat.length === 0 ? (
+                <div className="border-t border-[#14181A]/[0.07] px-6 py-9 text-center dark:border-[#F2F5F5]/[0.07]">
+                  <p className="text-[14px] font-medium text-[#546062] dark:text-[#7E8A8F]">
+                    Aucune séance sur cette période.
+                  </p>
+                </div>
+              ) : (
+                <div className="border-t border-[#14181A]/[0.07] dark:border-[#F2F5F5]/[0.07]">
+                  {weekGroupedEvents.map((group) => (
+                    <div key={group.date.toISOString()}>
+                      {!weekDayFilterActive && (
+                        <h4 className="border-b border-[#14181A]/[0.07] bg-[#F2F5F5]/60 px-4 py-2 text-[12px] font-semibold capitalize text-[#546062] dark:border-[#F2F5F5]/[0.07] dark:bg-[#121517]/60 dark:text-[#7E8A8F] sm:px-5">
+                          {formatFrenchDateLong(group.date)}
+                        </h4>
+                      )}
+                      <HairlineList surface="flush">
+                        {group.events.map((ev, idx) =>
+                          renderCalendarEventRow(
+                            ev,
+                            false,
+                            idx === group.events.length - 1
+                          )
+                        )}
+                      </HairlineList>
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : mapEvents.length === 0 ? (
+              <div className="border-t border-[#14181A]/[0.07] px-6 py-9 text-center dark:border-[#F2F5F5]/[0.07]">
+                <p className="text-[14px] font-medium text-[#546062] dark:text-[#7E8A8F]">
+                  {monthScope === 'month'
+                    ? 'Aucune séance ce mois-ci.'
+                    : 'Aucune séance ce jour.'}
+                </p>
+                {monthScope === 'day' && eventsForCurrentMonth.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setMonthScope('month')}
+                    className="mt-3 min-h-[40px] rounded-full bg-[#B8ECE4] px-4 text-[13px] font-semibold text-[#14181A] hover:bg-[#C5F1EA] cursor-pointer"
+                  >
+                    Voir tout le mois
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="border-t border-[#14181A]/[0.07] dark:border-[#F2F5F5]/[0.07]">
+                <HairlineList surface="flush">
+                  {mapEvents.map((ev, idx) =>
+                    renderCalendarEventRow(
+                      ev,
+                      monthScope === 'month',
+                      idx === mapEvents.length - 1
+                    )
+                  )}
+                </HairlineList>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {lightboxImage && (

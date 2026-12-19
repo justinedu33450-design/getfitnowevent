@@ -761,32 +761,27 @@ export function RunningSessionEditorModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="running-session-editor-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-md sm:items-center sm:p-4 dark:bg-black/70"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 dark:bg-black/75 p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl sm:rounded-[24px] dark:bg-[#1C1C1E]"
+        className="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-t-[16px] border border-slate-200 bg-white shadow-2xl sm:rounded-[16px] dark:border-[#2C3236] dark:bg-[#252A2E]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          aria-hidden="true"
-          className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-black/15 sm:hidden dark:bg-white/20"
-        />
-
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] bg-white/90 px-5 py-3.5 backdrop-blur-md dark:bg-[#1C1C1E]/90">
-          <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-3.5 dark:border-[#2C3236]">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
               <Footprints className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
                 id="running-session-editor-title"
-                className="ios-title-3 font-semibold text-[var(--ios-label)] truncate"
+                className="font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5] truncate sm:text-lg"
               >
                 Personnaliser les séances · {program.memberName}
               </h2>
-              <p className="ios-footnote mt-0.5 text-[var(--ios-label-secondary)] truncate tabular-nums">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F] truncate tabular-nums">
                 {program.title} · {tpl.shortLabel} ({totalWeeks} sem. ·{' '}
                 {program.sessionsPerWeek} séances/sem.)
                 {program.goalAt
@@ -803,16 +798,16 @@ export function RunningSessionEditorModal({
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] cursor-pointer"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#7E8A8F] dark:hover:text-[#E5E5E5] cursor-pointer"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Week & Session Navigator */}
-        <div className="space-y-2 border-b border-[var(--ios-separator)] bg-[#F2F2F7] px-5 py-2.5 dark:bg-[#2C2C2E]/70">
+        <div className="border-b border-slate-200 bg-slate-50/80 px-5 py-2.5 dark:border-[#2C3236] dark:bg-[#2C3236] space-y-2">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            <span className="mr-1 shrink-0 text-xs font-medium text-[var(--ios-label-secondary)]">
+            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F] mr-1">
               Semaines :
             </span>
             {Array.from({ length: totalWeeks }, (_, i) => i + 1).map((wk) => {
@@ -825,19 +820,17 @@ export function RunningSessionEditorModal({
                   key={wk}
                   type="button"
                   onClick={() => handleSelectWeek(wk)}
-                  className={`relative inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-[10px] border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                  className={`relative inline-flex shrink-0 items-center gap-1 rounded-[8px] border px-2.5 py-1 text-[11px] font-bold tabular-nums transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                      : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label)] hover:bg-black/[0.03] dark:bg-[#1C1C1E] dark:hover:bg-white/[0.05]'
+                      ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
                   }`}
                 >
                   <span>S{wk}</span>
                   {hasCustomInWeek && (
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        isSelected
-                          ? 'bg-white'
-                          : 'bg-[#FF9500] dark:bg-[#FF9F0A]'
+                        isSelected ? 'bg-amber-300 dark:bg-[#1E2225]' : 'bg-amber-500 dark:bg-[#B8ECE4]'
                       }`}
                       title="Contient au moins une séance personnalisée"
                     />
@@ -848,7 +841,7 @@ export function RunningSessionEditorModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 shrink-0 text-xs font-medium text-[var(--ios-label-secondary)]">
+            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F] mr-1">
               Séances S{selectedWeek} :
             </span>
             {sessionsInWeek.map((sess) => {
@@ -858,47 +851,47 @@ export function RunningSessionEditorModal({
                   key={sess.key}
                   type="button"
                   onClick={() => handleRequestSessionSwitch(sess.key)}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[10px] border px-2.5 py-1 text-left text-xs transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-left text-[11px] transition-colors cursor-pointer ${
                     active
-                      ? 'border-[#007AFF] bg-[#007AFF] font-semibold text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                      : 'border-[var(--ios-separator)] bg-white font-medium text-[var(--ios-label)] hover:bg-black/[0.03] dark:bg-[#1C1C1E] dark:hover:bg-white/[0.05]'
+                      ? 'border-emerald-700 bg-emerald-700 font-semibold text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                      : 'border-slate-200 bg-white font-medium text-slate-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236]'
                   }`}
                 >
-                  <span className="font-semibold tabular-nums">
+                  <span className="font-bold tabular-nums">
                     #{sess.sessionIndexInWeek}
                   </span>
                   <span className="max-w-[170px] truncate">{sess.title}</span>
                   <span
                     className={`text-[11px] tabular-nums ${
                       active
-                        ? 'text-white/85'
+                        ? 'text-emerald-100 dark:text-[#1E2225]/80'
                         : sess.isRaceDay
-                          ? 'font-semibold text-[#C93400] dark:text-[#FF9F0A]'
-                          : 'text-[var(--ios-label-secondary)]'
+                          ? 'font-semibold text-amber-700 dark:text-amber-400'
+                          : 'text-slate-400 dark:text-[#7E8A8F]'
                     }`}
                   >
                     {formatFrenchDateShort(sess.scheduledDate)} · {sess.exercises.length} ex.
                   </span>
                   {sess.isMovedByMember && (
                     <span
-                      className={`text-[11px] font-medium ${
+                      className={`rounded-[6px] px-1 py-0.5 text-[11px] font-bold uppercase ${
                         active
-                          ? 'text-white/95'
-                          : 'text-[#007AFF] dark:text-[#0A84FF]'
+                          ? 'bg-white/20 text-white dark:bg-[#1E2225]/15 dark:text-[#1E2225]'
+                          : 'bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300'
                       }`}
                     >
-                      · Déplacée
+                      Déplacée
                     </span>
                   )}
                   {sess.isCustomized && (
                     <span
-                      className={`text-[11px] font-medium ${
+                      className={`rounded-[6px] px-1 py-0.5 text-[11px] font-bold uppercase ${
                         active
-                          ? 'text-white/95'
-                          : 'text-[#C93400] dark:text-[#FF9F0A]'
+                          ? 'bg-white/20 text-white dark:bg-[#1E2225]/15 dark:text-[#1E2225]'
+                          : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
                       }`}
                     >
-                      · Modifiée
+                      Modifiée
                     </span>
                   )}
                 </button>
@@ -907,8 +900,8 @@ export function RunningSessionEditorModal({
           </div>
 
           {pendingSwitchKey && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#FF9500]/30 bg-[#FF9500]/10 px-3.5 py-2.5 text-xs text-[var(--ios-label)] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15">
-              <span className="font-medium text-[#C93400] dark:text-[#FF9F0A]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-100">
+              <span className="font-medium">
                 Vous avez des modifications non enregistrées sur la séance actuelle.
               </span>
               <div className="flex items-center gap-1.5">
@@ -922,7 +915,7 @@ export function RunningSessionEditorModal({
                       setPendingSwitchKey(null);
                     }
                   }}
-                  className="min-h-[34px] rounded-[10px] bg-[#007AFF] px-3 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                  className="rounded-[8px] bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                 >
                   Enregistrer et changer
                 </button>
@@ -933,14 +926,14 @@ export function RunningSessionEditorModal({
                     setPendingSwitchKey(null);
                     if (nextKey) setSelectedSessionKey(nextKey);
                   }}
-                  className="min-h-[34px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-1 text-xs font-semibold text-[var(--ios-label)] hover:bg-black/[0.03] dark:bg-[#1C1C1E] dark:hover:bg-white/[0.05] cursor-pointer"
+                  className="rounded-[8px] border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-[#252A2E] dark:text-amber-200 cursor-pointer"
                 >
                   Ignorer
                 </button>
                 <button
                   type="button"
                   onClick={() => setPendingSwitchKey(null)}
-                  className="min-h-[34px] rounded-[10px] px-2.5 py-1 text-xs font-medium text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] cursor-pointer"
+                  className="rounded-[8px] px-2 py-1 text-[11px] text-slate-600 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5] cursor-pointer"
                 >
                   Rester
                 </button>
@@ -950,15 +943,15 @@ export function RunningSessionEditorModal({
         </div>
 
         {/* Mobile pane switcher */}
-        <div className="flex border-b border-[var(--ios-separator)] bg-white px-5 py-2 lg:hidden dark:bg-[#1C1C1E]">
-          <div className="grid w-full grid-cols-2 gap-1 rounded-[12px] bg-[#F2F2F7] p-1 dark:bg-[#2C2C2E]">
+        <div className="flex border-b border-slate-200 bg-white px-5 py-2 lg:hidden dark:border-[#2C3236] dark:bg-[#252A2E]">
+          <div className="grid w-full grid-cols-2 gap-1.5 rounded-[12px] border border-slate-200 bg-slate-100 p-1 dark:border-[#2C3236] dark:bg-[#2C3236]">
             <button
               type="button"
               onClick={() => setMobilePane('session')}
-              className={`min-h-[36px] rounded-[9px] px-3 text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+              className={`min-h-[34px] rounded-[8px] px-3 text-xs font-semibold tabular-nums cursor-pointer ${
                 mobilePane === 'session'
-                  ? 'bg-white text-[#007AFF] shadow-2xs dark:bg-[#1C1C1E] dark:text-[#0A84FF]'
-                  : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
+                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-[#252A2E] dark:text-[#B8ECE4]'
+                  : 'text-slate-600 dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
               }`}
             >
               Séance ({sessionExercises.length} ex.)
@@ -966,10 +959,10 @@ export function RunningSessionEditorModal({
             <button
               type="button"
               onClick={() => setMobilePane('library')}
-              className={`min-h-[36px] rounded-[9px] px-3 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[34px] rounded-[8px] px-3 text-xs font-semibold cursor-pointer ${
                 mobilePane === 'library'
-                  ? 'bg-white text-[#007AFF] shadow-2xs dark:bg-[#1C1C1E] dark:text-[#0A84FF]'
-                  : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
+                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-[#252A2E] dark:text-[#B8ECE4]'
+                  : 'text-slate-600 dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
               }`}
             >
               {replacingIndex !== null
@@ -987,32 +980,32 @@ export function RunningSessionEditorModal({
           <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
             {/* LEFT PANE: Exercise Library + Quick Custom */}
             <aside
-              className={`flex min-h-0 flex-col border-b border-[var(--ios-separator)] bg-[#F2F2F7]/75 lg:col-span-5 lg:border-b-0 lg:border-r dark:bg-black/45 ${
+              className={`flex min-h-0 flex-col border-b border-slate-200 bg-slate-50/70 lg:col-span-5 lg:border-b-0 lg:border-r dark:border-[#2C3236] dark:bg-[#0E0E0E] ${
                 mobilePane === 'library' ? 'flex' : 'hidden lg:flex'
               }`}
             >
-              <div className="space-y-2.5 border-b border-[var(--ios-separator)] p-4">
+              <div className="border-b border-slate-200 p-4 space-y-2.5 dark:border-[#2C3236]">
                 {replacingIndex !== null && sessionExercises[replacingIndex] && (
-                  <div className="space-y-2 rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/10 p-3 text-xs text-[var(--ios-label)] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15">
+                  <div className="rounded-[12px] border border-sky-300 bg-sky-50 p-2.5 text-xs text-sky-950 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-100 space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-semibold leading-snug text-[#007AFF] dark:text-[#0A84FF]">
+                      <p className="font-semibold leading-snug">
                         Remplacer l’exercice #{replacingIndex + 1} : «{' '}
                         {sessionExercises[replacingIndex].name} »
                       </p>
                       <button
                         type="button"
                         onClick={() => setReplacingIndex(null)}
-                        className="shrink-0 rounded-[8px] px-2 py-1 text-xs font-semibold text-[#007AFF] hover:bg-[#007AFF]/10 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/15 cursor-pointer"
+                        className="shrink-0 rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold text-sky-700 hover:bg-sky-100 dark:text-sky-300 dark:hover:bg-sky-900/60 cursor-pointer"
                       >
                         Annuler
                       </button>
                     </div>
-                    <label className="flex items-center gap-2 text-xs text-[var(--ios-label-secondary)] cursor-pointer">
+                    <label className="flex items-center gap-2 text-[11px] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={keepReplacedParams}
                         onChange={(e) => setKeepReplacedParams(e.target.checked)}
-                        className="h-4 w-4 rounded accent-[#007AFF] dark:accent-[#0A84FF]"
+                        className="h-3.5 w-3.5 rounded border-sky-400 text-sky-600 focus:ring-sky-600 dark:accent-[#4ADE80]"
                       />
                       <span>
                         Conserver les paramètres actuels (rép., durée, tours, pause, repos)
@@ -1022,22 +1015,22 @@ export function RunningSessionEditorModal({
                 )}
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="ios-subheadline font-semibold text-[var(--ios-label)]">
+                  <span className="text-xs font-bold text-slate-900 dark:text-[#F2F5F5]">
                     Bibliothèque d’exercices
                   </span>
                   <button
                     type="button"
                     onClick={() => setCustomFormOpen((v) => !v)}
-                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[10px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2.5 py-1 text-xs font-semibold text-[#007AFF] transition-colors hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-[8px] border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
                   >
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
                     <span>{customFormOpen ? 'Fermer libre' : 'Exercice libre'}</span>
                   </button>
                 </div>
 
                 {customFormOpen && (
-                  <div className="space-y-2.5 rounded-[16px] border border-[var(--ios-separator)] bg-white p-3.5 dark:bg-[#1C1C1E]">
-                    <p className="text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF]">
+                  <div className="rounded-[12px] border border-emerald-200 bg-white p-3 space-y-2 dark:border-[#2C3236] dark:bg-[#252A2E]">
+                    <p className="text-[11px] font-bold text-emerald-800 dark:text-[#B8ECE4]">
                       {replacingIndex !== null
                         ? `Remplacer #${replacingIndex + 1} par un exercice sur mesure`
                         : 'Créer et ajouter un exercice sur mesure'}
@@ -1049,14 +1042,14 @@ export function RunningSessionEditorModal({
                         value={customName}
                         onChange={(e) => setCustomName(e.target.value)}
                         placeholder="Nom de l'exercice..."
-                        className="sm:col-span-2 min-h-[38px] rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-xs text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                        className="sm:col-span-2 min-h-[34px] rounded-[8px] border border-slate-300 bg-slate-50 px-2.5 text-xs text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4]"
                       />
                       <select
                         value={customCategory}
                         onChange={(e) =>
                           setCustomCategory(e.target.value as ExerciseCategory)
                         }
-                        className="min-h-[38px] rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-xs text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF]"
+                        className="min-h-[34px] rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]"
                       >
                         <option value="running">Running</option>
                         <option value="strength">Renforcement</option>
@@ -1065,7 +1058,7 @@ export function RunningSessionEditorModal({
                     </div>
                     <div className="grid grid-cols-5 gap-1.5">
                       <div>
-                        <label className="block text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                        <label className="block text-[11px] font-semibold uppercase text-slate-500 dark:text-[#7E8A8F]">
                           Rép.
                         </label>
                         <input
@@ -1076,12 +1069,12 @@ export function RunningSessionEditorModal({
                           onChange={(e) =>
                             setCustomReps(Math.max(0, Number(e.target.value) || 0))
                           }
-                          className="mt-0.5 min-h-[34px] w-full rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                          className="mt-0.5 min-h-[30px] w-full rounded-[6px] border border-slate-300 bg-white px-1.5 text-[11px] font-semibold tabular-nums dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-medium text-[var(--ios-label-secondary)]">
-                          Durée (s)
+                        <label className="block text-[11px] font-semibold uppercase text-slate-500 dark:text-[#7E8A8F]">
+                          Durée(s)
                         </label>
                         <input
                           type="number"
@@ -1093,11 +1086,11 @@ export function RunningSessionEditorModal({
                               Math.max(0, Number(e.target.value) || 0)
                             )
                           }
-                          className="mt-0.5 min-h-[34px] w-full rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                          className="mt-0.5 min-h-[30px] w-full rounded-[6px] border border-slate-300 bg-white px-1.5 text-[11px] font-semibold tabular-nums dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                        <label className="block text-[11px] font-semibold uppercase text-slate-500 dark:text-[#7E8A8F]">
                           Tours
                         </label>
                         <input
@@ -1110,12 +1103,12 @@ export function RunningSessionEditorModal({
                               Math.max(1, Number(e.target.value) || 1)
                             )
                           }
-                          className="mt-0.5 min-h-[34px] w-full rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                          className="mt-0.5 min-h-[30px] w-full rounded-[6px] border border-slate-300 bg-white px-1.5 text-[11px] font-semibold tabular-nums dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-medium text-[var(--ios-label-secondary)]">
-                          Pause (s)
+                        <label className="block text-[11px] font-semibold uppercase text-slate-500 dark:text-[#7E8A8F]">
+                          Pause(s)
                         </label>
                         <input
                           type="number"
@@ -1127,12 +1120,12 @@ export function RunningSessionEditorModal({
                               Math.max(0, Number(e.target.value) || 0)
                             )
                           }
-                          className="mt-0.5 min-h-[34px] w-full rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                          className="mt-0.5 min-h-[30px] w-full rounded-[6px] border border-slate-300 bg-white px-1.5 text-[11px] font-semibold tabular-nums dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-medium text-[var(--ios-label-secondary)]">
-                          Repos (s)
+                        <label className="block text-[11px] font-semibold uppercase text-slate-500 dark:text-[#7E8A8F]">
+                          Repos(s)
                         </label>
                         <input
                           type="number"
@@ -1144,7 +1137,7 @@ export function RunningSessionEditorModal({
                               Math.max(0, Number(e.target.value) || 0)
                             )
                           }
-                          className="mt-0.5 min-h-[34px] w-full rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                          className="mt-0.5 min-h-[30px] w-full rounded-[6px] border border-slate-300 bg-white px-1.5 text-[11px] font-semibold tabular-nums dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]"
                         />
                       </div>
                     </div>
@@ -1155,12 +1148,12 @@ export function RunningSessionEditorModal({
                         value={customNotes}
                         onChange={(e) => setCustomNotes(e.target.value)}
                         placeholder="Consigne / allure (optionnel)..."
-                        className="min-h-[36px] flex-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-xs text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                        className="min-h-[32px] flex-1 rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252]"
                       />
                       <button
                         type="button"
                         onClick={handleAddOrReplaceCustomExercise}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] bg-[#007AFF] px-3 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#0A84FF] cursor-pointer"
+                        className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] bg-emerald-700 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>
@@ -1173,7 +1166,7 @@ export function RunningSessionEditorModal({
 
                 <div className="relative">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ios-label-secondary)]"
+                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-[#7E8A8F]"
                     aria-hidden="true"
                   />
                   <input
@@ -1181,7 +1174,7 @@ export function RunningSessionEditorModal({
                     value={libSearch}
                     onChange={(e) => setLibSearch(e.target.value)}
                     placeholder="Rechercher un exercice (VMA, squat, gainage...)"
-                    className="min-h-[40px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-9 pr-3 text-xs text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
+                    className="min-h-[36px] w-full rounded-[10px] border border-slate-300 bg-white pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4]"
                   />
                 </div>
 
@@ -1198,10 +1191,10 @@ export function RunningSessionEditorModal({
                       key={cat.key}
                       type="button"
                       onClick={() => setLibCategory(cat.key)}
-                      className={`min-h-[32px] rounded-[10px] border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`min-h-[28px] rounded-[8px] border px-2.5 py-0.5 text-[11px] font-semibold cursor-pointer ${
                         libCategory === cat.key
-                          ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                          : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E]'
+                          ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
                       }`}
                     >
                       {cat.label}
@@ -1212,7 +1205,7 @@ export function RunningSessionEditorModal({
 
               <div className="flex-1 space-y-2 overflow-y-auto p-3.5">
                 {filteredLibrary.length === 0 ? (
-                  <p className="rounded-[16px] border border-dashed border-[var(--ios-separator)] p-4 text-center text-xs text-[var(--ios-label-secondary)]">
+                  <p className="rounded-[12px] border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500 dark:border-[#2C3236] dark:text-[#7E8A8F]">
                     Aucun exercice trouvé pour ce filtre.
                   </p>
                 ) : (
@@ -1238,34 +1231,36 @@ export function RunningSessionEditorModal({
                           setDragState({ kind: 'library', option: opt });
                         }}
                         onDragEnd={resetDragState}
-                        className={`group flex items-start justify-between gap-2.5 rounded-[16px] border bg-white p-3 transition-all select-none cursor-grab active:cursor-grabbing dark:bg-[#1C1C1E] ${
+                        className={`group flex items-start justify-between gap-2.5 rounded-[12px] border bg-white p-2.5 transition-all select-none cursor-grab active:cursor-grabbing dark:bg-[#252A2E] ${
                           isBeingDragged
-                            ? 'scale-[0.98] border-[#007AFF] opacity-50 ring-2 ring-[#007AFF]/25 dark:border-[#0A84FF] dark:ring-[#0A84FF]/25'
-                            : 'border-[var(--ios-separator)] hover:border-black/20 dark:hover:border-white/20'
+                            ? 'scale-[0.98] border-emerald-500 opacity-50 ring-2 ring-emerald-500/30 dark:border-[#B8ECE4]'
+                            : 'border-slate-200 hover:border-slate-300 dark:border-[#2C3236] dark:hover:border-[#363636]'
                         }`}
                       >
                         <div className="flex min-w-0 flex-1 items-start gap-2">
                           <span
                             aria-hidden="true"
                             title="Glisser vers la séance"
-                            className="mt-0.5 inline-flex shrink-0 items-center justify-center text-[var(--ios-label-tertiary)] transition-colors group-hover:text-[#007AFF] dark:group-hover:text-[#0A84FF]"
+                            className="mt-0.5 inline-flex shrink-0 items-center justify-center text-slate-300 transition-colors group-hover:text-emerald-600 dark:text-[#525252] dark:group-hover:text-[#4ADE80]"
                           >
                             <GripVertical className="h-4 w-4" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-baseline gap-1.5">
-                              <p className="text-xs font-semibold text-[var(--ios-label)] truncate">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`inline-flex items-center rounded-[6px] border px-1.5 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
+                              >
+                                {meta.shortLabel}
+                              </span>
+                              <p className="font-display text-xs font-bold text-slate-900 dark:text-[#F2F5F5] truncate">
                                 {opt.name}
                               </p>
-                              <span className="text-[11px] font-medium text-[var(--ios-label-secondary)]">
-                                · {meta.shortLabel}
-                              </span>
                             </div>
-                            <p className="mt-1 text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                            <p className="mt-1 text-[11px] text-emerald-700 dark:text-[#B8ECE4] tabular-nums">
                               {formatExerciseParamsSummary(opt.defaultParams)}
                             </p>
                             {opt.intensityHint && (
-                              <p className="mt-0.5 text-[11px] text-[var(--ios-label-secondary)] truncate">
+                              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#7E8A8F] truncate">
                                 {opt.intensityHint}
                               </p>
                             )}
@@ -1275,20 +1270,20 @@ export function RunningSessionEditorModal({
                         <button
                           type="button"
                           onClick={() => handlePickFromLibrary(opt)}
-                          className={`inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[10px] px-2.5 py-1 text-xs font-semibold transition-opacity hover:opacity-90 cursor-pointer ${
+                          className={`inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                             replacingIndex !== null
-                              ? 'bg-[#FF9500] text-white dark:bg-[#FF9F0A] dark:text-black'
-                              : 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                              ? 'bg-sky-600 text-white hover:bg-sky-700'
+                              : 'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA]'
                           }`}
                         >
                           {replacingIndex !== null ? (
                             <>
-                              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                              <RefreshCw className="h-3 w-3" aria-hidden="true" />
                               <span>Remplacer</span>
                             </>
                           ) : (
                             <>
-                              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                              <Plus className="h-3 w-3" aria-hidden="true" />
                               <span>Ajouter</span>
                             </>
                           )}
@@ -1307,36 +1302,36 @@ export function RunningSessionEditorModal({
               }`}
             >
               {activeSession && (
-                <div className="space-y-3 rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-4 py-3 dark:bg-[#2C2C2E]">
+                <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-[#2C3236] dark:bg-[#2C3236] space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="space-y-0.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-emerald-700 dark:text-[#B8ECE4] tabular-nums">
                           Semaine {activeSession.weekNumber} · Séance{' '}
                           {activeSession.sessionIndexInWeek} ·{' '}
                           {formatFrenchDateShort(activeSession.scheduledDate)}
                         </span>
-                        <span className="text-xs font-medium text-[var(--ios-label-secondary)]">
-                          · {activeSession.focusLabel}
+                        <span className="rounded-[6px] bg-slate-200/80 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-[#252A2E] dark:text-[#9BA4A6]">
+                          {activeSession.focusLabel}
                         </span>
                         {activeSession.isMovedByMember && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF]">
-                            · <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1 rounded-[6px] bg-sky-100 px-1.5 py-0.5 text-[11px] font-bold text-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                            <CalendarClock className="h-3 w-3" aria-hidden="true" />
                             Déplacée
                           </span>
                         )}
                         {activeSession.isCustomized && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C93400] dark:text-[#FF9F0A]">
-                            · <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1 rounded-[6px] bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                            <Check className="h-3 w-3" aria-hidden="true" />
                             Personnalisée
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[var(--ios-label-secondary)]">
+                      <p className="text-[11px] text-slate-600 dark:text-[#9BA4A6]">
                         {activeSession.targetPaceLabel}
                       </p>
                       {activeSession.isMovedByMember && (
-                        <p className="text-xs font-medium text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                        <p className="text-[11px] font-medium text-sky-700 dark:text-sky-300 tabular-nums">
                           Prévu initialement le{' '}
                           {formatFrenchDateShort(activeSession.coachPlannedDate)} à{' '}
                           {formatFrenchTime(activeSession.coachPlannedDate)}
@@ -1349,13 +1344,13 @@ export function RunningSessionEditorModal({
                         type="button"
                         disabled={movingSession || saving}
                         onClick={() => setMovePanelOpen((v) => !v)}
-                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer ${
+                        className={`inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold disabled:opacity-50 cursor-pointer ${
                           movePanelOpen
-                            ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                            : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label)] hover:bg-black/[0.03] dark:bg-[#1C1C1E] dark:hover:bg-white/[0.05]'
+                            ? 'border-sky-600 bg-sky-600 text-white dark:border-sky-500 dark:bg-sky-500 dark:text-[#1E2225]'
+                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236]'
                         }`}
                       >
-                        <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                        <CalendarClock className="h-3 w-3" aria-hidden="true" />
                         <span>Déplacer le jour</span>
                       </button>
 
@@ -1364,9 +1359,9 @@ export function RunningSessionEditorModal({
                           type="button"
                           disabled={resetting || saving}
                           onClick={() => void handleResetToDefault()}
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ios-label)] transition-colors hover:bg-black/[0.03] disabled:opacity-50 dark:bg-[#1C1C1E] dark:hover:bg-white/[0.05] cursor-pointer"
+                          className="inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                         >
-                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          <RotateCcw className="h-3 w-3" aria-hidden="true" />
                           <span>
                             {resetting
                               ? 'Réinitialisation...'
@@ -1378,9 +1373,9 @@ export function RunningSessionEditorModal({
                   </div>
 
                   {movePanelOpen && (
-                    <div className="space-y-2.5 rounded-[12px] border border-[var(--ios-separator)] bg-white p-3.5 dark:bg-[#1C1C1E]">
+                    <div className="rounded-[10px] border border-slate-200 bg-white p-3 dark:border-[#2C3236] dark:bg-[#252A2E] space-y-2.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="mr-1 text-xs font-medium text-[var(--ios-label-secondary)]">
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-[#7E8A8F] mr-1">
                           Décalage rapide :
                         </span>
                         {[
@@ -1398,10 +1393,10 @@ export function RunningSessionEditorModal({
                               key={opt.days}
                               type="button"
                               onClick={() => setMoveDateStr(candidateIso)}
-                              className={`min-h-[32px] rounded-[10px] border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                              className={`min-h-[28px] rounded-[7px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums cursor-pointer ${
                                 selected
-                                  ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                                  : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label)] hover:bg-black/[0.04] dark:bg-[#2C2C2E] dark:hover:bg-white/[0.06]'
+                                  ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236]'
                               }`}
                             >
                               {opt.label}
@@ -1410,11 +1405,11 @@ export function RunningSessionEditorModal({
                         })}
                       </div>
 
-                      <div className="flex flex-wrap items-end gap-2.5">
+                      <div className="flex flex-wrap items-end gap-2">
                         <div>
                           <label
                             htmlFor="rse-move-date"
-                            className="block text-xs font-medium text-[var(--ios-label-secondary)]"
+                            className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]"
                           >
                             Nouveau jour
                           </label>
@@ -1423,13 +1418,13 @@ export function RunningSessionEditorModal({
                             type="date"
                             value={moveDateStr}
                             onChange={(e) => setMoveDateStr(e.target.value)}
-                            className="mt-1 min-h-[38px] rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                            className="mt-1 min-h-[34px] rounded-[8px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                           />
                         </div>
                         <div>
                           <label
                             htmlFor="rse-move-time"
-                            className="block text-xs font-medium text-[var(--ios-label-secondary)]"
+                            className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]"
                           >
                             Heure
                           </label>
@@ -1438,14 +1433,14 @@ export function RunningSessionEditorModal({
                             type="time"
                             value={moveTimeStr}
                             onChange={(e) => setMoveTimeStr(e.target.value)}
-                            className="mt-1 min-h-[38px] rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                            className="mt-1 min-h-[34px] rounded-[8px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                           />
                         </div>
                         <button
                           type="button"
                           disabled={movingSession}
                           onClick={() => void handleRescheduleActiveSession()}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[#007AFF] px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 dark:bg-[#0A84FF] cursor-pointer"
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-[8px] bg-emerald-700 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-50 cursor-pointer"
                         >
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>
@@ -1458,9 +1453,9 @@ export function RunningSessionEditorModal({
                               type="button"
                               disabled={movingSession}
                               onClick={() => void handleResetActiveSessionDay()}
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ios-label)] hover:bg-black/[0.03] disabled:opacity-50 dark:bg-[#2C2C2E] dark:hover:bg-white/[0.06] cursor-pointer"
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-[8px] border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                             >
-                              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                              <RotateCcw className="h-3 w-3" aria-hidden="true" />
                               <span>Jour initial</span>
                             </button>
                           )}
@@ -1489,7 +1484,7 @@ export function RunningSessionEditorModal({
                           ).getTime();
                           if (candidateMs <= goalMs) return null;
                           return (
-                            <p className="text-xs font-medium text-[#C93400] dark:text-[#FF9F0A]">
+                            <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
                               Attention : cette date dépasse le jour de l’objectif (
                               {formatFrenchDateShort(goalDate)}).
                             </p>
@@ -1505,7 +1500,7 @@ export function RunningSessionEditorModal({
                 <div className="sm:col-span-3">
                   <label
                     htmlFor="rse-title"
-                    className="ios-footnote block font-medium text-[var(--ios-label-secondary)]"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#9BA4A6]"
                   >
                     Titre de la séance *
                   </label>
@@ -1517,7 +1512,7 @@ export function RunningSessionEditorModal({
                     maxLength={VALIDATION_LIMITS.TITLE_MAX}
                     value={sessionTitle}
                     onChange={(e) => setSessionTitle(e.target.value)}
-                    className="mt-1 min-h-[42px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-sm font-medium text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                    className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4]"
                   />
                 </div>
 
@@ -1525,7 +1520,7 @@ export function RunningSessionEditorModal({
                   <div className="flex items-center justify-between gap-1">
                     <label
                       htmlFor="rse-duration"
-                      className="ios-footnote block font-medium text-[var(--ios-label-secondary)]"
+                      className="block text-xs font-semibold text-slate-700 dark:text-[#9BA4A6]"
                     >
                       Durée (min)
                     </label>
@@ -1533,7 +1528,7 @@ export function RunningSessionEditorModal({
                       <button
                         type="button"
                         onClick={() => setDurationMinutes(estimatedMinutes)}
-                        className="text-xs font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF] tabular-nums cursor-pointer"
+                        className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#B8ECE4] tabular-nums cursor-pointer"
                       >
                         ~{estimatedMinutes}m
                       </button>
@@ -1556,7 +1551,7 @@ export function RunningSessionEditorModal({
                         )
                       )
                     }
-                    className="mt-1 min-h-[42px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-sm font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                    className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-sm font-bold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                   />
                 </div>
               </div>
@@ -1580,18 +1575,18 @@ export function RunningSessionEditorModal({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="ios-headline flex items-center gap-1.5 text-[var(--ios-label)]">
-                      <Dumbbell className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
+                    <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
+                      <Dumbbell className="h-4 w-4 text-emerald-600 dark:text-[#B8ECE4]" aria-hidden="true" />
                       <span className="tabular-nums">
                         Exercices de la séance ({sessionExercises.length})
                       </span>
                     </h3>
-                    <span className="ios-footnote text-[var(--ios-label-secondary)]">
+                    <span className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                       · Glissez-déposez pour ajouter ou réorganiser
                     </span>
                   </div>
                   {sessionExercises.length > 0 && (
-                    <span className="ios-footnote inline-flex items-center gap-1 text-[var(--ios-label-secondary)] tabular-nums">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       Charge estimée : ~{estimatedMinutes} min
                     </span>
@@ -1607,10 +1602,10 @@ export function RunningSessionEditorModal({
                       setDropTarget('append');
                     }}
                     onDrop={(e) => handleDropAt(e, 'append')}
-                    className={`mt-2.5 rounded-[16px] border-2 border-dashed p-6 text-center text-xs transition-colors ${
+                    className={`mt-2.5 rounded-[12px] border-2 border-dashed p-6 text-center text-xs transition-colors ${
                       dragState || dropTarget === 'append'
-                        ? 'border-[#007AFF] bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
-                        : 'border-[var(--ios-separator)] bg-[#F2F2F7]/60 text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]/40'
+                        ? 'border-emerald-500 bg-emerald-50/75 text-emerald-800 dark:border-[#B8ECE4] dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]'
+                        : 'border-slate-300 bg-slate-50/50 text-slate-500 dark:border-[#2C3236] dark:bg-[#2C3236]/50 dark:text-[#7E8A8F]'
                     }`}
                   >
                     {dragState ? (
@@ -1703,24 +1698,24 @@ export function RunningSessionEditorModal({
                             handleDropAt(e, { index: idx, position });
                           }}
                           onDragEnd={resetDragState}
-                          className={`relative rounded-[16px] border p-3.5 transition-all ${
+                          className={`relative rounded-[12px] border p-3.5 transition-all ${
                             isDraggingThis
-                              ? 'scale-[0.985] border-[#007AFF] bg-white opacity-45 ring-2 ring-[#007AFF]/25 dark:border-[#0A84FF] dark:bg-[#2C2C2E]'
+                              ? 'scale-[0.985] border-emerald-500 bg-white opacity-45 ring-2 ring-emerald-500/30 dark:border-[#B8ECE4] dark:bg-[#2C3236]'
                               : isBeingReplaced
-                                ? 'border-[#007AFF] bg-[#007AFF]/10 ring-2 ring-[#007AFF]/20 dark:border-[#0A84FF] dark:bg-[#0A84FF]/15 dark:ring-[#0A84FF]/20'
-                                : 'border-[var(--ios-separator)] bg-white dark:bg-[#2C2C2E]/60'
+                                ? 'border-emerald-500 bg-emerald-50/40 ring-2 ring-emerald-500/20 dark:border-[#B8ECE4] dark:bg-[#B8ECE4]/10 dark:ring-[#B8ECE4]/20'
+                                : 'border-slate-200 bg-white dark:border-[#2C3236] dark:bg-[#2C3236]'
                           }`}
                         >
                           {showInsertBefore && (
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute -top-2 left-2 right-2 z-10 h-1 rounded-full bg-[#007AFF] shadow-xs dark:bg-[#0A84FF]"
+                              className="pointer-events-none absolute -top-2 left-2 right-2 z-10 h-1 rounded-full bg-emerald-600 shadow-xs dark:bg-[#B8ECE4]"
                             />
                           )}
                           {showInsertAfter && (
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute -bottom-2 left-2 right-2 z-10 h-1 rounded-full bg-[#007AFF] shadow-xs dark:bg-[#0A84FF]"
+                              className="pointer-events-none absolute -bottom-2 left-2 right-2 z-10 h-1 rounded-full bg-emerald-600 shadow-xs dark:bg-[#B8ECE4]"
                             />
                           )}
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1728,14 +1723,14 @@ export function RunningSessionEditorModal({
                               <span
                                 data-drag-handle="true"
                                 title="Glisser pour réorganiser"
-                                className="inline-flex h-7 w-7 shrink-0 cursor-grab items-center justify-center rounded-[8px] text-[var(--ios-label-tertiary)] transition-colors hover:bg-[#F2F2F7] hover:text-[#007AFF] active:cursor-grabbing dark:hover:bg-[#1C1C1E] dark:hover:text-[#0A84FF]"
+                                className="inline-flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-[6px] text-slate-400 hover:bg-slate-100 hover:text-emerald-700 active:cursor-grabbing dark:text-[#7E8A8F] dark:hover:bg-[#2C3236] dark:hover:text-[#4ADE80]"
                               >
                                 <GripVertical
                                   className="h-4 w-4"
                                   aria-hidden="true"
                                 />
                               </span>
-                              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] bg-[#007AFF] text-xs font-semibold text-white tabular-nums dark:bg-[#0A84FF]">
+                              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-emerald-700 text-[11px] font-bold text-white tabular-nums dark:bg-[#B8ECE4] dark:text-[#14181A]">
                                 {idx + 1}
                               </span>
                               <select
@@ -1748,7 +1743,7 @@ export function RunningSessionEditorModal({
                                     e.target.value as ExerciseCategory
                                   )
                                 }
-                                className="min-h-[34px] rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-xs font-semibold text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF]"
+                                className="min-h-[30px] rounded-[8px] border border-slate-200 bg-slate-50 px-2 text-[11px] font-semibold text-slate-700 focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                               >
                                 <option value="running">Running</option>
                                 <option value="strength">Renforcement</option>
@@ -1767,7 +1762,7 @@ export function RunningSessionEditorModal({
                                     e.target.value
                                   )
                                 }
-                                className="min-h-[34px] min-w-[140px] flex-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-xs font-semibold text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                                className="min-h-[32px] min-w-[140px] flex-1 rounded-[8px] border border-slate-200 bg-slate-50/70 px-2.5 font-display text-xs font-bold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                               />
                             </div>
 
@@ -1778,7 +1773,7 @@ export function RunningSessionEditorModal({
                                 onClick={() => handleMoveExercise(idx, -1)}
                                 aria-label="Monter l’exercice"
                                 title="Monter"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:text-[var(--ios-label)] disabled:opacity-35 dark:bg-[#1C1C1E] cursor-pointer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#7E8A8F] dark:hover:text-[#E5E5E5] cursor-pointer"
                               >
                                 <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1788,7 +1783,7 @@ export function RunningSessionEditorModal({
                                 onClick={() => handleMoveExercise(idx, 1)}
                                 aria-label="Descendre l’exercice"
                                 title="Descendre"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:text-[var(--ios-label)] disabled:opacity-35 dark:bg-[#1C1C1E] cursor-pointer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#7E8A8F] dark:hover:text-[#E5E5E5] cursor-pointer"
                               >
                                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1800,13 +1795,13 @@ export function RunningSessionEditorModal({
                                     ? 'Annuler le remplacement'
                                     : 'Remplacer par un autre exercice'
                                 }
-                                className={`inline-flex h-8 items-center gap-1 rounded-[8px] border px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                                className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-semibold cursor-pointer ${
                                   isBeingReplaced
-                                    ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                                    : 'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
+                                    ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                                    : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]'
                                 }`}
                               >
-                                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                                <RefreshCw className="h-3 w-3" aria-hidden="true" />
                                 <span className="hidden sm:inline">
                                   {isBeingReplaced ? 'En cours...' : 'Remplacer'}
                                 </span>
@@ -1816,7 +1811,7 @@ export function RunningSessionEditorModal({
                                 onClick={() => handleDuplicateExercise(idx)}
                                 aria-label="Dupliquer l’exercice"
                                 title="Dupliquer"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:text-[var(--ios-label)] dark:bg-[#1C1C1E] cursor-pointer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#7E8A8F] dark:hover:text-[#E5E5E5] cursor-pointer"
                               >
                                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1825,7 +1820,7 @@ export function RunningSessionEditorModal({
                                 onClick={() => handleRemoveExercise(idx)}
                                 aria-label="Supprimer l’exercice"
                                 title="Supprimer"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:border-[#FF3B30]/30 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#1C1C1E] dark:hover:border-[#FF453A]/30 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF6961] cursor-pointer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#7E8A8F] dark:hover:bg-rose-950/60 dark:hover:text-rose-300 cursor-pointer"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1835,7 +1830,7 @@ export function RunningSessionEditorModal({
                           {/* 5 Parameters: reps, duration, rounds/tours, pause, rest */}
                           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
                             <div>
-                              <label className="block text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                              <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                                 Répétitions
                               </label>
                               <input
@@ -1856,12 +1851,12 @@ export function RunningSessionEditorModal({
                                     )
                                   )
                                 }
-                                className="mt-1 min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                                className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                              <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                                 Durée (sec)
                               </label>
                               <input
@@ -1882,12 +1877,12 @@ export function RunningSessionEditorModal({
                                     )
                                   )
                                 }
-                                className="mt-1 min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                                className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                              <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                                 Nb tours
                               </label>
                               <input
@@ -1908,12 +1903,12 @@ export function RunningSessionEditorModal({
                                     )
                                   )
                                 }
-                                className="mt-1 min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                                className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                              <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                                 Pause (sec)
                               </label>
                               <input
@@ -1934,12 +1929,12 @@ export function RunningSessionEditorModal({
                                     )
                                   )
                                 }
-                                className="mt-1 min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                                className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                              <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                                 Repos (sec)
                               </label>
                               <input
@@ -1960,7 +1955,7 @@ export function RunningSessionEditorModal({
                                     )
                                   )
                                 }
-                                className="mt-1 min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                                className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                               />
                             </div>
                           </div>
@@ -1980,21 +1975,21 @@ export function RunningSessionEditorModal({
                                 )
                               }
                               placeholder="Consigne / allure / charge (ex. 95% VMA, récupération active...)"
-                              className="min-h-[36px] flex-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-xs text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                              className="min-h-[32px] flex-1 rounded-[8px] border border-slate-200 bg-slate-50/70 px-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4]"
                             />
-                            <span className="shrink-0 text-xs font-medium text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                            <span className="shrink-0 text-[11px] font-medium text-emerald-700 dark:text-[#B8ECE4] tabular-nums">
                               {formatExerciseParamsSummary(item)}
                             </span>
                           </div>
 
                           {libDetails?.description && (
-                            <div className="mt-2.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7]/70 px-3 py-2 text-xs leading-relaxed text-[var(--ios-label-secondary)] dark:bg-[#1C1C1E]/80">
-                              <span className="font-semibold text-[var(--ios-label)]">
+                            <div className="mt-2 rounded-[8px] border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6]">
+                              <span className="font-semibold text-slate-700 dark:text-[#F2F5F5]">
                                 Exécution &amp; posture :
                               </span>{' '}
                               {libDetails.description}
                               {libDetails.intensityHint && (
-                                <span className="mt-1 block text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
+                                <span className="mt-1 block text-[11px] font-medium text-emerald-700 dark:text-[#B8ECE4]">
                                   Repère : {libDetails.intensityHint}
                                 </span>
                               )}
@@ -2011,7 +2006,7 @@ export function RunningSessionEditorModal({
               <div>
                 <label
                   htmlFor="rse-notes"
-                  className="ios-footnote block font-medium text-[var(--ios-label-secondary)]"
+                  className="block text-xs font-semibold text-slate-700 dark:text-[#9BA4A6]"
                 >
                   Consignes générales de la séance
                 </label>
@@ -2022,16 +2017,16 @@ export function RunningSessionEditorModal({
                   value={coachNotes}
                   onChange={(e) => setCoachNotes(e.target.value)}
                   placeholder="Échauffement, sensations recherchées, retour au calme..."
-                  className="mt-1 w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3 text-xs text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                  className="mt-1 w-full rounded-[10px] border border-slate-300 bg-white p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4]"
                 />
               </div>
 
               {feedback && (
                 <div
-                  className={`rounded-[12px] border p-3.5 text-xs font-medium ${
+                  className={`rounded-[10px] border p-3 text-xs font-medium ${
                     feedback.type === 'success'
-                      ? 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]'
-                      : 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF6961]'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#F2F5F5]'
+                      : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200'
                   }`}
                 >
                   {feedback.text}
@@ -2041,8 +2036,8 @@ export function RunningSessionEditorModal({
           </div>
 
           {/* Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-separator)] bg-white/90 px-5 py-3.5 backdrop-blur-md dark:bg-[#1C1C1E]/90">
-            <p className="ios-footnote text-[var(--ios-label-secondary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/70 px-5 py-3 dark:border-[#2C3236] dark:bg-[#2C3236]">
+            <p className="text-xs text-slate-500 dark:text-[#7E8A8F]">
               {isDirty
                 ? 'Modifications en cours non enregistrées.'
                 : 'Les changements sont immédiatement visibles dans le planning de l’adhérent.'}
@@ -2051,14 +2046,14 @@ export function RunningSessionEditorModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[42px] rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-4 py-2 text-xs font-semibold text-[var(--ios-label)] transition-colors hover:bg-black/[0.05] dark:bg-[#2C2C2E] dark:hover:bg-white/[0.08] cursor-pointer"
+                className="min-h-[38px] rounded-[10px] border border-slate-300 bg-white px-4 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
               >
                 Fermer
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 dark:bg-[#0A84FF] cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 cursor-pointer"
               >
                 <Check className="h-4 w-4" aria-hidden="true" />
                 {saving ? 'Enregistrement...' : 'Enregistrer la séance'}

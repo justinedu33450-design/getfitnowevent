@@ -332,7 +332,7 @@ export function CoachEventsView({
     return (
       <div
         key={ev.id}
-        className="overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E]"
+        className={`overflow-hidden rounded-[16px] border border-slate-200 border-l-4 ${discStyle.leftBorder} bg-white dark:border-[#2C3236] dark:bg-[#252A2E]`}
       >
         {coverImageSrc && (
           <button
@@ -341,7 +341,7 @@ export function CoachEventsView({
               setLightboxImage({ src: coverImageSrc, title: ev.title })
             }
             aria-label={`Agrandir le visuel de ${ev.title}`}
-            className="group relative block aspect-[16/7] w-full overflow-hidden border-b border-[var(--ios-separator)] bg-black cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#007AFF] dark:focus-visible:ring-[#0A84FF]"
+            className="group relative block aspect-[16/7] w-full overflow-hidden border-b border-slate-200/80 bg-slate-900 dark:border-[#2C3236] dark:bg-[#0E0E0E] cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4ADE80]"
           >
             <img
               src={coverImageSrc}
@@ -350,7 +350,7 @@ export function CoachEventsView({
               style={{ objectPosition: coverImagePosition }}
               loading="lazy"
             />
-            <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[8px] bg-black/65 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-md transition-colors group-hover:bg-black/80">
+            <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[6px] bg-slate-950/65 px-2 py-1 text-[11px] font-medium text-white/95 transition-colors group-hover:bg-slate-950/85">
               <Maximize2 className="h-3 w-3" aria-hidden="true" />
               Agrandir
             </span>
@@ -360,23 +360,23 @@ export function CoachEventsView({
           <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             {isPerm ? (
-              <p className="text-xs font-semibold text-[#248A3D] dark:text-[#30D158]">
+              <p className="text-xs font-semibold text-emerald-700 dark:text-[#B8ECE4]">
                 Accès permanent · Sans date ni limite
               </p>
             ) : (
-              <p className="text-xs font-semibold capitalize text-[var(--ios-label-secondary)]">
+              <p className="text-xs font-semibold capitalize text-slate-500 dark:text-[#7E8A8F]">
                 {formatFrenchDateShort(ev.startAt.toDate())} ·{' '}
                 <span className="tabular-nums">
                   {formatTimeRange(ev.startAt.toDate(), ev.durationMinutes)}
                 </span>
               </p>
             )}
-            <h3 className="mt-1 ios-headline text-[var(--ios-label)]">
+            <h3 className="mt-1 font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5]">
               {ev.title}
             </h3>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <div className="mt-1 flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
+                className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
               >
                 <DisciplineIcon
                   disciplineName={ev.discipline}
@@ -386,37 +386,37 @@ export function CoachEventsView({
                 {ev.discipline}
               </span>
               {hasEventDuration(ev) && (
-                <span className="text-xs text-[var(--ios-label-secondary)] tabular-nums">
+                <span className="text-xs text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                   {ev.durationMinutes} min
                 </span>
               )}
               <span
-                className={`inline-flex items-center rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                className={`inline-flex items-center rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                   ev.isPaid
-                    ? 'border-[#FF9500]/30 bg-[#FF9500]/12 text-[#C93400] dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
-                    : 'border-[#34C759]/30 bg-[#34C759]/12 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                    ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                    : 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]'
                 }`}
               >
                 {formatEventPrice(ev)}
               </span>
               {Array.isArray(ev.exercises) && ev.exercises.length > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-[8px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] tabular-nums">
+                <span className="inline-flex items-center gap-1 rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 tabular-nums">
                   <Dumbbell className="h-3 w-3 shrink-0" aria-hidden="true" />
                   Sur mesure · {ev.exercises.length} ex.
                 </span>
               )}
             </div>
             {ev.isPaid && (
-              <p className="mt-1.5 text-[11px] text-[var(--ios-label-secondary)] tabular-nums">
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                 {formatPaymentModeLabel(ev.paymentMode)} · Encaissé :{' '}
-                <span className="font-semibold text-[#248A3D] dark:text-[#30D158]">
+                <span className="font-semibold text-emerald-700 dark:text-[#B8ECE4]">
                   {formatPriceEuros(getCollectedCents(ev.id))}
                 </span>
               </p>
             )}
-            <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-[var(--ios-label-secondary)]">
+            <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-slate-600 dark:text-[#9BA4A6]">
               <UserCheck
-                className="h-3.5 w-3.5 shrink-0 text-[var(--ios-label-tertiary)]"
+                className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-[#7E8A8F]"
                 aria-hidden="true"
               />
               <span>{getEventCoachNames(ev).join(', ') || 'Coach'}</span>
@@ -430,7 +430,7 @@ export function CoachEventsView({
                     href={safeExternalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex max-w-full items-center gap-1 text-xs font-medium text-[#007AFF] hover:underline dark:text-[#0A84FF]"
+                    className="inline-flex max-w-full items-center gap-1 text-xs font-medium text-emerald-700 hover:underline dark:text-[#B8ECE4]"
                   >
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{formatExternalUrlLabel(safeExternalUrl)}</span>
@@ -443,32 +443,32 @@ export function CoachEventsView({
             <span
               className={`text-xs font-semibold ${
                 evalInfo.state === 'open'
-                  ? 'text-[#248A3D] dark:text-[#30D158]'
+                  ? 'text-emerald-700 dark:text-[#B8ECE4]'
                   : evalInfo.state === 'closed'
-                    ? 'text-[#C93400] dark:text-[#FF9F0A]'
+                    ? 'text-amber-700 dark:text-amber-400'
                     : evalInfo.state === 'full' || evalInfo.state === 'cancelled'
-                      ? 'text-[#D70015] dark:text-[#FF6961]'
-                      : 'text-[var(--ios-label-secondary)]'
+                      ? 'text-rose-700 dark:text-rose-400'
+                      : 'text-slate-500 dark:text-[#7E8A8F]'
               }`}
             >
               {evalInfo.statusLabel}
             </span>
             {evalInfo.isAutoCancelledNoRegistrants ? (
-              <p className="mt-0.5 text-[11px] font-medium text-[#D70015] dark:text-[#FF6961]">
+              <p className="mt-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">
                 Pas d’inscrit à cette séance
               </p>
             ) : evalInfo.cutoffMinutes > 0 && evalInfo.state !== 'cancelled' ? (
-              <p className="mt-0.5 text-[11px] text-[var(--ios-label-secondary)]">
+              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                 Clôture {formatBookingCutoffLabel(evalInfo.cutoffMinutes)} avant
               </p>
             ) : null}
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-separator)] pt-3 text-xs text-[var(--ios-label-secondary)]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-[#2C3236] dark:text-[#9BA4A6]">
           <span className="inline-flex min-w-0 items-center gap-1 truncate">
             <MapPin
-              className="h-3.5 w-3.5 shrink-0 text-[var(--ios-label-tertiary)]"
+              className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-[#7E8A8F]"
               aria-hidden="true"
             />
             <span className="truncate">
@@ -479,7 +479,7 @@ export function CoachEventsView({
           </span>
           <div className="flex items-center gap-3 shrink-0">
             <EventRatingInline summary={ratingSummaryByEventId?.get(ev.id)} />
-            <span className="font-semibold text-[var(--ios-label)] tabular-nums">
+            <span className="font-semibold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
               {formatCapacityCompact(effectiveEvent)}
               {regCount > 0 && ` (${presentCount} prés.)`}
             </span>
@@ -490,7 +490,7 @@ export function CoachEventsView({
           <button
             type="button"
             onClick={() => onOpenRoster(effectiveEvent, 'roster')}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-xs font-semibold text-[var(--ios-label)] hover:bg-black/5 dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
           >
             <Users className="h-4 w-4" aria-hidden="true" />
             Inscrits ({regCount})
@@ -499,7 +499,7 @@ export function CoachEventsView({
             type="button"
             onClick={() => onOpenRoster(ev, 'reviews')}
             title="Consulter les avis"
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 py-2 text-xs font-semibold text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
           >
             <MessageSquare className="h-4 w-4" aria-hidden="true" />
             Avis ({ratingSummaryByEventId?.get(ev.id)?.count ?? 0})
@@ -522,7 +522,7 @@ export function CoachEventsView({
                 : 'Dupliquer sur une autre date'
             }
             aria-label={`Dupliquer ${ev.title}`}
-            className="flex h-[44px] w-[44px] items-center justify-center rounded-[12px] border border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+            className="flex h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
           >
             <Copy className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -531,14 +531,14 @@ export function CoachEventsView({
             type="button"
             onClick={() => onEditEvent(ev)}
             aria-label={`Modifier ${ev.title}`}
-            className="flex h-[44px] w-[44px] items-center justify-center rounded-[12px] border border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+            className="flex h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
           >
             <Edit3 className="h-4 w-4" aria-hidden="true" />
           </button>
 
           {confirmDeleteId === ev.id ? (
-            <div className="flex w-full flex-col gap-2 rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-2.5 dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15">
-              <p className="text-xs text-[#D70015] dark:text-[#FF6961]">
+            <div className="flex w-full flex-col gap-2 rounded-[10px] border border-rose-200 bg-rose-50/70 p-2.5 dark:border-rose-900/70 dark:bg-rose-950/40">
+              <p className="text-xs text-rose-950 dark:text-rose-100">
                 Supprimer cette séance ?{' '}
                 {regCount > 0
                   ? `${regCount} adhérent${regCount > 1 ? 's inscrits recevront' : ' inscrit recevra'} une notification.`
@@ -549,7 +549,7 @@ export function CoachEventsView({
                   type="button"
                   disabled={actionBusyId === ev.id}
                   onClick={() => void handleConfirmDelete(ev)}
-                  className="min-h-[40px] flex-1 rounded-[10px] bg-[#FF3B30] px-3 text-xs font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer transition-colors"
+                  className="min-h-[38px] flex-1 rounded-[10px] bg-rose-600 px-3 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
                 >
                   {actionBusyId === ev.id
                     ? 'Suppression...'
@@ -561,7 +561,7 @@ export function CoachEventsView({
                   type="button"
                   disabled={actionBusyId === ev.id}
                   onClick={() => setConfirmDeleteId(null)}
-                  className="min-h-[40px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 text-xs font-medium text-[var(--ios-label)] dark:bg-[#1C1C1E] cursor-pointer"
+                  className="min-h-[38px] rounded-[10px] border border-slate-200 bg-white px-3 text-xs text-slate-600 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] cursor-pointer"
                 >
                   Non
                 </button>
@@ -573,7 +573,7 @@ export function CoachEventsView({
               onClick={() => setConfirmDeleteId(ev.id)}
               title="Supprimer la séance et notifier les inscrits"
               aria-label={`Supprimer ${ev.title} et notifier les inscrits`}
-              className="flex h-[44px] w-[44px] items-center justify-center rounded-[12px] border border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/35 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#2C2C2E] dark:hover:border-[#FF453A]/35 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF6961] cursor-pointer transition-colors"
+              className="flex h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#7E8A8F] dark:hover:border-rose-800 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 cursor-pointer"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -603,23 +603,23 @@ export function CoachEventsView({
     ).length;
 
     return (
-      <tr key={ev.id} className="hover:bg-[#F2F2F7]/60 dark:hover:bg-[#2C2C2E]/60 transition-colors">
+      <tr key={ev.id} className="hover:bg-slate-50/70 dark:hover:bg-[#2C3236]/60">
         <td className="px-3 py-3 lg:px-4 lg:py-3.5 align-top whitespace-nowrap">
           {isPerm ? (
             <>
-              <p className="font-semibold text-[#248A3D] dark:text-[#30D158]">
+              <p className="font-semibold text-emerald-700 dark:text-[#B8ECE4]">
                 Accès permanent
               </p>
-              <p className="text-xs text-[var(--ios-label-secondary)]">
+              <p className="text-xs text-slate-500 dark:text-[#7E8A8F]">
                 Sans date ni horaire
               </p>
             </>
           ) : (
             <>
-              <p className="font-medium capitalize text-[var(--ios-label)]">
+              <p className="font-medium capitalize text-slate-900 dark:text-[#F2F5F5]">
                 {formatFrenchDateShort(ev.startAt.toDate())}
               </p>
-              <p className="text-xs text-[var(--ios-label-secondary)] tabular-nums">
+              <p className="text-xs text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                 {formatTimeRange(ev.startAt.toDate(), ev.durationMinutes)}
               </p>
             </>
@@ -627,12 +627,12 @@ export function CoachEventsView({
         </td>
 
         <td className="px-3 py-3 lg:px-4 lg:py-3.5 align-top min-w-[200px]">
-          <p className="font-semibold text-[var(--ios-label)]">
+          <p className="font-semibold text-slate-900 dark:text-[#F2F5F5]">
             {ev.title}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
+              className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
             >
               <DisciplineIcon
                 disciplineName={ev.discipline}
@@ -642,37 +642,37 @@ export function CoachEventsView({
               {ev.discipline}
             </span>
             {hasEventDuration(ev) && (
-              <span className="text-xs text-[var(--ios-label-secondary)] tabular-nums whitespace-nowrap">
+              <span className="text-xs text-slate-500 dark:text-[#7E8A8F] tabular-nums whitespace-nowrap">
                 {ev.durationMinutes} min
               </span>
             )}
             <span
-              className={`inline-flex items-center rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap ${
+              className={`inline-flex items-center rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap ${
                 ev.isPaid
-                  ? 'border-[#FF9500]/30 bg-[#FF9500]/12 text-[#C93400] dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
-                  : 'border-[#34C759]/30 bg-[#34C759]/12 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                  ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]'
               }`}
             >
               {formatEventPrice(ev)}
             </span>
             {Array.isArray(ev.exercises) && ev.exercises.length > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-[8px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] tabular-nums whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 tabular-nums whitespace-nowrap">
                 <Dumbbell className="h-3 w-3 shrink-0" aria-hidden="true" />
                 Sur mesure · {ev.exercises.length} ex.
               </span>
             )}
           </div>
           {ev.isPaid && (
-            <p className="mt-1 text-[11px] text-[var(--ios-label-secondary)] tabular-nums">
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums">
               {formatPaymentModeLabel(ev.paymentMode)} · Encaissé :{' '}
-              <span className="font-semibold text-[#248A3D] dark:text-[#30D158]">
+              <span className="font-semibold text-emerald-700 dark:text-[#B8ECE4]">
                 {formatPriceEuros(getCollectedCents(ev.id))}
               </span>
             </p>
           )}
-          <p className="mt-1 flex items-center gap-1 text-xs text-[var(--ios-label-secondary)]">
+          <p className="mt-1 flex items-center gap-1 text-xs text-slate-600 dark:text-[#9BA4A6]">
             <UserCheck
-              className="h-3.5 w-3.5 shrink-0 text-[var(--ios-label-tertiary)]"
+              className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-[#7E8A8F]"
               aria-hidden="true"
             />
             <span>{formatEventCoachesLabel(ev)}</span>
@@ -686,7 +686,7 @@ export function CoachEventsView({
                   href={safeExternalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex max-w-full items-center gap-1 text-xs font-medium text-[#007AFF] hover:underline dark:text-[#0A84FF]"
+                  className="inline-flex max-w-full items-center gap-1 text-xs font-medium text-emerald-700 hover:underline dark:text-[#B8ECE4]"
                 >
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">{formatExternalUrlLabel(safeExternalUrl)}</span>
@@ -699,10 +699,10 @@ export function CoachEventsView({
           </div>
         </td>
 
-        <td className="px-3 py-3 lg:px-4 lg:py-3.5 align-top text-xs text-[var(--ios-label-secondary)] max-w-[160px] lg:max-w-[210px]">
+        <td className="px-3 py-3 lg:px-4 lg:py-3.5 align-top text-xs text-slate-600 dark:text-[#9BA4A6] max-w-[160px] lg:max-w-[210px]">
           {isPerm ? (
             <>
-              <p className="font-semibold text-[var(--ios-label)] truncate">
+              <p className="font-semibold text-slate-800 dark:text-[#F2F5F5] truncate">
                 Accessible partout
               </p>
               <p className="truncate">Sans ville ni limite</p>
@@ -710,7 +710,7 @@ export function CoachEventsView({
           ) : (
             <>
               {ev.city && (
-                <p className="font-semibold text-[var(--ios-label)] truncate">
+                <p className="font-semibold text-slate-800 dark:text-[#F2F5F5] truncate">
                   {ev.city}
                   {ev.region ? ` · ${ev.region}` : ''}
                 </p>
@@ -721,11 +721,11 @@ export function CoachEventsView({
         </td>
 
         <td className="px-3 py-3 lg:px-4 lg:py-3.5 align-top text-right tabular-nums whitespace-nowrap">
-          <p className="font-semibold text-[var(--ios-label)]">
+          <p className="font-semibold text-slate-900 dark:text-[#F2F5F5]">
             {formatCapacityCompact(effectiveEvent)}
           </p>
           {regCount > 0 && (
-            <p className="text-[11px] text-[var(--ios-label-secondary)]">
+            <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
               {presentCount} présent{presentCount > 1 ? 's' : ''}
             </p>
           )}
@@ -735,22 +735,22 @@ export function CoachEventsView({
           <span
             className={`block whitespace-nowrap text-xs font-semibold ${
               evalInfo.state === 'open'
-                ? 'text-[#248A3D] dark:text-[#30D158]'
+                ? 'text-emerald-700 dark:text-[#B8ECE4]'
                 : evalInfo.state === 'closed'
-                  ? 'text-[#C93400] dark:text-[#FF9F0A]'
+                  ? 'text-amber-700 dark:text-amber-400'
                   : evalInfo.state === 'full' || evalInfo.state === 'cancelled'
-                    ? 'text-[#D70015] dark:text-[#FF6961]'
-                    : 'text-[var(--ios-label-secondary)]'
+                    ? 'text-rose-700 dark:text-rose-400'
+                    : 'text-slate-500 dark:text-[#7E8A8F]'
             }`}
           >
             {evalInfo.statusLabel}
           </span>
           {evalInfo.isAutoCancelledNoRegistrants ? (
-            <span className="mt-0.5 block text-[11px] font-medium text-[#D70015] dark:text-[#FF6961]">
+            <span className="mt-0.5 block text-[11px] font-medium text-rose-600 dark:text-rose-400">
               Pas d’inscrit à cette séance
             </span>
           ) : evalInfo.cutoffMinutes > 0 && evalInfo.state !== 'cancelled' ? (
-            <span className="mt-0.5 block text-[11px] text-[var(--ios-label-secondary)]">
+            <span className="mt-0.5 block text-[11px] text-slate-500 dark:text-[#7E8A8F]">
               Clôture {formatBookingCutoffLabel(evalInfo.cutoffMinutes)} avant
             </span>
           ) : null}
@@ -761,7 +761,7 @@ export function CoachEventsView({
             <button
               type="button"
               onClick={() => onOpenRoster(effectiveEvent, 'roster')}
-              className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-xs font-medium text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] whitespace-nowrap cursor-pointer transition-colors"
+              className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] whitespace-nowrap cursor-pointer"
             >
               <Users className="h-3.5 w-3.5" aria-hidden="true" />
               Inscrits
@@ -771,7 +771,7 @@ export function CoachEventsView({
               type="button"
               onClick={() => onOpenRoster(ev, 'reviews')}
               title="Consulter les avis"
-              className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-xs font-medium text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] whitespace-nowrap cursor-pointer transition-colors"
+              className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] whitespace-nowrap cursor-pointer"
             >
               <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
               Avis ({ratingSummaryByEventId?.get(ev.id)?.count ?? 0})
@@ -794,7 +794,7 @@ export function CoachEventsView({
                   : 'Dupliquer sur une autre date'
               }
               aria-label={`Dupliquer ${ev.title}`}
-              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
             >
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -804,7 +804,7 @@ export function CoachEventsView({
               onClick={() => onEditEvent(ev)}
               title="Modifier"
               aria-label={`Modifier ${ev.title}`}
-              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
             >
               <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -820,7 +820,7 @@ export function CoachEventsView({
                       ? `Supprimer la séance et notifier les ${regCount} inscrit(s)`
                       : 'Supprimer la séance'
                   }
-                  className="min-h-[34px] rounded-[10px] bg-[#FF3B30] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] disabled:opacity-60 whitespace-nowrap cursor-pointer transition-colors"
+                  className="min-h-[34px] rounded-[8px] bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60 whitespace-nowrap cursor-pointer"
                 >
                   {actionBusyId === ev.id
                     ? 'Envoi...'
@@ -832,7 +832,7 @@ export function CoachEventsView({
                   type="button"
                   disabled={actionBusyId === ev.id}
                   onClick={() => setConfirmDeleteId(null)}
-                  className="min-h-[34px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-2 py-1 text-xs text-[var(--ios-label)] dark:bg-[#2C2C2E] whitespace-nowrap cursor-pointer"
+                  className="min-h-[34px] rounded-[8px] border border-slate-200 px-2 py-1 text-xs text-slate-600 dark:border-[#2C3236] dark:text-[#9BA4A6] whitespace-nowrap cursor-pointer"
                 >
                   Non
                 </button>
@@ -843,7 +843,7 @@ export function CoachEventsView({
                 onClick={() => setConfirmDeleteId(ev.id)}
                 title="Supprimer la séance et notifier les inscrits"
                 aria-label={`Supprimer ${ev.title} et notifier les inscrits`}
-                className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/35 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#2C2C2E] dark:hover:border-[#FF453A]/35 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF6961] cursor-pointer transition-colors"
+                className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#7E8A8F] dark:hover:border-rose-800 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -857,12 +857,12 @@ export function CoachEventsView({
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       {/* Workspace Toolbar */}
-      <div className="flex flex-col gap-4 border-b border-[var(--ios-separator)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-black/10 pb-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="ios-title-2 font-bold tracking-tight text-[var(--ios-label)] sm:text-[26px]">
+          <h2 className="ios-title-1 font-bold text-black dark:text-white">
             Gestion des événements sportifs
           </h2>
-          <p className="mt-1 text-sm text-[var(--ios-label-secondary)]">
+          <p className="mt-1 ios-subheadline text-black/60 dark:text-white/60">
             Connecté en tant que coach ({coachEmail}) · Gérez vos créneaux, disciplines, couleurs et listes d’inscrits.
           </p>
         </div>
@@ -871,13 +871,13 @@ export function CoachEventsView({
           <button
             type="button"
             onClick={() => setShowDisciplinesPanel((prev) => !prev)}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border px-3.5 py-2 text-xs font-medium cursor-pointer transition-colors ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-3.5 py-2 text-sm font-semibold cursor-pointer ${
               showDisciplinesPanel
-                ? 'border-[#007AFF] bg-[#007AFF] text-white font-semibold dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E]'
+                ? 'bg-[#1F6E65] text-white dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                : 'bg-[#F2F2F7] text-black hover:bg-[#E5E5EA] dark:bg-[#30373B] dark:text-white dark:hover:bg-[#30373B]'
             }`}
           >
-            <Palette className="h-3.5 w-3.5" aria-hidden="true" />
+            <Palette className="h-4 w-4" aria-hidden="true" />
             Disciplines ({disciplines.length})
           </button>
 
@@ -885,16 +885,16 @@ export function CoachEventsView({
             type="button"
             onClick={handleExportEvents}
             disabled={events.length === 0}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 py-2 text-xs font-medium text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E] disabled:opacity-50 cursor-pointer transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#F2F2F7] px-3.5 py-2 text-sm font-medium text-black hover:bg-[#E5E5EA] dark:bg-[#30373B] dark:text-white dark:hover:bg-[#30373B] disabled:opacity-50 cursor-pointer"
           >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <Download className="h-4 w-4" aria-hidden="true" />
             Exporter CSV
           </button>
 
           <button
             type="button"
             onClick={onCreateEvent}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#1F6E65] px-4 py-2 text-sm font-semibold text-white hover:bg-[#195951] dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Nouvel événement
@@ -904,13 +904,13 @@ export function CoachEventsView({
 
       {/* Collapsible Disciplines & Color Coding Panel */}
       {showDisciplinesPanel && (
-        <div className="mt-5 rounded-[16px] border border-[var(--ios-separator)] bg-white p-5 space-y-5 dark:bg-[#1C1C1E]">
-          <div className="flex flex-col gap-2 border-b border-[var(--ios-separator)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 rounded-[16px] border border-black/10 bg-white p-5 space-y-5 dark:border-white/10 dark:bg-[#252A2E]">
+          <div className="flex flex-col gap-2 border-b border-slate-100 pb-4 dark:border-[#2C3236] sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="ios-headline text-[var(--ios-label)]">
+              <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5]">
                 Disciplines sportives & code couleur
               </h3>
-              <p className="mt-0.5 text-xs text-[var(--ios-label-secondary)]">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
                 Ajoutez de nouvelles disciplines ou personnalisez la couleur appliquée dans le calendrier, la liste et sur Google Maps.
               </p>
             </div>
@@ -919,13 +919,13 @@ export function CoachEventsView({
           {/* Add custom discipline form */}
           <form
             onSubmit={handleAddDiscipline}
-            className="rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 space-y-3 dark:bg-[#2C2C2E]"
+            className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-4 space-y-3 dark:border-[#2C3236] dark:bg-[#2C3236]"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
                 <label
                   htmlFor="new-discipline-name"
-                  className="block text-xs font-semibold text-[var(--ios-label)]"
+                  className="block text-xs font-semibold text-slate-700 dark:text-[#9BA4A6]"
                 >
                   Ajouter une discipline *
                 </label>
@@ -938,14 +938,14 @@ export function CoachEventsView({
                   value={newDiscName}
                   onChange={(e) => setNewDiscName(e.target.value)}
                   placeholder="Ex. CrossFit, Yoga Vinyasa, Boxe anglaise..."
-                  className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-sm text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF]"
+                  className="mt-1 min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={discBusy}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 shrink-0 cursor-pointer transition-colors"
+                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 shrink-0 cursor-pointer"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 {discBusy ? 'Ajout...' : 'Ajouter la discipline'}
@@ -954,13 +954,13 @@ export function CoachEventsView({
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[var(--ios-label-secondary)]">
+                <span className="text-xs font-medium text-slate-600 dark:text-[#9BA4A6]">
                   Code couleur :{' '}
-                  <strong className="text-[var(--ios-label)]">
+                  <strong className="text-slate-900 dark:text-[#F2F5F5]">
                     {DISCIPLINE_COLOR_PRESETS[selectedNewDiscColor].label}
                   </strong>
                 </span>
-                <span className="text-[11px] text-[var(--ios-label-secondary)]">
+                <span className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                   {!manualDiscColor && !usedDisciplineColorKeys.has(selectedNewDiscColor)
                     ? 'Couleur disponible attribuée automatiquement'
                     : usedDisciplineColorKeys.has(selectedNewDiscColor)
@@ -980,9 +980,9 @@ export function CoachEventsView({
                       onClick={() => setManualDiscColor(key)}
                       title={`${preset.label}${isUsed ? ' (déjà utilisée)' : ' (disponible)'}`}
                       aria-label={`Choisir la couleur ${preset.label}${isUsed ? ' (déjà utilisée)' : ''}`}
-                      className={`relative flex h-7 w-7 items-center justify-center rounded-[8px] cursor-pointer transition-transform ${preset.swatchBg} ${
+                      className={`relative flex h-7 w-7 items-center justify-center rounded-[6px] cursor-pointer transition-transform ${preset.swatchBg} ${
                         selected
-                          ? 'ring-2 ring-[#007AFF] ring-offset-2 dark:ring-[#0A84FF] dark:ring-offset-[#2C2C2E] scale-105'
+                          ? 'ring-2 ring-slate-900 ring-offset-2 dark:ring-[#B8ECE4] dark:ring-offset-[#2C3236] scale-105'
                           : isUsed
                             ? 'opacity-45 hover:opacity-90'
                             : 'opacity-85 hover:opacity-100'
@@ -999,14 +999,14 @@ export function CoachEventsView({
 
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[var(--ios-label-secondary)]">
+                <span className="text-xs font-medium text-slate-600 dark:text-[#9BA4A6]">
                   Picto de la discipline :{' '}
-                  <strong className="text-[var(--ios-label)]">
+                  <strong className="text-slate-900 dark:text-[#F2F5F5]">
                     {DISCIPLINE_ICON_PRESETS[selectedNewDiscIcon].label}
                   </strong>
                 </span>
                 {!manualDiscIcon && newDiscName.trim().length >= 2 && (
-                  <span className="text-[11px] text-[#007AFF] dark:text-[#0A84FF]">
+                  <span className="text-[11px] text-emerald-700 dark:text-[#B8ECE4]">
                     Suggestion automatique
                   </span>
                 )}
@@ -1025,10 +1025,10 @@ export function CoachEventsView({
                       title={meta.label}
                       aria-label={`Picto ${meta.label}`}
                       aria-pressed={selected}
-                      className={`flex h-9 w-9 items-center justify-center rounded-[10px] border cursor-pointer transition-colors ${
+                      className={`flex h-9 w-9 items-center justify-center rounded-[8px] border cursor-pointer transition-colors ${
                         selected
-                          ? `${activePreset.softBg} ${activePreset.border} ${activePreset.text} ring-2 ring-[#007AFF]/25 dark:ring-[#0A84FF]/35`
-                          : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:bg-black/5 hover:text-[var(--ios-label)] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C]'
+                          ? `${activePreset.softBg} ${activePreset.border} ${activePreset.text} ring-2 ring-slate-900/20 dark:ring-[#B8ECE4]/30`
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5]'
                       }`}
                     >
                       <DisciplineIcon iconKey={iconKey} className="h-4 w-4" />
@@ -1042,8 +1042,8 @@ export function CoachEventsView({
               <p
                 className={`text-xs font-medium ${
                   discFeedback.type === 'success'
-                    ? 'text-[#248A3D] dark:text-[#30D158]'
-                    : 'text-[#D70015] dark:text-[#FF6961]'
+                    ? 'text-emerald-700 dark:text-[#B8ECE4]'
+                    : 'text-rose-700 dark:text-rose-400'
                 }`}
               >
                 {discFeedback.text}
@@ -1053,15 +1053,15 @@ export function CoachEventsView({
 
           {/* Disciplines alphabetical list */}
           {disciplines.length === 0 ? (
-            <div className="rounded-[12px] border border-dashed border-[var(--ios-separator)] bg-[#F2F2F7] p-6 text-center text-xs text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
+            <div className="rounded-[12px] border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center text-xs text-slate-600 dark:border-[#2C3236] dark:bg-[#2C3236]/50 dark:text-[#9BA4A6]">
               Aucune discipline enregistrée pour le moment. Ajoutez votre première discipline ci-dessus.
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs font-medium text-[var(--ios-label-secondary)]">
+              <p className="text-xs font-medium text-slate-500 dark:text-[#7E8A8F]">
                 Liste des disciplines (ordre alphabétique) :
               </p>
-              <ul className="divide-y divide-[var(--ios-separator)] overflow-hidden rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#2C2C2E]">
+              <ul className="divide-y divide-slate-200 overflow-hidden rounded-[12px] border border-slate-200 bg-white dark:divide-[#2C3236] dark:border-[#2C3236] dark:bg-[#2C3236]">
                 {disciplines.map((item) => {
                   const preset = DISCIPLINE_COLOR_PRESETS[item.colorKey];
                   const isConfirming = confirmDeleteDiscId === item.id;
@@ -1069,12 +1069,12 @@ export function CoachEventsView({
                   return (
                     <li
                       key={item.id}
-                      className="p-3.5"
+                      className={`border-l-4 p-3.5 ${preset.leftBorder}`}
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border ${preset.softBg} ${preset.border} ${preset.text}`}
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border ${preset.softBg} ${preset.border} ${preset.text}`}
                             title={DISCIPLINE_ICON_PRESETS[item.iconKey].label}
                           >
                             <DisciplineIcon
@@ -1082,7 +1082,7 @@ export function CoachEventsView({
                               className="h-4 w-4"
                             />
                           </span>
-                          <span className="font-semibold text-sm text-[var(--ios-label)] truncate">
+                          <span className="font-semibold text-sm text-slate-900 dark:text-[#F2F5F5] truncate">
                             {item.name}
                           </span>
                         </div>
@@ -1107,9 +1107,9 @@ export function CoachEventsView({
                                   }
                                   title={`Appliquer ${c.label} à ${item.name}`}
                                   aria-label={`Couleur ${c.label} pour ${item.name}`}
-                                  className={`h-5 w-5 rounded-[6px] cursor-pointer ${c.swatchBg} ${
+                                  className={`h-5 w-5 rounded-[4px] cursor-pointer ${c.swatchBg} ${
                                     active
-                                      ? 'ring-2 ring-[#007AFF] ring-offset-1 dark:ring-[#0A84FF] dark:ring-offset-[#2C2C2E]'
+                                      ? 'ring-2 ring-slate-900 ring-offset-1 dark:ring-[#B8ECE4] dark:ring-offset-[#2C3236]'
                                       : 'opacity-55 hover:opacity-100'
                                   }`}
                                 />
@@ -1126,10 +1126,10 @@ export function CoachEventsView({
                             }
                             aria-expanded={isEditingIcon}
                             title={`Changer le picto de ${item.name}`}
-                            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-medium cursor-pointer transition-colors ${
+                            className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-[8px] border px-2.5 text-xs font-medium cursor-pointer ${
                               isEditingIcon
-                                ? 'border-[#007AFF] bg-[#007AFF] text-white font-semibold dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                                : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C]'
+                                ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A] dark:font-semibold'
+                                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5]'
                             }`}
                           >
                             <DisciplineIcon
@@ -1147,14 +1147,14 @@ export function CoachEventsView({
                                   await deleteCustomDiscipline(item.id);
                                   setConfirmDeleteDiscId(null);
                                 }}
-                                className="min-h-[34px] rounded-[10px] bg-[#FF3B30] px-2.5 text-xs font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] cursor-pointer transition-colors"
+                                className="min-h-[32px] rounded-[8px] bg-rose-600 px-2.5 text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
                               >
                                 Supprimer
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteDiscId(null)}
-                                className="min-h-[34px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-xs text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C] cursor-pointer"
+                                className="min-h-[32px] rounded-[8px] border border-slate-200 px-2.5 text-xs text-slate-600 hover:bg-slate-50 dark:border-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] cursor-pointer"
                               >
                                 Annuler
                               </button>
@@ -1165,7 +1165,7 @@ export function CoachEventsView({
                               onClick={() => setConfirmDeleteDiscId(item.id)}
                               title={`Supprimer ${item.name}`}
                               aria-label={`Supprimer la discipline ${item.name}`}
-                              className="inline-flex min-h-[34px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-xs font-medium text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/35 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#1C1C1E] dark:hover:border-[#FF453A]/35 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF6961] cursor-pointer transition-colors"
+                              className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-slate-200 px-2.5 text-xs font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:border-rose-800 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               Supprimer
@@ -1175,8 +1175,8 @@ export function CoachEventsView({
                       </div>
 
                       {isEditingIcon && (
-                        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--ios-separator)] pt-3">
-                          <span className="mr-1 text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3 dark:border-[#2C3236]">
+                          <span className="mr-1 text-[11px] font-medium text-slate-500 dark:text-[#7E8A8F]">
                             Choisir un picto :
                           </span>
                           {DISCIPLINE_ICON_KEYS.map((iconKey) => {
@@ -1198,10 +1198,10 @@ export function CoachEventsView({
                                 }}
                                 title={meta.label}
                                 aria-label={`${meta.label} pour ${item.name}`}
-                                className={`flex h-8 w-8 items-center justify-center rounded-[10px] border cursor-pointer transition-colors ${
+                                className={`flex h-8 w-8 items-center justify-center rounded-[8px] border cursor-pointer transition-colors ${
                                   active
-                                    ? `${preset.softBg} ${preset.border} ${preset.text} ring-2 ring-[#007AFF]/25 dark:ring-[#0A84FF]/35`
-                                    : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C]'
+                                    ? `${preset.softBg} ${preset.border} ${preset.text} ring-2 ring-slate-900/20 dark:ring-[#B8ECE4]/30`
+                                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5]'
                                 }`}
                               >
                                 <DisciplineIcon
@@ -1223,9 +1223,9 @@ export function CoachEventsView({
       )}
 
       {isCoachAdmin && pendingCoachRequestsCount > 0 && onOpenCoachesAdmin && (
-        <div className="mt-5 flex flex-col gap-3 rounded-[16px] border border-[#FF9500]/30 bg-[#FF9500]/12 p-4 dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5 text-sm text-[#C93400] dark:text-[#FF9F0A]">
-            <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <div className="mt-5 flex flex-col gap-3 rounded-[16px] border border-amber-200 bg-amber-50/90 p-4 dark:border-amber-800/60 dark:bg-amber-950/40 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5 text-sm text-amber-950 dark:text-amber-200">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
             <span>
               <strong>
                 {pendingCoachRequestsCount} demande
@@ -1237,7 +1237,7 @@ export function CoachEventsView({
           <button
             type="button"
             onClick={onOpenCoachesAdmin}
-            className="min-h-[40px] rounded-[12px] bg-[#FF9500] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E08600] dark:bg-[#FF9F0A] dark:text-black dark:hover:bg-[#FFB340] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="min-h-[40px] rounded-[10px] bg-amber-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Examiner les demandes
           </button>
@@ -1249,8 +1249,8 @@ export function CoachEventsView({
           role="status"
           className={`mt-5 flex items-center justify-between gap-3 rounded-[12px] border px-4 py-3 text-xs font-medium ${
             eventActionFeedback.type === 'success'
-              ? 'border-[#34C759]/30 bg-[#34C759]/12 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
-              : 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#F2F5F5]'
+              : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200'
           }`}
         >
           <span>{eventActionFeedback.text}</span>
@@ -1266,19 +1266,19 @@ export function CoachEventsView({
 
       {/* Content */}
       {events.length === 0 ? (
-        <div className="mt-8 rounded-[16px] border border-dashed border-[var(--ios-separator)] bg-white p-8 text-center dark:bg-[#1C1C1E] sm:p-12">
-          <CalendarPlus className="mx-auto h-10 w-10 text-[var(--ios-label-tertiary)]" aria-hidden="true" />
-          <h3 className="mt-3 ios-title-3 font-semibold text-[var(--ios-label)]">
+        <div className="mt-8 rounded-[16px] border border-dashed border-slate-300 bg-white p-8 text-center dark:border-[#2C3236] dark:bg-[#252A2E] sm:p-12">
+          <CalendarPlus className="mx-auto h-10 w-10 text-slate-400 dark:text-[#7E8A8F]" aria-hidden="true" />
+          <h3 className="mt-3 font-display text-lg font-bold text-slate-900 dark:text-[#F2F5F5]">
             Aucun événement sportif programmé
           </h3>
-          <p className="mx-auto mt-1 max-w-md text-sm text-[var(--ios-label-secondary)]">
+          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500 dark:text-[#7E8A8F]">
             Créez votre première séance sportive ou générez un planning d’exemple pour démarrer immédiatement.
           </p>
           <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <button
               type="button"
               onClick={onCreateEvent}
-              className="min-h-[44px] rounded-[12px] bg-[#007AFF] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer transition-colors"
+              className="min-h-[44px] rounded-[10px] bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
             >
               + Créer ma première séance
             </button>
@@ -1286,7 +1286,7 @@ export function CoachEventsView({
               type="button"
               onClick={handleSeed}
               disabled={seeding}
-              className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-4 py-2 text-sm font-medium text-[var(--ios-label)] hover:bg-black/5 dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] disabled:opacity-60 cursor-pointer transition-colors"
+              className="min-h-[44px] rounded-[10px] border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] disabled:opacity-60 cursor-pointer"
             >
               {seeding ? 'Création en cours...' : 'Générer 5 séances d’exemple'}
             </button>
@@ -1295,11 +1295,11 @@ export function CoachEventsView({
       ) : (
         <>
           {upcomingEvents.length === 0 ? (
-            <div className="mt-5 rounded-[16px] border border-dashed border-[var(--ios-separator)] bg-white p-6 text-center dark:bg-[#1C1C1E]">
-              <p className="ios-headline text-[var(--ios-label)]">
+            <div className="mt-5 rounded-[16px] border border-dashed border-slate-300 bg-white p-6 text-center dark:border-[#2C3236] dark:bg-[#252A2E]">
+              <p className="font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
                 Aucun événement sportif à venir
               </p>
-              <p className="mt-1 text-xs text-[var(--ios-label-secondary)]">
+              <p className="mt-1 text-xs text-slate-500 dark:text-[#7E8A8F]">
                 Planifiez une nouvelle séance ou dépliez vos événements passés ci-dessous.
               </p>
             </div>
@@ -1311,10 +1311,10 @@ export function CoachEventsView({
               </div>
 
               {/* Desktop Table (>= md) */}
-              <div className="mt-6 hidden overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] md:block">
+              <div className="mt-6 hidden overflow-hidden rounded-[16px] border border-slate-200 bg-white dark:border-[#2C3236] dark:bg-[#252A2E] md:block">
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-sm">
-                    <thead className="border-b border-[var(--ios-separator)] bg-[#F2F2F7] text-xs font-semibold text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6]">
                       <tr>
                         <th className="px-3 py-3 lg:px-4 lg:py-3.5 whitespace-nowrap">Date & Horaire</th>
                         <th className="px-3 py-3 lg:px-4 lg:py-3.5">Séance & Discipline</th>
@@ -1324,7 +1324,7 @@ export function CoachEventsView({
                         <th className="px-3 py-3 lg:px-4 lg:py-3.5 text-right whitespace-nowrap">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--ios-separator)]">
+                    <tbody className="divide-y divide-slate-200 dark:divide-[#2C3236]">
                       {upcomingEvents.map(renderDesktopEventRow)}
                     </tbody>
                   </table>
@@ -1335,7 +1335,7 @@ export function CoachEventsView({
 
           {/* Collapsible Past Events Section */}
           {pastEvents.length > 0 && (
-            <div className="mt-6 rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E]">
+            <div className="mt-6 rounded-[16px] border border-slate-200 bg-white dark:border-[#2C3236] dark:bg-[#252A2E]">
               <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
                 <button
                   type="button"
@@ -1344,14 +1344,14 @@ export function CoachEventsView({
                   aria-controls="coach-past-events-body"
                   className="flex flex-1 items-center gap-3 text-left min-w-0 cursor-pointer"
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-slate-600 dark:bg-[#2C3236] dark:text-[#9BA4A6]">
                     <History className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-[var(--ios-label)]">
+                    <p className="font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
                       Événements passés ({pastEvents.length})
                     </p>
-                    <p className="text-xs text-[var(--ios-label-secondary)]">
+                    <p className="text-xs text-slate-500 dark:text-[#7E8A8F]">
                       {pastEventsExpanded
                         ? 'Séances dont la date est passée — cliquez pour replier'
                         : 'Séances dont la date est passée — cliquez pour déplier'}
@@ -1369,7 +1369,7 @@ export function CoachEventsView({
                       ? 'Replier les événements passés'
                       : 'Déplier les événements passés'
                   }
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:text-[#7E8A8F] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
                 >
                   <ChevronDown
                     className={`h-4 w-4 transition-transform duration-200 ${
@@ -1383,7 +1383,7 @@ export function CoachEventsView({
               {pastEventsExpanded && (
                 <div
                   id="coach-past-events-body"
-                  className="border-t border-[var(--ios-separator)] p-3 sm:p-4"
+                  className="border-t border-slate-100 p-3 dark:border-[#2C3236] sm:p-4"
                 >
                   {/* Mobile Past Events (< md) */}
                   <div className="space-y-3 md:hidden">
@@ -1391,10 +1391,10 @@ export function CoachEventsView({
                   </div>
 
                   {/* Desktop Past Events Table (>= md) */}
-                  <div className="hidden overflow-hidden rounded-[12px] border border-[var(--ios-separator)] md:block">
+                  <div className="hidden overflow-hidden rounded-[12px] border border-slate-200 dark:border-[#2C3236] md:block">
                     <div className="overflow-x-auto">
                       <table className="w-full border-collapse text-left text-sm">
-                        <thead className="border-b border-[var(--ios-separator)] bg-[#F2F2F7] text-xs font-semibold text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
+                        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6]">
                           <tr>
                             <th className="px-3 py-3 lg:px-4 lg:py-3.5 whitespace-nowrap">Date & Horaire</th>
                             <th className="px-3 py-3 lg:px-4 lg:py-3.5">Séance & Discipline</th>
@@ -1404,7 +1404,7 @@ export function CoachEventsView({
                             <th className="px-3 py-3 lg:px-4 lg:py-3.5 text-right whitespace-nowrap">Actions</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--ios-separator)]">
+                        <tbody className="divide-y divide-slate-200 dark:divide-[#2C3236]">
                           {pastEvents.map(renderDesktopEventRow)}
                         </tbody>
                       </table>

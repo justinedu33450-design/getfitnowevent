@@ -252,10 +252,10 @@ export function MemberRegularityChart({
         description: 'Séances effectuées et validées',
         count: validatedCount,
         percentage: pctValidated,
-        fillLight: '#34C759',
-        fillDark: '#30D158',
-        swatchClass: 'bg-[#34C759] dark:bg-[#30D158]',
-        textClass: 'text-[#248A3D] dark:text-[#30D158]',
+        fillLight: '#059669',
+        fillDark: '#4ade80',
+        swatchClass: 'bg-emerald-600 dark:bg-[#B8ECE4]',
+        textClass: 'text-emerald-700 dark:text-[#B8ECE4]',
       },
       {
         key: 'registered',
@@ -263,10 +263,10 @@ export function MemberRegularityChart({
         description: 'Inscriptions confirmées en attente de validation',
         count: registeredCount,
         percentage: pctRegistered,
-        fillLight: '#007AFF',
-        fillDark: '#0A84FF',
-        swatchClass: 'bg-[#007AFF] dark:bg-[#0A84FF]',
-        textClass: 'text-[#007AFF] dark:text-[#0A84FF]',
+        fillLight: '#0284c7',
+        fillDark: '#38bdf8',
+        swatchClass: 'bg-sky-600 dark:bg-sky-400',
+        textClass: 'text-sky-700 dark:text-sky-400',
       },
       {
         key: 'cancelled',
@@ -274,10 +274,10 @@ export function MemberRegularityChart({
         description: 'Désinscriptions ou séances annulées',
         count: cancelledCount,
         percentage: pctCancelled,
-        fillLight: '#FF3B30',
-        fillDark: '#FF453A',
-        swatchClass: 'bg-[#FF3B30] dark:bg-[#FF453A]',
-        textClass: 'text-[#D70015] dark:text-[#FF6961]',
+        fillLight: '#e11d48',
+        fillDark: '#fb7185',
+        swatchClass: 'bg-rose-600 dark:bg-rose-400',
+        textClass: 'text-rose-700 dark:text-rose-400',
       },
     ];
 
@@ -335,15 +335,15 @@ export function MemberRegularityChart({
     <div
       className={
         collapsible
-          ? 'rounded-[16px] border border-[var(--ios-separator)] bg-white p-4 sm:p-5 dark:bg-[#1C1C1E]'
-          : 'border-b border-[var(--ios-separator)] pb-5 mb-5'
+          ? 'rounded-[28px] border border-[#14181A]/[0.08] bg-white p-4 sm:p-5 dark:border-[#F2F5F5]/[0.08] dark:bg-[#252A2E]'
+          : 'border-b border-[#14181A]/[0.08] pb-5 mb-5 dark:border-[#F2F5F5]/[0.08]'
       }
     >
       {/* Header + Period Controls */}
       <div
         className={`flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between ${
           collapsible && isBodyVisible
-            ? 'border-b border-[var(--ios-separator)] pb-3.5'
+            ? 'border-b border-slate-100 pb-3.5 dark:border-[#2C3236]'
             : ''
         }`}
       >
@@ -356,14 +356,14 @@ export function MemberRegularityChart({
               aria-controls="member-regularity-chart-body"
               className="flex flex-1 items-start gap-3 text-left min-w-0 cursor-pointer"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
-                <PieChart className="h-5 w-5" aria-hidden="true" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-emerald-50 text-emerald-700 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4]">
+                <PieChart className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <h4 className="ios-headline text-black dark:text-white">
+                <h4 className="font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
                   {title}
                 </h4>
-                <p className="mt-0.5 text-[13px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
                   {subtitle}
                 </p>
               </div>
@@ -377,7 +377,7 @@ export function MemberRegularityChart({
               aria-label={
                 expanded ? 'Replier la régularité' : 'Déplier la régularité'
               }
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[rgba(60,60,67,0.75)] hover:text-black dark:bg-[#2C2C2E] dark:text-[rgba(235,235,245,0.75)] dark:hover:text-white cursor-pointer"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
             >
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-200 ${
@@ -392,14 +392,14 @@ export function MemberRegularityChart({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <PieChart
-                  className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+                  className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#B8ECE4]"
                   aria-hidden="true"
                 />
-                <h4 className="ios-headline text-black dark:text-white">
+                <h4 className="font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
                   {title}
                 </h4>
               </div>
-              <p className="mt-0.5 text-[13px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
                 {subtitle}
               </p>
             </div>
@@ -408,17 +408,17 @@ export function MemberRegularityChart({
               <div
                 role="group"
                 aria-label="Échelle de régularité"
-                className="inline-flex items-center gap-1 rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]"
+                className="inline-flex items-center gap-1 rounded-[10px] bg-slate-100 p-1 dark:bg-[#2C3236]"
               >
                 {(['week', 'month', 'year'] as RegularityPeriod[]).map((p) => (
                   <button
                     key={p}
                     type="button"
                     onClick={() => handleSelectPeriod(p)}
-                    className={`min-h-[32px] rounded-[8px] px-2.5 py-1 text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    className={`min-h-[32px] rounded-[8px] px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       period === p
-                        ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
-                        : 'text-[rgba(60,60,67,0.6)] hover:text-black dark:text-[rgba(235,235,245,0.6)] dark:hover:text-white'
+                        ? 'bg-white text-slate-900 shadow-xs dark:bg-[#252A2E] dark:text-[#F2F5F5]'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
                     }`}
                   >
                     {PERIOD_LABELS[p]}
@@ -437,17 +437,17 @@ export function MemberRegularityChart({
               <div
                 role="group"
                 aria-label="Échelle de régularité"
-                className="inline-flex items-center gap-1 rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]"
+                className="inline-flex items-center gap-1 rounded-[10px] bg-slate-100 p-1 dark:bg-[#2C3236]"
               >
                 {(['week', 'month', 'year'] as RegularityPeriod[]).map((p) => (
                   <button
                     key={p}
                     type="button"
                     onClick={() => handleSelectPeriod(p)}
-                    className={`min-h-[32px] rounded-[8px] px-2.5 py-1 text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    className={`min-h-[32px] rounded-[8px] px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       period === p
-                        ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
-                        : 'text-[rgba(60,60,67,0.6)] hover:text-black dark:text-[rgba(235,235,245,0.6)] dark:hover:text-white'
+                        ? 'bg-white text-slate-900 shadow-xs dark:bg-[#252A2E] dark:text-[#F2F5F5]'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
                     }`}
                   >
                     {PERIOD_LABELS[p]}
@@ -464,18 +464,18 @@ export function MemberRegularityChart({
             type="button"
             onClick={() => setOffset((v) => v - 1)}
             aria-label="Période précédente"
-            className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[rgba(60,60,67,0.75)] hover:text-black dark:bg-[#2C2C2E] dark:text-[rgba(235,235,245,0.75)] dark:hover:text-white cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
-          <span className="min-w-[132px] text-center text-[13px] font-semibold text-black dark:text-white tabular-nums">
+          <span className="min-w-[132px] text-center text-xs font-semibold text-slate-800 dark:text-[#F2F5F5] tabular-nums">
             {periodRange.label}
           </span>
           <button
             type="button"
             onClick={() => setOffset((v) => v + 1)}
             aria-label="Période suivante"
-            className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[rgba(60,60,67,0.75)] hover:text-black dark:bg-[#2C2C2E] dark:text-[rgba(235,235,245,0.75)] dark:hover:text-white cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -484,14 +484,14 @@ export function MemberRegularityChart({
             <button
               type="button"
               onClick={() => setOffset(0)}
-              className="ml-1 min-h-[34px] rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1 text-[12px] font-medium text-[#007AFF] hover:opacity-85 dark:bg-[#2C2C2E] dark:text-[#0A84FF] whitespace-nowrap cursor-pointer"
+              className="ml-1 min-h-[30px] rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] whitespace-nowrap cursor-pointer"
             >
               Actuelle
             </button>
           )}
         </div>
 
-        <span className="text-[13px] font-medium text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums">
+        <span className="text-xs font-medium text-slate-500 dark:text-[#7E8A8F] tabular-nums">
           Total : {stats.total} événement{stats.total > 1 ? 's' : ''}
         </span>
       </div>
@@ -509,7 +509,7 @@ export function MemberRegularityChart({
               cx="110"
               cy="110"
               r={compact ? 84 : 90}
-              className="fill-[#F2F2F7] stroke-[var(--ios-separator)] dark:fill-[#2C2C2E]"
+              className="fill-[#E4EAE9] stroke-[#14181A]/[0.1] dark:fill-[#2C3236] dark:stroke-[#30373B]"
               strokeWidth="2"
               strokeDasharray="6 4"
             />
@@ -517,7 +517,7 @@ export function MemberRegularityChart({
               x="110"
               y="106"
               textAnchor="middle"
-              className="fill-[rgba(60,60,67,0.6)] dark:fill-[rgba(235,235,245,0.6)] text-lg font-bold tabular-nums"
+              className="fill-[#546062] dark:fill-[#9BA4A6] text-lg font-bold tabular-nums"
             >
               0
             </text>
@@ -525,19 +525,19 @@ export function MemberRegularityChart({
               x="110"
               y="126"
               textAnchor="middle"
-              className="fill-[rgba(60,60,67,0.4)] dark:fill-[rgba(235,235,245,0.4)] text-[11px] font-medium"
+              className="fill-[#546062] dark:fill-[#7E8A8F] text-[11px] font-medium"
             >
               événement
             </text>
           </svg>
 
           <div className="flex-1 text-center sm:text-left">
-            <p className="text-[14px] font-semibold text-black dark:text-white">
+            <p className="text-[15px] font-semibold text-[#14181A] dark:text-[#F2F5F5]">
               Aucun événement sur cette période
             </p>
-            <p className="mt-1 text-[13px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+            <p className="mt-1 text-[13px] text-[#546062] dark:text-[#7E8A8F]">
               Aucune inscription, validation ou annulation enregistrée pour{' '}
-              <span className="font-semibold text-black dark:text-white">
+              <span className="font-medium text-[#14181A] dark:text-[#F2F5F5]">
                 {periodRange.label}
               </span>
               .
@@ -547,7 +547,7 @@ export function MemberRegularityChart({
                 <button
                   type="button"
                   onClick={() => handleSelectPeriod('year')}
-                  className="min-h-[38px] rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-1.5 text-[13px] font-medium text-black hover:opacity-85 dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
+                  className="min-h-[44px] rounded-full border border-[#14181A]/[0.1] bg-white px-4 py-2 text-[13px] font-medium text-[#14181A] hover:bg-[#14181A]/[0.04] dark:border-[#F2F5F5]/[0.1] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#30373B] cursor-pointer"
                 >
                   Afficher l’année
                 </button>
@@ -556,7 +556,7 @@ export function MemberRegularityChart({
                 <button
                   type="button"
                   onClick={onExploreCalendar}
-                  className="min-h-[38px] rounded-[12px] bg-[#007AFF] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
+                  className="min-h-[44px] rounded-full bg-[#B8ECE4] px-4 py-2 text-[13px] font-semibold text-[#14181A] hover:bg-[#C5F1EA] cursor-pointer"
                 >
                   Explorer le calendrier
                 </button>
@@ -608,14 +608,14 @@ export function MemberRegularityChart({
                         cy={slice.cy}
                         r={slice.radius}
                         fill={slice.fillLight}
-                        className="stroke-white dark:stroke-[#1C1C1E]"
+                        className="stroke-white dark:stroke-[#252A2E]"
                         strokeWidth="2.5"
                       />
                     ) : (
                       <path
                         d={slice.path}
                         fill={slice.fillLight}
-                        className="stroke-white dark:stroke-[#1C1C1E]"
+                        className="stroke-white dark:stroke-[#252A2E]"
                         strokeWidth="2.5"
                         strokeLinejoin="round"
                       />
@@ -628,7 +628,7 @@ export function MemberRegularityChart({
                         textAnchor="middle"
                         className="pointer-events-none fill-white text-[13px] font-bold tabular-nums"
                         style={{
-                          textShadow: '0 1px 2px rgba(0, 0, 0, 0.35)',
+                          textShadow: '0 1px 2px rgba(15, 23, 42, 0.35)',
                         }}
                       >
                         {slice.percentage}%
@@ -641,7 +641,7 @@ export function MemberRegularityChart({
           </div>
 
           {/* Breakdown Legend */}
-          <div className="w-full flex-1 divide-y divide-[var(--ios-separator)]">
+          <div className="w-full flex-1 divide-y divide-[#14181A]/[0.08] dark:divide-[#F2F5F5]/[0.08]">
             {stats.slices.map((slice) => {
               const isHighlighted = activeSlice === slice.key;
               return (
@@ -663,12 +663,12 @@ export function MemberRegularityChart({
                         )
                       : undefined
                   }
-                  className={`flex w-full items-center justify-between gap-3 py-2.5 px-2 text-left transition-colors rounded-[12px] ${
+                  className={`flex w-full items-center justify-between gap-3 py-2.5 px-2 text-left transition-colors rounded-[10px] ${
                     slice.count > 0 ? 'cursor-pointer' : 'cursor-default opacity-70'
                   } ${
                     isHighlighted
-                      ? 'bg-[#F2F2F7] dark:bg-[#2C2C2E]'
-                      : 'hover:bg-[#F2F2F7]/70 dark:hover:bg-[#2C2C2E]/70'
+                      ? 'bg-slate-50 dark:bg-[#2C3236]'
+                      : 'hover:bg-slate-50/70 dark:hover:bg-[#2C3236]/70'
                   }`}
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
@@ -677,20 +677,20 @@ export function MemberRegularityChart({
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <p className="text-[13px] font-semibold text-black dark:text-white">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-[#F2F5F5]">
                         {slice.label}
                       </p>
-                      <p className="text-[12px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] truncate">
+                      <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F] truncate">
                         {slice.description}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-baseline gap-2.5 shrink-0 tabular-nums">
-                    <span className="text-[13px] font-medium text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+                    <span className="text-xs font-medium text-slate-500 dark:text-[#7E8A8F]">
                       {slice.count}
                     </span>
-                    <span className={`min-w-[3.25rem] text-right text-[15px] font-bold ${slice.textClass}`}>
+                    <span className={`min-w-[3.25rem] text-right text-sm font-bold ${slice.textClass}`}>
                       {slice.percentage}%
                     </span>
                   </div>

@@ -651,17 +651,17 @@ export function ExerciseLibraryView({
   return (
     <div className="space-y-6">
       {/* Header card */}
-      <div className="rounded-[20px] border border-[var(--ios-separator)] bg-white p-5 sm:p-6 dark:bg-[#1C1C1E]">
+      <div className="rounded-[16px] border border-slate-200 bg-white p-5 sm:p-6 dark:border-[#2C3236] dark:bg-[#252A2E]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-[#007AFF] dark:text-[#0A84FF]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-[#B8ECE4]">
               <BookOpen className="h-4 w-4" aria-hidden="true" />
-              <span>Bibliothèque d’exercices &amp; Programmes sur mesure</span>
+              <span>Bibliothèque d’exercices & Programmes sur mesure</span>
             </div>
-            <h2 className="mt-1 ios-title-2 font-bold text-[var(--ios-label)]">
-              Exercices de renforcement &amp; running
+            <h2 className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-[#F2F5F5] sm:text-2xl">
+              Exercices de renforcement & running
             </h2>
-            <p className="mt-1 ios-subheadline text-[var(--ios-label-secondary)]">
+            <p className="mt-1 text-sm text-slate-600 dark:text-[#9BA4A6]">
               Paramétrez chaque exercice (répétitions, durée, tours, pause,
               repos), ajoutez vos propres exercices et préparez un programme
               adapté aux objectifs de chaque adhérent.
@@ -674,10 +674,10 @@ export function ExerciseLibraryView({
                 type="button"
                 disabled={seeding}
                 onClick={() => void handleSeedStarterCatalog()}
-                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2 text-[13px] font-semibold text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Sparkles
-                  className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]"
+                  className="h-3.5 w-3.5 text-emerald-600 dark:text-[#B8ECE4]"
                   aria-hidden="true"
                 />
                 <span>
@@ -692,9 +692,9 @@ export function ExerciseLibraryView({
               <button
                 type="button"
                 onClick={onOpenPersonalTracking}
-                className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2 text-[13px] font-semibold text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <UserCheck className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
+                <UserCheck className="h-4 w-4 text-emerald-600 dark:text-[#B8ECE4]" aria-hidden="true" />
                 <span>Mon suivi perso</span>
               </button>
             )}
@@ -702,7 +702,7 @@ export function ExerciseLibraryView({
             <button
               type="button"
               onClick={() => openCreateExercise('strength')}
-              className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2 text-[13px] font-semibold text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Nouvel exercice</span>
@@ -711,7 +711,7 @@ export function ExerciseLibraryView({
             <button
               type="button"
               onClick={() => handleOpenProgramWithExercise()}
-              className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3.5 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/20 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <CalendarPlus className="h-4 w-4" aria-hidden="true" />
               <span>Séance sur mesure</span>
@@ -720,7 +720,7 @@ export function ExerciseLibraryView({
             <button
               type="button"
               onClick={() => openRunningBuilder('10km', null)}
-              className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Footprints className="h-4 w-4" aria-hidden="true" />
               <span>Programme 5–42 km (12 sem.)</span>
@@ -729,24 +729,24 @@ export function ExerciseLibraryView({
         </div>
 
         {/* Sub-tab Switcher */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ios-separator)] pt-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-[#2C3236]">
           <div
             role="tablist"
             aria-label="Sections de la bibliothèque"
-            className="inline-flex flex-wrap items-center gap-1 rounded-[12px] bg-[#F2F2F7] p-1 dark:bg-[#2C2C2E]"
+            className="inline-flex flex-wrap items-center gap-1 rounded-[12px] border border-slate-200 bg-slate-100 p-1 dark:border-[#2C3236] dark:bg-[#2C3236]"
           >
             <button
               type="button"
               role="tab"
               aria-selected={libraryTab === 'exercises'}
               onClick={() => setLibraryTab('exercises')}
-              className={`inline-flex min-h-[38px] items-center gap-2 rounded-[10px] px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex min-h-[36px] items-center gap-2 rounded-[8px] px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 libraryTab === 'exercises'
-                  ? 'bg-white text-[var(--ios-label)] shadow-xs dark:bg-[#1C1C1E] dark:text-[#0A84FF]'
-                  : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-[#252A2E] dark:text-[#B8ECE4]'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
               }`}
             >
-              <Dumbbell className="h-4 w-4" aria-hidden="true" />
+              <Dumbbell className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Exercices ({counts.total})</span>
             </button>
             <button
@@ -754,20 +754,20 @@ export function ExerciseLibraryView({
               role="tab"
               aria-selected={libraryTab === 'programs'}
               onClick={() => setLibraryTab('programs')}
-              className={`inline-flex min-h-[38px] items-center gap-2 rounded-[10px] px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex min-h-[36px] items-center gap-2 rounded-[8px] px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 libraryTab === 'programs'
-                  ? 'bg-white text-[var(--ios-label)] shadow-xs dark:bg-[#1C1C1E] dark:text-[#0A84FF]'
-                  : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-[#252A2E] dark:text-[#B8ECE4]'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
               }`}
             >
-              <Footprints className="h-4 w-4" aria-hidden="true" />
+              <Footprints className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
                 Programmes attribués ({trainingPrograms.length + coachCustomSessions.length})
               </span>
             </button>
           </div>
 
-          <p className="text-[12px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-[#7E8A8F] tabular-nums">
             {libraryTab === 'exercises'
               ? `${counts.strength} renfo · ${counts.running} running · ${counts.mobility} mobilité`
               : `${trainingPrograms.filter((p) => !p.isPaid || p.paymentStatus === 'free').length} offert(s) · ${trainingPrograms.filter((p) => p.isPaid && p.paymentStatus === 'paid').length} réglé(s) · ${trainingPrograms.filter((p) => p.vmaTestStatus === 'completed').length} VMA évaluée(s)`}
@@ -776,35 +776,35 @@ export function ExerciseLibraryView({
 
         {libraryTab === 'exercises' && (
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-[14px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2.5 dark:bg-[#2C2C2E]">
-              <p className="text-[12px] font-medium text-[var(--ios-label-secondary)]">
+            <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-[#7E8A8F]">
                 Total bibliothèque
               </p>
-              <p className="mt-0.5 text-[20px] font-bold text-[var(--ios-label)] tabular-nums">
+              <p className="mt-0.5 text-lg font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
                 {counts.total}
               </p>
             </div>
-            <div className="rounded-[14px] border border-[#FF9500]/25 bg-[#FF9500]/10 px-3.5 py-2.5 dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/12">
-              <p className="text-[12px] font-medium text-[#C93400] dark:text-[#FF9F0A]">
+            <div className="rounded-[12px] border border-amber-200/80 bg-amber-50/60 px-3.5 py-2.5 dark:border-amber-900/60 dark:bg-amber-950/25">
+              <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
                 Renforcement musculaire
               </p>
-              <p className="mt-0.5 text-[20px] font-bold text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
+              <p className="mt-0.5 text-lg font-bold text-amber-900 dark:text-amber-200 tabular-nums">
                 {counts.strength}
               </p>
             </div>
-            <div className="rounded-[14px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3.5 py-2.5 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/12">
-              <p className="text-[12px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
+            <div className="rounded-[12px] border border-sky-200/80 bg-sky-50/60 px-3.5 py-2.5 dark:border-sky-900/60 dark:bg-sky-950/25">
+              <p className="text-[11px] font-medium text-sky-800 dark:text-sky-300">
                 Running spécifique
               </p>
-              <p className="mt-0.5 text-[20px] font-bold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+              <p className="mt-0.5 text-lg font-bold text-sky-900 dark:text-sky-200 tabular-nums">
                 {counts.running}
               </p>
             </div>
-            <div className="rounded-[14px] border border-[#AF52DE]/25 bg-[#AF52DE]/10 px-3.5 py-2.5 dark:border-[#BF5AF2]/30 dark:bg-[#BF5AF2]/12">
-              <p className="text-[12px] font-medium text-[#8944AB] dark:text-[#BF5AF2]">
-                Mobilité &amp; Prévention
+            <div className="rounded-[12px] border border-violet-200/80 bg-violet-50/60 px-3.5 py-2.5 dark:border-violet-900/60 dark:bg-violet-950/25">
+              <p className="text-[11px] font-medium text-violet-800 dark:text-violet-300">
+                Mobilité & Prévention
               </p>
-              <p className="mt-0.5 text-[20px] font-bold text-[#8944AB] dark:text-[#BF5AF2] tabular-nums">
+              <p className="mt-0.5 text-lg font-bold text-violet-900 dark:text-violet-200 tabular-nums">
                 {counts.mobility}
               </p>
             </div>
@@ -815,10 +815,10 @@ export function ExerciseLibraryView({
       {feedback && (
         <div
           role="status"
-          className={`rounded-[14px] border p-3.5 text-[13px] font-medium ${
+          className={`rounded-[12px] border p-3.5 text-xs font-medium ${
             feedback.type === 'success'
-              ? 'border-[#34C759]/30 bg-[#34C759]/12 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
-              : 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#F2F5F5]'
+              : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200'
           }`}
         >
           {feedback.text}
@@ -828,13 +828,13 @@ export function ExerciseLibraryView({
       {libraryTab === 'programs' ? (
         <div className="space-y-6">
           {/* 4 Race Templates Grid */}
-          <div className="rounded-[20px] border border-[var(--ios-separator)] bg-white p-5 dark:bg-[#1C1C1E]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ios-separator)] pb-3">
+          <div className="rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#2C3236] dark:bg-[#252A2E]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-[#2C3236]">
               <div>
-                <h3 className="ios-headline font-bold text-[var(--ios-label)]">
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5]">
                   Modèles spécifiques (5 km, 10 km, 21 km, 42 km)
                 </h3>
-                <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
                   Durée adaptée au niveau (Débutant / Régulier &amp; Expérimenté) · 3 séances/sem. par défaut (paramétrable de 2 à 6) · Test VMA Jour 1.
                 </p>
               </div>
@@ -842,9 +842,9 @@ export function ExerciseLibraryView({
                 <button
                   type="button"
                   onClick={onOpenCoachPricing}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3 py-1.5 text-[13px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/20 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <CreditCard className="h-4 w-4" aria-hidden="true" />
+                  <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Configurer mes tarifs</span>
                 </button>
               )}
@@ -864,32 +864,32 @@ export function ExerciseLibraryView({
                 return (
                   <div
                     key={tpl.key}
-                    className="flex flex-col justify-between rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E]"
+                    className="flex flex-col justify-between rounded-[12px] border border-slate-200 bg-slate-50/50 p-4 dark:border-[#2C3236] dark:bg-[#2C3236]"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[20px] font-bold text-[var(--ios-label)] tabular-nums">
+                        <span className="text-lg font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
                           {tpl.shortLabel}
                         </span>
-                        <span className="text-[13px] font-bold text-[#248A3D] dark:text-[#30D158] tabular-nums">
+                        <span className="text-xs font-bold text-emerald-700 dark:text-[#B8ECE4] tabular-nums">
                           {formatPriceEuros(resolvedPriceCents)}
                           {isCustomCoachPrice ? ' · Mon tarif' : ''}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                      <p className="mt-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-400 tabular-nums">
                         {tpl.beginnerWeeks} sem. (débutant) · {tpl.regularWeeks} sem. (régulier / exp.)
                       </p>
-                      <p className="mt-0.5 text-[12px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
+                      <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                         {tpl.defaultSessionsPerWeek} séances/sem. par défaut
                       </p>
-                      <p className="mt-2 text-[13px] leading-relaxed text-[var(--ios-label-secondary)]">
+                      <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-[#9BA4A6]">
                         {tpl.tagline}
                       </p>
-                      <div className="mt-3 space-y-1 border-t border-[var(--ios-separator)] pt-2.5">
+                      <div className="mt-3 space-y-1 border-t border-slate-200/80 pt-2.5 dark:border-[#2C3236]">
                         {defaultPhases.map((phase) => (
                           <p
                             key={phase}
-                            className="text-[12px] text-[var(--ios-label-secondary)]"
+                            className="text-[11px] text-slate-600 dark:text-[#7E8A8F]"
                           >
                             {phase}
                           </p>
@@ -900,9 +900,9 @@ export function ExerciseLibraryView({
                     <button
                       type="button"
                       onClick={() => openRunningBuilder(tpl.key, null)}
-                      className="mt-4 inline-flex min-h-[44px] sm:min-h-[40px] w-full items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] whitespace-nowrap cursor-pointer transition-colors"
+                      className="mt-4 inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] whitespace-nowrap cursor-pointer"
                     >
-                      <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                      <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Configurer pour un adhérent</span>
                     </button>
                   </div>
@@ -912,13 +912,13 @@ export function ExerciseLibraryView({
           </div>
 
           {/* Assigned Programs List */}
-          <div className="rounded-[20px] border border-[var(--ios-separator)] bg-white p-5 dark:bg-[#1C1C1E] space-y-4">
+          <div className="rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#2C3236] dark:bg-[#252A2E] space-y-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div>
-                <h3 className="ios-headline font-bold text-[var(--ios-label)]">
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5]">
                   Programmes attribués aux adhérents ({trainingPrograms.length})
                 </h3>
-                <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
                   Suivez le règlement, le test VMA du Jour 1 et la progression du cycle.
                 </p>
               </div>
@@ -926,7 +926,7 @@ export function ExerciseLibraryView({
               <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center md:w-auto">
                 <div className="relative w-full sm:w-64">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ios-label-tertiary)]"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#525252]"
                     aria-hidden="true"
                   />
                   <input
@@ -934,7 +934,7 @@ export function ExerciseLibraryView({
                     value={programSearch}
                     onChange={(e) => setProgramSearch(e.target.value)}
                     placeholder="Rechercher adhérent, distance..."
-                    className="min-h-[44px] sm:min-h-[38px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] pl-9 pr-3 text-[13px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                    className="min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-slate-50 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                   />
                 </div>
                 <select
@@ -950,7 +950,7 @@ export function ExerciseLibraryView({
                     )
                   }
                   aria-label="Filtrer par statut de programme"
-                  className="min-h-[44px] sm:min-h-[38px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[13px] font-medium text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20 sm:w-auto"
+                  className="min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20 sm:w-auto"
                 >
                   <option value="all">Tous les statuts</option>
                   <option value="awaiting_payment">Paiement en attente</option>
@@ -962,13 +962,13 @@ export function ExerciseLibraryView({
             </div>
 
             {filteredTrainingPrograms.length === 0 ? (
-              <div className="rounded-[16px] border border-dashed border-[var(--ios-separator)] p-8 text-center">
-                <p className="ios-headline font-bold text-[var(--ios-label)]">
+              <div className="rounded-[12px] border border-dashed border-slate-300 p-8 text-center dark:border-[#2C3236]">
+                <p className="font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
                   {trainingPrograms.length === 0
                     ? 'Aucun programme 5–42 km attribué pour le moment'
                     : 'Aucun programme ne correspond à votre recherche'}
                 </p>
-                <p className="mt-1 text-[13px] text-[var(--ios-label-secondary)]">
+                <p className="mt-1 text-xs text-slate-500 dark:text-[#7E8A8F]">
                   Sélectionnez une distance ci-dessus pour préparer un plan personnalisé adapté au niveau.
                 </p>
               </div>
@@ -1013,34 +1013,34 @@ export function ExerciseLibraryView({
                   return (
                     <div
                       key={prog.id}
-                      className="flex flex-col justify-between rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7]/75 p-4 dark:bg-[#2C2C2E]/70"
+                      className="flex flex-col justify-between rounded-[12px] border border-slate-200 bg-white p-4 dark:border-[#2C3236] dark:bg-[#2C3236]"
                     >
                       <div>
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0 flex-1">
-                            <p className="text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF] break-words tabular-nums">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400 break-words tabular-nums">
                               {tpl.shortLabel}
                               {prog.level ? ` (${getProgramRunnerLevelLabel(prog.level)})` : ''} ·{' '}
                               {prog.durationWeeks} sem. · {prog.sessionsPerWeek} séances/sem.
                             </p>
-                            <h4 className="mt-0.5 ios-headline font-bold text-[var(--ios-label)] truncate">
+                            <h4 className="mt-0.5 font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5] truncate">
                               {prog.memberName}
                             </h4>
-                            <p className="text-[13px] text-[var(--ios-label-secondary)] truncate">
+                            <p className="text-xs text-slate-500 dark:text-[#7E8A8F] truncate">
                               {prog.title} · {prog.memberEmail}
                             </p>
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[10px] bg-white px-2.5 py-1.5 sm:block sm:shrink-0 sm:rounded-none sm:bg-transparent sm:p-0 sm:text-right dark:bg-[#1C1C1E] dark:sm:bg-transparent">
+                          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[8px] bg-slate-50 px-2.5 py-1.5 sm:block sm:shrink-0 sm:rounded-none sm:bg-transparent sm:p-0 sm:text-right dark:bg-[#252A2E] dark:sm:bg-transparent">
                             {(() => {
                               const isFreeProgram = !prog.isPaid || prog.paymentStatus === 'free';
                               const isPaid = prog.paymentStatus === 'paid';
                               return (
                                 <p
-                                  className={`text-[13px] font-bold tabular-nums leading-snug ${
+                                  className={`text-xs font-bold tabular-nums leading-snug ${
                                     isFreeProgram || isPaid
-                                      ? 'text-[#248A3D] dark:text-[#30D158]'
-                                      : 'text-[#C93400] dark:text-[#FF9F0A]'
+                                      ? 'text-emerald-700 dark:text-[#B8ECE4]'
+                                      : 'text-amber-700 dark:text-amber-400'
                                   }`}
                                 >
                                   {isFreeProgram
@@ -1051,11 +1051,11 @@ export function ExerciseLibraryView({
                                 </p>
                               );
                             })()}
-                            <p className="sm:mt-0.5 text-[12px] text-[var(--ios-label-secondary)] tabular-nums leading-snug">
+                            <p className="sm:mt-0.5 text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums leading-snug">
                               Démarrage : {formatFrenchDateShort((prog.desiredStartAt ?? prog.startAt).toDate())}
                             </p>
                             {prog.goalAt && (
-                              <p className="text-[12px] font-semibold text-[#C93400] dark:text-[#FF9F0A] tabular-nums leading-snug">
+                              <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 tabular-nums leading-snug">
                                 Jour J : {formatFrenchDateShort(prog.goalAt.toDate())}
                               </p>
                             )}
@@ -1063,28 +1063,28 @@ export function ExerciseLibraryView({
                         </div>
 
                         {/* Objective + VMA metrics */}
-                        <div className="mt-3 grid grid-cols-1 gap-2.5 rounded-[12px] border border-[var(--ios-separator)] bg-white p-3 dark:bg-[#1C1C1E] sm:grid-cols-2">
+                        <div className="mt-3 grid grid-cols-1 gap-2.5 rounded-[10px] border border-slate-100 bg-slate-50/70 p-2.5 dark:border-[#2C3236] dark:bg-[#252A2E] sm:grid-cols-2">
                           <div>
-                            <p className="flex items-center gap-1 text-[11px] font-semibold text-[var(--ios-label-secondary)]">
-                              <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+                            <p className="flex items-center gap-1 text-[11px] font-semibold uppercase text-slate-500 dark:text-[#7E8A8F]">
+                              <Timer className="h-3 w-3" aria-hidden="true" />
                               Objectif chrono
                             </p>
-                            <p className="mt-0.5 text-[13px] font-bold text-[var(--ios-label)] tabular-nums">
+                            <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
                               {formatDurationHMS(prog.targetTimeSeconds)} ·{' '}
                               {formatPaceMinPerKm(targetPace)}
                             </p>
                           </div>
 
                           <div>
-                            <p className="flex items-center gap-1 text-[11px] font-semibold text-[var(--ios-label-secondary)]">
-                              <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+                            <p className="flex items-center gap-1 text-[11px] font-semibold uppercase text-slate-500 dark:text-[#7E8A8F]">
+                              <Gauge className="h-3 w-3" aria-hidden="true" />
                               Test VMA (Jour 1)
                             </p>
                             <p
-                              className={`mt-0.5 text-[13px] font-bold tabular-nums ${
+                              className={`mt-0.5 text-xs font-bold tabular-nums ${
                                 zones
-                                  ? 'text-[#007AFF] dark:text-[#0A84FF]'
-                                  : 'text-[#C93400] dark:text-[#FF9F0A]'
+                                  ? 'text-sky-700 dark:text-sky-400'
+                                  : 'text-amber-700 dark:text-amber-400'
                               }`}
                             >
                               {zones
@@ -1093,14 +1093,14 @@ export function ExerciseLibraryView({
                             </p>
                             {predictionReport && (
                               <p
-                                className={`mt-0.5 text-[12px] font-semibold tabular-nums ${
+                                className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
                                   predictionReport.verdict === 'achievable_now'
-                                    ? 'text-[#248A3D] dark:text-[#30D158]'
+                                    ? 'text-emerald-700 dark:text-[#B8ECE4]'
                                     : predictionReport.verdict === 'achievable_with_plan'
-                                      ? 'text-[#007AFF] dark:text-[#0A84FF]'
+                                      ? 'text-sky-700 dark:text-sky-400'
                                       : predictionReport.verdict === 'ambitious'
-                                        ? 'text-[#C93400] dark:text-[#FF9F0A]'
-                                        : 'text-[#D70015] dark:text-[#FF453A]'
+                                        ? 'text-amber-700 dark:text-amber-400'
+                                        : 'text-rose-700 dark:text-rose-400'
                                 }`}
                               >
                                 Prédiction : {formatDurationHMS(predictionReport.projectedEndSeconds)} ·{' '}
@@ -1112,24 +1112,24 @@ export function ExerciseLibraryView({
 
                         {/* Progress bar */}
                         <div className="mt-3">
-                          <div className="flex items-center justify-between text-[12px] text-[var(--ios-label-secondary)]">
+                          <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-[#9BA4A6]">
                             <span>Progression du cycle</span>
-                            <span className="font-semibold text-[var(--ios-label)] tabular-nums">
+                            <span className="font-semibold tabular-nums">
                               {doneCount} / {totalSessions} séances ({pct}%)
                             </span>
                           </div>
-                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E5EA] dark:bg-[#3A3A3C]">
+                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#2C3236]">
                             <div
-                              className="h-full rounded-full bg-[#34C759] transition-all dark:bg-[#30D158]"
+                              className="h-full bg-emerald-600 transition-all dark:bg-[#B8ECE4]"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
                         </div>
 
                         {/* Progressive week-by-week delivery status */}
-                        <div className="mt-3 rounded-[12px] border border-[var(--ios-separator)] bg-white p-3 dark:bg-[#1C1C1E]">
-                          <div className="flex flex-wrap items-center justify-between gap-1 text-[12px]">
-                            <span className="font-semibold text-[var(--ios-label)]">
+                        <div className="mt-3 rounded-[10px] border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-[#2C3236] dark:bg-[#252A2E]">
+                          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                            <span className="font-semibold text-slate-800 dark:text-[#F2F5F5]">
                               Envoi progressif :{' '}
                               {!delivery.hasAccess
                                 ? 'en attente du paiement'
@@ -1140,14 +1140,14 @@ export function ExerciseLibraryView({
                                     : `Sem. ${delivery.unlockedWeeks}/${delivery.totalWeeks} envoyée`}
                             </span>
                             {delivery.hasAccess && delivery.awaitingVma ? (
-                              <span className="text-[11px] font-medium text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
+                              <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 tabular-nums">
                                 Sem. 1 dès validation · puis {delivery.autoSendShortLabel}
                               </span>
                             ) : (
                               delivery.hasAccess &&
                               delivery.nextWeekNumber &&
                               delivery.nextUnlockAtMs && (
-                                <span className="text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                                <span className="text-[11px] font-medium text-sky-700 dark:text-sky-400 tabular-nums">
                                   Sem. {delivery.nextWeekNumber} le{' '}
                                   {formatFrenchDateShort(new Date(delivery.nextUnlockAtMs))} à{' '}
                                   {formatFrenchTime(new Date(delivery.nextUnlockAtMs))}
@@ -1172,8 +1172,8 @@ export function ExerciseLibraryView({
                                 }
                                 className={`inline-flex items-center rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                                   wk.unlocked
-                                    ? 'bg-[#34C759]/15 text-[#248A3D] dark:bg-[#30D158]/20 dark:text-[#30D158]'
-                                    : 'bg-[#E5E5EA] text-[var(--ios-label-secondary)] dark:bg-[#3A3A3C]'
+                                    ? 'bg-emerald-100 text-emerald-800 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4]'
+                                    : 'bg-slate-200/80 text-slate-500 dark:bg-[#2C3236] dark:text-[#7E8A8F]'
                                 }`}
                               >
                                 S{wk.weekNumber}
@@ -1184,16 +1184,16 @@ export function ExerciseLibraryView({
                       </div>
 
                       {/* Actions */}
-                      <div className="mt-3.5 flex flex-col gap-2 border-t border-[var(--ios-separator)] pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                      <div className="mt-3.5 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-[#2C3236]">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {prog.isPaid && prog.paymentStatus !== 'paid' && prog.paymentStatus !== 'free' && (
                             <button
                               type="button"
                               disabled={payingProgramId === prog.id}
                               onClick={() => void handleConfirmProgramPayment(prog)}
-                              className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] bg-[#34C759] px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-[#248A3D] dark:bg-[#30D158] dark:text-black dark:hover:bg-[#28CD41] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                              className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
                             >
-                              <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                              <CreditCard className="h-3 w-3" aria-hidden="true" />
                               <span>
                                 {payingProgramId === prog.id
                                   ? 'Validation...'
@@ -1205,9 +1205,9 @@ export function ExerciseLibraryView({
                           <button
                             type="button"
                             onClick={() => setVmaTestProgram(prog)}
-                            className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2.5 py-1 text-[12px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-900 hover:bg-sky-100 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-200 whitespace-nowrap shrink-0 cursor-pointer"
                           >
-                            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Activity className="h-3 w-3" aria-hidden="true" />
                             <span>
                               {prog.vmaTestStatus === 'completed'
                                 ? 'Modifier VMA'
@@ -1223,9 +1223,9 @@ export function ExerciseLibraryView({
                                 sessionKey: `w${Math.max(1, delivery.currentWeekNumber)}-s1`,
                               })
                             }
-                            className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#34C759]/30 bg-[#34C759]/12 px-2.5 py-1 text-[12px] font-semibold text-[#248A3D] hover:bg-[#34C759]/20 dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158] dark:hover:bg-[#30D158]/25 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/20 whitespace-nowrap shrink-0 cursor-pointer"
                           >
-                            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                            <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
                             <span>
                               Séances &amp; exercices
                               {(prog.sessionOverrides?.length ?? 0) > 0
@@ -1243,17 +1243,17 @@ export function ExerciseLibraryView({
                                 [prog.id]: !prev[prog.id],
                               }))
                             }
-                            className={`inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                            className={`inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                               isPredictionExpanded
-                                ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                                ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
                                 : predictionReport &&
                                     (predictionReport.verdict === 'ambitious' ||
                                       predictionReport.verdict === 'unrealistic')
-                                  ? 'border-[#FF9500]/35 bg-[#FF9500]/12 text-[#C93400] hover:bg-[#FF9500]/20 dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
-                                  : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C]'
+                                  ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+                                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#222222]'
                             }`}
                           >
-                            <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Gauge className="h-3 w-3" aria-hidden="true" />
                             <span>
                               {isPredictionExpanded
                                 ? 'Masquer prédictions'
@@ -1273,7 +1273,7 @@ export function ExerciseLibraryView({
                                 type="button"
                                 disabled={deletingProgramId === prog.id}
                                 onClick={() => void handleDeleteTrainingProgram(prog)}
-                                className="min-h-[36px] rounded-[10px] bg-[#FF3B30] px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer"
+                                className="min-h-[32px] rounded-[8px] bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
                               >
                                 {deletingProgramId === prog.id
                                   ? 'Suppr...'
@@ -1282,7 +1282,7 @@ export function ExerciseLibraryView({
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteProgramId(null)}
-                                className="min-h-[36px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C] cursor-pointer"
+                                className="min-h-[32px] rounded-[8px] border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                               >
                                 Annuler
                               </button>
@@ -1294,16 +1294,16 @@ export function ExerciseLibraryView({
                                 onClick={() =>
                                   openRunningBuilder(prog.distance, prog)
                                 }
-                                className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] font-medium text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                                className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] whitespace-nowrap shrink-0 cursor-pointer"
                               >
-                                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                <Pencil className="h-3 w-3" aria-hidden="true" />
                                 <span>Modifier</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteProgramId(prog.id)}
                                 aria-label={`Supprimer le programme de ${prog.memberName}`}
-                                className="inline-flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#1C1C1E] dark:hover:border-[#FF453A]/40 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A] cursor-pointer transition-colors"
+                                className="inline-flex h-[32px] w-[32px] items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#7E8A8F] dark:hover:border-rose-800/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 cursor-pointer"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1313,7 +1313,7 @@ export function ExerciseLibraryView({
                       </div>
 
                       {isPredictionExpanded && (
-                        <div className="mt-3 border-t border-[var(--ios-separator)] pt-3">
+                        <div className="mt-3 border-t border-slate-100 pt-3 dark:border-[#2C3236]">
                           <VmaRacePredictionChart
                             distance={prog.distance}
                             targetTimeSeconds={prog.targetTimeSeconds}
@@ -1349,28 +1349,28 @@ export function ExerciseLibraryView({
           </div>
 
           {/* Assigned Custom Sessions ("Séance sur mesure") */}
-          <div className="rounded-[20px] border border-[var(--ios-separator)] bg-white p-5 dark:bg-[#1C1C1E] space-y-3.5">
+          <div className="rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#2C3236] dark:bg-[#252A2E] space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="ios-headline font-bold text-[var(--ios-label)]">
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5]">
                   Séances sur mesure attribuées ({coachCustomSessions.length})
                 </h3>
-                <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
                   Séances personnalisées créées depuis la bibliothèque et visibles dans le planning de chaque adhérent.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => handleOpenProgramWithExercise()}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3 py-1.5 text-[13px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25 whitespace-nowrap cursor-pointer transition-colors"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/20 whitespace-nowrap cursor-pointer"
               >
-                <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+                <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Nouvelle séance sur mesure</span>
               </button>
             </div>
 
             {coachCustomSessions.length === 0 ? (
-              <div className="rounded-[16px] border border-dashed border-[var(--ios-separator)] p-6 text-center text-[13px] text-[var(--ios-label-secondary)]">
+              <div className="rounded-[12px] border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500 dark:border-[#2C3236] dark:text-[#7E8A8F]">
                 Aucune séance sur mesure attribuée pour le moment.
               </div>
             ) : (
@@ -1383,26 +1383,26 @@ export function ExerciseLibraryView({
                   return (
                     <div
                       key={sess.id}
-                      className="flex flex-col justify-between rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7]/75 p-4 dark:bg-[#2C2C2E]/70"
+                      className="flex flex-col justify-between rounded-[12px] border border-slate-200 bg-slate-50/50 p-3.5 dark:border-[#2C3236] dark:bg-[#2C3236]"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+                            <p className="text-[11px] font-semibold text-emerald-700 dark:text-[#B8ECE4] tabular-nums">
                               {sess.discipline} · {formatFrenchDateShort(sess.startAt.toDate())}
                             </p>
-                            <h4 className="mt-0.5 truncate ios-headline font-bold text-[var(--ios-label)]">
+                            <h4 className="mt-0.5 truncate font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
                               {sess.title}
                             </h4>
-                            <p className="truncate text-[13px] text-[var(--ios-label-secondary)]">
+                            <p className="truncate text-xs text-slate-500 dark:text-[#7E8A8F]">
                               {sess.memberName} ({sess.memberEmail})
                             </p>
                           </div>
                           <span
-                            className={`shrink-0 text-[12px] font-bold tabular-nums ${
+                            className={`shrink-0 text-[11px] font-bold tabular-nums ${
                               isPaid
-                                ? 'text-[#248A3D] dark:text-[#30D158]'
-                                : 'text-[#C93400] dark:text-[#FF9F0A]'
+                                ? 'text-emerald-700 dark:text-[#B8ECE4]'
+                                : 'text-amber-700 dark:text-amber-400'
                             }`}
                           >
                             {sess.isPaid
@@ -1412,7 +1412,7 @@ export function ExerciseLibraryView({
                               : 'Offert · Gratuit'}
                           </span>
                         </div>
-                        <p className="mt-2 text-[12px] text-[var(--ios-label-secondary)] tabular-nums">
+                        <p className="mt-2 text-[11px] text-slate-600 dark:text-[#9BA4A6] tabular-nums">
                           {sess.exercises?.length ?? 0} exercice
                           {(sess.exercises?.length ?? 0) > 1 ? 's' : ''} ·{' '}
                           {sess.durationMinutes} min
@@ -1420,14 +1420,14 @@ export function ExerciseLibraryView({
                         </p>
                       </div>
 
-                      <div className="mt-3 flex items-center justify-end gap-1.5 border-t border-[var(--ios-separator)] pt-2.5">
+                      <div className="mt-3 flex items-center justify-end gap-1.5 border-t border-slate-200/70 pt-2.5 dark:border-[#2C3236]">
                         {isConfirmingDelete ? (
                           <>
                             <button
                               type="button"
                               disabled={isDeleting}
                               onClick={() => void handleDeleteCustomSession(sess)}
-                              className="min-h-[36px] rounded-[10px] bg-[#FF3B30] px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer"
+                              className="min-h-[32px] rounded-[8px] bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
                             >
                               {isDeleting ? 'Suppr...' : 'Confirmer'}
                             </button>
@@ -1435,7 +1435,7 @@ export function ExerciseLibraryView({
                               type="button"
                               disabled={isDeleting}
                               onClick={() => setConfirmDeleteCustomSessionId(null)}
-                              className="min-h-[36px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C] cursor-pointer"
+                              className="min-h-[32px] rounded-[8px] border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                             >
                               Annuler
                             </button>
@@ -1445,7 +1445,7 @@ export function ExerciseLibraryView({
                             type="button"
                             onClick={() => setConfirmDeleteCustomSessionId(sess.id)}
                             aria-label={`Supprimer la séance ${sess.title} de ${sess.memberName}`}
-                            className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] font-medium text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#1C1C1E] dark:hover:border-[#FF453A]/40 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A] cursor-pointer transition-colors"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:border-rose-800/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Supprimer</span>
@@ -1462,11 +1462,11 @@ export function ExerciseLibraryView({
       ) : (
         <>
       {/* Search & Filters */}
-      <div className="rounded-[20px] border border-[var(--ios-separator)] bg-white p-4 dark:bg-[#1C1C1E] space-y-3">
+      <div className="rounded-[16px] border border-slate-200 bg-white p-4 dark:border-[#2C3236] dark:bg-[#252A2E] space-y-3">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ios-label-tertiary)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#525252]"
               aria-hidden="true"
             />
             <input
@@ -1474,7 +1474,7 @@ export function ExerciseLibraryView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Rechercher un exercice (ex. Squat, Pompes, Gainage, Burpees, Élastique, VMA...)"
-              className="min-h-[44px] sm:min-h-[40px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] pl-9 pr-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+              className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
             />
           </div>
 
@@ -1503,10 +1503,10 @@ export function ExerciseLibraryView({
                     setGroupFilter('all');
                   }
                 }}
-                className={`min-h-[36px] rounded-[10px] px-3 py-1 text-[13px] font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[34px] rounded-[8px] px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                   categoryFilter === cat.id
-                    ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
-                    : 'border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E]'
+                    ? 'bg-emerald-700 text-white dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236]'
                 }`}
               >
                 {cat.label}
@@ -1516,18 +1516,18 @@ export function ExerciseLibraryView({
         </div>
 
         {/* Group Filter Bar */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[var(--ios-separator)]">
-          <span className="mr-1 inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--ios-label-secondary)]">
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-[#2C3236]">
+          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-[#7E8A8F]">
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             Groupe :
           </span>
           <button
             type="button"
             onClick={() => setGroupFilter('all')}
-            className={`rounded-[10px] px-2.5 py-1 text-[12px] font-medium cursor-pointer transition-colors ${
+            className={`rounded-[8px] px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
               groupFilter === 'all'
-                ? 'bg-[var(--ios-label)] font-semibold text-[var(--ios-bg-primary)]'
-                : 'text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] dark:hover:bg-[#2C2C2E]'
+                ? 'bg-slate-900 font-semibold text-white dark:bg-[#E5E5E5] dark:text-[#1E2225]'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-[#9BA4A6] dark:hover:bg-[#2C3236]'
             }`}
           >
             Tous les groupes ({counts.total})
@@ -1549,10 +1549,10 @@ export function ExerciseLibraryView({
                     setCategoryFilter('all');
                   }
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-[10px] border px-2.5 py-1 text-[12px] font-medium cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
                   active
                     ? gMeta.badgeClass + ' font-semibold'
-                    : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E]'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236]'
                 }`}
               >
                 <span
@@ -1568,18 +1568,18 @@ export function ExerciseLibraryView({
         </div>
 
         {/* Objective Filter Bar */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[var(--ios-separator)]">
-          <span className="mr-1 inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--ios-label-secondary)]">
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-[#2C3236]">
+          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-[#7E8A8F]">
             <Target className="h-3.5 w-3.5" aria-hidden="true" />
             Objectif :
           </span>
           <button
             type="button"
             onClick={() => setObjectiveFilter('all')}
-            className={`rounded-[10px] px-2.5 py-1 text-[12px] font-medium cursor-pointer transition-colors ${
+            className={`rounded-[8px] px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
               objectiveFilter === 'all'
-                ? 'bg-[#007AFF]/12 font-semibold text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
-                : 'text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] dark:hover:bg-[#2C2C2E]'
+                ? 'bg-emerald-100 font-semibold text-emerald-900 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4]'
+                : 'text-slate-600 hover:bg-slate-100 dark:text-[#9BA4A6] dark:hover:bg-[#2C3236]'
             }`}
           >
             Tous
@@ -1589,10 +1589,10 @@ export function ExerciseLibraryView({
               key={obj}
               type="button"
               onClick={() => setObjectiveFilter(obj)}
-              className={`rounded-[10px] px-2.5 py-1 text-[12px] font-medium cursor-pointer transition-colors ${
+              className={`rounded-[8px] px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
                 objectiveFilter === obj
-                  ? 'bg-[#007AFF]/12 font-semibold text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
-                  : 'text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] dark:hover:bg-[#2C2C2E]'
+                  ? 'bg-emerald-100 font-semibold text-emerald-900 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4]'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-[#9BA4A6] dark:hover:bg-[#2C3236]'
               }`}
             >
               {obj}
@@ -1603,11 +1603,11 @@ export function ExerciseLibraryView({
 
       {/* Exercise Cards Grouped Sections */}
       {groupedSections.length === 0 ? (
-        <div className="rounded-[20px] border border-dashed border-[var(--ios-separator)] bg-white p-8 text-center dark:bg-[#1C1C1E]">
-          <p className="ios-headline font-bold text-[var(--ios-label)]">
+        <div className="rounded-[16px] border border-dashed border-slate-300 bg-white p-8 text-center dark:border-[#2C3236] dark:bg-[#252A2E]">
+          <p className="font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5]">
             Aucun exercice trouvé
           </p>
-          <p className="mt-1 text-[13px] text-[var(--ios-label-secondary)]">
+          <p className="mt-1 text-xs text-slate-500 dark:text-[#7E8A8F]">
             Modifiez les filtres ou créez un nouvel exercice personnalisé.
           </p>
         </div>
@@ -1619,7 +1619,7 @@ export function ExerciseLibraryView({
             return (
               <div
                 key={section.groupId}
-                className={`rounded-[20px] border bg-white p-4 sm:p-5 dark:bg-[#1C1C1E] ${meta.sectionBorderClass}`}
+                className={`rounded-[16px] border bg-white p-4 sm:p-5 dark:bg-[#252A2E] ${meta.sectionBorderClass}`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <button
@@ -1629,21 +1629,21 @@ export function ExerciseLibraryView({
                     className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer group"
                   >
                     <span
-                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border text-[13px] font-bold tabular-nums ${meta.badgeClass}`}
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border text-xs font-bold tabular-nums ${meta.badgeClass}`}
                     >
                       {meta.numberPrefix}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="ios-headline font-bold text-[var(--ios-label)] group-hover:text-[#007AFF] dark:group-hover:text-[#0A84FF] transition-colors">
+                        <h3 className="font-display text-base font-bold text-slate-900 group-hover:text-emerald-700 dark:text-[#F2F5F5] dark:group-hover:text-[#4ADE80] sm:text-lg">
                           {meta.label}
                         </h3>
-                        <span className="rounded-[8px] bg-[#F2F2F7] px-2 py-0.5 text-[12px] font-semibold text-[var(--ios-label-secondary)] tabular-nums dark:bg-[#2C2C2E]">
+                        <span className="rounded-[8px] bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 tabular-nums dark:bg-[#2C3236] dark:text-[#9BA4A6]">
                           {section.items.length} exercice
                           {section.items.length > 1 ? 's' : ''}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
+                      <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
                         {meta.subtitle}
                       </p>
                     </div>
@@ -1658,7 +1658,7 @@ export function ExerciseLibraryView({
                           section.groupId
                         )
                       }
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1 text-[12px] font-semibold text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Ajouter</span>
@@ -1671,7 +1671,7 @@ export function ExerciseLibraryView({
                           ? `Afficher le groupe ${meta.label}`
                           : `Réduire le groupe ${meta.label}`
                       }
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] cursor-pointer transition-colors"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
                     >
                       {isCollapsed ? (
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -1683,18 +1683,18 @@ export function ExerciseLibraryView({
                 </div>
 
                 {!isCollapsed && (
-                  <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[var(--ios-separator)] pt-4 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="mt-4 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 dark:border-[#2C3236] md:grid-cols-2 xl:grid-cols-3">
                     {section.items.map((row) => {
                       const rowGroupMeta = getExerciseGroupMeta(row.group);
                       return (
                         <div
                           key={row.id}
-                          className="flex flex-col justify-between rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7]/75 p-4 transition-colors hover:bg-[#F2F2F7] dark:bg-[#2C2C2E]/70 dark:hover:bg-[#2C2C2E]"
+                          className="flex flex-col justify-between rounded-[16px] border border-slate-200 bg-slate-50/40 p-4 shadow-2xs transition-colors hover:border-slate-300 hover:bg-white dark:border-[#2C3236] dark:bg-[#252A2E] dark:hover:border-[#404040] dark:hover:bg-[#2C3236]"
                         >
                           <div>
                             <div className="flex items-start justify-between gap-2">
                               <span
-                                className={`inline-flex items-center gap-1.5 rounded-[8px] border px-2 py-0.5 text-[12px] font-semibold ${rowGroupMeta.badgeClass}`}
+                                className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold ${rowGroupMeta.badgeClass}`}
                               >
                                 {row.category === 'running' ? (
                                   <Footprints
@@ -1710,50 +1710,57 @@ export function ExerciseLibraryView({
                                 {rowGroupMeta.label}
                               </span>
 
-                              <span className="text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                              <span className="rounded-[6px] bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 border border-slate-200/70 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6]">
                                 {row.isStored ? 'Enregistré' : 'Modèle de base'}
                               </span>
                             </div>
 
-                            <h4 className="mt-2.5 ios-headline font-bold text-[var(--ios-label)]">
+                            <h4 className="mt-2.5 font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5]">
                               {row.name}
                             </h4>
 
                             {row.intensityHint && (
-                              <p className="mt-0.5 text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF]">
+                              <p className="mt-0.5 text-[11px] font-semibold text-emerald-700 dark:text-[#B8ECE4]">
                                 {row.intensityHint}
                               </p>
                             )}
 
                             {row.description && (
-                              <p className="mt-2 text-[13px] leading-relaxed text-[var(--ios-label-secondary)]">
+                              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-[#9BA4A6]">
                                 {row.description}
                               </p>
                             )}
 
                             {row.targetObjectives.length > 0 && (
-                              <p className="mt-2.5 text-[12px] font-medium text-[var(--ios-label-secondary)]">
-                                {row.targetObjectives.join(' · ')}
-                              </p>
+                              <div className="mt-2.5 flex flex-wrap gap-1">
+                                {row.targetObjectives.map((obj) => (
+                                  <span
+                                    key={obj}
+                                    className="rounded-[6px] bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 border border-slate-200/70 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6]"
+                                  >
+                                    {obj}
+                                  </span>
+                                ))}
+                              </div>
                             )}
 
                             {/* 5 Configurable Default Parameters Grid */}
-                            <div className="mt-3.5 grid grid-cols-5 gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-white p-2 text-center dark:bg-[#1C1C1E]">
+                            <div className="mt-3.5 grid grid-cols-5 gap-1.5 rounded-[12px] border border-slate-200/80 bg-white p-2 text-center dark:border-[#2C3236] dark:bg-[#252A2E]">
                               <div>
-                                <p className="text-[10px] font-semibold text-[var(--ios-label-secondary)]">
+                                <p className="text-[11px] font-semibold uppercase text-slate-400 dark:text-[#7E8A8F]">
                                   Rép.
                                 </p>
-                                <p className="text-[13px] font-bold text-[var(--ios-label)] tabular-nums">
+                                <p className="text-xs font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
                                   {row.defaultParams.repetitions > 0
                                     ? row.defaultParams.repetitions
                                     : '—'}
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-semibold text-[var(--ios-label-secondary)]">
+                                <p className="text-[11px] font-semibold uppercase text-slate-400 dark:text-[#7E8A8F]">
                                   Durée
                                 </p>
-                                <p className="text-[13px] font-bold text-[var(--ios-label)] tabular-nums">
+                                <p className="text-xs font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
                                   {row.defaultParams.durationSeconds > 0
                                     ? formatSecondsCompact(
                                         row.defaultParams.durationSeconds
@@ -1762,28 +1769,28 @@ export function ExerciseLibraryView({
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-semibold text-[var(--ios-label-secondary)]">
+                                <p className="text-[11px] font-semibold uppercase text-slate-400 dark:text-[#7E8A8F]">
                                   Tours
                                 </p>
-                                <p className="text-[13px] font-bold text-[var(--ios-label)] tabular-nums">
+                                <p className="text-xs font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
                                   {row.defaultParams.setsOrRounds}
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-semibold text-[var(--ios-label-secondary)]">
+                                <p className="text-[11px] font-semibold uppercase text-slate-400 dark:text-[#7E8A8F]">
                                   Pause
                                 </p>
-                                <p className="text-[13px] font-bold text-[var(--ios-label)] tabular-nums">
+                                <p className="text-xs font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
                                   {formatSecondsCompact(
                                     row.defaultParams.intraSetPauseSeconds
                                   )}
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-semibold text-[var(--ios-label-secondary)]">
+                                <p className="text-[11px] font-semibold uppercase text-slate-400 dark:text-[#7E8A8F]">
                                   Repos
                                 </p>
-                                <p className="text-[13px] font-bold text-[var(--ios-label)] tabular-nums">
+                                <p className="text-xs font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
                                   {formatSecondsCompact(
                                     row.defaultParams.restBetweenRoundsSeconds
                                   )}
@@ -1793,11 +1800,11 @@ export function ExerciseLibraryView({
                           </div>
 
                           {/* Card Footer Actions */}
-                          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-separator)] pt-3">
+                          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3 dark:border-[#2C3236]">
                             <button
                               type="button"
                               onClick={() => handleOpenProgramWithExercise(row)}
-                              className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2.5 py-1.5 text-[12px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25 cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1 rounded-[8px] bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:border dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
                             >
                               <CalendarPlus
                                 className="h-3.5 w-3.5"
@@ -1818,7 +1825,7 @@ export function ExerciseLibraryView({
                                         row.name
                                       )
                                     }
-                                    className="min-h-[36px] rounded-[10px] bg-[#FF3B30] px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer"
+                                    className="rounded-[8px] bg-rose-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
                                   >
                                     {deletingId === row.id
                                       ? 'Suppr...'
@@ -1827,7 +1834,7 @@ export function ExerciseLibraryView({
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="min-h-[36px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C] cursor-pointer"
+                                    className="rounded-[8px] border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                                   >
                                     Annuler
                                   </button>
@@ -1837,10 +1844,10 @@ export function ExerciseLibraryView({
                                   <button
                                     type="button"
                                     onClick={() => openEditExercise(row)}
-                                    className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] font-medium text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+                                    className="inline-flex items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                                   >
                                     <Pencil
-                                      className="h-3.5 w-3.5"
+                                      className="h-3 w-3"
                                       aria-hidden="true"
                                     />
                                     <span>
@@ -1854,7 +1861,7 @@ export function ExerciseLibraryView({
                                       type="button"
                                       onClick={() => setConfirmDeleteId(row.id)}
                                       aria-label={`Supprimer ${row.name}`}
-                                      className="inline-flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#1C1C1E] dark:hover:border-[#FF453A]/40 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A] cursor-pointer transition-colors"
+                                      className="inline-flex items-center justify-center rounded-[8px] border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#7E8A8F] dark:hover:border-rose-800/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 cursor-pointer"
                                     >
                                       <Trash2
                                         className="h-3.5 w-3.5"
@@ -1885,15 +1892,14 @@ export function ExerciseLibraryView({
           role="dialog"
           aria-modal="true"
           aria-labelledby="exercise-form-title"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 dark:bg-black/75 p-4"
         >
-          <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-[24px] sm:rounded-[24px] border border-[var(--ios-separator)] bg-white p-5 sm:p-6 shadow-2xl dark:bg-[#1C1C1E]">
-            <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] pb-3.5">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[16px] border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl dark:border-[#2C3236] dark:bg-[#252A2E]">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5 dark:border-[#2C3236]">
               <div>
                 <h3
                   id="exercise-form-title"
-                  className="ios-title-3 font-bold text-[var(--ios-label)]"
+                  className="font-display text-lg font-bold text-slate-900 dark:text-[#F2F5F5]"
                 >
                   {editingRow
                     ? editingRow.isStored
@@ -1901,7 +1907,7 @@ export function ExerciseLibraryView({
                       : 'Personnaliser & enregistrer l’exercice'
                     : 'Ajouter un nouvel exercice'}
                 </h3>
-                <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
                   Définissez la catégorie, le groupe musculaire, les objectifs ciblés et les
                   paramètres par défaut.
                 </p>
@@ -1913,7 +1919,7 @@ export function ExerciseLibraryView({
                   setEditingRow(null);
                 }}
                 aria-label="Fermer"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] cursor-pointer transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-[10px] text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-[#7E8A8F] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1924,7 +1930,7 @@ export function ExerciseLibraryView({
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="ex-name"
-                    className="block text-[13px] font-semibold text-[var(--ios-label)]"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
                   >
                     Nom de l’exercice *
                   </label>
@@ -1937,14 +1943,14 @@ export function ExerciseLibraryView({
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
                     placeholder="Ex. Squat bulgare, Fractionné 200m..."
-                    className="mt-1 min-h-[44px] sm:min-h-[40px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="ex-group"
-                    className="block text-[13px] font-semibold text-[var(--ios-label)]"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
                   >
                     Groupe *
                   </label>
@@ -1958,7 +1964,7 @@ export function ExerciseLibraryView({
                         getExerciseGroupMeta(nextGroup).defaultCategory
                       );
                     }}
-                    className="mt-1 min-h-[44px] sm:min-h-[40px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                   >
                     {EXERCISE_GROUP_ORDER.map((gid) => {
                       const gm = getExerciseGroupMeta(gid);
@@ -1974,7 +1980,7 @@ export function ExerciseLibraryView({
                 <div>
                   <label
                     htmlFor="ex-category"
-                    className="block text-[13px] font-semibold text-[var(--ios-label)]"
+                    className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
                   >
                     Catégorie *
                   </label>
@@ -1995,18 +2001,18 @@ export function ExerciseLibraryView({
                         setFormGroup('upper_body');
                       }
                     }}
-                    className="mt-1 min-h-[44px] sm:min-h-[40px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                   >
                     <option value="strength">Renforcement musculaire</option>
                     <option value="running">Running spécifique</option>
-                    <option value="mobility">Mobilité &amp; Prévention</option>
+                    <option value="mobility">Mobilité & Prévention</option>
                   </select>
                 </div>
               </div>
 
               {/* Target Objectives */}
               <div>
-                <span className="block text-[13px] font-semibold text-[var(--ios-label)]">
+                <span className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]">
                   Objectifs ciblés (max {VALIDATION_LIMITS.EXERCISE_OBJECTIVES_MAX_COUNT})
                 </span>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -2019,10 +2025,10 @@ export function ExerciseLibraryView({
                         key={obj}
                         type="button"
                         onClick={() => toggleFormObjective(obj)}
-                        className={`rounded-[10px] border px-2.5 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
+                        className={`rounded-[8px] border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                            : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C]'
+                            ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236]'
                         }`}
                       >
                         {obj}
@@ -2037,12 +2043,12 @@ export function ExerciseLibraryView({
                     value={customObjectiveInput}
                     onChange={(e) => setCustomObjectiveInput(e.target.value)}
                     placeholder="Ajouter un objectif personnalisé (ex. Prépa Trail)..."
-                    className="min-h-[40px] flex-1 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[13px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                    className="min-h-[36px] flex-1 rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                   />
                   <button
                     type="button"
                     onClick={handleAddCustomObjective}
-                    className="rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[13px] font-semibold text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+                    className="rounded-[10px] border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                   >
                     + Ajouter
                   </button>
@@ -2050,11 +2056,11 @@ export function ExerciseLibraryView({
               </div>
 
               {/* 5 Default Parameters */}
-              <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3.5 dark:bg-[#2C2C2E]">
-                <p className="text-[13px] font-bold text-[var(--ios-label)]">
+              <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
+                <p className="text-xs font-bold text-slate-800 dark:text-[#F2F5F5]">
                   Paramètres par défaut de l’exercice
                 </p>
-                <p className="mt-0.5 text-[12px] text-[var(--ios-label-secondary)]">
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                   Modifiables ensuite exercice par exercice dans chaque
                   programme adhérent.
                 </p>
@@ -2063,7 +2069,7 @@ export function ExerciseLibraryView({
                   <div>
                     <label
                       htmlFor="ex-reps"
-                      className="block text-[12px] font-semibold text-[var(--ios-label-secondary)]"
+                      className="block text-[11px] font-semibold text-slate-700 dark:text-[#9BA4A6]"
                     >
                       Répétitions
                     </label>
@@ -2079,9 +2085,9 @@ export function ExerciseLibraryView({
                           repetitions: Math.round(Number(e.target.value) || 0),
                         }))
                       }
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[13px] font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
+                      className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                     />
-                    <span className="text-[11px] text-[var(--ios-label-secondary)]">
+                    <span className="text-[11px] text-slate-400 dark:text-[#7E8A8F]">
                       0 si au temps
                     </span>
                   </div>
@@ -2089,7 +2095,7 @@ export function ExerciseLibraryView({
                   <div>
                     <label
                       htmlFor="ex-duration"
-                      className="block text-[12px] font-semibold text-[var(--ios-label-secondary)]"
+                      className="block text-[11px] font-semibold text-slate-700 dark:text-[#9BA4A6]"
                     >
                       Durée (sec)
                     </label>
@@ -2107,9 +2113,9 @@ export function ExerciseLibraryView({
                           ),
                         }))
                       }
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[13px] font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
+                      className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                     />
-                    <span className="text-[11px] text-[var(--ios-label-secondary)] tabular-nums">
+                    <span className="text-[11px] text-slate-400 dark:text-[#7E8A8F] tabular-nums">
                       {formParams.durationSeconds > 0
                         ? formatSecondsCompact(formParams.durationSeconds)
                         : '0 si aux rép.'}
@@ -2119,7 +2125,7 @@ export function ExerciseLibraryView({
                   <div>
                     <label
                       htmlFor="ex-rounds"
-                      className="block text-[12px] font-semibold text-[var(--ios-label-secondary)]"
+                      className="block text-[11px] font-semibold text-slate-700 dark:text-[#9BA4A6]"
                     >
                       Nb tours *
                     </label>
@@ -2139,14 +2145,14 @@ export function ExerciseLibraryView({
                           ),
                         }))
                       }
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[13px] font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
+                      className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="ex-pause"
-                      className="block text-[12px] font-semibold text-[var(--ios-label-secondary)]"
+                      className="block text-[11px] font-semibold text-slate-700 dark:text-[#9BA4A6]"
                     >
                       Pause (sec)
                     </label>
@@ -2164,9 +2170,9 @@ export function ExerciseLibraryView({
                           ),
                         }))
                       }
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[13px] font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
+                      className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                     />
-                    <span className="text-[11px] text-[var(--ios-label-secondary)]">
+                    <span className="text-[11px] text-slate-400 dark:text-[#7E8A8F]">
                       Fin de chaque tour
                     </span>
                   </div>
@@ -2174,7 +2180,7 @@ export function ExerciseLibraryView({
                   <div>
                     <label
                       htmlFor="ex-rest"
-                      className="block text-[12px] font-semibold text-[var(--ios-label-secondary)]"
+                      className="block text-[11px] font-semibold text-slate-700 dark:text-[#9BA4A6]"
                     >
                       Repos (sec)
                     </label>
@@ -2192,9 +2198,9 @@ export function ExerciseLibraryView({
                           ),
                         }))
                       }
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[13px] font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
+                      className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                     />
-                    <span className="text-[11px] text-[var(--ios-label-secondary)]">
+                    <span className="text-[11px] text-slate-400 dark:text-[#7E8A8F]">
                       Fin des tours
                     </span>
                   </div>
@@ -2204,7 +2210,7 @@ export function ExerciseLibraryView({
               <div>
                 <label
                   htmlFor="ex-intensity"
-                  className="block text-[13px] font-semibold text-[var(--ios-label)]"
+                  className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
                 >
                   Repère d’intensité / charge / allure (optionnel)
                 </label>
@@ -2215,16 +2221,16 @@ export function ExerciseLibraryView({
                   value={formIntensity}
                   onChange={(e) => setFormIntensity(e.target.value)}
                   placeholder="Ex. 95% VMA, Charge modérée, Zone 2..."
-                  className="mt-1 min-h-[44px] sm:min-h-[40px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                  className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="ex-desc"
-                  className="block text-[13px] font-semibold text-[var(--ios-label)]"
+                  className="block text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]"
                 >
-                  Consignes techniques &amp; exécution
+                  Consignes techniques & exécution
                 </label>
                 <textarea
                   id="ex-desc"
@@ -2233,31 +2239,31 @@ export function ExerciseLibraryView({
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="Placement, rythme, respiration, points de vigilance..."
-                  className="mt-1 w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
+                  className="mt-1 w-full rounded-[10px] border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                 />
               </div>
 
               {formError && (
-                <div className="rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-[13px] text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
+                <div className="rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200">
                   {formError}
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 border-t border-[var(--ios-separator)] pt-3.5">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3 dark:border-[#2C3236]">
                 <button
                   type="button"
                   onClick={() => {
                     setFormOpen(false);
                     setEditingRow(null);
                   }}
-                  className="min-h-[44px] sm:min-h-[40px] rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-4 py-1.5 text-[13px] font-semibold text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
+                  className="min-h-[38px] rounded-[10px] border border-slate-300 bg-white px-4 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={formSaving}
-                  className="min-h-[44px] sm:min-h-[40px] rounded-[12px] bg-[#007AFF] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 cursor-pointer transition-colors"
+                  className="min-h-[38px] rounded-[10px] bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 cursor-pointer"
                 >
                   {formSaving
                     ? 'Enregistrement...'

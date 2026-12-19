@@ -25,6 +25,7 @@ import {
   markCoachNotificationRead,
   markConversationAsRead,
   markMemberNotificationRead,
+  mergeMemberSchedulesWithDoneOverrides,
   mergeRegistrationsWithArchivedStats,
   mergeTrainingProgramsWithMemberSchedules,
   notifyMembersOfEndedEvent,
@@ -114,7 +115,6 @@ import { TopBar } from './components/TopBar';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { CoachNotificationsBar } from './components/CoachNotificationsBar';
 import { MemberNotificationsBar } from './components/MemberNotificationsBar';
-import { HeroSection } from './components/HeroSection';
 import { CalendarView } from './components/CalendarView';
 import {
   SessionsDisplayMode,
@@ -135,10 +135,22 @@ import { MessagesView } from './components/MessagesView';
 import { EventShareModal } from './components/EventShareModal';
 import { PasswordSettingsCard } from './components/PasswordSettingsCard';
 import { CoachProfileModal } from './components/CoachProfileModal';
+import { SplashScreen } from './components/SplashScreen';
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 const MAPS_LIBRARIES = ['places', 'marker'];
 const THEME_STORAGE_KEY = 'getfitnow-theme';
+const SPLASH_ENABLED_STORAGE_KEY = 'getfitnow-splash-enabled';
+
+function getInitialSplashEnabled(): boolean {
+  try {
+    const stored = window.localStorage.getItem(SPLASH_ENABLED_STORAGE_KEY);
+    if (stored === 'false') return false;
+  } catch {
+    // Ignore storage access errors
+  }
+  return true;
+}
 
 export type ThemePreference = 'auto' | 'light' | 'dark';
 
@@ -151,7 +163,7 @@ function getInitialTheme(): ThemePreference {
   } catch {
     // Ignore storage access errors
   }
-  return 'auto';
+  return 'dark';
 }
 
 export default function App() {
@@ -177,8 +189,19 @@ export default function App() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
+  const [splashEnabled, setSplashEnabled] = useState<boolean>(
+    getInitialSplashEnabled
+  );
+  // Evaluated once at initial mount so internal navigation or re-renders never replay the splash
+  const [showSplash, setShowSplash] = useState<boolean>(() =>
+    getInitialSplashEnabled()
+  );
+
   const [events, setEvents] = useState<SportEvent[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
+  const [disciplinesLoaded, setDisciplinesLoaded] = useState(false);
+  const [reviewsLoaded, setReviewsLoaded] = useState(false);
+  const [memberProfileLoaded, setMemberProfileLoaded] = useState(false);
   const [customDisciplines, setCustomDisciplines] = useState<CustomDiscipline[]>(
     []
   );
@@ -378,7 +401,7 @@ export default function App() {
     document.documentElement.classList.toggle('dark', isDark);
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', isDark ? '#000000' : '#FFFFFF');
+      themeMeta.setAttribute('content', isDark ? '#1E2225' : '#F2F5F5');
     }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -540,6 +563,7 @@ export default function App() {
   useEffect(() => {
     if (authLoading || !user?.uid || !user?.email || isCoach) {
       setMyMemberProfile(null);
+      setMemberProfileLoaded(false);
       setMemberMyRegistrations([]);
       setMemberNotifications([]);
       setMemberNotificationsLoaded(false);
@@ -553,10 +577,17 @@ export default function App() {
       () => setMemberMyRegistrations([])
     );
 
+    setMemberProfileLoaded(false);
     const unsubProfile = subscribeMyMemberProfile(
       user.email,
-      setMyMemberProfile,
-      () => setMyMemberProfile(null)
+      (profile) => {
+        setMyMemberProfile(profile);
+        setMemberProfileLoaded(true);
+      },
+      () => {
+        setMyMemberProfile(null);
+        setMemberProfileLoaded(true);
+      }
     );
 
     setMemberNotificationsLoaded(false);
@@ -684,7 +715,15 @@ export default function App() {
 
   useEffect(() => {
     if (authLoading) return;
-    const unsub = subscribeDisciplines(setCustomDisciplines);
+    const unsub = subscribeDisciplines(
+      (list) => {
+        setCustomDisciplines(list);
+        setDisciplinesLoaded(true);
+      },
+      () => {
+        setDisciplinesLoaded(true);
+      }
+    );
     return () => unsub();
   }, [authLoading]);
 
@@ -694,8 +733,14 @@ export default function App() {
       return;
     }
     const unsub = subscribePublishedEventReviews(
-      setPublishedReviews,
-      () => setPublishedReviews([])
+      (list) => {
+        setPublishedReviews(list);
+        setReviewsLoaded(true);
+      },
+      () => {
+        setPublishedReviews([]);
+        setReviewsLoaded(true);
+      }
     );
     return () => unsub();
   }, [authLoading]);
@@ -792,15 +837,23 @@ export default function App() {
     setRegistrationsLoaded(false);
     setMemberProfilesLoaded(false);
     setCoachNotificationsLoaded(false);
-    const unsubRegs = subscribeRegistrations((list) => {
-      setRegistrations(list);
-      setRegistrationsLoaded(true);
-    });
+    const unsubRegs = subscribeRegistrations(
+      (list) => {
+        setRegistrations(list);
+        setRegistrationsLoaded(true);
+      },
+      () => {
+        setRegistrationsLoaded(true);
+      }
+    );
     const unsubMembers = subscribeMembersForCoach({
       coachUid: user.uid,
       isPrimaryBootstrapped,
       onData: (list) => {
         setMemberProfiles(list);
+        setMemberProfilesLoaded(true);
+      },
+      onError: () => {
         setMemberProfilesLoaded(true);
       },
     });
@@ -1114,13 +1167,18 @@ export default function App() {
     [coachNotifications]
   );
 
+  const effectiveMemberSchedules = useMemo(
+    () => mergeMemberSchedulesWithDoneOverrides(memberSchedules),
+    [memberSchedules]
+  );
+
   const effectiveTrainingPrograms = useMemo(
     () =>
       mergeTrainingProgramsWithMemberSchedules(
         trainingPrograms,
-        memberSchedules
+        effectiveMemberSchedules
       ),
-    [trainingPrograms, memberSchedules]
+    [trainingPrograms, effectiveMemberSchedules]
   );
 
   const programNotifications = useMemo<MemberProgramNotification[]>(() => {
@@ -1744,11 +1802,11 @@ export default function App() {
   const userEmailLower = (user?.email ?? '').trim().toLowerCase();
 
   const selfMemberScheduleSessions = useMemo(() => {
-    if (!isCoach || !userEmailLower) return memberSchedules;
-    return memberSchedules.filter(
+    if (!isCoach || !userEmailLower) return effectiveMemberSchedules;
+    return effectiveMemberSchedules.filter(
       (s) => s.memberEmail.trim().toLowerCase() === userEmailLower
     );
-  }, [isCoach, memberSchedules, userEmailLower]);
+  }, [isCoach, effectiveMemberSchedules, userEmailLower]);
 
   const selfTrainingPrograms = useMemo(() => {
     if (!isCoach || !userEmailLower) return effectiveTrainingPrograms;
@@ -2019,7 +2077,7 @@ export default function App() {
   ]);
 
   const appShell = (
-    <div className="flex min-h-screen flex-col bg-white pb-[calc(64px+env(safe-area-inset-bottom))] text-black transition-colors duration-150 dark:bg-black dark:text-white md:pb-0">
+    <div className="flex min-h-screen flex-col bg-[#F2F5F5] pb-[calc(104px+env(safe-area-inset-bottom))] text-[#14181A] transition-colors duration-150 dark:bg-[#1E2225] dark:text-[#F2F5F5] md:pb-0">
       {mapsQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 dark:bg-amber-950/80 dark:border-amber-800 dark:text-amber-200 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -2142,6 +2200,21 @@ export default function App() {
           setPasswordModalOpen(true);
         }}
         onSignOut={() => setSignOutConfirmOpen(true)}
+        splashEnabled={splashEnabled}
+        onToggleSplashEnabled={() => {
+          setSplashEnabled((prev) => {
+            const next = !prev;
+            try {
+              window.localStorage.setItem(
+                SPLASH_ENABLED_STORAGE_KEY,
+                next ? 'true' : 'false'
+              );
+            } catch {
+              // Ignore storage access errors
+            }
+            return next;
+          });
+        }}
       />
 
       <main className="flex-1">
@@ -2448,39 +2521,12 @@ export default function App() {
               />
             )}
 
-            {(activeSection === 'calendar' || activeSection === 'sessions') && (
-              <HeroSection
-                events={activeEvents}
-                nowMs={nowMs}
-                isCoach={isCoach}
-                coachPhotoUrl={myAdminProfile?.photoUrl}
-                coachName={isCoach ? coachDisplayName : undefined}
-                onExploreCalendar={() => {
-                  setActiveSection('calendar');
-                  window.setTimeout(() => {
-                    document
-                      .getElementById('calendrier-section')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }, 50);
-                }}
-                onExploreNearby={openNearbyEvents}
-                onOpenCoachSpace={() => {
-                  if (isCoach) {
-                    setActiveSection('members');
-                  }
-                }}
-                onOpenMemberProfile={() => {
-                  setMemberAuthReturnToCalendar(false);
-                  setActiveSection('member-profile');
-                }}
-              />
-            )}
-
             {activeSection === 'calendar' && (
               <CalendarView
                 events={activeEvents}
                 disciplines={disciplineCatalog}
                 viewMode={calendarViewMode}
+                onViewModeChange={setCalendarViewMode}
                 nowMs={nowMs}
                 isCoach={isCoach}
                 isCoachAdmin={isCoachAdmin}
@@ -2662,20 +2708,20 @@ export default function App() {
                     <div
                       role="tablist"
                       aria-label="Sous-sections de gestion coach"
-                      className="inline-flex flex-wrap items-center gap-1 rounded-[12px] bg-[#F2F2F7] p-1 dark:bg-[#1C1C1E]"
+                      className="inline-flex flex-wrap items-center gap-1 rounded-[12px] border border-slate-200 bg-slate-100/90 p-1 dark:border-[#262626] dark:bg-[#1F1F1F]"
                     >
                       <button
                         type="button"
                         role="tab"
                         aria-selected={manageTab === 'events'}
                         onClick={() => setManageTab('events')}
-                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-[10px] px-4 py-2 text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                        className={`inline-flex min-h-[38px] items-center gap-2 rounded-[8px] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                           manageTab === 'events'
-                            ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
-                            : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
+                            ? 'bg-white text-slate-900 shadow-xs dark:bg-[#161616] dark:text-[#E5E5E5]'
+                            : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
                         }`}
                       >
-                        <Calendar className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
+                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Événements &amp; Disciplines</span>
                       </button>
                       <button
@@ -2683,13 +2729,13 @@ export default function App() {
                         role="tab"
                         aria-selected={manageTab === 'exercises'}
                         onClick={() => setManageTab('exercises')}
-                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-[10px] px-4 py-2 text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                        className={`inline-flex min-h-[38px] items-center gap-2 rounded-[8px] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                           manageTab === 'exercises'
-                            ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
-                            : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
+                            ? 'bg-white text-slate-900 shadow-xs dark:bg-[#161616] dark:text-[#E5E5E5]'
+                            : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
                         }`}
                       >
-                        <BookOpen className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Bibliothèque d’exercices &amp; Programmes</span>
                       </button>
                     </div>
@@ -2749,7 +2795,7 @@ export default function App() {
                         exercises={exercises}
                         memberCandidates={programMemberCandidates}
                         trainingPrograms={effectiveTrainingPrograms}
-                        memberSchedules={memberSchedules}
+                        memberSchedules={effectiveMemberSchedules}
                         nowMs={nowMs}
                         onOpenCoachPricing={() => {
                           setCoachProfileExpandPricing(true);
@@ -2796,7 +2842,7 @@ export default function App() {
                   registrations={registrations}
                   memberProfiles={managedMemberProfiles}
                   allMemberProfiles={memberProfiles}
-                  memberSchedules={memberSchedules}
+                  memberSchedules={effectiveMemberSchedules}
                   trainingPrograms={effectiveTrainingPrograms}
                   disciplines={disciplineCatalog}
                   exercises={exercises}
@@ -2885,21 +2931,21 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[var(--ios-separator)] bg-[#F2F2F7]/60 dark:bg-[#1C1C1E]/60">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-[13px] leading-[18px] text-[var(--ios-label-secondary)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <footer className="border-t border-slate-200 dark:border-[#262626]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-slate-500 dark:text-[#8E8E8E] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} GetFitNow Event · Réservations sportives en ligne</p>
           <div className="flex flex-wrap items-center gap-5">
             <button
               type="button"
               onClick={() => setActiveSection('calendar')}
-              className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
+              className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
             >
               Calendrier
             </button>
             <button
               type="button"
               onClick={() => setActiveSection('sessions')}
-              className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
+              className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
             >
               Séances
             </button>
@@ -2907,7 +2953,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveSection('messages')}
-                className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
+                className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
               >
                 Messagerie
               </button>
@@ -2919,7 +2965,7 @@ export default function App() {
                   setMemberAuthReturnToCalendar(false);
                   setActiveSection('member-profile');
                 }}
-                className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
+                className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
               >
                 Mon profil
               </button>
@@ -2928,7 +2974,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveSection('manage')}
-                className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
+                className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
               >
                 Espace coach
               </button>
@@ -2940,7 +2986,7 @@ export default function App() {
                   setMemberAuthReturnToCalendar(false);
                   setActiveSection('manage');
                 }}
-                className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
+                className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
               >
                 Espace coach
               </button>
@@ -3104,19 +3150,19 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="ios-material fixed bottom-[calc(64px+env(safe-area-inset-bottom))] left-4 z-50 flex max-w-sm items-start gap-3 rounded-[16px] border border-[var(--ios-separator)] px-4 py-3 text-[13px] leading-[18px] text-black shadow-xl dark:text-white md:bottom-5"
+          className="fixed bottom-[calc(88px+env(safe-area-inset-bottom))] left-4 right-4 z-50 flex max-w-sm items-start gap-3 rounded-[16px] border border-[#34C759]/30 bg-white p-4 text-[13px] text-black shadow-md shadow-black/[0.06] dark:border-[#30D158]/30 dark:bg-[#252A2E] dark:text-white sm:right-auto md:bottom-5"
         >
           <Sparkles
             className="mt-0.5 h-5 w-5 shrink-0 text-[#34C759] dark:text-[#30D158]"
             aria-hidden="true"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-semibold">
+            <p className="font-semibold text-[15px] leading-snug">
               {badgeToast.badges.length === 1
                 ? `Nouveau badge débloqué : ${badgeToast.badges[0].title}`
                 : `${badgeToast.badges.length} nouveaux badges débloqués`}
             </p>
-            <p className="mt-0.5 text-[var(--ios-label-secondary)]">
+            <p className="mt-0.5 text-[13px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
               {badgeToast.badges.map((b) => b.title).join(' · ')}
             </p>
             <button
@@ -3134,7 +3180,7 @@ export default function App() {
                     ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }, 100);
               }}
-              className="mt-2 inline-flex min-h-[36px] items-center rounded-[12px] bg-[#007AFF] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
+              className="mt-2.5 inline-flex min-h-[44px] items-center rounded-[12px] bg-[#1F6E65] px-4 py-2 text-[15px] font-semibold text-white hover:bg-[#195951] dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
             >
               Voir mes badges
             </button>
@@ -3143,9 +3189,9 @@ export default function App() {
             type="button"
             onClick={() => setBadgeToast(null)}
             aria-label="Fermer la notification de badge"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[var(--ios-label-secondary)] hover:bg-black/5 hover:text-black dark:hover:bg-white/10 dark:hover:text-white cursor-pointer"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-[rgba(60,60,67,0.6)] hover:bg-[#F2F2F7] dark:text-[rgba(235,235,245,0.6)] dark:hover:bg-[#2C2C2E] cursor-pointer"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -3168,7 +3214,7 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-label="Modifier mon mot de passe"
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-0 dark:bg-black/70 sm:items-center sm:p-4"
           onClick={() => setPasswordModalOpen(false)}
         >
           <div
@@ -3189,7 +3235,7 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="signout-confirm-modal-title"
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-0 dark:bg-black/70 sm:items-center sm:p-4"
           onClick={() => {
             if (!isSigningOut) {
               setSignOutConfirmOpen(false);
@@ -3198,21 +3244,21 @@ export default function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-[24px] border border-[var(--ios-separator)] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl dark:bg-[#1C1C1E] sm:max-w-md sm:rounded-[24px] sm:pb-6"
+            className="w-full rounded-t-[24px] border border-black/[0.08] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl dark:border-white/[0.12] dark:bg-[#1C1C1E] sm:max-w-md sm:rounded-[24px] sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#FF3B30]/12 text-[#FF3B30] dark:bg-[#FF453A]/15 dark:text-[#FF453A]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#FF3B30]/12 text-[#FF3B30] dark:bg-[#FF453A]/18 dark:text-[#FF453A]">
                   <LogOut className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
                   <h3
                     id="signout-confirm-modal-title"
-                    className="ios-headline text-black dark:text-white"
+                    className="ios-title-3 text-black dark:text-white"
                   >
                     Confirmer la déconnexion
                   </h3>
-                  <p className="mt-1 text-[15px] leading-[20px] text-[var(--ios-label-secondary)]">
+                  <p className="mt-1 ios-subheadline text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
                     Voulez-vous vraiment vous déconnecter
                     {signOutFirstName ? ` (${signOutFirstName})` : ''} ?
                   </p>
@@ -3223,7 +3269,7 @@ export default function App() {
                 disabled={isSigningOut}
                 onClick={() => setSignOutConfirmOpen(false)}
                 aria-label="Fermer la fenêtre de confirmation"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[rgba(60,60,67,0.6)] hover:text-black dark:bg-[#2C2C2E] dark:text-[rgba(235,235,245,0.6)] dark:hover:text-white disabled:opacity-50 cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -3234,7 +3280,7 @@ export default function App() {
                 type="button"
                 disabled={isSigningOut}
                 onClick={() => setSignOutConfirmOpen(false)}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[#F2F2F7] px-5 py-2.5 text-[15px] font-semibold text-black hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] disabled:opacity-50 cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[#F2F2F7] px-4 py-2.5 text-[17px] font-medium text-black hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] disabled:opacity-50 cursor-pointer"
               >
                 Annuler
               </button>
@@ -3242,7 +3288,7 @@ export default function App() {
                 type="button"
                 disabled={isSigningOut}
                 onClick={() => void handleSignOut()}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-[#FF3B30] px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-[#E0352B] dark:bg-[#FF453A] dark:hover:bg-[#E83A30] disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-[#FF3B30] px-4 py-2.5 text-[17px] font-semibold text-white hover:bg-[#E0352B] dark:bg-[#FF453A] dark:hover:bg-[#D93B31] disabled:opacity-60 cursor-pointer"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 {isSigningOut ? 'Déconnexion...' : 'Se déconnecter'}
@@ -3256,18 +3302,60 @@ export default function App() {
     </div>
   );
 
-  if (hasMapsApiKey) {
-    return (
-      <APIProvider
-        apiKey={GOOGLE_MAPS_API_KEY}
-        language="fr"
-        region="FR"
-        libraries={MAPS_LIBRARIES}
-      >
-        {appShell}
-      </APIProvider>
-    );
+  // Compute genuine startup readiness & progress ceiling for the Splash Screen
+  const authReady = !authLoading;
+  const eventsReady = authReady && !eventsLoading;
+  const catalogReady = eventsReady && disciplinesLoaded && reviewsLoaded;
+  const accountContextReady =
+    !isVerifiedUser ||
+    (isCoach
+      ? registrationsLoaded && memberProfilesLoaded
+      : memberProfileLoaded);
+  const startupReady = catalogReady && accountContextReady;
+
+  let startupProgress = 12;
+  let startupStageLabel = 'Initialisation…';
+  if (authReady) {
+    startupProgress = 38;
+    startupStageLabel = 'Vérification du compte…';
+  }
+  if (eventsReady) {
+    startupProgress = 68;
+    startupStageLabel = 'Chargement des événements…';
+  }
+  if (catalogReady) {
+    startupProgress = 84;
+    startupStageLabel = 'Préparation des disciplines…';
+  }
+  if (startupReady) {
+    startupProgress = 100;
+    startupStageLabel = 'Préparation de l’accueil…';
   }
 
-  return appShell;
+  const wrappedShell = hasMapsApiKey ? (
+    <APIProvider
+      apiKey={GOOGLE_MAPS_API_KEY}
+      language="fr"
+      region="FR"
+      libraries={MAPS_LIBRARIES}
+    >
+      {appShell}
+    </APIProvider>
+  ) : (
+    appShell
+  );
+
+  return (
+    <>
+      {wrappedShell}
+      {showSplash && (
+        <SplashScreen
+          realProgress={startupProgress}
+          stageLabel={startupStageLabel}
+          isAppReady={startupReady}
+          onComplete={() => setShowSplash(false)}
+        />
+      )}
+    </>
+  );
 }

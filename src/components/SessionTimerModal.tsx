@@ -89,13 +89,13 @@ function getPhaseTheme(
   if (kind === 'prep') {
     return {
       label: customPhaseLabel || 'Préparation',
-      strokeHex: '#FF9500',
-      darkStrokeHex: '#FF9F0A',
-      glowBgClass: 'bg-[#FF9500]/10 dark:bg-[#FF9F0A]/12',
-      textAccentClass: 'text-[#C93400] dark:text-[#FF9F0A]',
-      trackRingClass: 'border-[#FF9500]/45 dark:border-[#FF9F0A]/35',
+      strokeHex: '#d97706',
+      darkStrokeHex: '#fbbf24',
+      glowBgClass: 'bg-amber-500/10 dark:bg-amber-400/10',
+      textAccentClass: 'text-amber-700 dark:text-amber-300',
+      trackRingClass: 'border-amber-300/60 dark:border-amber-400/30',
       primaryBtnClass:
-        'bg-[#FF9500] text-white hover:bg-[#E08600] dark:bg-[#FF9F0A] dark:text-black dark:hover:bg-[#FFB340]',
+        'bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-400 dark:text-[#1E2225] dark:hover:bg-amber-300',
       iconType: 'activity',
     };
   }
@@ -103,13 +103,13 @@ function getPhaseTheme(
   if (kind === 'intra_pause') {
     return {
       label: customPhaseLabel || 'Pause',
-      strokeHex: '#007AFF',
-      darkStrokeHex: '#0A84FF',
-      glowBgClass: 'bg-[#007AFF]/10 dark:bg-[#0A84FF]/12',
-      textAccentClass: 'text-[#007AFF] dark:text-[#0A84FF]',
-      trackRingClass: 'border-[#007AFF]/45 dark:border-[#0A84FF]/35',
+      strokeHex: '#0284c7',
+      darkStrokeHex: '#38bdf8',
+      glowBgClass: 'bg-sky-500/10 dark:bg-sky-400/10',
+      textAccentClass: 'text-sky-700 dark:text-sky-300',
+      trackRingClass: 'border-sky-300/60 dark:border-sky-400/30',
       primaryBtnClass:
-        'bg-[#007AFF] text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF]',
+        'bg-sky-700 text-white hover:bg-sky-800 dark:bg-sky-400 dark:text-[#1E2225] dark:hover:bg-sky-300',
       iconType: 'wind',
     };
   }
@@ -119,13 +119,13 @@ function getPhaseTheme(
       label:
         customPhaseLabel ||
         (kind === 'exercise_transition' ? 'Transition' : 'Repos'),
-      strokeHex: '#5856D6',
-      darkStrokeHex: '#5E5CE6',
-      glowBgClass: 'bg-[#5856D6]/10 dark:bg-[#5E5CE6]/15',
-      textAccentClass: 'text-[#5856D6] dark:text-[#7D7AFF]',
-      trackRingClass: 'border-[#5856D6]/45 dark:border-[#5E5CE6]/35',
+      strokeHex: '#4f46e5',
+      darkStrokeHex: '#818cf8',
+      glowBgClass: 'bg-indigo-500/10 dark:bg-indigo-400/10',
+      textAccentClass: 'text-indigo-700 dark:text-indigo-300',
+      trackRingClass: 'border-indigo-300/60 dark:border-indigo-400/30',
       primaryBtnClass:
-        'bg-[#5856D6] text-white hover:bg-[#4745B5] dark:bg-[#5E5CE6] dark:hover:bg-[#7D7AFF]',
+        'bg-indigo-700 text-white hover:bg-indigo-800 dark:bg-indigo-400 dark:text-[#1E2225] dark:hover:bg-indigo-300',
       iconType: 'wind',
     };
   }
@@ -133,13 +133,13 @@ function getPhaseTheme(
   if (blockRole === 'warmup') {
     return {
       label: customPhaseLabel || 'Échauffement',
-      strokeHex: '#FF9500',
-      darkStrokeHex: '#FF9F0A',
-      glowBgClass: 'bg-[#FF9500]/10 dark:bg-[#FF9F0A]/12',
-      textAccentClass: 'text-[#C93400] dark:text-[#FF9F0A]',
-      trackRingClass: 'border-[#FF9500]/45 dark:border-[#FF9F0A]/35',
+      strokeHex: '#d97706',
+      darkStrokeHex: '#fbbf24',
+      glowBgClass: 'bg-amber-500/10 dark:bg-amber-400/10',
+      textAccentClass: 'text-amber-700 dark:text-amber-300',
+      trackRingClass: 'border-amber-300/60 dark:border-amber-400/30',
       primaryBtnClass:
-        'bg-[#FF9500] text-white hover:bg-[#E08600] dark:bg-[#FF9F0A] dark:text-black dark:hover:bg-[#FFB340]',
+        'bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-400 dark:text-[#1E2225] dark:hover:bg-amber-300',
       iconType: 'activity',
     };
   }
@@ -149,13 +149,13 @@ function getPhaseTheme(
       label:
         customPhaseLabel ||
         (blockRole === 'cooldown' ? 'Retour au calme' : 'Mobilité'),
-      strokeHex: '#30B0C7',
-      darkStrokeHex: '#40CBE0',
-      glowBgClass: 'bg-[#30B0C7]/12 dark:bg-[#40CBE0]/12',
-      textAccentClass: 'text-[#0071A4] dark:text-[#40CBE0]',
-      trackRingClass: 'border-[#30B0C7]/45 dark:border-[#40CBE0]/35',
+      strokeHex: '#0d9488',
+      darkStrokeHex: '#2dd4bf',
+      glowBgClass: 'bg-teal-500/10 dark:bg-teal-400/10',
+      textAccentClass: 'text-teal-700 dark:text-teal-300',
+      trackRingClass: 'border-teal-300/60 dark:border-teal-400/30',
       primaryBtnClass:
-        'bg-[#30B0C7] text-white hover:bg-[#2395AA] dark:bg-[#40CBE0] dark:text-black dark:hover:bg-[#64D2FF]',
+        'bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-400 dark:text-[#1E2225] dark:hover:bg-teal-300',
       iconType: 'wind',
     };
   }
@@ -163,26 +163,26 @@ function getPhaseTheme(
   if (profile === 'vma_test' && customPhaseLabel === 'Test VMA') {
     return {
       label: 'Test VMA · 6 min',
-      strokeHex: '#007AFF',
-      darkStrokeHex: '#0A84FF',
-      glowBgClass: 'bg-[#007AFF]/12 dark:bg-[#0A84FF]/12',
-      textAccentClass: 'text-[#007AFF] dark:text-[#0A84FF]',
-      trackRingClass: 'border-[#007AFF]/50 dark:border-[#0A84FF]/35',
+      strokeHex: '#0284c7',
+      darkStrokeHex: '#38bdf8',
+      glowBgClass: 'bg-sky-500/12 dark:bg-sky-400/12',
+      textAccentClass: 'text-sky-700 dark:text-sky-300',
+      trackRingClass: 'border-sky-300/70 dark:border-sky-400/35',
       primaryBtnClass:
-        'bg-[#007AFF] text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF]',
+        'bg-sky-700 text-white hover:bg-sky-800 dark:bg-sky-400 dark:text-[#1E2225] dark:hover:bg-sky-300',
       iconType: 'gauge',
     };
   }
 
   return {
     label: customPhaseLabel || 'Effort',
-    strokeHex: '#34C759',
-    darkStrokeHex: '#30D158',
-    glowBgClass: 'bg-[#34C759]/12 dark:bg-[#30D158]/12',
-    textAccentClass: 'text-[#248A3D] dark:text-[#30D158]',
-    trackRingClass: 'border-[#34C759]/50 dark:border-[#30D158]/35',
+    strokeHex: '#059669',
+    darkStrokeHex: '#4ADE80',
+    glowBgClass: 'bg-emerald-500/12 dark:bg-[#B8ECE4]/12',
+    textAccentClass: 'text-emerald-700 dark:text-[#B8ECE4]',
+    trackRingClass: 'border-emerald-300/70 dark:border-[#B8ECE4]/35',
     primaryBtnClass:
-      'bg-[#34C759] text-white hover:bg-[#28A745] dark:bg-[#30D158] dark:text-black dark:hover:opacity-90',
+      'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA]',
     iconType: 'flame',
   };
 }
@@ -805,21 +805,21 @@ export function SessionTimerModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="session-timer-title"
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/70 p-0 dark:bg-black/80 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl dark:bg-[#1C1C1E] sm:rounded-[24px]"
+        className="flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[20px] border border-slate-200 bg-white shadow-2xl dark:border-[#2C3236] dark:bg-[#121517] sm:rounded-[20px]"
       >
         {/* Mobile grab bar */}
-        <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-300 dark:bg-[#2E2E2E] sm:hidden" />
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] px-4 py-3.5 sm:px-6">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-[#2C3236] sm:px-6">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[var(--ios-label-secondary)]">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#007AFF] dark:text-[#0A84FF]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-[#B8ECE4]">
                 <Timer className="h-3.5 w-3.5" aria-hidden="true" />
                 {profileMeta.label}
               </span>
@@ -846,7 +846,7 @@ export function SessionTimerModal({
             </div>
             <h2
               id="session-timer-title"
-              className="mt-1 truncate ios-headline text-black dark:text-white sm:text-[19px]"
+              className="mt-1 truncate font-display text-base font-bold text-slate-900 dark:text-[#F2F5F5] sm:text-lg"
             >
               {title}
             </h2>
@@ -877,10 +877,10 @@ export function SessionTimerModal({
                     ? 'Annonces vocales activées (exercice, pause et repos final)'
                     : 'Activer le guidage vocal'
                 }
-                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border px-3 text-[12px] font-semibold transition-colors cursor-pointer ${
+                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                   voiceEnabled
-                    ? 'border-[#007AFF]/30 bg-[#007AFF]/10 text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/35 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/20'
-                    : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:hover:bg-white/[0.12]'
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-[#B8ECE4]/40 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4] dark:hover:bg-[#4ADE80]/20'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236]'
                 }`}
               >
                 <Speech className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -909,10 +909,10 @@ export function SessionTimerModal({
                   ? 'Signaux sonores dynamiques activés'
                   : 'Signaux sonores coupés'
               }
-              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border px-3 text-[12px] font-semibold transition-colors cursor-pointer ${
+              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                 soundEnabled
-                  ? 'border-[var(--ios-separator)] bg-[#F2F2F7] text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12]'
-                  : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-tertiary)] hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:hover:bg-white/[0.12]'
+                  ? 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236]'
+                  : 'border-slate-200 bg-white text-slate-400 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#7E8A8F] dark:hover:bg-[#2C3236]'
               }`}
             >
               {soundEnabled ? (
@@ -929,7 +929,7 @@ export function SessionTimerModal({
                 onClose();
               }}
               aria-label="Fermer le chronomètre"
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:bg-black/[0.08] hover:text-black dark:bg-[#2C2C2E] dark:hover:bg-white/[0.12] dark:hover:text-white cursor-pointer"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -939,13 +939,13 @@ export function SessionTimerModal({
         {/* Main body */}
         <div className="flex-1 overflow-y-auto overscroll-contain">
           {steps.length === 0 ? (
-            <div className="p-8 text-center text-[15px] text-[var(--ios-label-secondary)]">
+            <div className="p-8 text-center text-sm text-slate-600 dark:text-[#9BA4A6]">
               Aucun exercice disponible pour lancer le chronomètre.
             </div>
           ) : isFinished ? (
             <div className="flex flex-col items-center justify-center px-6 py-10 text-center sm:py-14">
               <div className="relative flex h-36 w-36 items-center justify-center">
-                <div className="timer-breath-ring absolute inset-0 rounded-full border-2 border-[#34C759]/45 dark:border-[#30D158]/40" />
+                <div className="timer-breath-ring absolute inset-0 rounded-full border-2 border-emerald-400/50 dark:border-[#B8ECE4]/40" />
                 <svg
                   viewBox="0 0 120 120"
                   className="h-32 w-32"
@@ -956,7 +956,7 @@ export function SessionTimerModal({
                     cy="60"
                     r="52"
                     fill="none"
-                    className="stroke-[#34C759]/15 dark:stroke-[#30D158]/20"
+                    className="stroke-emerald-100 dark:stroke-[#4ADE80]/20"
                     strokeWidth="8"
                   />
                   <circle
@@ -964,14 +964,14 @@ export function SessionTimerModal({
                     cy="60"
                     r="52"
                     fill="none"
-                    className="stroke-[#34C759] dark:stroke-[#30D158]"
+                    className="stroke-emerald-600 dark:stroke-[#4ADE80]"
                     strokeWidth="8"
                     strokeLinecap="round"
                   />
                   <path
                     d="M38 61 L53 76 L83 45"
                     fill="none"
-                    className="timer-check-draw stroke-[#248A3D] dark:stroke-[#30D158]"
+                    className="timer-check-draw stroke-emerald-700 dark:stroke-[#4ADE80]"
                     strokeWidth="7"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -979,14 +979,14 @@ export function SessionTimerModal({
                 </svg>
               </div>
 
-              <h3 className="mt-5 ios-title-2 font-bold text-black dark:text-white">
+              <h3 className="mt-5 font-display text-2xl font-bold text-slate-900 dark:text-[#F2F5F5]">
                 {effectiveContext?.isVmaTest
                   ? 'Test VMA terminé'
                   : effectiveContext?.isRaceDay
                     ? 'Course objectif terminée'
                     : 'Séance terminée'}
               </h3>
-              <p className="mt-1.5 max-w-md text-[14px] text-[var(--ios-label-secondary)]">
+              <p className="mt-1.5 max-w-md text-sm text-slate-600 dark:text-[#9BA4A6]">
                 {effectiveContext?.isVmaTest
                   ? 'Relevez la distance parcourue pendant vos 6 minutes d’effort régulier, puis saisissez votre résultat pour calibrer vos allures.'
                   : effectiveContext?.isRaceDay
@@ -994,28 +994,28 @@ export function SessionTimerModal({
                     : 'Bravo ! Tous les blocs, répétitions et phases de récupération du programme ont été complétés.'}
               </p>
 
-              <div className="mt-6 grid w-full max-w-md grid-cols-3 gap-2.5 rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3.5 dark:bg-[#2C2C2E]">
+              <div className="mt-6 grid w-full max-w-md grid-cols-3 gap-2.5 rounded-[14px] border border-slate-200 bg-slate-50 p-3.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
                 <div>
-                  <p className="text-[11px] text-[var(--ios-label-secondary)]">
+                  <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                     Durée totale
                   </p>
-                  <p className="mt-0.5 text-[16px] font-bold text-black tabular-nums dark:text-white">
+                  <p className="mt-0.5 text-base font-bold text-slate-900 tabular-nums dark:text-[#F2F5F5]">
                     {formatElapsedMmSs(totalElapsedMs / 1000)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-[var(--ios-label-secondary)]">
+                  <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                     Blocs / Exercices
                   </p>
-                  <p className="mt-0.5 text-[16px] font-bold text-black tabular-nums dark:text-white">
+                  <p className="mt-0.5 text-base font-bold text-slate-900 tabular-nums dark:text-[#F2F5F5]">
                     {workingExercises.length}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-[var(--ios-label-secondary)]">
+                  <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                     Séries réalisées
                   </p>
-                  <p className="mt-0.5 text-[16px] font-bold text-black tabular-nums dark:text-white">
+                  <p className="mt-0.5 text-base font-bold text-slate-900 tabular-nums dark:text-[#F2F5F5]">
                     {totalRoundsInSession}
                   </p>
                 </div>
@@ -1029,7 +1029,7 @@ export function SessionTimerModal({
                       onClose();
                       onOpenVmaTest();
                     }}
-                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] bg-[#007AFF] px-5 py-2.5 text-[14px] font-semibold text-white transition-transform hover:bg-[#0062CC] active:scale-[0.98] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF] cursor-pointer"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:bg-sky-800 active:scale-[0.98] dark:bg-sky-400 dark:text-[#1E2225] dark:hover:bg-sky-300 cursor-pointer"
                   >
                     <Gauge className="h-4 w-4" aria-hidden="true" />
                     <span>Enregistrer ma distance VMA</span>
@@ -1040,14 +1040,14 @@ export function SessionTimerModal({
                     type="button"
                     disabled={markingDone}
                     onClick={() => void handleCompleteWorkoutMark()}
-                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] bg-[#34C759] px-5 py-2.5 text-[14px] font-semibold text-white transition-transform hover:bg-[#28A745] active:scale-[0.98] disabled:opacity-60 dark:bg-[#30D158] dark:text-black dark:hover:opacity-90 cursor-pointer"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:bg-emerald-800 active:scale-[0.98] disabled:opacity-60 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     {markingDone ? 'Validation...' : 'Valider la séance'}
                   </button>
                 )}
                 {markedDoneLocally && onMarkCompleted && (
-                  <div className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] border border-[#34C759]/30 bg-[#34C759]/10 px-4 py-2 text-[13px] font-semibold text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]">
+                  <div className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]">
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     Séance marquée comme terminée
                   </div>
@@ -1055,7 +1055,7 @@ export function SessionTimerModal({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-5 py-2.5 text-[14px] font-semibold text-black transition-colors hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   Recommencer
@@ -1063,7 +1063,7 @@ export function SessionTimerModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex min-h-[46px] items-center justify-center rounded-[12px] bg-black px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/90 cursor-pointer"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-[12px] bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#30373B] cursor-pointer"
                 >
                   Fermer
                 </button>
@@ -1076,12 +1076,12 @@ export function SessionTimerModal({
                 <div className="space-y-3.5">
                   {/* Program-Adapted Context Strip */}
                   {hasProgramBanner && (
-                    <div className="rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2.5 dark:bg-[#2C2C2E]">
-                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px]">
+                    <div className="rounded-[12px] border border-slate-200 bg-slate-50/75 px-3.5 py-2.5 dark:border-[#2C3236] dark:bg-[#252A2E]">
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                           {(effectiveContext?.focusLabel ||
                             effectiveContext?.objective) && (
-                            <span className="font-semibold text-black dark:text-white">
+                            <span className="font-semibold text-slate-900 dark:text-[#F2F5F5]">
                               {effectiveContext.focusLabel ||
                                 effectiveContext.objective}
                             </span>
@@ -1090,23 +1090,23 @@ export function SessionTimerModal({
                             <>
                               <span
                                 aria-hidden="true"
-                                className="text-[var(--ios-label-tertiary)]"
+                                className="text-slate-400 dark:text-[#525252]"
                               >
                                 ·
                               </span>
-                              <span className="font-medium text-[var(--ios-label-secondary)] tabular-nums">
+                              <span className="font-medium text-slate-600 tabular-nums dark:text-[#9BA4A6]">
                                 VMA {effectiveContext.vmaKmh.toFixed(1)} km/h
                               </span>
                             </>
                           )}
                           {parsedFromText && (
-                            <span className="text-[var(--ios-label-secondary)]">
+                            <span className="text-slate-600 dark:text-[#9BA4A6]">
                               Séance structurée depuis la description
                             </span>
                           )}
                         </div>
                         {effectiveContext?.targetPaceLabel && (
-                          <span className="font-semibold text-[#007AFF] tabular-nums dark:text-[#0A84FF]">
+                          <span className="font-semibold text-emerald-700 tabular-nums dark:text-[#B8ECE4]">
                             {effectiveContext.targetPaceLabel}
                           </span>
                         )}
@@ -1115,7 +1115,7 @@ export function SessionTimerModal({
                       {(effectiveContext?.phaseLabel ||
                         effectiveContext?.targetPaceRangeLabel ||
                         effectiveContext?.coachNotes) && (
-                        <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ios-label-secondary)]">
+                        <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                           <span className="truncate">
                             {[
                               effectiveContext.phaseLabel,
@@ -1130,7 +1130,7 @@ export function SessionTimerModal({
                               onClick={() =>
                                 setCoachNotesExpanded((prev) => !prev)
                               }
-                              className="shrink-0 font-semibold text-[#007AFF] underline underline-offset-2 hover:text-[#0062CC] dark:text-[#0A84FF] dark:hover:text-[#409CFF] cursor-pointer"
+                              className="shrink-0 font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900 dark:text-[#D4D4D4] dark:hover:text-white cursor-pointer"
                             >
                               {coachNotesExpanded
                                 ? 'Masquer consignes'
@@ -1141,7 +1141,7 @@ export function SessionTimerModal({
                       )}
 
                       {coachNotesExpanded && effectiveContext?.coachNotes && (
-                        <p className="mt-2 border-t border-[var(--ios-separator)] pt-2 text-[12px] leading-relaxed text-[var(--ios-label-secondary)]">
+                        <p className="mt-2 border-t border-slate-200/80 pt-2 text-xs leading-relaxed text-slate-600 dark:border-[#2C3236] dark:text-[#B3B3B3]">
                           {effectiveContext.coachNotes}
                         </p>
                       )}
@@ -1150,7 +1150,7 @@ export function SessionTimerModal({
 
                   {/* Top progress track across exercise blocks */}
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[12px] text-[var(--ios-label-secondary)]">
+                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#7E8A8F]">
                       <span className="font-medium tabular-nums">
                         Bloc {(currentStep?.exerciseIndex ?? 0) + 1} sur{' '}
                         {workingExercises.length}
@@ -1178,10 +1178,10 @@ export function SessionTimerModal({
                             aria-label={`Aller au bloc ${idx + 1} : ${ex.name}`}
                             className={`h-2 rounded-[4px] transition-colors cursor-pointer ${
                               isPast
-                                ? 'bg-[#34C759] dark:bg-[#30D158]'
+                                ? 'bg-emerald-600 dark:bg-[#B8ECE4]'
                                 : isActive
-                                  ? 'bg-[#007AFF] dark:bg-[#0A84FF]'
-                                  : 'bg-black/10 hover:bg-black/20 dark:bg-white/15 dark:hover:bg-white/25'
+                                  ? 'bg-emerald-500/80 dark:bg-[#B8ECE4]/80'
+                                  : 'bg-slate-200 hover:bg-slate-300 dark:bg-[#2C3236] dark:hover:bg-[#383838]'
                             }`}
                           />
                         );
@@ -1232,8 +1232,8 @@ export function SessionTimerModal({
                               strokeLinecap="round"
                               className={
                                 isLit
-                                  ? 'stroke-black dark:stroke-white transition-opacity duration-150'
-                                  : 'stroke-black/15 dark:stroke-white/15'
+                                  ? 'stroke-slate-700 dark:stroke-[#E5E5E5] transition-opacity duration-150'
+                                  : 'stroke-slate-200 dark:stroke-[#2A2A2A]'
                               }
                             />
                           );
@@ -1246,7 +1246,7 @@ export function SessionTimerModal({
                           r={DIAL_RADIUS}
                           fill="none"
                           strokeWidth="12"
-                          className="stroke-black/[0.06] dark:stroke-white/[0.1]"
+                          className="stroke-slate-100 dark:stroke-[#222222]"
                         />
 
                         {/* Animated Progress Ring */}
@@ -1284,14 +1284,14 @@ export function SessionTimerModal({
                               cx={dotX}
                               cy={dotY}
                               r="7"
-                              className="fill-white stroke-black/15 dark:hidden"
+                              className="fill-white stroke-slate-900/15 dark:hidden"
                               strokeWidth="2"
                             />
                             <circle
                               cx={dotX}
                               cy={dotY}
                               r="7"
-                              className="hidden fill-[#1C1C1E] stroke-white/40 dark:block"
+                              className="hidden fill-[#121517] stroke-white/40 dark:block"
                               strokeWidth="2"
                             />
                           </>
@@ -1301,7 +1301,7 @@ export function SessionTimerModal({
                       {/* Center numerical readout */}
                       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
                         <span
-                          className={`inline-flex items-center gap-1 text-[12px] font-bold tracking-wide uppercase ${phaseTheme.textAccentClass}`}
+                          className={`inline-flex items-center gap-1 text-xs font-bold tracking-wide uppercase ${phaseTheme.textAccentClass}`}
                         >
                           <PhaseIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           {phaseTheme.label}
@@ -1309,12 +1309,12 @@ export function SessionTimerModal({
 
                         {currentStep?.kind === 'work_reps' ? (
                           <>
-                            <div className="mt-1 text-4xl font-bold tracking-tight text-black tabular-nums dark:text-white sm:text-5xl">
+                            <div className="mt-1 font-display text-4xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-[#F2F5F5] sm:text-5xl">
                               {currentStep.targetReps && currentStep.targetReps > 0
                                 ? `${currentStep.targetReps} rép.`
                                 : formatElapsedMmSs(repElapsedMs / 1000)}
                             </div>
-                            <div className="mt-1 text-[12px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
+                            <div className="mt-1 text-xs font-medium text-slate-500 tabular-nums dark:text-[#9BA4A6]">
                               {currentStep.targetReps && currentStep.targetReps > 0
                                 ? `Temps série : ${formatElapsedMmSs(repElapsedMs / 1000)}`
                                 : 'Chrono libre'}
@@ -1328,19 +1328,19 @@ export function SessionTimerModal({
                                   ? `tick-${remainingWholeSeconds}`
                                   : 'steady'
                               }
-                              className={`mt-1 font-bold tracking-tight tabular-nums ${
+                              className={`mt-1 font-display font-bold tracking-tight tabular-nums ${
                                 formattedClock.length > 5
                                   ? 'text-4xl sm:text-[42px]'
                                   : 'text-5xl sm:text-[54px]'
                               } ${
                                 isFinalThreeSeconds
-                                  ? 'timer-tick-pop text-[#FF3B30] dark:text-[#FF453A]'
-                                  : 'text-black dark:text-white'
+                                  ? 'timer-tick-pop text-rose-600 dark:text-rose-400'
+                                  : 'text-slate-900 dark:text-[#F2F5F5]'
                               }`}
                             >
                               {formattedClock}
                             </div>
-                            <div className="mt-1 text-[12px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
+                            <div className="mt-1 text-xs font-medium text-slate-500 tabular-nums dark:text-[#9BA4A6]">
                               {halfwayReached
                                 ? 'Mi-parcours passé'
                                 : `Tour ${currentStep?.roundIndex}/${currentStep?.totalRounds}${
@@ -1356,26 +1356,26 @@ export function SessionTimerModal({
 
                     {/* Current Exercise Spotlight */}
                     <div className="mt-2 w-full max-w-md text-center">
-                      <h3 className="ios-title-3 font-bold text-black dark:text-white">
+                      <h3 className="font-display text-lg font-bold text-slate-900 dark:text-[#F2F5F5] sm:text-xl">
                         {currentStep?.exerciseName}
                       </h3>
-                      <p className="mt-0.5 text-[13px] font-medium text-[var(--ios-label-secondary)]">
+                      <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-[#9BA4A6]">
                         {currentStep?.instruction}
                       </p>
                       {currentStep?.stepPaceHint && (
-                        <p className="mt-1.5 text-[13px] font-semibold text-[#007AFF] tabular-nums dark:text-[#0A84FF]">
+                        <p className="mt-1.5 text-xs font-semibold text-emerald-700 tabular-nums dark:text-[#B8ECE4]">
                           {currentStep.stepPaceHint}
                         </p>
                       )}
                       {currentStep?.exerciseNotes && (
-                        <p className="mt-2 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2.5 text-[12px] leading-relaxed text-black dark:bg-[#2C2C2E] dark:text-white">
+                        <p className="mt-2 rounded-[10px] border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#CCCCCC]">
                           {currentStep.exerciseNotes}
                         </p>
                       )}
                       {nextStep && (
-                        <p className="mt-2.5 text-[12px] text-[var(--ios-label-secondary)]">
+                        <p className="mt-2.5 text-xs text-slate-500 dark:text-[#7E8A8F]">
                           À suivre :{' '}
-                          <span className="font-semibold text-black dark:text-white">
+                          <span className="font-semibold text-slate-700 dark:text-[#D4D4D4]">
                             {nextStep.phaseLabel}
                             {nextStep.durationSeconds > 0
                               ? ` (${formatClockMmSs(nextStep.durationSeconds)})`
@@ -1391,7 +1391,7 @@ export function SessionTimerModal({
                 </div>
 
                 {/* Bottom Touch Controls */}
-                <div className="mt-5 space-y-2.5 border-t border-[var(--ios-separator)] pt-4">
+                <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4 dark:border-[#2C3236]">
                   <div className="flex flex-wrap items-center gap-2">
                     {currentStep?.kind === 'work_reps' ? (
                       <button
@@ -1400,7 +1400,7 @@ export function SessionTimerModal({
                           ensureAudioContext();
                           loadStep(stepIndex + 1, true);
                         }}
-                        className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[12px] px-5 py-2.5 text-[15px] font-semibold transition-transform active:scale-[0.98] cursor-pointer ${phaseTheme.primaryBtnClass}`}
+                        className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[12px] px-5 py-2.5 text-sm font-semibold transition-transform active:scale-[0.98] cursor-pointer ${phaseTheme.primaryBtnClass}`}
                       >
                         <Check className="h-4 w-4" aria-hidden="true" />
                         <span>
@@ -1415,7 +1415,7 @@ export function SessionTimerModal({
                       <button
                         type="button"
                         onClick={handleTogglePlayPause}
-                        className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[12px] px-5 py-2.5 text-[15px] font-semibold transition-transform active:scale-[0.98] cursor-pointer ${phaseTheme.primaryBtnClass}`}
+                        className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[12px] px-5 py-2.5 text-sm font-semibold transition-transform active:scale-[0.98] cursor-pointer ${phaseTheme.primaryBtnClass}`}
                       >
                         {isRunning ? (
                           <>
@@ -1438,7 +1438,7 @@ export function SessionTimerModal({
                             type="button"
                             onClick={() => handleAdjustStepSeconds(-15)}
                             aria-label="Retirer 15 secondes de récupération"
-                            className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-1 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[13px] font-semibold text-black transition-colors hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer"
+                            className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-1 rounded-[12px] border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                           >
                             <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                             <span className="tabular-nums">15 s</span>
@@ -1448,7 +1448,7 @@ export function SessionTimerModal({
                           type="button"
                           onClick={() => handleAdjustStepSeconds(15)}
                           aria-label="Ajouter 15 secondes de récupération"
-                          className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-1 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[13px] font-semibold text-black transition-colors hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer"
+                          className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-1 rounded-[12px] border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           <span className="tabular-nums">15 s</span>
@@ -1462,7 +1462,7 @@ export function SessionTimerModal({
                       type="button"
                       disabled={stepIndex === 0}
                       onClick={() => loadStep(stepIndex - 1, isRunning)}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[13px] font-medium text-black transition-colors hover:bg-black/[0.06] disabled:opacity-40 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-40 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#242424] cursor-pointer"
                     >
                       <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Précédent</span>
@@ -1471,7 +1471,7 @@ export function SessionTimerModal({
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[13px] font-medium text-black transition-colors hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#242424] cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Réinitialiser</span>
@@ -1480,7 +1480,7 @@ export function SessionTimerModal({
                     <button
                       type="button"
                       onClick={() => loadStep(stepIndex + 1, true)}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[13px] font-medium text-black transition-colors hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#242424] cursor-pointer"
                     >
                       {currentStep?.kind === 'prep' || isRestOrPause ? (
                         <>
@@ -1505,11 +1505,11 @@ export function SessionTimerModal({
               </div>
 
               {/* Right (desktop) / Collapsible (mobile): Manageable Exercise Blocks */}
-              <div className="border-t border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-black/40 lg:border-t-0 lg:border-l">
+              <div className="border-t border-slate-200 bg-slate-50/70 dark:border-[#2C3236] dark:bg-[#101010] lg:border-t-0 lg:border-l">
                 <button
                   type="button"
                   onClick={() => setMobilePlanExpanded((prev) => !prev)}
-                  className="flex min-h-[48px] w-full items-center justify-between px-4 py-3 text-left text-[13px] font-semibold text-black dark:text-white lg:hidden cursor-pointer"
+                  className="flex min-h-[48px] w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-slate-700 dark:text-[#F2F5F5] lg:hidden cursor-pointer"
                 >
                   <span>
                     Blocs de la séance ({workingExercises.length} bloc
@@ -1528,10 +1528,10 @@ export function SessionTimerModal({
                   } max-h-[380px] space-y-3 overflow-y-auto px-4 pb-4 lg:block lg:max-h-[580px] lg:p-5`}
                 >
                   <div className="hidden lg:block">
-                    <h3 className="ios-headline text-black dark:text-white">
+                    <h3 className="font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
                       Blocs de la séance ({workingExercises.length})
                     </h3>
-                    <p className="mt-0.5 text-[12px] text-[var(--ios-label-secondary)]">
+                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                       {effectiveContext?.programTitle
                         ? effectiveContext.programTitle
                         : 'Cliquez sur un bloc pour y accéder ou réorganisez l’ordre.'}
@@ -1552,12 +1552,12 @@ export function SessionTimerModal({
                         <li
                           key={`${ex.exerciseId}-${idx}`}
                           ref={isCurrent ? activeExerciseRef : undefined}
-                          className={`rounded-[14px] border p-3 transition-colors ${
+                          className={`rounded-[12px] border p-3 transition-colors ${
                             isCurrent
-                              ? 'border-[#007AFF] bg-white shadow-xs dark:border-[#0A84FF] dark:bg-[#2C2C2E]'
+                              ? 'border-emerald-500 bg-white shadow-xs dark:border-[#B8ECE4]/60 dark:bg-[#252A2E]'
                               : isDone
-                                ? 'border-[var(--ios-separator)] bg-white/60 opacity-75 hover:opacity-100 dark:bg-[#1C1C1E]'
-                                : 'border-[var(--ios-separator)] bg-white hover:border-black/20 dark:bg-[#1C1C1E] dark:hover:border-white/20'
+                                ? 'border-slate-200/70 bg-white/60 opacity-75 hover:opacity-100 dark:border-[#222222] dark:bg-[#151515]'
+                                : 'border-slate-200/80 bg-white hover:border-slate-300 dark:border-[#242424] dark:bg-[#252A2E] dark:hover:border-[#30373B]'
                           }`}
                         >
                           <button
@@ -1568,12 +1568,12 @@ export function SessionTimerModal({
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex min-w-0 items-center gap-2">
                                 <span
-                                  className={`inline-flex h-5 shrink-0 items-center justify-center rounded-[6px] px-1.5 text-[10px] font-bold tabular-nums ${
+                                  className={`inline-flex h-5 shrink-0 items-center justify-center rounded-[6px] px-1.5 text-[11px] font-bold tabular-nums ${
                                     isCurrent
-                                      ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                                      ? 'bg-emerald-700 text-white dark:bg-[#B8ECE4] dark:text-[#14181A]'
                                       : isDone
-                                        ? 'bg-[#34C759]/15 text-[#248A3D] dark:bg-[#30D158]/20 dark:text-[#30D158]'
-                                        : 'bg-[#F2F2F7] text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]'
+                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-[#B8ECE4]/20 dark:text-[#B8ECE4]'
+                                        : 'bg-slate-100 text-slate-600 dark:bg-[#2C3236] dark:text-[#9BA4A6]'
                                   }`}
                                 >
                                   {isDone ? (
@@ -1585,29 +1585,29 @@ export function SessionTimerModal({
                                     `Bloc ${idx + 1}`
                                   )}
                                 </span>
-                                <span className="truncate text-[13px] font-semibold text-black dark:text-white">
+                                <span className="truncate text-xs font-semibold text-slate-900 dark:text-[#F2F5F5]">
                                   {ex.name}
                                 </span>
                               </div>
-                              <span className="shrink-0 text-[11px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
+                              <span className="shrink-0 text-[11px] font-medium text-slate-500 tabular-nums dark:text-[#7E8A8F]">
                                 {blockEstSec > 0
                                   ? `~${formatClockMmSs(blockEstSec)}`
                                   : catMeta.shortLabel}
                               </span>
                             </div>
-                            <p className="mt-1 text-[12px] font-semibold text-[#007AFF] tabular-nums dark:text-[#0A84FF]">
+                            <p className="mt-1 text-[11px] font-semibold text-emerald-700 tabular-nums dark:text-[#B8ECE4]">
                               {formatExerciseParamsSummary(ex)}
                             </p>
                           </button>
 
-                          <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--ios-separator)] pt-2">
+                          <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-2 dark:border-[#222222]">
                             <button
                               type="button"
                               onClick={() => handleJumpToExercise(idx)}
-                              className={`inline-flex min-h-[28px] items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${
+                              className={`inline-flex min-h-[28px] items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
                                 isCurrent
-                                  ? 'bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
-                                  : 'bg-[#F2F2F7] text-black hover:bg-[#007AFF]/10 hover:text-[#007AFF] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#0A84FF]/15 dark:hover:text-[#0A84FF]'
+                                  ? 'bg-emerald-50 text-emerald-800 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4]'
+                                  : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-[#2C3236] dark:text-[#D4D4D4] dark:hover:bg-[#4ADE80]/15 dark:hover:text-[#4ADE80]'
                               }`}
                             >
                               <Play className="h-3 w-3 fill-current" aria-hidden="true" />
@@ -1621,7 +1621,7 @@ export function SessionTimerModal({
                                 onClick={() => handleMoveBlock(idx, -1)}
                                 aria-label={`Monter le bloc ${idx + 1}`}
                                 title="Monter"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black disabled:opacity-35 dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5] cursor-pointer"
                               >
                                 <ArrowUp className="h-3 w-3" aria-hidden="true" />
                               </button>
@@ -1631,7 +1631,7 @@ export function SessionTimerModal({
                                 onClick={() => handleMoveBlock(idx, 1)}
                                 aria-label={`Descendre le bloc ${idx + 1}`}
                                 title="Descendre"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black disabled:opacity-35 dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5] cursor-pointer"
                               >
                                 <ArrowDown className="h-3 w-3" aria-hidden="true" />
                               </button>
@@ -1640,7 +1640,7 @@ export function SessionTimerModal({
                                 onClick={() => handleDuplicateBlock(idx)}
                                 aria-label={`Dupliquer le bloc ${idx + 1}`}
                                 title="Dupliquer ce bloc"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5] cursor-pointer"
                               >
                                 <Copy className="h-3 w-3" aria-hidden="true" />
                               </button>
@@ -1650,7 +1650,7 @@ export function SessionTimerModal({
                                   onClick={() => handleRemoveBlock(idx)}
                                   aria-label={`Retirer le bloc ${idx + 1}`}
                                   title="Retirer ce bloc"
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/35 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#2C2C2E] dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A] cursor-pointer"
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#7E8A8F] dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer"
                                 >
                                   <Trash2 className="h-3 w-3" aria-hidden="true" />
                                 </button>

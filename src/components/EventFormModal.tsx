@@ -826,19 +826,19 @@ export function EventFormModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-form-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 dark:bg-black/75 p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl dark:bg-[#1C1C1E] sm:rounded-[24px]"
+        className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-[16px] border border-slate-200 bg-white shadow-xl dark:border-[#2C3236] dark:bg-[#252A2E] sm:rounded-[16px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-300 dark:bg-[#2C3236] sm:hidden" />
 
-        <div className="flex items-center justify-between border-b border-[var(--ios-separator)] px-4 py-4 sm:px-6">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4 dark:border-[#2C3236] sm:px-6">
           <h2
             id="event-form-title"
-            className="ios-title-3 font-semibold text-[var(--ios-label)]"
+            className="font-display text-lg font-bold text-slate-900 dark:text-[#F2F5F5]"
           >
             {isEditing
               ? 'Modifier la séance sportive'
@@ -850,7 +850,7 @@ export function EventFormModal({
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:bg-black/10 hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] dark:hover:bg-white/15 cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-[10px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#7E8A8F] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -858,7 +858,7 @@ export function EventFormModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6">
           {isDuplicating && (
-            <div className="rounded-[12px] border border-[#34C759]/30 bg-[#34C759]/12 px-3.5 py-2.5 text-xs text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]">
+            <div className="rounded-[10px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#F2F5F5]">
               {isDuplicatingPermanent ? (
                 <>
                   Vous créez une séance datée à partir du programme permanent <strong>{duplicatingEvent?.title}</strong>. Renseignez la date, le lieu et les places souhaitées.
@@ -871,14 +871,14 @@ export function EventFormModal({
             </div>
           )}
           {isPermanentSession && (
-            <div className="rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3.5 py-2.5 text-xs text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
+            <div className="rounded-[10px] border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-900 dark:border-sky-800/60 dark:bg-sky-950/30 dark:text-sky-100">
               Séance permanente du menu <strong>Séances</strong> : elle reste affichée en permanence, sans date, sans ville ni lieu et sans limite de places, accessible à tout le monde.
             </div>
           )}
           {eventExercises.length > 0 && (
-              <div className="flex items-start gap-2 rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3.5 py-2.5 text-xs text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
+              <div className="flex items-start gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#F2F5F5]">
                 <Dumbbell
-                  className="mt-0.5 h-4 w-4 shrink-0"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#B8ECE4]"
                   aria-hidden="true"
                 />
                 <div>
@@ -897,7 +897,7 @@ export function EventFormModal({
           <div>
             <label
               htmlFor="ev-title"
-              className="block text-xs font-semibold text-[var(--ios-label-secondary)]"
+              className="block text-xs font-medium text-slate-700 dark:text-[#F2F5F5]"
             >
               Titre de la séance *
             </label>
@@ -910,19 +910,19 @@ export function EventFormModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex. Circuit Training Métabolique"
-              className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-sm text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#2C2C2E]"
+              className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
             />
           </div>
 
           {/* Visuel / Image d'en-tête de l'événement */}
-          <div className="space-y-2.5 rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7]/70 p-3.5 dark:bg-[#2C2C2E]/50">
+          <div className="space-y-2.5 rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <ImagePlus
-                  className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]"
+                  className="h-4 w-4 text-emerald-700 dark:text-[#B8ECE4]"
                   aria-hidden="true"
                 />
-                <span className="text-xs font-semibold text-[var(--ios-label)]">
+                <span className="text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]">
                   Visuel d’en-tête (optionnel)
                 </span>
               </div>
@@ -941,7 +941,7 @@ export function EventFormModal({
                     type="button"
                     disabled={processingCover}
                     onClick={() => coverFileInputRef.current?.click()}
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E] cursor-pointer"
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
                   >
                     Remplacer
                   </button>
@@ -953,7 +953,7 @@ export function EventFormModal({
                       setCoverPosY(50);
                       setCoverError(null);
                     }}
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-[#FF3B30]/30 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#D70015] hover:bg-[#FF3B30]/10 dark:border-[#FF453A]/35 dark:bg-[#1C1C1E] dark:text-[#FF6961] dark:hover:bg-[#FF453A]/15 cursor-pointer"
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900/60 dark:bg-[#252A2E] dark:text-rose-400 dark:hover:bg-rose-950/40 cursor-pointer"
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
                     Supprimer
@@ -972,18 +972,18 @@ export function EventFormModal({
                   e.preventDefault();
                   void handleCoverFileSelected(e.dataTransfer.files?.[0]);
                 }}
-                className="flex w-full flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-[var(--ios-separator)] bg-white px-4 py-5 text-center transition-colors hover:border-[#007AFF] hover:bg-[#007AFF]/5 dark:bg-[#1C1C1E] dark:hover:border-[#0A84FF] dark:hover:bg-[#0A84FF]/10 cursor-pointer"
+                className="flex w-full flex-col items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-slate-300 bg-white px-4 py-5 text-center transition-colors hover:border-emerald-500 hover:bg-emerald-50/40 dark:border-[#2C3236] dark:bg-[#252A2E] dark:hover:border-[#4ADE80]/60 dark:hover:bg-[#4ADE80]/5 cursor-pointer"
               >
                 <ImagePlus
-                  className="h-5 w-5 text-[var(--ios-label-tertiary)]"
+                  className="h-5 w-5 text-slate-400 dark:text-[#7E8A8F]"
                   aria-hidden="true"
                 />
-                <span className="text-xs font-semibold text-[var(--ios-label)]">
+                <span className="text-xs font-semibold text-slate-700 dark:text-[#F2F5F5]">
                   {processingCover
                     ? 'Traitement de l’image en cours...'
                     : 'Ajouter une image ou un visuel'}
                 </span>
-                <span className="text-[11px] text-[var(--ios-label-secondary)]">
+                <span className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                   JPG, PNG ou WebP · Affiché en tête de l’événement et recadrable à votre convenance
                 </span>
               </button>
@@ -994,7 +994,7 @@ export function EventFormModal({
                   onPointerMove={handleCoverPointerMove}
                   onPointerUp={handleCoverPointerUp}
                   onPointerCancel={handleCoverPointerUp}
-                  className="group relative aspect-[16/7] w-full overflow-hidden rounded-[12px] border border-[var(--ios-separator)] bg-black touch-none select-none cursor-grab active:cursor-grabbing"
+                  className="group relative aspect-[16/7] w-full overflow-hidden rounded-[10px] border border-slate-200 bg-slate-900 touch-none select-none cursor-grab active:cursor-grabbing dark:border-[#2C3236]"
                   title="Glissez directement sur l’image pour la replacer"
                 >
                   <img
@@ -1004,9 +1004,9 @@ export function EventFormModal({
                     className="h-full w-full object-cover pointer-events-none"
                     style={{ objectPosition: `${coverPosX}% ${coverPosY}%` }}
                   />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-2.5 sm:p-3">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 via-slate-950/25 to-transparent p-2.5 sm:p-3">
                     <div className="flex items-center justify-between gap-2 text-[11px] text-white/95">
-                      <span className="inline-flex items-center gap-1 rounded-[8px] bg-black/60 px-2 py-0.5 font-medium backdrop-blur-md tabular-nums">
+                      <span className="inline-flex items-center gap-1 rounded-[6px] bg-slate-950/60 px-2 py-0.5 font-medium tabular-nums">
                         <Move className="h-3 w-3" aria-hidden="true" />
                         Glissez l’image pour la replacer ({coverPosX}% · {coverPosY}%)
                       </span>
@@ -1020,7 +1020,7 @@ export function EventFormModal({
                 </div>
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <label className="flex items-center gap-2 text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                  <label className="flex items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]">
                     <span className="w-16 shrink-0">Horizontal</span>
                     <input
                       type="range"
@@ -1028,13 +1028,13 @@ export function EventFormModal({
                       max={100}
                       value={coverPosX}
                       onChange={(e) => setCoverPosX(Number(e.target.value))}
-                      className="h-1.5 w-full accent-[#007AFF] dark:accent-[#0A84FF] cursor-pointer"
+                      className="h-1.5 w-full accent-emerald-600 dark:accent-[#4ADE80] cursor-pointer"
                     />
                     <span className="w-9 text-right tabular-nums">
                       {coverPosX}%
                     </span>
                   </label>
-                  <label className="flex items-center gap-2 text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                  <label className="flex items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]">
                     <span className="w-16 shrink-0">Vertical</span>
                     <input
                       type="range"
@@ -1042,7 +1042,7 @@ export function EventFormModal({
                       max={100}
                       value={coverPosY}
                       onChange={(e) => setCoverPosY(Number(e.target.value))}
-                      className="h-1.5 w-full accent-[#007AFF] dark:accent-[#0A84FF] cursor-pointer"
+                      className="h-1.5 w-full accent-emerald-600 dark:accent-[#4ADE80] cursor-pointer"
                     />
                     <span className="w-9 text-right tabular-nums">
                       {coverPosY}%
@@ -1058,7 +1058,7 @@ export function EventFormModal({
                         setCoverPosX(50);
                         setCoverPosY(50);
                       }}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5] cursor-pointer"
                     >
                       <RotateCcw className="h-3 w-3" aria-hidden="true" />
                       Recentrer le visuel
@@ -1069,7 +1069,7 @@ export function EventFormModal({
             )}
 
             {coverError && (
-              <p className="text-xs font-medium text-[#D70015] dark:text-[#FF6961]">
+              <p className="text-xs font-medium text-rose-700 dark:text-rose-400">
                 {coverError}
               </p>
             )}
@@ -1079,7 +1079,7 @@ export function EventFormModal({
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="ev-discipline"
-                className="block text-xs font-semibold text-[var(--ios-label-secondary)]"
+                className="block text-xs font-medium text-slate-700 dark:text-[#F2F5F5]"
               >
                 Discipline *
               </label>
@@ -1089,7 +1089,7 @@ export function EventFormModal({
                   setDiscError(null);
                   setShowNewDiscForm((prev) => !prev);
                 }}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF] cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 dark:text-[#B8ECE4] dark:hover:text-[#22C55E] cursor-pointer"
               >
                 <Plus className="h-3 w-3" aria-hidden="true" />
                 {showNewDiscForm ? 'Fermer' : 'Ajouter une discipline'}
@@ -1097,10 +1097,10 @@ export function EventFormModal({
             </div>
             <div className="mt-1 flex items-center gap-2">
               <span
-                className={`flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[12px] border ${
+                className={`flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[10px] border ${
                   discipline
                     ? `${activeDiscStyle.softBg} ${activeDiscStyle.border} ${activeDiscStyle.text}`
-                    : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-tertiary)] dark:bg-[#2C2C2E]'
+                    : 'border-slate-200 bg-slate-100 text-slate-400 dark:border-[#2C3236] dark:bg-[#2C3236]'
                 }`}
                 title={discipline ? `Couleur : ${activeDiscStyle.label}` : undefined}
                 aria-hidden="true"
@@ -1116,7 +1116,7 @@ export function EventFormModal({
                 required
                 value={discipline}
                 onChange={(e) => setDiscipline(e.target.value)}
-                className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-sm text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#2C2C2E]"
+                className="min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
               >
                 {selectOptions.length === 0 || !discipline ? (
                   <option value="">
@@ -1138,20 +1138,20 @@ export function EventFormModal({
                   onClick={() => void handleDeleteSelectedDiscipline()}
                   title={`Supprimer la discipline ${selectedCatalogDiscipline.name}`}
                   aria-label={`Supprimer la discipline ${selectedCatalogDiscipline.name}`}
-                  className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#2C2C2E] dark:hover:border-[#FF453A]/40 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF6961] disabled:opacity-50 cursor-pointer"
+                  className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#7E8A8F] dark:hover:border-rose-800/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 disabled:opacity-50 cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </div>
             {discError && !showNewDiscForm && (
-              <p className="mt-1.5 text-xs font-medium text-[#D70015] dark:text-[#FF6961]">{discError}</p>
+              <p className="mt-1.5 text-xs font-medium text-rose-700 dark:text-rose-400">{discError}</p>
             )}
           </div>
 
           {showNewDiscForm && (
-            <div className="space-y-3 rounded-[16px] border border-[#007AFF]/25 bg-[#007AFF]/5 p-3.5 dark:border-[#0A84FF]/30 dark:bg-[#2C2C2E]/60">
-              <p className="text-xs font-semibold text-[var(--ios-label)]">
+            <div className="rounded-[12px] border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-3 dark:border-[#B8ECE4]/30 dark:bg-[#2C3236]">
+              <p className="text-xs font-semibold text-slate-900 dark:text-[#F2F5F5]">
                 Nouvelle discipline sportive
               </p>
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -1168,13 +1168,13 @@ export function EventFormModal({
                   }}
                   placeholder="Ex. Boxe, CrossFit, Yoga..."
                   aria-label="Nom de la nouvelle discipline"
-                  className="min-h-[40px] flex-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 text-xs text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF]"
+                  className="min-h-[40px] flex-1 rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                 />
                 <button
                   type="button"
                   disabled={addingDisc}
                   onClick={() => void handleAddInlineDiscipline()}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-[10px] bg-[#007AFF] px-3.5 text-xs font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-[10px] bg-emerald-700 px-3.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   {addingDisc ? 'Ajout...' : 'Ajouter'}
@@ -1182,13 +1182,13 @@ export function EventFormModal({
               </div>
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                  <span className="text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]">
                     Couleur :{' '}
-                    <strong className="text-[var(--ios-label)]">
+                    <strong className="text-slate-900 dark:text-[#F2F5F5]">
                       {DISCIPLINE_COLOR_PRESETS[selectedNewDiscColor].label}
                     </strong>
                   </span>
-                  <span className="text-[11px] text-[var(--ios-label-secondary)]">
+                  <span className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                     {!manualDiscColor && !usedDisciplineColorKeys.has(selectedNewDiscColor)
                       ? 'Auto (disponible)'
                       : usedDisciplineColorKeys.has(selectedNewDiscColor)
@@ -1208,9 +1208,9 @@ export function EventFormModal({
                         onClick={() => setManualDiscColor(key)}
                         title={`${preset.label}${isUsed ? ' (déjà utilisée)' : ' (disponible)'}`}
                         aria-label={`Couleur ${preset.label}${isUsed ? ' (déjà utilisée)' : ''}`}
-                        className={`flex h-7 w-7 items-center justify-center rounded-[8px] cursor-pointer transition-transform ${preset.swatchBg} ${
+                        className={`flex h-7 w-7 items-center justify-center rounded-[6px] cursor-pointer transition-transform ${preset.swatchBg} ${
                           selected
-                            ? 'ring-2 ring-[#007AFF] ring-offset-2 dark:ring-[#0A84FF] dark:ring-offset-[#1C1C1E] scale-105'
+                            ? 'ring-2 ring-slate-900 ring-offset-2 dark:ring-[#B8ECE4] dark:ring-offset-[#2C3236] scale-105'
                             : isUsed
                               ? 'opacity-45 hover:opacity-90'
                               : 'opacity-85 hover:opacity-100'
@@ -1226,14 +1226,14 @@ export function EventFormModal({
               </div>
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                  <span className="text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]">
                     Picto :{' '}
-                    <strong className="text-[var(--ios-label)]">
+                    <strong className="text-slate-900 dark:text-[#F2F5F5]">
                       {DISCIPLINE_ICON_PRESETS[selectedNewDiscIcon].label}
                     </strong>
                   </span>
                   {!manualDiscIcon && newDiscName.trim().length >= 2 && (
-                    <span className="text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
+                    <span className="text-[11px] text-emerald-700 dark:text-[#B8ECE4]">
                       Suggestion auto
                     </span>
                   )}
@@ -1252,10 +1252,10 @@ export function EventFormModal({
                         title={meta.label}
                         aria-label={`Picto ${meta.label}`}
                         aria-pressed={selected}
-                        className={`flex h-8 w-8 items-center justify-center rounded-[10px] border cursor-pointer transition-colors ${
+                        className={`flex h-8 w-8 items-center justify-center rounded-[8px] border cursor-pointer transition-colors ${
                           selected
-                            ? `${activePreset.softBg} ${activePreset.border} ${activePreset.text} ring-2 ring-[#007AFF]/40 dark:ring-[#0A84FF]/40`
-                            : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E]'
+                            ? `${activePreset.softBg} ${activePreset.border} ${activePreset.text} ring-2 ring-slate-900/20 dark:ring-[#B8ECE4]/30`
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5]'
                         }`}
                       >
                         <DisciplineIcon iconKey={iconKey} className="h-4 w-4" />
@@ -1265,19 +1265,19 @@ export function EventFormModal({
                 </div>
               </div>
               {discError && (
-                <p className="text-xs font-medium text-[#D70015] dark:text-[#FF6961]">{discError}</p>
+                <p className="text-xs font-medium text-rose-700 dark:text-rose-400">{discError}</p>
               )}
             </div>
           )}
 
           {/* Multi-Coach Assignment */}
-          <div className="space-y-3 rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7]/70 p-3.5 dark:bg-[#2C2C2E]/50">
+          <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 space-y-3 dark:border-[#2C3236] dark:bg-[#2C3236]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ios-label)]">
-                <UserCheck className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]">
+                <UserCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-[#B8ECE4]" aria-hidden="true" />
                 Coach(s) * ({selectedCoaches.length})
               </span>
-              <span className="text-[11px] text-[var(--ios-label-secondary)]">
+              <span className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                 Tous les coachs sélectionnés reçoivent les alertes d’inscription
               </span>
             </div>
@@ -1292,7 +1292,7 @@ export function EventFormModal({
                   return (
                     <span
                       key={`${coach.uid || 'custom'}-${coach.name}-${idx}`}
-                      className="inline-flex items-center gap-2 rounded-[10px] border border-[#007AFF]/25 bg-white py-1 pl-2 pr-1.5 text-xs font-semibold text-[var(--ios-label)] shadow-2xs dark:border-[#0A84FF]/35 dark:bg-[#1C1C1E]"
+                      className="inline-flex items-center gap-2 rounded-[8px] border border-emerald-200 bg-white py-1 pl-2 pr-1.5 text-xs font-semibold text-slate-800 shadow-2xs dark:border-[#B8ECE4]/30 dark:bg-[#252A2E] dark:text-[#F2F5F5]"
                     >
                       <ProfileAvatar
                         name={coach.name}
@@ -1304,7 +1304,7 @@ export function EventFormModal({
                         type="button"
                         onClick={() => removeCoachAt(idx)}
                         aria-label={`Retirer ${coach.name}`}
-                        className="flex h-5 w-5 items-center justify-center rounded-[6px] text-[var(--ios-label-tertiary)] hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF6961] cursor-pointer"
+                        className="flex h-5 w-5 items-center justify-center rounded-[6px] text-slate-400 hover:bg-rose-50 hover:text-rose-700 dark:text-[#7E8A8F] dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -1313,7 +1313,7 @@ export function EventFormModal({
                 })}
               </div>
             ) : (
-              <p className="text-xs text-[#D70015] dark:text-[#FF6961]">
+              <p className="text-xs text-rose-700 dark:text-rose-400">
                 Sélectionnez ou ajoutez au moins un coach pour cette séance.
               </p>
             )}
@@ -1321,7 +1321,7 @@ export function EventFormModal({
             {/* Quick pick from registered team coaches */}
             {activeTeamCoaches.length > 0 && (
               <div className="space-y-1.5">
-                <p className="text-[11px] font-medium text-[var(--ios-label-secondary)]">
+                <p className="text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]">
                   Équipe de coachs enregistrés :
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -1337,16 +1337,16 @@ export function EventFormModal({
                         key={admin.uid}
                         type="button"
                         onClick={() => toggleTeamCoach(admin)}
-                        className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[10px] border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                           isSelected
-                            ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                            : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E]'
+                            ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236]'
                         }`}
                       >
                         {isSelected ? (
                           <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         ) : (
-                          <Plus className="h-3.5 w-3.5 shrink-0 text-[var(--ios-label-tertiary)]" aria-hidden="true" />
+                          <Plus className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-[#7E8A8F]" aria-hidden="true" />
                         )}
                         <span>{admin.displayName}</span>
                       </button>
@@ -1375,12 +1375,12 @@ export function EventFormModal({
                 }}
                 placeholder="Ajouter un autre coach ou co-coach..."
                 aria-label="Nom d’un autre coach à ajouter"
-                className="min-h-[40px] flex-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 text-xs text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF]"
+                className="min-h-[40px] flex-1 rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
               />
               <button
                 type="button"
                 onClick={handleAddCustomCoach}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-3.5 text-xs font-semibold text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E] cursor-pointer"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-[10px] border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Ajouter ce coach
@@ -1388,7 +1388,7 @@ export function EventFormModal({
             </div>
 
             {coachInputError && (
-              <p className="text-xs font-medium text-[#D70015] dark:text-[#FF6961]">
+              <p className="text-xs font-medium text-rose-700 dark:text-rose-400">
                 {coachInputError}
               </p>
             )}
@@ -1397,297 +1397,297 @@ export function EventFormModal({
           {!isPermanentSession && (
             <>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-                <div className="col-span-2 sm:col-span-1">
-                  <label
-                    htmlFor="ev-date"
-                    className="block text-xs font-medium text-[var(--ios-label-secondary)]"
-                  >
-                    Date *
-                  </label>
-                  <input
-                    id="ev-date"
-                    type="date"
-                    required
-                    value={dateStr}
-                    onChange={(e) => setDateStr(e.target.value)}
-                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-sm tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
-                  />
+            <div className="col-span-2 sm:col-span-1">
+              <label
+                htmlFor="ev-date"
+                className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
+              >
+                Date *
+              </label>
+              <input
+                id="ev-date"
+                type="date"
+                required
+                value={dateStr}
+                onChange={(e) => setDateStr(e.target.value)}
+                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="ev-time"
+                className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
+              >
+                Heure début *
+              </label>
+              <input
+                id="ev-time"
+                type="time"
+                required
+                value={timeStr}
+                onChange={(e) => setTimeStr(e.target.value)}
+                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="ev-duration"
+                className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
+              >
+                Durée (min) {!isDurationDisabled && '*'}
+              </label>
+              {isDurationDisabled ? (
+                <div className="mt-1 flex min-h-[44px] items-center rounded-[10px] border border-slate-200 bg-slate-100 px-3 text-xs font-semibold text-slate-700 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]">
+                  Désactivée
                 </div>
+              ) : (
+                <input
+                  id="ev-duration"
+                  type="number"
+                  required={!isDurationDisabled}
+                  min={VALIDATION_LIMITS.DURATION_MIN}
+                  max={VALIDATION_LIMITS.DURATION_MAX}
+                  value={durationMinutes}
+                  onChange={(e) => setDurationMinutes(Number(e.target.value))}
+                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
+                />
+              )}
+            </div>
 
-                <div>
-                  <label
-                    htmlFor="ev-time"
-                    className="block text-xs font-medium text-[var(--ios-label-secondary)]"
-                  >
-                    Heure début *
-                  </label>
-                  <input
-                    id="ev-time"
-                    type="time"
-                    required
-                    value={timeStr}
-                    onChange={(e) => setTimeStr(e.target.value)}
-                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-sm tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
-                  />
+            <div>
+              <label
+                htmlFor="ev-capacity"
+                className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
+              >
+                Places max {!isUnlimitedCapacity && '*'}
+              </label>
+              {isUnlimitedCapacity ? (
+                <div className="mt-1 flex min-h-[44px] items-center rounded-[10px] border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]">
+                  Illimité
                 </div>
+              ) : (
+                <input
+                  id="ev-capacity"
+                  type="number"
+                  required={!isUnlimitedCapacity}
+                  min={
+                    editingEvent
+                      ? Math.max(
+                          VALIDATION_LIMITS.CAPACITY_MIN,
+                          editingEvent.registeredCount
+                        )
+                      : VALIDATION_LIMITS.CAPACITY_MIN
+                  }
+                  max={VALIDATION_LIMITS.CAPACITY_MAX}
+                  value={maxCapacity}
+                  onChange={(e) => setMaxCapacity(Number(e.target.value))}
+                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
+                />
+              )}
+            </div>
+          </div>
 
-                <div>
-                  <label
-                    htmlFor="ev-duration"
-                    className="block text-xs font-medium text-[var(--ios-label-secondary)]"
-                  >
-                    Durée (min) {!isDurationDisabled && '*'}
-                  </label>
-                  {isDurationDisabled ? (
-                    <div className="mt-1 flex min-h-[44px] items-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-xs font-semibold text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
-                      Désactivée
-                    </div>
-                  ) : (
-                    <input
-                      id="ev-duration"
-                      type="number"
-                      required={!isDurationDisabled}
-                      min={VALIDATION_LIMITS.DURATION_MIN}
-                      max={VALIDATION_LIMITS.DURATION_MAX}
-                      value={durationMinutes}
-                      onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                      className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-sm tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
-                    />
-                  )}
-                </div>
+          {/* Disable duration & Unlimited capacity toggles */}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <label className="flex min-h-[44px] items-center gap-3 rounded-[12px] border border-slate-200 bg-slate-50 px-3.5 py-2 dark:border-[#2C3236] dark:bg-[#2C3236] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isDurationDisabled}
+                onChange={(e) => setIsDurationDisabled(e.target.checked)}
+                className="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 dark:border-[#2C3236] dark:bg-[#252A2E] dark:accent-[#4ADE80]"
+              />
+              <span className="text-xs font-medium text-slate-800 dark:text-[#F2F5F5]">
+                Désactiver la durée (heure de début uniquement)
+              </span>
+            </label>
 
-                <div>
-                  <label
-                    htmlFor="ev-capacity"
-                    className="block text-xs font-medium text-[var(--ios-label-secondary)]"
-                  >
-                    Places max {!isUnlimitedCapacity && '*'}
-                  </label>
-                  {isUnlimitedCapacity ? (
-                    <div className="mt-1 flex min-h-[44px] items-center rounded-[12px] border border-[#34C759]/30 bg-[#34C759]/12 px-3 text-xs font-semibold text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]">
-                      Illimité
-                    </div>
-                  ) : (
-                    <input
-                      id="ev-capacity"
-                      type="number"
-                      required={!isUnlimitedCapacity}
-                      min={
-                        editingEvent
-                          ? Math.max(
-                              VALIDATION_LIMITS.CAPACITY_MIN,
-                              editingEvent.registeredCount
-                            )
-                          : VALIDATION_LIMITS.CAPACITY_MIN
-                      }
-                      max={VALIDATION_LIMITS.CAPACITY_MAX}
-                      value={maxCapacity}
-                      onChange={(e) => setMaxCapacity(Number(e.target.value))}
-                      className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-sm tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
-                    />
-                  )}
-                </div>
-              </div>
+            <label className="flex min-h-[44px] items-center gap-3 rounded-[12px] border border-slate-200 bg-slate-50 px-3.5 py-2 dark:border-[#2C3236] dark:bg-[#2C3236] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isUnlimitedCapacity}
+                onChange={(e) => setIsUnlimitedCapacity(e.target.checked)}
+                className="h-4 w-4 shrink-0 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 dark:border-[#2C3236] dark:bg-[#252A2E] dark:accent-[#4ADE80]"
+              />
+              <span className="text-xs font-medium text-slate-800 dark:text-[#F2F5F5]">
+                Nombre de places illimité (aucune limite de participants)
+              </span>
+            </label>
+          </div>
 
-              {/* Disable duration & Unlimited capacity toggles */}
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <label className="flex min-h-[44px] items-center gap-3 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2 dark:bg-[#2C2C2E] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isDurationDisabled}
-                    onChange={(e) => setIsDurationDisabled(e.target.checked)}
-                    className="h-4 w-4 shrink-0 rounded border-[var(--ios-separator)] accent-[#007AFF] dark:accent-[#0A84FF]"
-                  />
-                  <span className="text-xs font-medium text-[var(--ios-label)]">
-                    Désactiver la durée (heure de début uniquement)
-                  </span>
-                </label>
+          {/* Configurable booking closure offset before session start */}
+          <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 space-y-3 dark:border-[#2C3236] dark:bg-[#2C3236]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]">
+                <Clock
+                  className="h-3.5 w-3.5 text-emerald-700 dark:text-[#B8ECE4]"
+                  aria-hidden="true"
+                />
+                Clôture des inscriptions avant le début
+              </span>
+              <span className="text-[11px] font-semibold tabular-nums text-emerald-700 dark:text-[#B8ECE4]">
+                {effectiveCutoffMinutes === 0
+                  ? 'Jusqu’au début'
+                  : `${formatBookingCutoffLabel(effectiveCutoffMinutes)} avant`}
+              </span>
+            </div>
 
-                <label className="flex min-h-[44px] items-center gap-3 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2 dark:bg-[#2C2C2E] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isUnlimitedCapacity}
-                    onChange={(e) => setIsUnlimitedCapacity(e.target.checked)}
-                    className="h-4 w-4 shrink-0 rounded border-[var(--ios-separator)] accent-[#007AFF] dark:accent-[#0A84FF]"
-                  />
-                  <span className="text-xs font-medium text-[var(--ios-label)]">
-                    Nombre de places illimité (aucune limite de participants)
-                  </span>
-                </label>
-              </div>
-
-              {/* Configurable booking closure offset before session start */}
-              <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3.5 space-y-3 dark:bg-[#2C2C2E]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ios-label)]">
-                    <Clock
-                      className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]"
-                      aria-hidden="true"
-                    />
-                    Clôture des inscriptions avant le début
-                  </span>
-                  <span className="text-[11px] font-semibold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
-                    {effectiveCutoffMinutes === 0
-                      ? 'Jusqu’au début'
-                      : `${formatBookingCutoffLabel(effectiveCutoffMinutes)} avant`}
-                  </span>
-                </div>
-
-                <div
-                  role="group"
-                  aria-label="Délai de clôture des inscriptions avant le début de la séance"
-                  className="flex flex-wrap gap-1.5"
-                >
-                  {(
-                    [
-                      { minutes: 0, label: 'Aucune (au début)' },
-                      { minutes: 15, label: '15 min' },
-                      { minutes: 30, label: '30 min' },
-                      { minutes: 60, label: '1h' },
-                      { minutes: 120, label: '2h' },
-                      { minutes: 360, label: '6h' },
-                      { minutes: 1440, label: '24h' },
-                    ] as const
-                  ).map((preset) => {
-                    const isSelected =
-                      !customCutoffMode && bookingCutoffMinutes === preset.minutes;
-                    return (
-                      <button
-                        key={preset.minutes}
-                        type="button"
-                        onClick={() => {
-                          setCustomCutoffMode(false);
-                          setBookingCutoffMinutes(preset.minutes);
-                        }}
-                        className={`min-h-[34px] rounded-[10px] border px-2.5 py-1 text-xs font-medium tabular-nums cursor-pointer transition-colors ${
-                          isSelected
-                            ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                            : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C]'
-                        }`}
-                      >
-                        {preset.label}
-                      </button>
-                    );
-                  })}
+            <div
+              role="group"
+              aria-label="Délai de clôture des inscriptions avant le début de la séance"
+              className="flex flex-wrap gap-1.5"
+            >
+              {(
+                [
+                  { minutes: 0, label: 'Aucune (au début)' },
+                  { minutes: 15, label: '15 min' },
+                  { minutes: 30, label: '30 min' },
+                  { minutes: 60, label: '1h' },
+                  { minutes: 120, label: '2h' },
+                  { minutes: 360, label: '6h' },
+                  { minutes: 1440, label: '24h' },
+                ] as const
+              ).map((preset) => {
+                const isSelected =
+                  !customCutoffMode && bookingCutoffMinutes === preset.minutes;
+                return (
                   <button
+                    key={preset.minutes}
                     type="button"
-                    onClick={() => setCustomCutoffMode(true)}
-                    className={`min-h-[34px] rounded-[10px] border px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
-                      customCutoffMode
-                        ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                        : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C]'
+                    onClick={() => {
+                      setCustomCutoffMode(false);
+                      setBookingCutoffMinutes(preset.minutes);
+                    }}
+                    className={`min-h-[34px] rounded-[8px] border px-2.5 py-1 text-xs font-medium tabular-nums cursor-pointer transition-colors ${
+                      isSelected
+                        ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A] dark:font-semibold'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
                     }`}
                   >
-                    Personnalisée
+                    {preset.label}
                   </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setCustomCutoffMode(true)}
+                className={`min-h-[34px] rounded-[8px] border px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                  customCutoffMode
+                    ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A] dark:font-semibold'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
+                }`}
+              >
+                Personnalisée
+              </button>
+            </div>
+
+            {customCutoffMode && (
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label
+                    htmlFor="ev-cutoff-value"
+                    className="block text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]"
+                  >
+                    Durée avant le début
+                  </label>
+                  <input
+                    id="ev-cutoff-value"
+                    type="number"
+                    min={0}
+                    max={
+                      customCutoffUnit === 'days'
+                        ? 7
+                        : customCutoffUnit === 'hours'
+                          ? 168
+                          : VALIDATION_LIMITS.BOOKING_CUTOFF_MINUTES_MAX
+                    }
+                    value={customCutoffValue}
+                    onChange={(e) => setCustomCutoffValue(e.target.value)}
+                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
+                  />
                 </div>
-
-                {customCutoffMode && (
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label
-                        htmlFor="ev-cutoff-value"
-                        className="block text-[11px] font-medium text-[var(--ios-label-secondary)]"
-                      >
-                        Durée avant le début
-                      </label>
-                      <input
-                        id="ev-cutoff-value"
-                        type="number"
-                        min={0}
-                        max={
-                          customCutoffUnit === 'days'
-                            ? 7
-                            : customCutoffUnit === 'hours'
-                              ? 168
-                              : VALIDATION_LIMITS.BOOKING_CUTOFF_MINUTES_MAX
-                        }
-                        value={customCutoffValue}
-                        onChange={(e) => setCustomCutoffValue(e.target.value)}
-                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 text-sm tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF]"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="ev-cutoff-unit"
-                        className="block text-[11px] font-medium text-[var(--ios-label-secondary)]"
-                      >
-                        Unité
-                      </label>
-                      <select
-                        id="ev-cutoff-unit"
-                        value={customCutoffUnit}
-                        onChange={(e) =>
-                          setCustomCutoffUnit(
-                            e.target.value as 'minutes' | 'hours' | 'days'
-                          )
-                        }
-                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 text-sm text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF]"
-                      >
-                        <option value="minutes">Minutes</option>
-                        <option value="hours">Heures</option>
-                        <option value="days">Jours</option>
-                      </select>
-                    </div>
-                  </div>
-                )}
-
-                <p className="text-xs text-[var(--ios-label-secondary)]">
-                  {effectiveCutoffMinutes === 0 ? (
-                    <>
-                      Les inscriptions restent ouvertes jusqu’au début de la séance
-                      {parsedPreviewStart
-                        ? ` (${formatFrenchDateShort(parsedPreviewStart)} à ${formatFrenchTime(parsedPreviewStart)})`
-                        : ''}
-                      . Aucune clôture ni annulation automatique.
-                    </>
-                  ) : previewCutoffDate ? (
-                    <>
-                      Clôture prévue le{' '}
-                      <strong className="text-[var(--ios-label)] capitalize">
-                        {formatFrenchDateShort(previewCutoffDate)}
-                      </strong>{' '}
-                      à{' '}
-                      <strong className="tabular-nums text-[var(--ios-label)]">
-                        {formatFrenchTime(previewCutoffDate)}
-                      </strong>{' '}
-                      ({formatBookingCutoffLabel(effectiveCutoffMinutes)} avant le début).
-                    </>
-                  ) : (
-                    `Clôture ${formatBookingCutoffLabel(effectiveCutoffMinutes)} avant le début.`
-                  )}
-                </p>
-
-                {(isCustomCutoffPassed || isStartTimePassed) && (
-                  <p className="rounded-[10px] border border-[#FF9500]/30 bg-[#FF9500]/12 px-3 py-2 text-xs text-[#C93400] dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]">
-                    {isStartTimePassed
-                      ? 'L’heure de début choisie est déjà dépassée : la séance sera tout de même enregistrée dans le planning.'
-                      : 'Ce délai de clôture est déjà dépassé : sans inscrit, la séance affichera « Inscriptions clôturées · Séance annulée » pour les adhérents (choisissez « Aucune (au début) » pour la laisser ouverte).'}
-                  </p>
-                )}
+                <div>
+                  <label
+                    htmlFor="ev-cutoff-unit"
+                    className="block text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6]"
+                  >
+                    Unité
+                  </label>
+                  <select
+                    id="ev-cutoff-unit"
+                    value={customCutoffUnit}
+                    onChange={(e) =>
+                      setCustomCutoffUnit(
+                        e.target.value as 'minutes' | 'hours' | 'days'
+                      )
+                    }
+                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
+                  >
+                    <option value="minutes">Minutes</option>
+                    <option value="hours">Heures</option>
+                    <option value="days">Jours</option>
+                  </select>
+                </div>
               </div>
+            )}
+
+            <p className="text-xs text-slate-600 dark:text-[#9BA4A6]">
+              {effectiveCutoffMinutes === 0 ? (
+                <>
+                  Les inscriptions restent ouvertes jusqu’au début de la séance
+                  {parsedPreviewStart
+                    ? ` (${formatFrenchDateShort(parsedPreviewStart)} à ${formatFrenchTime(parsedPreviewStart)})`
+                    : ''}
+                  . Aucune clôture ni annulation automatique.
+                </>
+              ) : previewCutoffDate ? (
+                <>
+                  Clôture prévue le{' '}
+                  <strong className="text-slate-900 dark:text-[#F2F5F5] capitalize">
+                    {formatFrenchDateShort(previewCutoffDate)}
+                  </strong>{' '}
+                  à{' '}
+                  <strong className="tabular-nums text-slate-900 dark:text-[#F2F5F5]">
+                    {formatFrenchTime(previewCutoffDate)}
+                  </strong>{' '}
+                  ({formatBookingCutoffLabel(effectiveCutoffMinutes)} avant le début).
+                </>
+              ) : (
+                `Clôture ${formatBookingCutoffLabel(effectiveCutoffMinutes)} avant le début.`
+              )}
+            </p>
+
+            {(isCustomCutoffPassed || isStartTimePassed) && (
+              <p className="rounded-[8px] border border-amber-200 bg-amber-50/90 px-3 py-2 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
+                {isStartTimePassed
+                  ? 'L’heure de début choisie est déjà dépassée : la séance sera tout de même enregistrée dans le planning.'
+                  : 'Ce délai de clôture est déjà dépassé : sans inscrit, la séance affichera « Inscriptions clôturées · Séance annulée » pour les adhérents (choisissez « Aucune (au début) » pour la laisser ouverte).'}
+              </p>
+            )}
+          </div>
             </>
           )}
 
           {/* Pricing & Payment Mode Configuration */}
-          <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3.5 space-y-3 dark:bg-[#2C2C2E]">
+          <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 space-y-3 dark:border-[#2C3236] dark:bg-[#2C3236]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ios-label)]">
-                <CreditCard className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
-                Tarification &amp; paiement
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]">
+                <CreditCard className="h-3.5 w-3.5 text-emerald-700 dark:text-[#B8ECE4]" aria-hidden="true" />
+                Tarification & paiement
               </span>
               <div
                 role="group"
                 aria-label="Séance gratuite ou payante"
-                className="inline-flex items-center gap-1 rounded-[10px] bg-black/5 p-1 dark:bg-[#1C1C1E]"
+                className="inline-flex items-center gap-1 rounded-[10px] bg-slate-200/80 p-1 dark:border dark:border-[#2C3236] dark:bg-[#252A2E]"
               >
                 <button
                   type="button"
                   onClick={() => setIsPaid(false)}
                   className={`min-h-[32px] rounded-[8px] px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
                     !isPaid
-                      ? 'bg-white text-[var(--ios-label)] shadow-xs dark:bg-[#3A3A3C]'
-                      : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
+                      ? 'bg-white text-slate-900 shadow-xs dark:bg-[#2C3236] dark:text-[#F2F5F5]'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-[#7E8A8F] dark:hover:text-[#E5E5E5]'
                   }`}
                 >
                   Gratuit
@@ -1697,8 +1697,8 @@ export function EventFormModal({
                   onClick={() => setIsPaid(true)}
                   className={`min-h-[32px] rounded-[8px] px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
                     isPaid
-                      ? 'bg-[#007AFF] text-white shadow-xs dark:bg-[#0A84FF]'
-                      : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
+                      ? 'bg-emerald-700 text-white shadow-xs dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-[#7E8A8F] dark:hover:text-[#E5E5E5]'
                   }`}
                 >
                   Payant
@@ -1711,7 +1711,7 @@ export function EventFormModal({
                 <div>
                   <label
                     htmlFor="ev-price"
-                    className="block text-xs font-medium text-[var(--ios-label-secondary)]"
+                    className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
                   >
                     Tarif de la séance (€) *
                   </label>
@@ -1727,13 +1727,13 @@ export function EventFormModal({
                         setPriceEurosInput(e.target.value);
                       }}
                       placeholder="15"
-                      className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-3 pr-9 text-sm tabular-nums text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF]"
+                      className="min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white pl-3 pr-9 text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                     />
-                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--ios-label-secondary)]">
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500 dark:text-[#7E8A8F]">
                       €
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[var(--ios-label-secondary)]">
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                     Entre 1 € et 1 000 € (ex. 15 ou 12,50).
                   </p>
                   {(() => {
@@ -1756,7 +1756,7 @@ export function EventFormModal({
                           );
                           setPriceTouched(false);
                         }}
-                        className="mt-1 text-left text-[11px] font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF] cursor-pointer"
+                        className="mt-1 text-left text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#B8ECE4] cursor-pointer"
                       >
                         Appliquer le tarif de {primaryAdmin?.displayName || defaultCoachName} :{' '}
                         {formatPriceEuros(coachPriceCents)}
@@ -1768,7 +1768,7 @@ export function EventFormModal({
                 <div>
                   <label
                     htmlFor="ev-payment-mode"
-                    className="block text-xs font-medium text-[var(--ios-label-secondary)]"
+                    className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
                   >
                     Mode de règlement accepté
                   </label>
@@ -1778,19 +1778,19 @@ export function EventFormModal({
                     onChange={(e) =>
                       setPaymentMode(e.target.value as EventPaymentMode)
                     }
-                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-sm text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF]"
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                   >
                     <option value="online">Carte bancaire en ligne</option>
                     <option value="both">Carte en ligne ou sur place</option>
                     <option value="onsite">Sur place uniquement</option>
                   </select>
-                  <p className="mt-1 text-[11px] text-[var(--ios-label-secondary)]">
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                     Le suivi des règlements apparaît dans la liste des inscrits.
                   </p>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[var(--ios-label-secondary)]">
+              <p className="text-xs text-slate-500 dark:text-[#7E8A8F]">
                 Séance sans frais d’inscription pour les adhérents.
               </p>
             )}
@@ -1802,7 +1802,7 @@ export function EventFormModal({
               <div>
                 <label
                   htmlFor="ev-location"
-                  className="block text-xs font-medium text-[var(--ios-label-secondary)]"
+                  className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
                 >
                   Adresse ou lieu précis *
                 </label>
@@ -1830,7 +1830,7 @@ export function EventFormModal({
                 <div>
                   <label
                     htmlFor="ev-city"
-                    className="block text-xs font-medium text-[var(--ios-label-secondary)]"
+                    className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
                   >
                     Ville *
                   </label>
@@ -1843,14 +1843,14 @@ export function EventFormModal({
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Paris"
-                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-sm text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="ev-region"
-                    className="block text-xs font-medium text-[var(--ios-label-secondary)]"
+                    className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
                   >
                     Région
                   </label>
@@ -1861,7 +1861,7 @@ export function EventFormModal({
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
                     placeholder="Ex. Île-de-France"
-                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-sm text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
                   />
                 </div>
               </div>
@@ -1887,7 +1887,7 @@ export function EventFormModal({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="ev-description"
-                className="block text-xs font-medium text-[var(--ios-label-secondary)]"
+                className="block text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
               >
                 Description &amp; informations par position d’exercice
               </label>
@@ -1903,7 +1903,7 @@ export function EventFormModal({
                       )
                     )
                   }
-                  className="text-[11px] font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF] cursor-pointer"
+                  className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#B8ECE4] cursor-pointer"
                 >
                   Actualiser depuis les positions (1 à {eventExercises.length})
                 </button>
@@ -1916,10 +1916,10 @@ export function EventFormModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Niveau requis, intensité, bouteille d'eau, serviette..."
-              className="mt-1 w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3 text-sm text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+              className="mt-1 w-full rounded-[10px] border border-slate-300 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
             />
             {eventExercises.length > 0 && (
-              <p className="mt-1 text-[11px] text-[var(--ios-label-secondary)]">
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
                 Les informations de chaque exercice selon sa position (1, 2, 3…) sont ajoutées automatiquement à la description lors de la publication.
               </p>
             )}
@@ -1928,9 +1928,9 @@ export function EventFormModal({
           <div>
             <label
               htmlFor="ev-external-url"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ios-label-secondary)]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-[#9BA4A6]"
             >
-              <Link2 className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
+              <Link2 className="h-3.5 w-3.5 text-emerald-700 dark:text-[#B8ECE4]" aria-hidden="true" />
               Lien associé à l’événement (optionnel)
             </label>
             <input
@@ -1941,15 +1941,15 @@ export function EventFormModal({
               value={externalUrl}
               onChange={(e) => setExternalUrl(e.target.value)}
               placeholder="https://exemple.fr/parcours-ou-infos"
-              className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-sm text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+              className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4] dark:focus:ring-[#B8ECE4]/20"
             />
-            <p className="mt-1 text-[11px] text-[var(--ios-label-secondary)]">
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
               Parcours GPS, billetterie, document PDF ou page d’information (https:// ou http://).
             </p>
           </div>
 
           {!isPermanentSession && (
-            <p className="rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2.5 text-xs text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
+            <p className="rounded-[12px] border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6]">
               Rappel : aucune clôture automatique n’est imposée par défaut. Si vous définissez un délai de clôture et qu’il n’y a aucun inscrit à l’échéance, la séance indiquera « Inscriptions clôturées · Séance annulée » ; dès 1 inscrit, elle reste maintenue au planning. Chaque événement reste affiché puis est supprimé 30 jours après la fin de la séance.
             </p>
           )}
@@ -1957,25 +1957,25 @@ export function EventFormModal({
           {errorMsg && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-xs text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]"
+              className="flex items-start gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200"
             >
-              <AlertTriangle className="h-4 w-4 shrink-0 text-[#FF3B30] dark:text-[#FF453A]" aria-hidden="true" />
+              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
               <span>{errorMsg}</span>
             </div>
           )}
 
-          <div className="flex flex-col-reverse gap-2.5 border-t border-[var(--ios-separator)] pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-4 dark:border-[#2C3236] sm:flex-row sm:items-center sm:justify-end sm:gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] rounded-[12px] bg-[#F2F2F7] px-4 py-2 text-sm font-medium text-[var(--ios-label)] hover:bg-black/10 dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer"
+              className="min-h-[44px] rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] cursor-pointer"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={submitting || processingCover}
-              className="min-h-[44px] rounded-[12px] bg-[#007AFF] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 cursor-pointer"
+              className="min-h-[44px] rounded-[10px] bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 cursor-pointer"
             >
               {submitting
                 ? 'Enregistrement...'

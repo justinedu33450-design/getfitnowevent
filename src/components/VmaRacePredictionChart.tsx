@@ -76,33 +76,33 @@ function getVerdictVisual(verdict: VmaPredictionVerdict) {
     case 'achievable_now':
       return {
         containerClass:
-          'border-[#34C759]/30 bg-[#34C759]/10 text-black dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-white',
-        badgeTextClass: 'text-[#248A3D] dark:text-[#30D158]',
-        strokeColor: '#34C759',
+          'border-emerald-200 bg-emerald-50/75 text-emerald-950 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#F2F5F5]',
+        badgeTextClass: 'text-emerald-700 dark:text-[#B8ECE4]',
+        strokeColor: '#059669',
         Icon: CheckCircle2,
       };
     case 'achievable_with_plan':
       return {
         containerClass:
-          'border-[#007AFF]/30 bg-[#007AFF]/10 text-black dark:border-[#0A84FF]/35 dark:bg-[#0A84FF]/15 dark:text-white',
-        badgeTextClass: 'text-[#007AFF] dark:text-[#0A84FF]',
-        strokeColor: '#007AFF',
+          'border-sky-200 bg-sky-50/75 text-sky-950 dark:border-sky-800/70 dark:bg-sky-950/35 dark:text-[#F2F5F5]',
+        badgeTextClass: 'text-sky-700 dark:text-sky-400',
+        strokeColor: '#0284c7',
         Icon: TrendingDown,
       };
     case 'ambitious':
       return {
         containerClass:
-          'border-[#FF9500]/30 bg-[#FF9500]/10 text-black dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-white',
-        badgeTextClass: 'text-[#C93400] dark:text-[#FF9F0A]',
-        strokeColor: '#FF9500',
+          'border-amber-200 bg-amber-50/75 text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-[#F2F5F5]',
+        badgeTextClass: 'text-amber-700 dark:text-amber-400',
+        strokeColor: '#d97706',
         Icon: Compass,
       };
     case 'unrealistic':
       return {
         containerClass:
-          'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-black dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-white',
-        badgeTextClass: 'text-[#D70015] dark:text-[#FF6961]',
-        strokeColor: '#FF3B30',
+          'border-rose-200 bg-rose-50/75 text-rose-950 dark:border-rose-800/70 dark:bg-rose-950/35 dark:text-[#F2F5F5]',
+        badgeTextClass: 'text-rose-700 dark:text-rose-400',
+        strokeColor: '#e11d48',
         Icon: AlertTriangle,
       };
   }
@@ -419,20 +419,20 @@ export function VmaRacePredictionChart({
     report.verdict === 'ambitious' || report.verdict === 'unrealistic';
 
   return (
-    <div className="rounded-[16px] border border-[var(--ios-separator)] bg-white p-4 sm:p-5 dark:bg-[#1C1C1E] space-y-3.5">
+    <div className="rounded-[12px] border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-[#2C3236] dark:bg-[#252A2E] space-y-3.5">
       {/* Header + View Switch */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Gauge
-              className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+              className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#B8ECE4]"
               aria-hidden="true"
             />
-            <h4 className="ios-headline text-black dark:text-white">
+            <h4 className="font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
               Prédictions de temps &amp; faisabilité ({tpl.shortLabel})
             </h4>
           </div>
-          <p className="mt-0.5 text-[13px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums">
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-[#7E8A8F] tabular-nums">
             {isSimulating
               ? `Simulation sur VMA ${effectiveVma.toFixed(1)} km/h · Cycle ${report.durationWeeks} sem.`
               : `Basé sur Test VMA ${effectiveVma.toFixed(1)} km/h · Cycle ${report.durationWeeks} sem.`}
@@ -443,15 +443,15 @@ export function VmaRacePredictionChart({
           <div
             role="group"
             aria-label="Mode du graphique de prédiction VMA"
-            className="inline-flex items-center gap-1 rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]"
+            className="inline-flex items-center gap-1 rounded-[9px] bg-slate-100 p-1 dark:bg-[#2C3236]"
           >
             <button
               type="button"
               onClick={() => setChartMode('trajectory')}
-              className={`min-h-[30px] rounded-[8px] px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+              className={`min-h-[28px] rounded-[7px] px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 chartMode === 'trajectory'
-                  ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
-                  : 'text-[rgba(60,60,67,0.6)] hover:text-black dark:text-[rgba(235,235,245,0.6)] dark:hover:text-white'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-[#252A2E] dark:text-[#F2F5F5]'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
               }`}
             >
               Trajectoire {report.durationWeeks} sem.
@@ -459,10 +459,10 @@ export function VmaRacePredictionChart({
             <button
               type="button"
               onClick={() => setChartMode('distances')}
-              className={`min-h-[30px] rounded-[8px] px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+              className={`min-h-[28px] rounded-[7px] px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 chartMode === 'distances'
-                  ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
-                  : 'text-[rgba(60,60,67,0.6)] hover:text-black dark:text-[rgba(235,235,245,0.6)] dark:hover:text-white'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-[#252A2E] dark:text-[#F2F5F5]'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
               }`}
             >
               5 · 10 · 21 · 42 km
@@ -473,13 +473,13 @@ export function VmaRacePredictionChart({
             <button
               type="button"
               onClick={() => setSimulatorOpen((prev) => !prev)}
-              className={`inline-flex min-h-[34px] items-center gap-1 rounded-[10px] border px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap cursor-pointer ${
+              className={`inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border px-2 py-1 text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
                 simulatorOpen
-                  ? 'border-[#007AFF]/40 bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF]/40 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
-                  : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[rgba(60,60,67,0.75)] hover:text-black dark:bg-[#2C2C2E] dark:text-[rgba(235,235,245,0.75)] dark:hover:text-white'
+                  ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:border-[#B8ECE4]/40 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4]'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
               }`}
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
               <span>Simuler VMA</span>
             </button>
           )}
@@ -488,16 +488,16 @@ export function VmaRacePredictionChart({
 
       {/* Interactive VMA Simulator */}
       {allowSimulateVma && simulatorOpen && (
-        <div className="flex flex-col gap-2 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3 text-[13px] dark:bg-[#2C2C2E] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-[10px] border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-[#2C3236] dark:bg-[#2C3236] sm:flex-row sm:items-center sm:justify-between">
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="vma-sim-slider"
-                className="font-semibold text-black dark:text-white"
+                className="font-semibold text-slate-700 dark:text-[#F2F5F5]"
               >
                 VMA testée / simulée
               </label>
-              <span className="font-bold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+              <span className="font-bold text-emerald-700 dark:text-[#B8ECE4] tabular-nums">
                 {effectiveVma.toFixed(1)} km/h
               </span>
             </div>
@@ -509,14 +509,14 @@ export function VmaRacePredictionChart({
               step={0.1}
               value={effectiveVma}
               onChange={(e) => setSimulatedVma(Number(e.target.value))}
-              className="mt-1.5 w-full accent-[#007AFF] dark:accent-[#0A84FF] cursor-pointer"
+              className="mt-1.5 w-full accent-emerald-700 dark:accent-[#4ADE80] cursor-pointer"
             />
           </div>
           {simulatedVma !== null && hasBaselineVma && (
             <button
               type="button"
               onClick={() => setSimulatedVma(null)}
-              className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] font-semibold text-black hover:opacity-85 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
+              className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               <span>VMA mesurée ({baseVma.toFixed(1)})</span>
@@ -526,7 +526,7 @@ export function VmaRacePredictionChart({
       )}
 
       {/* Feasibility Verdict Banner + Goal Review Trigger */}
-      <div className={`rounded-[12px] border p-3 ${visual.containerClass}`}>
+      <div className={`rounded-[10px] border p-3 ${visual.containerClass}`}>
         <div className="flex items-start gap-2.5">
           <VerdictIcon
             className={`mt-0.5 h-4 w-4 shrink-0 ${visual.badgeTextClass}`}
@@ -534,14 +534,14 @@ export function VmaRacePredictionChart({
           />
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[13px] font-bold">{report.verdictLabel}</p>
+              <p className="text-xs font-bold">{report.verdictLabel}</p>
               <span
-                className={`text-[12px] font-bold tabular-nums ${visual.badgeTextClass}`}
+                className={`text-[11px] font-bold tabular-nums ${visual.badgeTextClass}`}
               >
                 {formatDeltaSecondsLabel(report.deltaSecondsAtEnd)}
               </span>
             </div>
-            <p className="text-[12px] leading-relaxed opacity-90 tabular-nums">
+            <p className="text-[11px] leading-relaxed opacity-90 tabular-nums">
               {report.verdictExplanation}
             </p>
 
@@ -555,7 +555,7 @@ export function VmaRacePredictionChart({
                       onClick={() =>
                         void handleSaveTargetTime(recommendedTargetSec)
                       }
-                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[10px] bg-[#007AFF] px-3 py-1 text-[12px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                      className="inline-flex min-h-[30px] items-center gap-1.5 rounded-[8px] bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 whitespace-nowrap cursor-pointer"
                     >
                       <Sparkles className="h-3 w-3" aria-hidden="true" />
                       <span>
@@ -572,7 +572,7 @@ export function VmaRacePredictionChart({
                       isNeedsReview ? recommendedTargetSec : targetTimeSeconds
                     )
                   }
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[10px] border border-[var(--ios-separator)] bg-white/90 px-3 py-1 text-[12px] font-semibold text-black hover:bg-white dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-[#2C2C2E] whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[30px] items-center gap-1.5 rounded-[8px] border border-current/25 bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-slate-900 hover:bg-white dark:border-white/20 dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] whitespace-nowrap cursor-pointer"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   <span>
@@ -590,10 +590,10 @@ export function VmaRacePredictionChart({
       {targetFeedback && (
         <div
           role="status"
-          className={`rounded-[12px] border p-2.5 text-[13px] ${
+          className={`rounded-[10px] border p-2.5 text-xs ${
             targetFeedback.type === 'success'
-              ? 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
-              : 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#F2F5F5]'
+              : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200'
           }`}
         >
           {targetFeedback.text}
@@ -602,18 +602,18 @@ export function VmaRacePredictionChart({
 
       {/* Inline Goal Adjustment Panel (with live chart preview) */}
       {canAdjustGoal && goalEditorOpen && (
-        <div className="rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/[0.05] p-3.5 space-y-3 dark:border-[#0A84FF]/30 dark:bg-[#2C2C2E]">
+        <div className="rounded-[10px] border border-emerald-200 bg-emerald-50/40 p-3 space-y-3 dark:border-[#B8ECE4]/30 dark:bg-[#252A2E]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-[13px] font-bold text-black dark:text-white">
+              <p className="text-xs font-bold text-slate-900 dark:text-[#F2F5F5]">
                 Revoir &amp; ajuster l’objectif ({tpl.shortLabel})
               </p>
-              <p className="text-[12px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+              <p className="text-[11px] text-slate-600 dark:text-[#9BA4A6]">
                 Choisissez une suggestion atteignable ou ajustez le chrono : le graphique se met à jour en direct.
               </p>
             </div>
             {effectiveTargetSeconds !== targetTimeSeconds && (
-              <span className="text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
+              <span className="text-[11px] font-semibold text-emerald-700 dark:text-[#B8ECE4] tabular-nums">
                 Départ : {formatDurationHMS(targetTimeSeconds)} → Nouveau :{' '}
                 {formatDurationHMS(effectiveTargetSeconds)}
               </span>
@@ -630,10 +630,10 @@ export function VmaRacePredictionChart({
                   type="button"
                   onClick={() => applyPresetToDraft(preset.seconds)}
                   title={preset.hint}
-                  className={`inline-flex min-h-[34px] items-center gap-1 rounded-[10px] border px-2.5 py-1 text-[12px] font-semibold tabular-nums cursor-pointer transition-colors ${
+                  className={`inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold tabular-nums cursor-pointer transition-colors ${
                     isSelected
-                      ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                      : 'border-[var(--ios-separator)] bg-white text-black hover:bg-[#F2F2F7] dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-[#3A3A3C]'
+                      ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#222222]'
                   }`}
                 >
                   <span>{preset.label}</span>
@@ -647,7 +647,7 @@ export function VmaRacePredictionChart({
             <div>
               <label
                 htmlFor="vma-goal-hours"
-                className="block text-[11px] font-semibold uppercase text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]"
+                className="block text-[11px] font-semibold uppercase text-slate-500 dark:text-[#7E8A8F]"
               >
                 Heures
               </label>
@@ -662,13 +662,13 @@ export function VmaRacePredictionChart({
                     Math.max(0, Math.min(9, Math.round(Number(e.target.value) || 0)))
                   )
                 }
-                className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[15px] font-bold tabular-nums text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
+                className="mt-1 min-h-[36px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
               />
             </div>
             <div>
               <label
                 htmlFor="vma-goal-mins"
-                className="block text-[11px] font-semibold uppercase text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]"
+                className="block text-[11px] font-semibold uppercase text-slate-500 dark:text-[#7E8A8F]"
               >
                 Minutes
               </label>
@@ -683,13 +683,13 @@ export function VmaRacePredictionChart({
                     Math.max(0, Math.min(59, Math.round(Number(e.target.value) || 0)))
                   )
                 }
-                className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[15px] font-bold tabular-nums text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
+                className="mt-1 min-h-[36px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
               />
             </div>
             <div>
               <label
                 htmlFor="vma-goal-secs"
-                className="block text-[11px] font-semibold uppercase text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]"
+                className="block text-[11px] font-semibold uppercase text-slate-500 dark:text-[#7E8A8F]"
               >
                 Sec.
               </label>
@@ -704,19 +704,19 @@ export function VmaRacePredictionChart({
                     Math.max(0, Math.min(59, Math.round(Number(e.target.value) || 0)))
                   )
                 }
-                className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[15px] font-bold tabular-nums text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
+                className="mt-1 min-h-[36px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
               />
             </div>
           </div>
 
           {!isDraftValid && (
-            <p className="text-[12px] font-medium text-[#D70015] dark:text-[#FF6961]">
+            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
               Saisissez un objectif compris entre 10 min et 10 h.
             </p>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span className="text-[12px] font-medium text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums">
+            <span className="text-[11px] font-medium text-slate-600 dark:text-[#9BA4A6] tabular-nums">
               {isDraftValid
                 ? `Allure cible : ${formatPaceMinPerKm(
                     computeTargetRacePaceSecPerKm(distance, draftTotalSeconds)
@@ -734,7 +734,7 @@ export function VmaRacePredictionChart({
                   setDraftSeconds(resetHms.seconds);
                   setGoalEditorOpen(false);
                 }}
-                className="min-h-[38px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-3.5 py-1.5 text-[13px] font-medium text-black hover:opacity-85 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
+                className="min-h-[34px] rounded-[8px] border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#222222] cursor-pointer"
               >
                 Annuler
               </button>
@@ -742,7 +742,7 @@ export function VmaRacePredictionChart({
                 type="button"
                 disabled={savingTarget || !isDraftValid}
                 onClick={() => void handleSaveTargetTime()}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[#007AFF] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] bg-emerald-700 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] disabled:opacity-60 cursor-pointer"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
@@ -757,15 +757,15 @@ export function VmaRacePredictionChart({
       )}
 
       {/* 4 Key Metrics Grid (hairline divided, tabular-nums) */}
-      <div className="grid grid-cols-2 divide-y divide-[var(--ios-separator)] rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] sm:grid-cols-4 sm:divide-x sm:divide-y-0 dark:bg-[#2C2C2E]">
+      <div className="grid grid-cols-2 divide-y divide-slate-200 rounded-[10px] border border-slate-200 bg-slate-50/40 sm:grid-cols-4 sm:divide-x sm:divide-y-0 dark:divide-[#2C3236] dark:border-[#2C3236] dark:bg-[#252A2E]">
         <div className="p-2.5">
-          <p className="text-[11px] font-medium text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-[#7E8A8F]">
             Potentiel actuel
           </p>
-          <p className="mt-0.5 text-[15px] font-bold text-black dark:text-white tabular-nums">
+          <p className="mt-0.5 text-sm font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
             {formatDurationHMS(report.currentPredictedSeconds)}
           </p>
-          <p className="text-[11px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums">
+          <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums">
             {formatPaceMinPerKm(
               Math.round(report.currentPredictedSeconds / tpl.distanceKm)
             )}
@@ -773,13 +773,13 @@ export function VmaRacePredictionChart({
         </div>
 
         <div className="p-2.5">
-          <p className="text-[11px] font-medium text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-[#7E8A8F]">
             Prédiction Sem. {report.durationWeeks}
           </p>
-          <p className="mt-0.5 text-[15px] font-bold text-[#248A3D] dark:text-[#30D158] tabular-nums">
+          <p className="mt-0.5 text-sm font-bold text-emerald-700 dark:text-[#B8ECE4] tabular-nums">
             {formatDurationHMS(report.projectedEndSeconds)}
           </p>
-          <p className="text-[11px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums">
+          <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums">
             {formatDurationHMS(report.optimisticEndSeconds)} –{' '}
             {formatDurationHMS(report.conservativeEndSeconds)}
           </p>
@@ -787,41 +787,41 @@ export function VmaRacePredictionChart({
 
         <div className="p-2.5">
           <div className="flex items-center justify-between gap-1">
-            <p className="text-[11px] font-medium text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#7E8A8F]">
               {goalEditorOpen ? 'Nouvel objectif' : 'Objectif chrono'}
             </p>
             {canAdjustGoal && !goalEditorOpen && (
               <button
                 type="button"
                 onClick={() => handleOpenGoalEditor()}
-                className="text-[11px] font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF] cursor-pointer"
+                className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#B8ECE4] cursor-pointer"
               >
                 Modifier
               </button>
             )}
           </div>
-          <p className="mt-0.5 text-[15px] font-bold text-black dark:text-white tabular-nums">
+          <p className="mt-0.5 text-sm font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
             {formatDurationHMS(report.targetTimeSeconds)}
           </p>
-          <p className="text-[11px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums">
+          <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums">
             Allure {formatPaceMinPerKm(report.targetPaceSecPerKm)}
           </p>
         </div>
 
         <div className="p-2.5">
-          <p className="text-[11px] font-medium text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-[#7E8A8F]">
             VMA pour objectif
           </p>
           <p
-            className={`mt-0.5 text-[15px] font-bold tabular-nums ${
+            className={`mt-0.5 text-sm font-bold tabular-nums ${
               report.requiredVmaKmh <= report.vmaKmh
-                ? 'text-[#248A3D] dark:text-[#30D158]'
+                ? 'text-emerald-700 dark:text-[#B8ECE4]'
                 : visual.badgeTextClass
             }`}
           >
             ~{report.requiredVmaKmh.toFixed(1)} km/h
           </p>
-          <p className="text-[11px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums">
+          <p className="text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums">
             Actuelle : {report.vmaKmh.toFixed(1)} km/h
           </p>
         </div>
@@ -830,13 +830,13 @@ export function VmaRacePredictionChart({
       {/* Main Chart Body */}
       {chartMode === 'trajectory' ? (
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[rgba(60,60,67,0.7)] dark:text-[rgba(235,235,245,0.7)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-[#9BA4A6]">
             <span>
               {activePoint.weekIndex === 0
                 ? 'Départ (Test VMA)'
                 : `Semaine ${activePoint.weekIndex}/${report.durationWeeks}`}
               {' · '}
-              <strong className="text-black dark:text-white tabular-nums">
+              <strong className="text-slate-900 dark:text-[#F2F5F5] tabular-nums">
                 {formatDurationHMS(activePoint.predictedSeconds)}
               </strong>
               {' · '}
@@ -844,7 +844,7 @@ export function VmaRacePredictionChart({
                 Allure {formatPaceMinPerKm(activePoint.paceSecPerKm)}
               </span>
             </span>
-            <span className="tabular-nums text-[11px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+            <span className="tabular-nums text-[11px] text-slate-500 dark:text-[#7E8A8F]">
               Fourchette : {formatDurationHMS(activePoint.optimisticSeconds)} –{' '}
               {formatDurationHMS(activePoint.conservativeSeconds)}
             </span>
@@ -869,7 +869,7 @@ export function VmaRacePredictionChart({
                       chartGeom.plotH -
                       Math.max(chartGeom.padTop, chartGeom.targetY)
                   )}
-                  className="fill-[#34C759]/8 dark:fill-[#30D158]/8"
+                  className="fill-emerald-500/8 dark:fill-[#4ADE80]/8"
                 />
               )}
 
@@ -881,14 +881,14 @@ export function VmaRacePredictionChart({
                     x2={chartGeom.width - chartGeom.padRight}
                     y1={tick.y}
                     y2={tick.y}
-                    className="stroke-black/10 dark:stroke-white/10"
+                    className="stroke-slate-200/80 dark:stroke-[#2C3236]"
                     strokeWidth="1"
                   />
                   <text
                     x={chartGeom.padLeft - 8}
                     y={tick.y + 3.5}
                     textAnchor="end"
-                    className="fill-[rgba(60,60,67,0.6)] dark:fill-[rgba(235,235,245,0.6)] text-[10px] font-medium tabular-nums"
+                    className="fill-slate-500 dark:fill-[#7E8A8F] text-[11px] font-medium tabular-nums"
                   >
                     {tick.label}
                   </text>
@@ -901,7 +901,7 @@ export function VmaRacePredictionChart({
                 x2={chartGeom.width - chartGeom.padRight}
                 y1={chartGeom.targetY}
                 y2={chartGeom.targetY}
-                className="stroke-[#FF9500] dark:stroke-[#FF9F0A]"
+                className="stroke-amber-600 dark:stroke-amber-400"
                 strokeWidth="1.75"
                 strokeDasharray="5 4"
               />
@@ -909,7 +909,7 @@ export function VmaRacePredictionChart({
                 x={chartGeom.width - chartGeom.padRight}
                 y={Math.max(chartGeom.padTop + 10, chartGeom.targetY - 5)}
                 textAnchor="end"
-                className="fill-[#C93400] dark:fill-[#FF9F0A] text-[10px] font-bold tabular-nums"
+                className="fill-amber-700 dark:fill-amber-300 text-[11px] font-bold tabular-nums"
               >
                 Objectif {formatDurationHMS(report.targetTimeSeconds)}
               </text>
@@ -917,7 +917,7 @@ export function VmaRacePredictionChart({
               {/* Optimistic - Conservative confidence band */}
               <polygon
                 points={chartGeom.bandPolygon}
-                className="fill-[#007AFF]/14 dark:fill-[#0A84FF]/16"
+                className="fill-sky-500/14 dark:fill-sky-400/15"
               />
 
               {/* Main predicted progression curve */}
@@ -961,10 +961,10 @@ export function VmaRacePredictionChart({
                         x={pt.x}
                         y={chartGeom.height - 9}
                         textAnchor="middle"
-                        className={`text-[10px] tabular-nums ${
+                        className={`text-[11px] tabular-nums ${
                           isSelected
-                            ? 'fill-black dark:fill-white font-bold'
-                            : 'fill-[rgba(60,60,67,0.6)] dark:fill-[rgba(235,235,245,0.6)] font-medium'
+                            ? 'fill-slate-900 dark:fill-[#E5E5E5] font-bold'
+                            : 'fill-slate-500 dark:fill-[#7E8A8F] font-medium'
                         }`}
                       >
                         {pt.label}
@@ -977,7 +977,7 @@ export function VmaRacePredictionChart({
           </div>
 
           {/* Chart Legend */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-[#7E8A8F]">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-1.5">
                 <span
@@ -987,11 +987,11 @@ export function VmaRacePredictionChart({
                 <span>Temps prédit</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-3 rounded-[3px] bg-[#007AFF]/20 dark:bg-[#0A84FF]/25" />
+                <span className="inline-block h-2.5 w-3 rounded-[2px] bg-sky-500/20" />
                 <span>Fourchette optimiste / prudente</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#FF9500] dark:border-[#FF9F0A]" />
+                <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-amber-600 dark:border-amber-400" />
                 <span>Objectif chrono</span>
               </span>
             </div>
@@ -1028,35 +1028,35 @@ export function VmaRacePredictionChart({
             return (
               <div
                 key={item.distance}
-                className={`rounded-[12px] border p-3 ${
+                className={`rounded-[10px] border p-2.5 ${
                   isTargetDistance
-                    ? 'border-[#007AFF]/35 bg-[#007AFF]/[0.06] dark:border-[#0A84FF]/40 dark:bg-[#0A84FF]/[0.08]'
-                    : 'border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E]'
+                    ? 'border-emerald-300 bg-emerald-50/40 dark:border-[#B8ECE4]/40 dark:bg-[#B8ECE4]/5'
+                    : 'border-slate-200 bg-slate-50/40 dark:border-[#2C3236] dark:bg-[#252A2E]'
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-black dark:text-white tabular-nums">
+                    <span className="font-bold text-slate-900 dark:text-[#F2F5F5] tabular-nums">
                       {item.shortLabel}
                     </span>
-                    <span className="text-[12px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums">
+                    <span className="text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                       ~{item.sustainabilityPct}% VMA
                     </span>
                     {isTargetDistance && (
-                      <span className="text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF]">
+                      <span className="text-[11px] font-semibold text-emerald-700 dark:text-[#B8ECE4]">
                         · Distance du programme
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 text-[12px] tabular-nums">
-                    <span className="text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+                  <div className="flex items-center gap-2 text-[11px] tabular-nums">
+                    <span className="text-slate-500 dark:text-[#7E8A8F]">
                       Actuel :{' '}
-                      <strong className="text-black dark:text-white">
+                      <strong className="text-slate-800 dark:text-[#F2F5F5]">
                         {formatDurationHMS(item.currentPredictedSeconds)}
                       </strong>
                     </span>
-                    <span className="text-[rgba(60,60,67,0.3)] dark:text-[rgba(235,235,245,0.3)]">·</span>
-                    <span className="font-bold text-[#248A3D] dark:text-[#30D158]">
+                    <span className="text-slate-400">·</span>
+                    <span className="font-bold text-emerald-700 dark:text-[#B8ECE4]">
                       Fin cycle : {formatDurationHMS(item.projectedEndSeconds)} (
                       {formatPaceMinPerKm(item.projectedPaceSecPerKm)})
                     </span>
@@ -1064,9 +1064,9 @@ export function VmaRacePredictionChart({
                 </div>
 
                 {/* Horizontal range bar */}
-                <div className="relative mt-2.5 h-3 w-full rounded-full bg-black/10 dark:bg-white/15">
+                <div className="relative mt-2.5 h-3 w-full rounded-full bg-slate-200/80 dark:bg-[#2C3236]">
                   <div
-                    className="absolute top-0 h-full rounded-full bg-[#007AFF]/35 dark:bg-[#0A84FF]/40"
+                    className="absolute top-0 h-full rounded-full bg-sky-500/35 dark:bg-sky-400/35"
                     style={{
                       left: `${leftPct}%`,
                       width: `${widthPct}%`,
@@ -1075,24 +1075,24 @@ export function VmaRacePredictionChart({
                   />
                   {/* Projected end time marker */}
                   <div
-                    className="absolute top-1/2 h-3.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#34C759] dark:bg-[#30D158]"
+                    className="absolute top-1/2 h-3.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-700 dark:bg-[#B8ECE4]"
                     style={{ left: `${projPct}%` }}
                     title={`Prédiction fin de cycle : ${formatDurationHMS(item.projectedEndSeconds)}`}
                   />
                   {/* Starting target goal marker on active distance */}
                   {targetPct !== null && (
                     <div
-                      className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#FF9500] shadow-xs dark:border-[#1C1C1E] dark:bg-[#FF9F0A]"
+                      className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-amber-500 shadow-xs dark:border-[#252A2E]"
                       style={{ left: `${targetPct}%` }}
                       title={`Objectif : ${formatDurationHMS(report.targetTimeSeconds)}`}
                     />
                   )}
                 </div>
 
-                <div className="mt-1.5 flex items-center justify-between text-[11px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums">
+                <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-[#7E8A8F] tabular-nums">
                   <span>Optimiste : {formatDurationHMS(item.optimisticSeconds)}</span>
                   {isTargetDistance && (
-                    <span className="font-semibold text-[#C93400] dark:text-[#FF9F0A]">
+                    <span className="font-semibold text-amber-700 dark:text-amber-300">
                       Objectif : {formatDurationHMS(report.targetTimeSeconds)}
                     </span>
                   )}

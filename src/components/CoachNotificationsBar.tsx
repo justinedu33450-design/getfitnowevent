@@ -21,6 +21,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { HairlineList, HairlineListItem } from './HairlineList';
 import {
   CoachNotification,
   CoachNotificationType,
@@ -99,7 +100,7 @@ function getNotificationMeta(
       return {
         label: 'Nouvel inscrit',
         badgeClass:
-          'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]',
+          'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]',
         showEventTime: true,
         icon: UserPlus,
       };
@@ -107,7 +108,7 @@ function getNotificationMeta(
       return {
         label: 'Désinscription',
         badgeClass:
-          'border-[#FF3B30]/25 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF453A]',
+          'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
         showEventTime: true,
         icon: UserMinus,
       };
@@ -115,7 +116,7 @@ function getNotificationMeta(
       return {
         label: 'Séance validée',
         badgeClass:
-          'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]',
+          'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]',
         showEventTime: true,
         icon: CheckCircle2,
       };
@@ -123,7 +124,7 @@ function getNotificationMeta(
       return {
         label: 'Avis adhérent',
         badgeClass:
-          'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#B25000] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]',
+          'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
         showEventTime: true,
         icon: Star,
       };
@@ -131,7 +132,7 @@ function getNotificationMeta(
       return {
         label: 'J’aime',
         badgeClass:
-          'border-[#FF3B30]/25 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF453A]',
+          'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
         showEventTime: true,
         icon: Heart,
       };
@@ -139,7 +140,7 @@ function getNotificationMeta(
       return {
         label: 'Message reçu',
         badgeClass:
-          'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]',
+          'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300',
         showEventTime: false,
         icon: MessageSquare,
       };
@@ -147,7 +148,7 @@ function getNotificationMeta(
       return {
         label: 'Profil modifié',
         badgeClass:
-          'border-[#5856D6]/25 bg-[#5856D6]/10 text-[#5856D6] dark:border-[#5E5CE6]/30 dark:bg-[#5E5CE6]/15 dark:text-[#5E5CE6]',
+          'border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300',
         showEventTime: false,
         icon: UserCog,
       };
@@ -155,7 +156,7 @@ function getNotificationMeta(
       return {
         label: 'Coach référent',
         badgeClass:
-          'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]',
+          'border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
         showEventTime: false,
         icon: UserCheck,
       };
@@ -163,7 +164,7 @@ function getNotificationMeta(
       return {
         label: 'Séance réalisée',
         badgeClass:
-          'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]',
+          'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]',
         showEventTime: true,
         icon: Dumbbell,
       };
@@ -171,7 +172,7 @@ function getNotificationMeta(
       return {
         label: 'Séance réglée',
         badgeClass:
-          'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#B25000] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]',
+          'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
         showEventTime: true,
         icon: CreditCard,
       };
@@ -179,7 +180,7 @@ function getNotificationMeta(
       return {
         label: 'Programme réglé',
         badgeClass:
-          'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#B25000] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]',
+          'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
         showEventTime: false,
         icon: CreditCard,
       };
@@ -187,7 +188,7 @@ function getNotificationMeta(
       return {
         label: 'Test VMA',
         badgeClass:
-          'border-[#5856D6]/25 bg-[#5856D6]/10 text-[#5856D6] dark:border-[#5E5CE6]/30 dark:bg-[#5E5CE6]/15 dark:text-[#5E5CE6]',
+          'border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300',
         showEventTime: false,
         icon: Gauge,
       };
@@ -195,7 +196,7 @@ function getNotificationMeta(
       return {
         label: 'Séance programme',
         badgeClass:
-          'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]',
+          'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#B8ECE4]/30 dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]',
         showEventTime: false,
         icon: Activity,
       };
@@ -203,7 +204,7 @@ function getNotificationMeta(
       return {
         label: 'Séance déplacée',
         badgeClass:
-          'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]',
+          'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300',
         showEventTime: true,
         icon: CalendarClock,
       };
@@ -211,7 +212,7 @@ function getNotificationMeta(
       return {
         label: 'Anniversaire',
         badgeClass:
-          'border-[#FF9500]/30 bg-[#FF9500]/12 text-[#B25000] dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]',
+          'border-rose-200 bg-gradient-to-r from-rose-50 via-amber-50 to-pink-50 text-rose-800 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200',
         showEventTime: false,
         icon: Cake,
       };
@@ -219,7 +220,7 @@ function getNotificationMeta(
       return {
         label: 'Activité',
         badgeClass:
-          'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]',
+          'border-slate-200 bg-slate-50 text-slate-700 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6]',
         showEventTime: false,
         icon: Bell,
       };
@@ -341,26 +342,23 @@ export function CoachNotificationsBar({
       role="dialog"
       aria-modal="true"
       aria-labelledby="coach-notifications-modal-title"
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-4"
       onClick={onClosePanel}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl dark:bg-[#1C1C1E] sm:max-w-2xl sm:rounded-[24px]"
+        className="flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[28px] border border-[#14181A]/[0.08] bg-white shadow-2xl dark:border-[#F2F5F5]/[0.09] dark:bg-[#252A2E] sm:max-w-2xl sm:rounded-[28px]"
       >
-        {/* Mobile grabber */}
-        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
-
         {/* Header */}
-        <div className="flex flex-col gap-3 border-b border-[var(--ios-separator)] bg-[#F2F2F7] px-5 py-4 dark:bg-[#1C1C1E] sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[#14181A]/[0.08] px-5 py-4 dark:border-[#F2F5F5]/[0.08] sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
+            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#B8ECE4] text-[#14181A]">
               <Bell className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
                 id="coach-notifications-modal-title"
-                className="ios-headline text-black dark:text-white"
+                className="ios-title-3 text-[#14181A] dark:text-[#F2F5F5]"
               >
                 {unread.length > 0
                   ? unread.length === 1
@@ -368,7 +366,7 @@ export function CoachNotificationsBar({
                     : `${unread.length} nouvelles activités adhérents`
                   : 'Notifications d’activité adhérents'}
               </h2>
-              <p className="mt-0.5 ios-footnote text-[var(--ios-label-secondary)]">
+              <p className="mt-0.5 text-[12px] leading-[17px] text-[#546062] dark:text-[#7E8A8F]">
                 Inscriptions, annulations, validations, avis, paiements, messages, tests VMA, anniversaires et mises à jour de profil.
               </p>
             </div>
@@ -379,7 +377,7 @@ export function CoachNotificationsBar({
               <button
                 type="button"
                 onClick={onMarkAllRead}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#2C2C2E] dark:text-[#0A84FF] dark:hover:bg-[#3A3A3C] whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#B8ECE4] px-3.5 py-2 text-[12px] font-semibold text-[#14181A] hover:bg-[#C5F1EA] whitespace-nowrap cursor-pointer"
               >
                 <CheckCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 Tout marquer comme lu
@@ -389,7 +387,7 @@ export function CoachNotificationsBar({
               type="button"
               onClick={onClosePanel}
               aria-label="Fermer les notifications"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] bg-white text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#14181A]/[0.05] text-[#546062] hover:bg-[#14181A]/[0.1] hover:text-[#14181A] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#30373B] dark:hover:text-[#F2F5F5] cursor-pointer"
             >
               <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -397,7 +395,7 @@ export function CoachNotificationsBar({
         </div>
 
         {/* Filter bar */}
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[var(--ios-separator)] bg-white px-4 py-2.5 dark:bg-[#1C1C1E] sm:px-5">
+        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[#14181A]/[0.08] bg-[#F2F5F5]/60 px-4 py-2.5 dark:border-[#F2F5F5]/[0.08] dark:bg-[#1E2225]/45 sm:px-5 no-scrollbar">
           {filterTabs.map((tab) => {
             const isActive = categoryFilter === tab.key;
             return (
@@ -405,18 +403,18 @@ export function CoachNotificationsBar({
                 key={tab.key}
                 type="button"
                 onClick={() => setCategoryFilter(tab.key)}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[12px] px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
-                    : 'bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white'
+                    ? 'bg-[#B8ECE4] text-[#14181A]'
+                    : 'bg-[#14181A]/[0.05] text-[#546062] hover:bg-[#14181A]/[0.1] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:bg-[#30373B] dark:hover:text-[#F2F5F5]'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`tabular-nums rounded-[6px] px-1.5 py-0.5 text-[11px] font-bold ${
+                  className={`tabular-nums rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${
                     isActive
-                      ? 'bg-white/20 text-white'
-                      : 'bg-white text-black dark:bg-[#1C1C1E] dark:text-white'
+                      ? 'bg-[#14181A]/15 text-[#14181A]'
+                      : 'bg-[#14181A]/[0.08] text-[#14181A] dark:bg-[#1E2225]/60 dark:text-[#F2F5F5]'
                   }`}
                 >
                   {tab.count}
@@ -426,17 +424,17 @@ export function CoachNotificationsBar({
           })}
         </div>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto bg-[#F2F2F7] p-4 dark:bg-black sm:p-5">
+        {/* Body — Hairline List with 1px inset separators */}
+        <div className="flex-1 overflow-y-auto">
           {filteredNotifications.length === 0 ? (
-            <div className="rounded-[16px] border border-[var(--ios-separator)] bg-white px-4 py-10 text-center ios-footnote text-[var(--ios-label-secondary)] dark:bg-[#1C1C1E]">
+            <div className="px-6 py-10 text-center text-[13px] text-[#546062] dark:text-[#7E8A8F]">
               {notifications.length === 0
                 ? 'Aucune notification d’activité adhérent pour le moment.'
                 : 'Aucune notification dans cette catégorie.'}
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {filteredNotifications.map((notif) => {
+            <HairlineList surface="flush" ariaLabel="Historique des notifications coach">
+              {filteredNotifications.map((notif, idx) => {
                 const meta = getNotificationMeta(notif.type);
                 const TypeIcon = meta.icon;
                 const eventDate = notif.eventStartAt?.toDate?.() ?? new Date();
@@ -446,198 +444,200 @@ export function CoachNotificationsBar({
                 const isBirthday = notif.type === 'member_birthday';
 
                 return (
-                  <div
+                  <HairlineListItem
                     key={notif.id}
-                    className={`flex flex-col gap-3 rounded-[16px] border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
-                      notif.read
-                        ? 'border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E]'
-                        : isBirthday
-                          ? 'border-[#FF9500]/45 bg-white shadow-xs dark:border-[#FF9F0A]/45 dark:bg-[#1C1C1E]'
-                          : 'border-[#007AFF]/40 bg-white shadow-xs dark:border-[#0A84FF]/45 dark:bg-[#1C1C1E]'
-                    }`}
+                    isLast={idx === filteredNotifications.length - 1}
+                    dividerInset="content"
+                    active={!notif.read}
                   >
-                    <div className="min-w-0 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
-                        >
-                          <TypeIcon className="h-3 w-3" aria-hidden="true" />
-                          {meta.label}
-                        </span>
-                        {!notif.read && (
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span
-                            title="Non lue"
-                            className="inline-block h-2 w-2 rounded-full bg-[#FF3B30] dark:bg-[#FF453A]"
-                          />
-                        )}
-                        <span className="text-[15px] font-semibold text-black dark:text-white">
-                          {notif.memberName}
-                        </span>
-                        <span className="text-[13px] text-[var(--ios-label-secondary)] truncate">
-                          ({notif.memberEmail})
-                        </span>
-                        {notif.invitedByName && (
-                          <span className="inline-flex items-center rounded-[8px] bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
-                            Invité par {notif.invitedByName}
+                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
+                          >
+                            <TypeIcon className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                            {meta.label}
                           </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--ios-label-secondary)]">
-                        <span className="font-medium text-black dark:text-white">
-                          {notif.eventTitle}
-                        </span>
-                        <span className="inline-flex items-center gap-1 tabular-nums">
-                          <CalendarClock
-                            className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)]"
-                            aria-hidden="true"
-                          />
-                          {meta.showEventTime ? (
-                            isPermanentStartAt(notif.eventStartAt) ? (
-                              'Accès permanent · Sans date'
-                            ) : (
-                              <span className="capitalize">
-                                {formatFrenchDateShort(eventDate)} à {formatFrenchTime(eventDate)}
-                              </span>
-                            )
-                          ) : (
-                            <span className="capitalize">
-                              {formatFrenchDateShort(createdDate)} à {formatFrenchTime(createdDate)}
+                          {!notif.read && (
+                            <span
+                              title="Non lue"
+                              className="inline-block h-2 w-2 rounded-full bg-[#1F6E65] dark:bg-[#B8ECE4]"
+                            />
+                          )}
+                          <span className="text-[14px] font-semibold text-[#14181A] dark:text-[#F2F5F5]">
+                            {notif.memberName}
+                          </span>
+                          <span className="text-[12px] text-[#546062] dark:text-[#7E8A8F] truncate">
+                            ({notif.memberEmail})
+                          </span>
+                          {notif.invitedByName && (
+                            <span className="text-[11px] font-semibold text-[#1F6E65] dark:text-[#B8ECE4]">
+                              · Invité par {notif.invitedByName}
                             </span>
                           )}
-                        </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-[#546062] dark:text-[#9BA4A6]">
+                          <span className="font-medium text-[#14181A] dark:text-[#F2F5F5]">
+                            {notif.eventTitle}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <CalendarClock
+                              className="h-3.5 w-3.5 text-[#546062] dark:text-[#7E8A8F]"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                            {meta.showEventTime ? (
+                              isPermanentStartAt(notif.eventStartAt) ? (
+                                'Accès permanent · Sans date'
+                              ) : (
+                                <span className="capitalize">
+                                  {formatFrenchDateShort(eventDate)} à {formatFrenchTime(eventDate)}
+                                </span>
+                              )
+                            ) : (
+                              <span className="capitalize">
+                                {formatFrenchDateShort(createdDate)} à {formatFrenchTime(createdDate)}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+
+                        {notif.details && (
+                          <p className="text-[12px] leading-relaxed text-[#546062] dark:text-[#9BA4A6]">
+                            {notif.details}
+                          </p>
+                        )}
                       </div>
 
-                      {notif.details && (
-                        <p className="text-[13px] leading-relaxed text-[var(--ios-label-secondary)]">
-                          {notif.details}
-                        </p>
-                      )}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {isBirthday ? (
+                          <>
+                            {onOpenMemberConversation && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!notif.read) onMarkRead(notif.id);
+                                  onOpenMemberConversation(notif);
+                                }}
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#B8ECE4] px-3 py-1.5 text-[12px] font-semibold text-[#14181A] hover:bg-[#C5F1EA] whitespace-nowrap cursor-pointer"
+                              >
+                                <Cake className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                Souhaiter
+                              </button>
+                            )}
+                            {onOpenMemberProfile && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!notif.read) onMarkRead(notif.id);
+                                  onOpenMemberProfile(notif);
+                                }}
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#14181A]/[0.06] px-3 py-1.5 text-[12px] font-semibold text-[#14181A] hover:bg-[#14181A]/[0.12] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#30373B] whitespace-nowrap cursor-pointer"
+                              >
+                                <UserCheck className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                Fiche
+                              </button>
+                            )}
+                          </>
+                        ) : eventStillActive ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!notif.read) onMarkRead(notif.id);
+                              onOpenEventRoster(notif.eventId);
+                            }}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#B8ECE4] px-3.5 py-1.5 text-[12px] font-semibold text-[#14181A] hover:bg-[#C5F1EA] whitespace-nowrap cursor-pointer"
+                          >
+                            <Users className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                            Voir les inscrits
+                          </button>
+                        ) : notif.type === 'member_message' &&
+                          onOpenMemberConversation ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!notif.read) onMarkRead(notif.id);
+                              onOpenMemberConversation(notif);
+                            }}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#B8ECE4] px-3.5 py-1.5 text-[12px] font-semibold text-[#14181A] hover:bg-[#C5F1EA] whitespace-nowrap cursor-pointer"
+                          >
+                            <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                            Ouvrir la discussion
+                          </button>
+                        ) : onOpenMemberProfile ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!notif.read) onMarkRead(notif.id);
+                              onOpenMemberProfile(notif);
+                            }}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#14181A]/[0.06] px-3.5 py-1.5 text-[12px] font-semibold text-[#14181A] hover:bg-[#14181A]/[0.12] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:hover:bg-[#30373B] whitespace-nowrap cursor-pointer"
+                          >
+                            <UserCheck className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                            Fiche adhérent
+                          </button>
+                        ) : null}
+
+                        {!notif.read && (
+                          <button
+                            type="button"
+                            disabled={acknowledgingId === notif.id}
+                            onClick={() => void handleAcknowledgeClick(notif)}
+                            title={
+                              notif.type === 'new_registration'
+                                ? 'Marquer comme lu et notifier l’adhérent'
+                                : 'Marquer comme lu'
+                            }
+                            aria-label={
+                              notif.type === 'new_registration'
+                                ? `Marquer comme lue la notification de ${notif.memberName} et notifier l’adhérent`
+                                : `Marquer comme lue la notification de ${notif.memberName}`
+                            }
+                            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#14181A]/[0.06] text-[#1F6E65] hover:bg-[#B8ECE4] hover:text-[#14181A] disabled:opacity-60 dark:bg-[#2C3236] dark:text-[#B8ECE4] dark:hover:bg-[#B8ECE4] dark:hover:text-[#14181A] cursor-pointer"
+                          >
+                            <Check className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => onDelete(notif.id)}
+                          title="Supprimer la notification"
+                          aria-label={`Supprimer la notification de ${notif.memberName}`}
+                          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#14181A]/[0.05] text-[#546062] hover:bg-[#D63638]/12 hover:text-[#D63638] dark:bg-[#2C3236] dark:text-[#7E8A8F] dark:hover:bg-[#FF7A75]/15 dark:hover:text-[#FF7A75] cursor-pointer"
+                        >
+                          <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      {isBirthday ? (
-                        <>
-                          {onOpenMemberConversation && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (!notif.read) onMarkRead(notif.id);
-                                onOpenMemberConversation(notif);
-                              }}
-                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#FF9500]/12 px-3.5 py-2 text-[13px] font-semibold text-[#B25000] hover:bg-[#FF9500]/20 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A] whitespace-nowrap cursor-pointer"
-                            >
-                              <Cake className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                              Souhaiter
-                            </button>
-                          )}
-                          {onOpenMemberProfile && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (!notif.read) onMarkRead(notif.id);
-                                onOpenMemberProfile(notif);
-                              }}
-                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#F2F2F7] px-3.5 py-2 text-[13px] font-semibold text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] whitespace-nowrap cursor-pointer"
-                            >
-                              <UserCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                              Fiche
-                            </button>
-                          )}
-                        </>
-                      ) : eventStillActive ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!notif.read) onMarkRead(notif.id);
-                            onOpenEventRoster(notif.eventId);
-                          }}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF]/12 px-3.5 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/20 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] whitespace-nowrap cursor-pointer"
-                        >
-                          <Users className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                          Voir les inscrits
-                        </button>
-                      ) : notif.type === 'member_message' &&
-                        onOpenMemberConversation ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!notif.read) onMarkRead(notif.id);
-                            onOpenMemberConversation(notif);
-                          }}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF]/12 px-3.5 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/20 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] whitespace-nowrap cursor-pointer"
-                        >
-                          <MessageSquare className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                          Ouvrir la discussion
-                        </button>
-                      ) : onOpenMemberProfile ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!notif.read) onMarkRead(notif.id);
-                            onOpenMemberProfile(notif);
-                          }}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#F2F2F7] px-3.5 py-2 text-[13px] font-semibold text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] whitespace-nowrap cursor-pointer"
-                        >
-                          <UserCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                          Fiche adhérent
-                        </button>
-                      ) : null}
-
-                      {!notif.read && (
-                        <button
-                          type="button"
-                          disabled={acknowledgingId === notif.id}
-                          onClick={() => void handleAcknowledgeClick(notif)}
-                          title={
-                            notif.type === 'new_registration'
-                              ? 'Marquer comme lu et notifier l’adhérent'
-                              : 'Marquer comme lu'
-                          }
-                          aria-label={
-                            notif.type === 'new_registration'
-                              ? `Marquer comme lue la notification de ${notif.memberName} et notifier l’adhérent`
-                              : `Marquer comme lue la notification de ${notif.memberName}`
-                          }
-                          className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#34C759]/12 text-[#248A3D] hover:bg-[#34C759]/20 disabled:opacity-60 dark:bg-[#30D158]/15 dark:text-[#30D158] cursor-pointer"
-                        >
-                          <Check className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => onDelete(notif.id)}
-                        title="Supprimer la notification"
-                        aria-label={`Supprimer la notification de ${notif.memberName}`}
-                        className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:bg-[#FF3B30]/12 hover:text-[#FF3B30] dark:bg-[#2C2C2E] dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A] cursor-pointer"
-                      >
-                        <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
+                  </HairlineListItem>
                 );
               })}
-            </div>
+            </HairlineList>
           )}
 
           {feedback && (
-            <div
-              className={`mt-3 flex items-center justify-between gap-3 rounded-[12px] border px-3.5 py-2.5 text-[13px] ${
-                feedback.type === 'error'
-                  ? 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF453A]'
-                  : 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
-              }`}
-            >
-              <span>{feedback.text}</span>
-              <button
-                type="button"
-                onClick={() => setFeedback(null)}
-                aria-label="Fermer le message de confirmation"
-                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white cursor-pointer"
+            <div className="p-4 sm:px-5">
+              <div
+                className={`flex items-center justify-between gap-3 rounded-[16px] border px-3.5 py-2.5 text-[12px] ${
+                  feedback.type === 'error'
+                    ? 'border-rose-300/60 bg-rose-50 text-rose-800 dark:border-[#FF7A75]/40 dark:bg-[#FF7A75]/12 dark:text-[#FF7A75]'
+                    : 'border-[#B8ECE4]/60 bg-[#B8ECE4]/25 text-[#14181A] dark:border-[#B8ECE4]/35 dark:bg-[#B8ECE4]/14 dark:text-[#F2F5F5]'
+                }`}
               >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+                <span>{feedback.text}</span>
+                <button
+                  type="button"
+                  onClick={() => setFeedback(null)}
+                  aria-label="Fermer le message de confirmation"
+                  className="text-[#546062] hover:text-[#14181A] dark:text-[#9BA4A6] dark:hover:text-[#F2F5F5] cursor-pointer"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
             </div>
           )}
         </div>

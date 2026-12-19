@@ -94,10 +94,10 @@ export function ProfileAvatar({
 
   const bgClasses =
     variant === 'dark'
-      ? 'bg-[#2C2C2E] text-white border-[var(--ios-separator)]'
+      ? 'bg-[#2C3236] text-[#E5E5E5] border-[#2C3236]'
       : variant === 'neutral'
-        ? 'bg-[#F2F2F7] text-black border-[var(--ios-separator)] dark:bg-[#2C2C2E] dark:text-white'
-        : 'bg-[#007AFF]/12 text-[#007AFF] border-[#007AFF]/20 dark:bg-[#0A84FF]/18 dark:text-[#0A84FF] dark:border-[#0A84FF]/30';
+        ? 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:border-[#2C3236]'
+        : 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-[#B8ECE4]/15 dark:text-[#B8ECE4] dark:border-[#B8ECE4]/30';
 
   const avatarNode = showImage ? (
     <img
@@ -105,18 +105,18 @@ export function ProfileAvatar({
       alt={`Photo de profil de ${name}`}
       referrerPolicy="no-referrer"
       onError={() => setFailedSrc(resolvedSrc)}
-      className={`${SIZE_CLASSES[size]} shrink-0 rounded-[12px] ${
+      className={`${SIZE_CLASSES[size]} shrink-0 rounded-[10px] ${
         isBirthday
           ? 'border-0'
-          : 'border border-[var(--ios-separator)]'
+          : 'border border-slate-200 dark:border-[#2C3236]'
       } object-cover ${className}`}
     />
   ) : (
     <div
       aria-label={name}
-      className={`${SIZE_CLASSES[size]} inline-flex shrink-0 items-center justify-center rounded-[12px] ${
+      className={`${SIZE_CLASSES[size]} inline-flex shrink-0 items-center justify-center rounded-[10px] ${
         isBirthday ? 'border-0' : 'border'
-      } font-semibold tracking-tight select-none ${bgClasses} ${className}`}
+      } font-display font-bold select-none ${bgClasses} ${className}`}
     >
       {computeInitials(name)}
     </div>
@@ -160,8 +160,8 @@ export function ProfileAvatar({
       ))}
 
       {/* Special Birthday Gradient Frame */}
-      <div className="birthday-avatar-frame relative z-10 rounded-[15px] p-[3px]">
-        <div className="rounded-[12px] bg-white p-[1.5px] dark:bg-[#1C1C1E]">
+      <div className="birthday-avatar-frame relative z-10 rounded-[14px] p-[3px]">
+        <div className="rounded-[11px] bg-white p-[1.5px] dark:bg-[#252A2E]">
           {avatarNode}
         </div>
       </div>
@@ -169,7 +169,7 @@ export function ProfileAvatar({
       {/* Birthday Cake Badge */}
       <span
         aria-label="Joyeux anniversaire !"
-        className="pointer-events-none absolute -bottom-1.5 -right-1.5 z-20 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-amber-400 via-rose-500 to-amber-500 text-white shadow-sm dark:border-[#1C1C1E]"
+        className="pointer-events-none absolute -bottom-1.5 -right-1.5 z-20 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-amber-400 via-rose-500 to-amber-500 text-white shadow-sm dark:border-[#252A2E]"
       >
         <Cake className="h-2.5 w-2.5" aria-hidden="true" />
       </span>
@@ -221,7 +221,7 @@ export function PhotoUploadField({
   };
 
   return (
-    <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3.5 dark:bg-[#2C2C2E]">
+    <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
       <div
         className={
           stacked
@@ -234,11 +234,11 @@ export function PhotoUploadField({
           <div className="min-w-0">
             <label
               htmlFor={inputId}
-              className="block text-xs font-semibold text-black dark:text-white"
+              className="block text-xs font-semibold text-slate-800 dark:text-[#F2F5F5]"
             >
               {label}
             </label>
-            <p className="mt-0.5 text-[11px] text-[var(--ios-label-secondary)]">{helperText}</p>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#7E8A8F]">{helperText}</p>
           </div>
         </div>
 
@@ -255,7 +255,7 @@ export function PhotoUploadField({
             type="button"
             disabled={processing}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-black/[0.04] dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-white/[0.08] disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#F2F5F5] dark:hover:bg-[#2C3236] disabled:opacity-60 cursor-pointer"
           >
             <Camera className="h-3.5 w-3.5" aria-hidden="true" />
             {processing
@@ -273,7 +273,7 @@ export function PhotoUploadField({
                 setError(null);
                 onChange('');
               }}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 py-1.5 text-xs font-medium text-[#FF3B30] hover:bg-[#FF3B30]/10 dark:bg-[#1C1C1E] dark:text-[#FF453A] dark:hover:bg-[#FF453A]/15 disabled:opacity-50 cursor-pointer"
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-[10px] border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 hover:border-rose-200 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-rose-400 dark:hover:bg-rose-950/40 dark:hover:border-rose-800 disabled:opacity-60 cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Retirer
@@ -283,7 +283,7 @@ export function PhotoUploadField({
       </div>
 
       {error && (
-        <p className="mt-2 rounded-[10px] border border-[#FF3B30]/25 bg-[#FF3B30]/10 px-3 py-2 text-xs text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
+        <p className="mt-2 rounded-[8px] border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200">
           {error}
         </p>
       )}

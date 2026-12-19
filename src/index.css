@@ -2,64 +2,122 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
   :root {
     color-scheme: light;
-    --ios-bg-primary: #ffffff;
-    --ios-bg-secondary: #f2f2f7;
-    --ios-bg-tertiary: #ffffff;
-    --ios-label: #000000;
-    --ios-label-secondary: rgba(60, 60, 67, 0.6);
-    --ios-label-tertiary: rgba(60, 60, 67, 0.3);
-    --ios-separator: rgba(60, 60, 67, 0.16);
-    --ios-tint: #007aff;
-    --ios-success: #34c759;
-    --ios-error: #ff3b30;
-    --ios-warning: #ff9500;
+    /* Light companion palette harmonized with mint/seafoam */
+    --ios-bg: #F2F5F5;
+    --ios-secondary-bg: #ffffff;
+    --ios-tertiary-bg: #e6eceb;
+    --ios-card-bg: #ffffff;
+    --ios-card-elevated: #f8fbfa;
+    --ios-card-border: rgba(20, 26, 25, 0.08);
+    /* Featured card (Agenda / Planning / Focus) */
+    --ios-featured-bg: #ffffff;
+    --ios-featured-label: #14181A;
+    --ios-featured-secondary: #546062;
+    --ios-featured-border: rgba(20, 26, 25, 0.08);
+    --ios-featured-pill-bg: #B8ECE4;
+    --ios-featured-pill-fg: #14181A;
+    /* Typography */
+    --ios-label: #14181A;
+    --ios-secondary-label: #546062;
+    --ios-tertiary-label: #647072;
+    /* Inactive, progress & hairline dividers */
+    --ios-inactive: #dce8e6;
+    --ios-inactive-strong: #c2d4d0;
+    --ios-progress-rail: #dce8e6;
+    --ios-progress-fill: #1f6e65;
+    --ios-separator: rgba(20, 26, 25, 0.08);
+    --ios-separator-solid: #dce2e1;
+    /* Mint / Seafoam Accent */
+    --ios-tint: #B8ECE4;
+    --ios-tint-hover: #C5F1EA;
+    --ios-tint-fg: #14181A;
+    --ios-tint-text: #1f6e65;
+    --ios-tint-soft: rgba(183, 227, 220, 0.35);
+    /* Liquid Glass materials */
+    --ios-glass-bg: rgba(242, 245, 244, 0.78);
+    --ios-glass-border: rgba(20, 26, 25, 0.09);
+    --ios-glass-chip-bg: rgba(20, 26, 25, 0.05);
+    --ios-glass-chip-border: rgba(20, 26, 25, 0.08);
+    /* Semantic states */
+    --ios-success: #248a4f;
+    --ios-error: #d63638;
+    --ios-warning: #b86a00;
   }
 
   :root.dark {
     color-scheme: dark;
-    --ios-bg-primary: #000000;
-    --ios-bg-secondary: #1c1c1e;
-    --ios-bg-tertiary: #2c2c2e;
-    --ios-label: #ffffff;
-    --ios-label-secondary: rgba(235, 235, 245, 0.6);
-    --ios-label-tertiary: rgba(235, 235, 245, 0.3);
-    --ios-separator: rgba(84, 84, 88, 0.65);
-    --ios-tint: #0a84ff;
-    --ios-success: #30d158;
-    --ios-error: #ff453a;
-    --ios-warning: #ff9f0a;
-    --color-slate-950: #000000;
-    --color-slate-900: #1c1c1e;
-    --color-slate-800: #2c2c2e;
-    --color-slate-700: #3a3a3c;
-    --color-slate-600: #48484a;
-    --color-slate-500: #8e8e93;
-    --color-slate-400: #aeaeb2;
-    --color-slate-300: #c7c7cc;
-    --color-slate-200: #d1d1d6;
-    --color-slate-100: #e5e5ea;
-    --color-slate-50: #f2f2f7;
-    --color-emerald-400: #30d158;
-    --color-emerald-500: #34c759;
-    --color-emerald-600: #34c759;
-    --color-emerald-700: #248a3d;
+    /* Dark wallet-inspired canvas & surfaces (iOS 27 Dark Mint) */
+    --ios-bg: #1E2225;
+    --ios-secondary-bg: #252A2E;
+    --ios-tertiary-bg: #2C3236;
+    --ios-card-bg: #252A2E;
+    --ios-card-elevated: #2C3236;
+    --ios-card-border: rgba(242, 245, 244, 0.08);
+    /* Featured card (Agenda / Planning / Focus action zone) */
+    --ios-featured-bg: #252A2E;
+    --ios-featured-label: #F2F5F5;
+    --ios-featured-secondary: #9ba4a6;
+    --ios-featured-border: rgba(242, 245, 244, 0.09);
+    --ios-featured-pill-bg: #B8ECE4;
+    --ios-featured-pill-fg: #14181A;
+    /* Typography — high contrast #F2F5F5 primary, #7E8A8F minimum secondary */
+    --ios-label: #F2F5F5;
+    --ios-secondary-label: #7E8A8F;
+    --ios-tertiary-label: #7E8A8F;
+    /* Inactive, progress & 1px hairline dividers */
+    --ios-inactive: #121517;
+    --ios-inactive-strong: #30373b;
+    --ios-progress-rail: #121517;
+    --ios-progress-fill: #b8ece4;
+    --ios-separator: rgba(242, 245, 245, 0.07);
+    --ios-separator-solid: #2c3236;
+    /* Icy Mint Accent — 14.0:1 contrast with #14181A text */
+    --ios-tint: #b8ece4;
+    --ios-tint-hover: #c5f1ea;
+    --ios-tint-fg: #14181a;
+    --ios-tint-text: #b8ece4;
+    --ios-tint-soft: rgba(184, 236, 228, 0.14);
+    /* Matte flat surfaces (no glass blur) */
+    --ios-glass-bg: #1e2225;
+    --ios-glass-border: rgba(242, 245, 245, 0.08);
+    --ios-glass-chip-bg: #252a2e;
+    --ios-glass-chip-border: rgba(242, 245, 245, 0.08);
+    /* Semantic states */
+    --ios-success: #5dd89d;
+    --ios-error: #ff7a75;
+    --ios-warning: #f5b951;
+    /* Harmonize Tailwind slate/neutral scales across modals & admin views in Dark Mode */
+    --color-slate-950: #121517;
+    --color-slate-900: #1e2225;
+    --color-slate-800: #252a2e;
+    --color-slate-700: #2c3236;
+    --color-slate-600: #30373b;
+    --color-slate-500: #7e8a8f;
+    --color-slate-400: #9aa5aa;
+    --color-slate-300: #c3cdcf;
+    --color-slate-200: rgba(242, 245, 245, 0.08);
+    --color-slate-100: #252a2e;
+    --color-slate-50: #1e2225;
+    --color-emerald-400: #b8ece4;
+    --color-emerald-500: #b8ece4;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: var(--ios-bg-primary);
+    background-color: var(--ios-bg);
     color: var(--ios-label);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body, button, input, select, textarea {
@@ -71,74 +129,216 @@
   }
 }
 
-/* Apple HIG Type Scale Utilities */
+/* iOS 27 SF Pro Typographic Scale (11px strict accessibility floor) */
 .ios-large-title {
   font-family: var(--font-display);
   font-size: 34px;
-  line-height: 41px;
+  line-height: 40px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+
+.ios-kpi-hero {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 6vw, 38px);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
 }
 
 .ios-title-1 {
   font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 34px;
-  font-weight: 400;
-  letter-spacing: -0.015em;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  font-variant-numeric: tabular-nums;
 }
 
 .ios-title-2 {
   font-family: var(--font-display);
   font-size: 22px;
   line-height: 28px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .ios-title-3 {
   font-family: var(--font-display);
   font-size: 20px;
-  line-height: 25px;
-  font-weight: 400;
-  letter-spacing: -0.008em;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
 }
 
 .ios-headline {
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 22px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+}
+
+.ios-card-title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+}
+
+.ios-card-value {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
 }
 
 .ios-body {
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 15px;
   line-height: 22px;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
 }
 
 .ios-subheadline {
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 20px;
   font-weight: 400;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
 }
 
 .ios-footnote {
   font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 400;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 500;
+  letter-spacing: -0.002em;
 }
 
 .ios-caption-2 {
   font-family: var(--font-sans);
   font-size: 11px;
-  line-height: 13px;
+  line-height: 14px;
   font-weight: 500;
+  letter-spacing: 0.008em;
+}
+
+/* Minimalist Matte Flat Surfaces (no glass blur or specular highlights) */
+.ios-material-bar {
+  background-color: var(--ios-bg);
+  border-color: var(--ios-separator);
+}
+
+.ios-glass-chip {
+  background-color: var(--ios-secondary-bg);
+  border: 1px solid var(--ios-card-border);
+}
+
+.ios-material-tab,
+.ios-floating-tab {
+  background-color: var(--ios-secondary-bg);
+  border: 1px solid var(--ios-card-border);
+}
+
+:root.dark .ios-material-tab,
+:root.dark .ios-floating-tab {
+  background-color: #1e2225;
+  border: 1px solid rgba(242, 245, 245, 0.07);
+}
+
+/* Minimalist Sculpted Bottom Tab Bar (solid matte, 1px hairline border) */
+.ios-sculpted-tabbar {
+  background-color: #ffffff;
+  border-top: 1px solid rgba(20, 26, 25, 0.08);
+  border-left: 1px solid rgba(20, 26, 25, 0.08);
+  border-right: 1px solid rgba(20, 26, 25, 0.08);
+}
+
+:root.dark .ios-sculpted-tabbar {
+  background-color: #121517;
+  border-top: 1px solid rgba(242, 245, 244, 0.08);
+  border-left: 1px solid rgba(242, 245, 244, 0.08);
+  border-right: 1px solid rgba(242, 245, 244, 0.08);
+}
+
+.ios-sculpted-dome-fill {
+  fill: #ffffff;
+}
+
+.ios-sculpted-dome-stroke {
+  stroke: rgba(20, 26, 25, 0.08);
+}
+
+:root.dark .ios-sculpted-dome-fill {
+  fill: #121517;
+}
+
+:root.dark .ios-sculpted-dome-stroke {
+  stroke: rgba(242, 245, 244, 0.08);
+}
+
+.ios-sculpted-glow {
+  display: none;
+}
+
+/* Card Surfaces (flat matte with crisp hairline border) */
+.ios-card,
+.ios-grouped-card,
+.ios-surface-card {
+  background-color: var(--ios-card-bg);
+  border: 1px solid var(--ios-card-border);
+  border-radius: 24px;
+}
+
+.ios-featured-card {
+  background-color: var(--ios-featured-bg);
+  border: 1px solid var(--ios-featured-border);
+  color: var(--ios-featured-label);
+  border-radius: 24px;
+}
+
+:root.dark .ios-featured-card,
+:root.dark .ios-focus-surface {
+  background-color: #252A2E;
+  border: 1px solid rgba(242, 245, 244, 0.08);
+  color: var(--ios-featured-label);
+  border-radius: 24px;
+}
+
+/* Hairline list separator token helper */
+.ios-hairline-divider {
+  border-color: var(--ios-separator);
+}
+
+/* Safe area helpers */
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Primary mint CTA helper with guaranteed #14181A high contrast */
+.ios-accent-cta {
+  background-color: var(--ios-tint);
+  color: var(--ios-tint-fg);
+}
+
+.ios-accent-cta:hover {
+  background-color: var(--ios-tint-hover);
 }
 
 .tabular-nums {
@@ -158,73 +358,12 @@
   max-width: none;
 }
 
-/* iOS System Material (Navigation Bar, Tab Bar, Translucent Overlays) */
-.ios-material {
-  background-color: rgba(255, 255, 255, 0.82);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-}
-
-:root.dark .ios-material {
-  background-color: rgba(28, 28, 30, 0.82);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-}
-
-.glass-pill-nav {
-  background: rgba(255, 255, 255, 0.82);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  box-shadow:
-    0 12px 32px -8px rgba(0, 0, 0, 0.14),
-    0 2px 8px -2px rgba(0, 0, 0, 0.06),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
-}
-
-:root.dark .glass-pill-nav {
-  background: rgba(28, 28, 30, 0.82);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  box-shadow:
-    0 16px 36px -8px rgba(0, 0, 0, 0.7),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
-}
-
-.glass-pill-nav::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  padding: 1px;
-  background: linear-gradient(
-    225deg,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(60, 60, 67, 0.18) 50%,
-    rgba(60, 60, 67, 0.08) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-:root.dark .glass-pill-nav::before {
-  background: linear-gradient(
-    225deg,
-    rgba(255, 255, 255, 0.35) 0%,
-    rgba(255, 255, 255, 0.12) 45%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-}
-
 .calendar-dot-backdrop {
-  background-color: var(--ios-bg-primary);
+  background-color: var(--ios-featured-bg);
 }
 
 :root.dark .calendar-dot-backdrop {
-  background-color: var(--ios-bg-primary);
+  background-color: var(--ios-featured-bg);
 }
 
 @keyframes birthdayFrameShimmer {
@@ -387,6 +526,210 @@
   stroke-dasharray: 64;
   stroke-dashoffset: 64;
   animation: timerCheckDraw 480ms cubic-bezier(0.16, 1, 0.3, 1) 120ms forwards;
+}
+
+/* GET FIT NOW EVENT — Splash Screen Animations (compositor-only) */
+@keyframes splashLogoReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.015) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes splashWordmarkReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splashTrackGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  35% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1.01);
+  }
+}
+
+@keyframes splashTrackRing {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  45% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  75% {
+    opacity: 0.45;
+    transform: scale(1.035);
+  }
+  100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+}
+
+@keyframes splashLaneSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  55% {
+    opacity: 0.75;
+    transform: translateX(135%) skewX(-20deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(135%) skewX(-20deg);
+  }
+}
+
+@keyframes splashParticleDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.75);
+  }
+  28% {
+    opacity: var(--p-opacity, 0.38);
+  }
+  72% {
+    opacity: var(--p-opacity, 0.38);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) scale(1.05);
+  }
+}
+
+@keyframes splashProgressSheen {
+  0% {
+    opacity: 0.2;
+    transform: translateX(-14px);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateX(2px);
+  }
+  100% {
+    opacity: 0.2;
+    transform: translateX(-14px);
+  }
+}
+
+.splash-logo-reveal {
+  animation: splashLogoReveal 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+.splash-wordmark-reveal {
+  animation: splashWordmarkReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both;
+}
+
+.splash-track-glow {
+  animation: splashTrackGlow 3.2s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+.splash-track-ring {
+  animation: splashTrackRing 2.8s cubic-bezier(0.16, 1, 0.3, 1) 0.9s infinite alternate both;
+}
+
+@keyframes splashLogoSheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-60%) skewX(-22deg);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  52% {
+    opacity: 0.75;
+    transform: translateX(360%) skewX(-22deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(360%) skewX(-22deg);
+  }
+}
+
+@keyframes splashSilhouettePulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 8px 26px rgba(232, 96, 64, 0.24));
+  }
+  50% {
+    filter: drop-shadow(0 12px 38px rgba(240, 104, 72, 0.48));
+  }
+}
+
+.splash-logo-silhouette {
+  animation: splashSilhouettePulse 3.2s ease-in-out 0.8s infinite;
+}
+
+.splash-logo-sheen {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(240, 104, 72, 0.32) 32%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(240, 104, 72, 0.24) 68%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: splashLogoSheen 2.8s cubic-bezier(0.22, 1, 0.36, 1) 1.05s infinite;
+}
+
+.splash-lane-sweep {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(232, 96, 64, 0.55) 36%,
+    rgba(255, 210, 190, 0.85) 50%,
+    rgba(240, 104, 72, 0.45) 64%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  mix-blend-mode: multiply;
+  animation: splashLaneSweep 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1.3s infinite;
+}
+
+.splash-particle {
+  animation-name: splashParticleDrift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+.splash-progress-sheen {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.65) 100%
+  );
+  animation: splashProgressSheen 1.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

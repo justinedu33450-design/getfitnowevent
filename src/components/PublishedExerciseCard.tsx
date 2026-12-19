@@ -39,7 +39,7 @@ export function PublishedExerciseCard({
 
   return (
     <li
-      className={`rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] ${
+      className={`rounded-[12px] border border-slate-200 bg-white shadow-2xs dark:border-[#2C3236] dark:bg-[#121517] ${
         compact ? 'p-3' : 'p-3.5'
       }`}
     >
@@ -52,26 +52,26 @@ export function PublishedExerciseCard({
             aria-label={
               expanded ? `Plier ${exercise.name}` : `Déplier ${exercise.name}`
             }
-            className="flex min-h-[36px] min-w-0 flex-1 flex-wrap items-center gap-2 text-left cursor-pointer"
+            className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-left cursor-pointer"
           >
-            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] text-[rgba(60,60,67,0.6)] hover:bg-[#F2F2F7] hover:text-black dark:text-[rgba(235,235,245,0.6)] dark:hover:bg-[#2C2C2E] dark:hover:text-white">
+            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5]">
               {expanded ? (
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
               ) : (
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               )}
             </span>
-            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] bg-[#007AFF] text-[12px] font-bold tabular-nums text-white dark:bg-[#0A84FF]">
+            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-slate-900 text-[11px] font-bold tabular-nums text-white dark:bg-[#B8ECE4] dark:text-[#14181A]">
               {index + 1}
             </span>
             <span
-              className={`inline-flex shrink-0 items-center rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold ${catMeta.badgeClass}`}
+              className={`inline-flex shrink-0 items-center rounded-[6px] border px-1.5 py-0.5 text-[11px] font-semibold ${catMeta.badgeClass}`}
             >
               {catMeta.shortLabel}
             </span>
             <span
-              className={`truncate font-semibold text-black dark:text-white ${
-                compact ? 'text-[14px]' : 'text-[15px]'
+              className={`truncate font-display font-bold text-slate-900 dark:text-[#F2F5F5] ${
+                compact ? 'text-xs sm:text-sm' : 'text-sm'
               }`}
             >
               {exercise.name}
@@ -79,17 +79,17 @@ export function PublishedExerciseCard({
           </button>
         ) : (
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] bg-[#007AFF] text-[12px] font-bold tabular-nums text-white dark:bg-[#0A84FF]">
+            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-slate-900 text-[11px] font-bold tabular-nums text-white dark:bg-[#B8ECE4] dark:text-[#14181A]">
               {index + 1}
             </span>
             <span
-              className={`inline-flex shrink-0 items-center rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold ${catMeta.badgeClass}`}
+              className={`inline-flex shrink-0 items-center rounded-[6px] border px-1.5 py-0.5 text-[11px] font-semibold ${catMeta.badgeClass}`}
             >
               {catMeta.shortLabel}
             </span>
             <span
-              className={`truncate font-semibold text-black dark:text-white ${
-                compact ? 'text-[14px]' : 'text-[15px]'
+              className={`truncate font-display font-bold text-slate-900 dark:text-[#F2F5F5] ${
+                compact ? 'text-xs sm:text-sm' : 'text-sm'
               }`}
             >
               {exercise.name}
@@ -98,14 +98,14 @@ export function PublishedExerciseCard({
         )}
 
         {blockSec > 0 && (
-          <span className="shrink-0 text-[12px] font-semibold text-[rgba(60,60,67,0.6)] tabular-nums dark:text-[rgba(235,235,245,0.6)]">
+          <span className="shrink-0 text-[11px] font-semibold text-slate-500 tabular-nums dark:text-[#7E8A8F]">
             ~{formatClockMmSs(blockSec)}
           </span>
         )}
       </div>
 
       {!expanded && (
-        <p className="mt-1.5 pl-8 text-[12px] font-medium text-[#007AFF] tabular-nums dark:text-[#0A84FF]">
+        <p className="mt-1.5 pl-7 text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#B8ECE4]">
           {formatExerciseParamsSummary(exercise)}
         </p>
       )}
@@ -117,47 +117,47 @@ export function PublishedExerciseCard({
               compact ? 'sm:grid-cols-3' : 'sm:grid-cols-5'
             }`}
           >
-            <div className="rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1.5 dark:bg-[#2C2C2E]">
-              <span className="block text-[10px] font-semibold uppercase tracking-wide text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+            <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
+              <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                 Répétitions
               </span>
-              <span className="mt-0.5 block text-[13px] font-semibold tabular-nums text-black dark:text-white">
+              <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#F2F5F5]">
                 {exercise.repetitions > 0 ? exercise.repetitions : '—'}
               </span>
             </div>
-            <div className="rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1.5 dark:bg-[#2C2C2E]">
-              <span className="block text-[10px] font-semibold uppercase tracking-wide text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+            <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
+              <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                 Durée (sec)
               </span>
-              <span className="mt-0.5 block text-[13px] font-semibold tabular-nums text-black dark:text-white">
+              <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#F2F5F5]">
                 {exercise.durationSeconds > 0
                   ? `${exercise.durationSeconds} s`
                   : '—'}
               </span>
             </div>
-            <div className="rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1.5 dark:bg-[#2C2C2E]">
-              <span className="block text-[10px] font-semibold uppercase tracking-wide text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+            <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
+              <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                 Nb tours
               </span>
-              <span className="mt-0.5 block text-[13px] font-semibold tabular-nums text-black dark:text-white">
+              <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#F2F5F5]">
                 {exercise.setsOrRounds}
               </span>
             </div>
-            <div className="rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1.5 dark:bg-[#2C2C2E]">
-              <span className="block text-[10px] font-semibold uppercase tracking-wide text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+            <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
+              <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                 Pause (sec)
               </span>
-              <span className="mt-0.5 block text-[13px] font-semibold tabular-nums text-black dark:text-white">
+              <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#F2F5F5]">
                 {exercise.intraSetPauseSeconds > 0
                   ? `${exercise.intraSetPauseSeconds} s`
                   : '0 s'}
               </span>
             </div>
-            <div className="rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1.5 dark:bg-[#2C2C2E]">
-              <span className="block text-[10px] font-semibold uppercase tracking-wide text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+            <div className="rounded-[8px] border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-[#2C3236] dark:bg-[#2C3236]">
+              <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                 Repos (sec)
               </span>
-              <span className="mt-0.5 block text-[13px] font-semibold tabular-nums text-black dark:text-white">
+              <span className="mt-0.5 block text-xs font-semibold tabular-nums text-slate-900 dark:text-[#F2F5F5]">
                 {exercise.restBetweenRoundsSeconds > 0
                   ? `${exercise.restBetweenRoundsSeconds} s`
                   : '0 s'}
@@ -167,24 +167,24 @@ export function PublishedExerciseCard({
 
           <div className="mt-2.5 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
             {exercise.notes ? (
-              <p className="flex-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1.5 text-[13px] text-black dark:bg-[#2C2C2E] dark:text-white">
+              <p className="flex-1 rounded-[8px] border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs text-slate-800 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5]">
                 {exercise.notes}
               </p>
             ) : (
-              <span className="text-[12px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+              <span className="text-[11px] text-slate-400 dark:text-[#7E8A8F]">
                 Position {index + 1} du programme
               </span>
             )}
-            <span className="shrink-0 text-[12px] font-semibold text-[#007AFF] tabular-nums dark:text-[#0A84FF]">
+            <span className="shrink-0 text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#B8ECE4]">
               {formatExerciseParamsSummary(exercise)}
             </span>
           </div>
 
           {(libDetails?.description || libDetails?.intensityHint) && (
-            <div className="mt-2 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[12px] leading-relaxed text-[rgba(60,60,67,0.85)] dark:bg-[#2C2C2E] dark:text-[rgba(235,235,245,0.8)]">
+            <div className="mt-2 rounded-[8px] border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6]">
               {libDetails?.description && (
                 <>
-                  <span className="font-semibold text-black dark:text-white">
+                  <span className="font-semibold text-slate-700 dark:text-[#F2F5F5]">
                     Exécution &amp; posture :
                   </span>{' '}
                   {libDetails.description}
@@ -192,7 +192,7 @@ export function PublishedExerciseCard({
               )}
               {libDetails?.intensityHint && (
                 <span
-                  className={`block text-[11px] font-medium text-[#248A3D] dark:text-[#30D158] ${
+                  className={`block text-[11px] font-medium text-emerald-700 dark:text-[#B8ECE4] ${
                     libDetails.description ? 'mt-1' : ''
                   }`}
                 >
@@ -222,33 +222,33 @@ export function PublishedExercisePositionRow({
   const blockSec = estimateExerciseBlockSeconds(exercise, programContext);
 
   return (
-    <li className="rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 py-2 dark:bg-[#1C1C1E]">
+    <li className="rounded-[10px] border border-slate-200 bg-white px-2.5 py-2 shadow-2xs dark:border-[#2C3236] dark:bg-[#121517]">
       <div className="flex flex-wrap items-center justify-between gap-1.5">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] bg-[#007AFF] text-[11px] font-bold tabular-nums text-white dark:bg-[#0A84FF]">
+          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] bg-slate-900 text-[11px] font-bold tabular-nums text-white dark:bg-[#B8ECE4] dark:text-[#14181A]">
             {index + 1}
           </span>
           <span
-            className={`inline-flex shrink-0 items-center rounded-[6px] border px-1.5 py-0.5 text-[10px] font-semibold ${catMeta.badgeClass}`}
+            className={`inline-flex shrink-0 items-center rounded-[5px] border px-1.5 py-0.5 text-[11px] font-semibold ${catMeta.badgeClass}`}
           >
             {catMeta.shortLabel}
           </span>
-          <span className="truncate text-[13px] font-semibold text-black dark:text-white">
+          <span className="truncate font-display text-xs font-bold text-slate-900 dark:text-[#F2F5F5]">
             {exercise.name}
           </span>
         </div>
         {blockSec > 0 && (
-          <span className="shrink-0 text-[11px] font-semibold text-[rgba(60,60,67,0.6)] tabular-nums dark:text-[rgba(235,235,245,0.6)]">
+          <span className="shrink-0 text-[11px] font-semibold text-slate-500 tabular-nums dark:text-[#7E8A8F]">
             ~{formatClockMmSs(blockSec)}
           </span>
         )}
       </div>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5 pl-6.5">
-        <span className="text-[12px] font-medium text-[#007AFF] tabular-nums dark:text-[#0A84FF]">
+        <span className="text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#B8ECE4]">
           {formatExerciseParamsSummary(exercise)}
         </span>
         {exercise.notes && (
-          <span className="text-[12px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
+          <span className="text-[11px] text-slate-600 dark:text-[#9BA4A6]">
             {exercise.notes}
           </span>
         )}

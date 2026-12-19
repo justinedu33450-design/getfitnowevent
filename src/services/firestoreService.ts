@@ -3107,6 +3107,7 @@ export async function validateMemberSession(
           try {
             await updateDoc(regRef, {
               attended: true,
+              memberValidated: true,
               updatedAt: serverTimestamp(),
             });
             await markNotifValidatedBestEffort();
@@ -3132,19 +3133,8 @@ export async function validateMemberSession(
         });
         await markNotifValidatedBestEffort();
         return;
-      } catch (directErr) {
-        if (isPermissionDeniedError(directErr)) {
-          try {
-            await updateDoc(regRef, {
-              attended: true,
-              updatedAt: serverTimestamp(),
-            });
-            await markNotifValidatedBestEffort();
-            return;
-          } catch {
-            // Fall through to standard error handling
-          }
-        }
+      } catch {
+        // Fall through to standard error handling
       }
     }
 
@@ -7676,7 +7666,7 @@ export function subscribeAllMemberSchedules(
         (a, b) =>
           (a.startAt?.toMillis?.() ?? 0) - (b.startAt?.toMillis?.() ?? 0)
       );
-      onData(applyCustomScheduleCompletionOverrides(list));
+      onData(list);
     },
     (error) => {
       try {
@@ -7716,7 +7706,7 @@ export function subscribeCoachMemberSchedules(params: {
         (a, b) =>
           (a.startAt?.toMillis?.() ?? 0) - (b.startAt?.toMillis?.() ?? 0)
       );
-      params.onData(applyCustomScheduleCompletionOverrides(list));
+      params.onData(list);
     },
     (error) => {
       try {
@@ -7754,7 +7744,7 @@ export function subscribeMyMemberSchedule(
         (a, b) =>
           (a.startAt?.toMillis?.() ?? 0) - (b.startAt?.toMillis?.() ?? 0)
       );
-      onData(applyCustomScheduleCompletionOverrides(list));
+      onData(list);
     },
     (error) => {
       try {
@@ -8189,6 +8179,120 @@ export async function payMemberScheduleSession(params: {
   }
 }
 
+const PROG_DONE_OVERRIDE_PREFIX = 'GFN_PROG_DONE:';
+const SCHED_DONE_OVERRIDE_PREFIX = 'GFN_SCHED_DONE:';
+
+function buildProgramDoneDocId(programId: string, sessionKey: string): string {
+  const sanitize = (val: string) => val.replace(/[^a-zA-Z0-9_\-]/g, '_');
+  return `done__p__${sanitize(programId)}__${sanitize(sessionKey)}`.slice(0, 128);
+}
+
+function buildScheduleDoneDocId(sessionId: string): string {
+  const sanitize = (val: string) => val.replace(/[^a-zA-Z0-9_\-]/g, '_');
+  return `done__s__${sanitize(sessionId)}`.slice(0, 128);
+}
+
+export function parseProgramDoneOverride(
+  session: Pick<
+    MemberScheduleSession,
+    'id' | 'objective' | 'completed' | 'updatedAt' | 'startAt'
+  >
+): {
+  programId: string;
+  sessionKey: string;
+  completed: boolean;
+  updatedAtMs: number;
+} | null {
+  const obj = (session.objective ?? '').trim();
+  let programId = '';
+  let sessionKey = '';
+  if (obj.startsWith(PROG_DONE_OVERRIDE_PREFIX)) {
+    const rest = obj.slice(PROG_DONE_OVERRIDE_PREFIX.length);
+    const sep = rest.indexOf(':');
+    if (sep > 0) {
+      programId = rest.slice(0, sep).trim();
+      sessionKey = rest.slice(sep + 1).trim();
+    }
+  } else if (session.id.startsWith('done__p__')) {
+    const rest = session.id.slice('done__p__'.length);
+    const sep = rest.lastIndexOf('__');
+    if (sep > 0) {
+      programId = rest.slice(0, sep).trim();
+      sessionKey = rest.slice(sep + 2).trim();
+    }
+  }
+  if (!programId || !sessionKey) return null;
+  const updatedAtMs =
+    session.updatedAt?.toMillis?.() ?? session.startAt?.toMillis?.() ?? 0;
+  return {
+    programId,
+    sessionKey,
+    completed: Boolean(session.completed),
+    updatedAtMs,
+  };
+}
+
+export function parseScheduleDoneOverride(
+  session: Pick<
+    MemberScheduleSession,
+    'id' | 'objective' | 'completed' | 'updatedAt' | 'startAt'
+  >
+): {
+  sessionId: string;
+  completed: boolean;
+  updatedAtMs: number;
+} | null {
+  const obj = (session.objective ?? '').trim();
+  let sessionId = '';
+  if (obj.startsWith(SCHED_DONE_OVERRIDE_PREFIX)) {
+    sessionId = obj.slice(SCHED_DONE_OVERRIDE_PREFIX.length).trim();
+  } else if (session.id.startsWith('done__s__')) {
+    sessionId = session.id.slice('done__s__'.length).trim();
+  }
+  if (!sessionId) return null;
+  const updatedAtMs =
+    session.updatedAt?.toMillis?.() ?? session.startAt?.toMillis?.() ?? 0;
+  return {
+    sessionId,
+    completed: Boolean(session.completed),
+    updatedAtMs,
+  };
+}
+
+export function mergeMemberSchedulesWithDoneOverrides(
+  sessions: MemberScheduleSession[]
+): MemberScheduleSession[] {
+  if (sessions.length === 0) return sessions;
+  const doneBySessionId = new Map<
+    string,
+    { completed: boolean; updatedAtMs: number }
+  >();
+  sessions.forEach((sess) => {
+    const parsed = parseScheduleDoneOverride(sess);
+    if (!parsed) return;
+    const prev = doneBySessionId.get(parsed.sessionId);
+    if (!prev || parsed.updatedAtMs >= prev.updatedAtMs) {
+      doneBySessionId.set(parsed.sessionId, {
+        completed: parsed.completed,
+        updatedAtMs: parsed.updatedAtMs,
+      });
+    }
+  });
+  if (doneBySessionId.size === 0) return sessions;
+  return sessions.map((sess) => {
+    const override = doneBySessionId.get(sess.id);
+    if (!override) return sess;
+    const baseUpdatedMs =
+      sess.updatedAt?.toMillis?.() ?? sess.createdAt?.toMillis?.() ?? 0;
+    if (override.updatedAtMs < baseUpdatedMs) return sess;
+    if (Boolean(sess.completed) === override.completed) return sess;
+    return {
+      ...sess,
+      completed: override.completed,
+    };
+  });
+}
+
 export async function toggleMemberScheduleCompleted(
   sessionId: string,
   completed: boolean,
@@ -8197,27 +8301,6 @@ export async function toggleMemberScheduleCompleted(
     session?: MemberScheduleSession;
   }
 ): Promise<void> {
-  const notifyCustomSessionToggle = () => {
-    if (options?.actorRole !== 'member' || !options.session) return;
-    const sess = options.session;
-    void notifyCoachesOfMemberActivityBestEffort({
-      type: 'custom_session_completed',
-      coachUids: sess.coachUid ? [sess.coachUid] : [],
-      eventId: sess.id,
-      eventTitle: sess.title || 'Séance personnalisée',
-      eventStartAt: sess.startAt,
-      registrationId: sess.id,
-      memberEmail: sess.memberEmail,
-      memberName: sess.memberName,
-      details: completed
-        ? `Séance personnalisée marquée comme réalisée (${sess.discipline}).`
-        : `Validation de séance personnalisée retirée (${sess.discipline}).`,
-      targetSection: 'members',
-      includeReferentCoach: true,
-      skipEventCoachLookup: true,
-    });
-  };
-
   try {
     try {
       await updateDoc(doc(db, 'memberSchedules', sessionId), {
@@ -8252,104 +8335,110 @@ export async function toggleMemberScheduleCompleted(
           completed,
           updatedAt: serverTimestamp(),
         });
-      } else {
-        throw firstError;
-      }
-    }
-    void deleteDoc(
-      doc(db, 'memberSchedules', buildScheduleCompletionDocId(sessionId))
-    ).catch(() => {});
-    notifyCustomSessionToggle();
-  } catch (error) {
-    const sess = options?.session;
-    const currentEmail = auth.currentUser?.email?.trim().toLowerCase() ?? '';
-    const currentUid = auth.currentUser?.uid ?? '';
-    const isMemberOwner =
-      options?.actorRole === 'member' &&
-      Boolean(sess) &&
-      Boolean(currentUid) &&
-      Boolean(currentEmail) &&
-      currentEmail === sess!.memberEmail.trim().toLowerCase();
-    const hasAccess =
-      !sess ||
-      !sess.isPaid ||
-      sess.paymentStatus === 'free' ||
-      sess.paymentStatus === 'paid' ||
-      isGiftPaymentRef(sess.paymentReference);
-
-    if (isFirestorePermissionDenied(error) && isMemberOwner && hasAccess && sess) {
-      const docId = buildScheduleCompletionDocId(sessionId);
-      const overrideRef = doc(db, 'memberSchedules', docId);
-      const updatedAtMs = Date.now();
-      const updatedTimestamp = Timestamp.fromMillis(updatedAtMs);
-      const payloadNotes = JSON.stringify({
-        completed,
-        updatedAtMs,
-      });
-      const objective = `${SCHED_COMP_OVERRIDE_PREFIX}${sessionId}`.slice(
-        0,
-        VALIDATION_LIMITS.SESSION_OBJECTIVE_MAX
-      );
-      try {
+      } else if (
+        isFirestorePermissionDenied(firstError) &&
+        sess &&
+        auth.currentUser?.uid &&
+        auth.currentUser?.email
+      ) {
+        const currentEmail = auth.currentUser.email.trim().toLowerCase();
+        const isOwnerMember =
+          currentEmail === sess.memberEmail.trim().toLowerCase();
+        const hasAccess =
+          !sess.isPaid ||
+          sess.paymentStatus === 'paid' ||
+          sess.paymentStatus === 'free' ||
+          isGiftPaymentRef(sess.paymentReference);
+        if (!isOwnerMember || !hasAccess) {
+          throw firstError;
+        }
+        const overrideId = buildScheduleDoneDocId(sessionId);
+        const overrideRef = doc(db, 'memberSchedules', overrideId);
         let alreadyExists = false;
         try {
-          const existingSnap = await getDoc(overrideRef);
-          alreadyExists = existingSnap.exists();
+          const snap = await getDoc(overrideRef);
+          alreadyExists = snap.exists();
         } catch {
           alreadyExists = false;
         }
         if (alreadyExists) {
           await updateDoc(overrideRef, {
-            notes: payloadNotes,
-            startAt: updatedTimestamp,
             completed,
             updatedAt: serverTimestamp(),
           });
         } else {
-          const memberEmailKey = await hashEmailKey(currentEmail);
+          const memberEmailKey =
+            sess.memberEmailKey || (await hashEmailKey(currentEmail));
+          const rawCoachUid = (sess.coachUid || '').trim().slice(0, 128);
+          const coachUid = /^[a-zA-Z0-9_\-]+$/.test(rawCoachUid)
+            ? rawCoachUid
+            : '';
+          const coachName = (sess.coachName || 'Coach')
+            .trim()
+            .slice(0, VALIDATION_LIMITS.DISPLAY_NAME_MAX);
           const memberName = (
             sess.memberName.trim() ||
             currentEmail.split('@')[0] ||
             'Adhérent'
           ).slice(0, 125);
-          const rawCoachUid = (sess.coachUid || '').trim().slice(0, 128);
-          const coachUid = /^[a-zA-Z0-9_\-]+$/.test(rawCoachUid) ? rawCoachUid : '';
-          const coachName = (sess.coachName || 'Coach').trim().slice(0, 80);
-          const rawDisc = (sess.discipline || 'Course à pied').trim().slice(0, VALIDATION_LIMITS.DISCIPLINE_MAX);
-          const discipline = rawDisc.length >= VALIDATION_LIMITS.DISCIPLINE_MIN ? rawDisc : 'Course à pied';
           await setDoc(overrideRef, {
             memberEmail: currentEmail,
             memberEmailKey,
             memberName,
-            title: 'Suivi séance personnalisée',
-            discipline,
-            notes: payloadNotes,
+            title: (sess.title || 'Séance validée').slice(
+              0,
+              VALIDATION_LIMITS.TITLE_MAX
+            ),
+            discipline: sess.discipline || 'Course à pied',
+            notes: completed ? 'completed' : 'pending',
             location: '',
-            startAt: updatedTimestamp,
-            durationMinutes: 30,
+            startAt: sess.startAt ?? Timestamp.now(),
+            durationMinutes: Math.min(
+              VALIDATION_LIMITS.DURATION_MAX,
+              Math.max(
+                VALIDATION_LIMITS.DURATION_MIN,
+                Math.round(Number(sess.durationMinutes) || 45)
+              )
+            ),
             coachUid,
             coachName,
-            objective,
+            objective: `${SCHED_DONE_OVERRIDE_PREFIX}${sessionId}`.slice(
+              0,
+              VALIDATION_LIMITS.SESSION_OBJECTIVE_MAX
+            ),
             isPaid: false,
             priceCents: 0,
-            createdByUid: currentUid,
+            createdByUid: auth.currentUser.uid,
             createdByRole: 'member',
             completed,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
         }
-        notifyCustomSessionToggle();
-        return;
-      } catch (fallbackError) {
-        handleFirestoreError(
-          fallbackError,
-          OperationType.WRITE,
-          `memberSchedules/${docId}`
-        );
+      } else {
+        throw firstError;
       }
     }
-
+    if (options?.actorRole === 'member' && options.session) {
+      const sess = options.session;
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'custom_session_completed',
+        coachUids: sess.coachUid ? [sess.coachUid] : [],
+        eventId: sess.id,
+        eventTitle: sess.title || 'Séance personnalisée',
+        eventStartAt: sess.startAt,
+        registrationId: sess.id,
+        memberEmail: sess.memberEmail,
+        memberName: sess.memberName,
+        details: completed
+          ? `Séance personnalisée marquée comme réalisée (${sess.discipline}).`
+          : `Validation de séance personnalisée retirée (${sess.discipline}).`,
+        targetSection: 'members',
+        includeReferentCoach: true,
+        skipEventCoachLookup: true,
+      });
+    }
+  } catch (error) {
     handleFirestoreError(
       error,
       OperationType.UPDATE,
@@ -8685,9 +8774,6 @@ export function parseProgramNotificationAck(
   session: Pick<MemberScheduleSession, 'id' | 'objective'>
 ): { notifId: string; status: 'read' | 'dismissed' } | null {
   const obj = (session.objective ?? '').trim();
-  if (obj.startsWith(SCHED_COMP_OVERRIDE_PREFIX) || session.id.startsWith('ack__comp__')) {
-    return null;
-  }
   let notifId = '';
   if (obj.startsWith(PROG_NOTIF_ACK_PREFIX)) {
     notifId = obj.slice(PROG_NOTIF_ACK_PREFIX.length).trim();
@@ -8699,82 +8785,6 @@ export function parseProgramNotificationAck(
     ? 'dismissed'
     : 'read';
   return { notifId, status };
-}
-
-const SCHED_COMP_OVERRIDE_PREFIX = 'GFN_SCHED_COMP:';
-
-function buildScheduleCompletionDocId(sessionId: string): string {
-  const sanitize = (val: string) => val.replace(/[^a-zA-Z0-9_\-]/g, '_');
-  return `ack__comp__s__${sanitize(sessionId)}`.slice(0, 128);
-}
-
-export function parseCustomSessionCompletionOverride(
-  session: Pick<MemberScheduleSession, 'id' | 'objective' | 'notes' | 'startAt'>
-): {
-  sessionId: string;
-  completed: boolean;
-  updatedAtMs: number;
-} | null {
-  const obj = (session.objective ?? '').trim();
-  let sessionId = '';
-  if (obj.startsWith(SCHED_COMP_OVERRIDE_PREFIX)) {
-    sessionId = obj.slice(SCHED_COMP_OVERRIDE_PREFIX.length).trim();
-  } else if (session.id.startsWith('ack__comp__s__')) {
-    sessionId = session.id.slice('ack__comp__s__'.length).trim();
-  }
-  if (!sessionId) return null;
-
-  let completed = true;
-  let updatedAtMs = session.startAt?.toMillis?.() ?? 0;
-  try {
-    const rawNotes = (session.notes ?? '').trim();
-    if (rawNotes.startsWith('{')) {
-      const parsed = JSON.parse(rawNotes) as {
-        completed?: unknown;
-        updatedAtMs?: unknown;
-      };
-      if (typeof parsed.completed === 'boolean') {
-        completed = parsed.completed;
-      }
-      if (typeof parsed.updatedAtMs === 'number' && Number.isFinite(parsed.updatedAtMs)) {
-        updatedAtMs = parsed.updatedAtMs;
-      }
-    }
-  } catch {
-    return null;
-  }
-  return { sessionId, completed, updatedAtMs };
-}
-
-function applyCustomScheduleCompletionOverrides(
-  sessions: MemberScheduleSession[]
-): MemberScheduleSession[] {
-  if (sessions.length === 0) return sessions;
-  const compBySessionId = new Map<
-    string,
-    NonNullable<ReturnType<typeof parseCustomSessionCompletionOverride>>
-  >();
-  sessions.forEach((sess) => {
-    const parsed = parseCustomSessionCompletionOverride(sess);
-    if (!parsed) return;
-    const prev = compBySessionId.get(parsed.sessionId);
-    if (!prev || parsed.updatedAtMs >= prev.updatedAtMs) {
-      compBySessionId.set(parsed.sessionId, parsed);
-    }
-  });
-  if (compBySessionId.size === 0) return sessions;
-  return sessions.map((sess) => {
-    const override = compBySessionId.get(sess.id);
-    if (!override) return sess;
-    const sessUpdatedMs = sess.updatedAt?.toMillis?.() ?? 0;
-    if (override.updatedAtMs >= sessUpdatedMs) {
-      return {
-        ...sess,
-        completed: override.completed,
-      };
-    }
-    return sess;
-  });
 }
 
 const PROG_VMA_RESULT_PREFIX = 'GFN_VMA_RESULT:';
@@ -8794,9 +8804,6 @@ export function parseProgramVmaResultOverride(
   testedAt: Timestamp;
 } | null {
   const obj = (session.objective ?? '').trim();
-  if (obj.startsWith(PROG_COMP_OVERRIDE_PREFIX) || session.id.endsWith('__comp')) {
-    return null;
-  }
   let programId = '';
   if (obj.startsWith(PROG_VMA_RESULT_PREFIX)) {
     programId = obj.slice(PROG_VMA_RESULT_PREFIX.length).trim();
@@ -8832,75 +8839,6 @@ export function parseProgramVmaResultOverride(
   };
 }
 
-const PROG_COMP_OVERRIDE_PREFIX = 'GFN_PROG_COMP:';
-
-function buildProgramCompletionDocId(programId: string): string {
-  const sanitize = (val: string) => val.replace(/[^a-zA-Z0-9_\-]/g, '_');
-  return `vma__p__${sanitize(programId)}__comp`.slice(0, 128);
-}
-
-export function parseProgramCompletionOverride(
-  session: Pick<MemberScheduleSession, 'id' | 'objective' | 'notes' | 'startAt'>
-): {
-  programId: string;
-  completedSessionKeys: string[];
-  status?: TrainingProgramStatus;
-  updatedAtMs: number;
-} | null {
-  const obj = (session.objective ?? '').trim();
-  let programId = '';
-  if (obj.startsWith(PROG_COMP_OVERRIDE_PREFIX)) {
-    programId = obj.slice(PROG_COMP_OVERRIDE_PREFIX.length).trim();
-  } else if (session.id.startsWith('progcomp__')) {
-    programId = session.id.slice('progcomp__'.length).trim();
-  } else if (session.id.startsWith('vma__p__') && session.id.endsWith('__comp')) {
-    programId = session.id.slice('vma__p__'.length, -'__comp'.length).trim();
-  }
-  if (!programId) return null;
-
-  let completedSessionKeys: string[] = [];
-  let status: TrainingProgramStatus | undefined;
-  let updatedAtMs = session.startAt?.toMillis?.() ?? 0;
-
-  try {
-    const rawNotes = (session.notes ?? '').trim();
-    if (rawNotes.startsWith('{')) {
-      const parsed = JSON.parse(rawNotes) as {
-        completedSessionKeys?: unknown;
-        status?: unknown;
-        updatedAtMs?: unknown;
-      };
-      if (Array.isArray(parsed.completedSessionKeys)) {
-        completedSessionKeys = parsed.completedSessionKeys
-          .filter((k): k is string => typeof k === 'string' && k.trim().length >= 3)
-          .map((k) => k.trim().slice(0, 32));
-      }
-      if (
-        parsed.status === 'awaiting_vma' ||
-        parsed.status === 'active' ||
-        parsed.status === 'completed'
-      ) {
-        status = parsed.status;
-      }
-      if (typeof parsed.updatedAtMs === 'number' && Number.isFinite(parsed.updatedAtMs)) {
-        updatedAtMs = parsed.updatedAtMs;
-      }
-    }
-  } catch {
-    return null;
-  }
-
-  return {
-    programId,
-    completedSessionKeys: Array.from(new Set(completedSessionKeys)).slice(
-      0,
-      VALIDATION_LIMITS.PROGRAM_COMPLETED_KEYS_MAX
-    ),
-    status,
-    updatedAtMs,
-  };
-}
-
 export function mergeTrainingProgramsWithMemberSchedules(
   programs: TrainingProgram[],
   memberSchedules: MemberScheduleSession[]
@@ -8910,34 +8848,48 @@ export function mergeTrainingProgramsWithMemberSchedules(
     string,
     NonNullable<ReturnType<typeof parseProgramVmaResultOverride>>
   >();
-  const compByProgramId = new Map<
+  const doneOverridesByProgramId = new Map<
     string,
-    NonNullable<ReturnType<typeof parseProgramCompletionOverride>>
+    Map<string, { completed: boolean; updatedAtMs: number }>
   >();
 
   memberSchedules.forEach((sess) => {
-    const parsedVma = parseProgramVmaResultOverride(sess);
-    if (parsedVma) {
-      const prev = vmaByProgramId.get(parsedVma.programId);
-      if (!prev || parsedVma.testedAt.toMillis() >= prev.testedAt.toMillis()) {
-        vmaByProgramId.set(parsedVma.programId, parsedVma);
+    const parsed = parseProgramVmaResultOverride(sess);
+    if (parsed) {
+      const prev = vmaByProgramId.get(parsed.programId);
+      if (
+        !prev ||
+        parsed.testedAt.toMillis() >= prev.testedAt.toMillis()
+      ) {
+        vmaByProgramId.set(parsed.programId, parsed);
       }
       return;
     }
-    const parsedComp = parseProgramCompletionOverride(sess);
-    if (parsedComp) {
-      const prev = compByProgramId.get(parsedComp.programId);
-      if (!prev || parsedComp.updatedAtMs >= prev.updatedAtMs) {
-        compByProgramId.set(parsedComp.programId, parsedComp);
+
+    const doneParsed = parseProgramDoneOverride(sess);
+    if (doneParsed) {
+      const map = doneOverridesByProgramId.get(doneParsed.programId) ?? new Map();
+      const prev = map.get(doneParsed.sessionKey);
+      if (!prev || doneParsed.updatedAtMs >= prev.updatedAtMs) {
+        map.set(doneParsed.sessionKey, {
+          completed: doneParsed.completed,
+          updatedAtMs: doneParsed.updatedAtMs,
+        });
       }
+      doneOverridesByProgramId.set(doneParsed.programId, map);
     }
   });
 
-  if (vmaByProgramId.size === 0 && compByProgramId.size === 0) return programs;
+  if (vmaByProgramId.size === 0 && doneOverridesByProgramId.size === 0) {
+    return programs;
+  }
 
   return programs.map((prog) => {
-    let nextProg = prog;
     const vmaOverride = vmaByProgramId.get(prog.id);
+    const doneOverrides = doneOverridesByProgramId.get(prog.id);
+    if (!vmaOverride && !doneOverrides) return prog;
+
+    let nextProg = prog;
     if (vmaOverride) {
       const existingMs = prog.vmaTestedAt?.toMillis?.() ?? 0;
       const overrideMs = vmaOverride.testedAt?.toMillis?.() ?? 0;
@@ -8954,17 +8906,44 @@ export function mergeTrainingProgramsWithMemberSchedules(
       }
     }
 
-    const compOverride = compByProgramId.get(prog.id);
-    if (compOverride) {
-      const progUpdatedMs = prog.updatedAt?.toMillis?.() ?? 0;
-      if (compOverride.updatedAtMs >= progUpdatedMs) {
+    if (doneOverrides && doneOverrides.size > 0) {
+      const progUpdatedMs = nextProg.updatedAt?.toMillis?.() ?? 0;
+      const keysSet = new Set(
+        (nextProg.completedSessionKeys ?? []).filter((k) => k !== 'vma-test')
+      );
+      let changed = false;
+      doneOverrides.forEach((entry, sessionKey) => {
+        if (entry.updatedAtMs < progUpdatedMs) return;
+        if (entry.completed && !keysSet.has(sessionKey)) {
+          keysSet.add(sessionKey);
+          changed = true;
+        } else if (!entry.completed && keysSet.has(sessionKey)) {
+          keysSet.delete(sessionKey);
+          changed = true;
+        }
+      });
+      if (changed) {
+        const nextKeys = Array.from(keysSet).slice(
+          0,
+          VALIDATION_LIMITS.PROGRAM_COMPLETED_KEYS_MAX
+        );
+        const effectiveWeeks =
+          nextProg.durationWeeks ||
+          getProgramDurationWeeks(nextProg.distance, nextProg.level ?? 'regular');
+        const totalSessions =
+          effectiveWeeks *
+          (nextProg.sessionsPerWeek ||
+            VALIDATION_LIMITS.PROGRAM_DEFAULT_SESSIONS_PER_WEEK);
+        const nextStatus: TrainingProgramStatus =
+          nextProg.vmaTestStatus === 'pending'
+            ? 'awaiting_vma'
+            : nextKeys.length >= totalSessions
+              ? 'completed'
+              : 'active';
         nextProg = {
           ...nextProg,
-          completedSessionKeys: compOverride.completedSessionKeys,
-          status:
-            nextProg.vmaTestStatus === 'pending'
-              ? 'awaiting_vma'
-              : compOverride.status ?? nextProg.status,
+          completedSessionKeys: nextKeys,
+          status: nextStatus,
         };
       }
     }
@@ -9110,14 +9089,14 @@ export function isInternalScheduleOverride(
     parseMoveOverrideTarget(session) !== null ||
     parseProgramSessionEditOverride(session) !== null ||
     parseProgramNotificationAck(session) !== null ||
-    parseCustomSessionCompletionOverride(
-      session as Pick<MemberScheduleSession, 'id' | 'objective' | 'notes' | 'startAt'>
-    ) !== null ||
     parseProgramVmaResultOverride(
       session as Pick<MemberScheduleSession, 'id' | 'objective' | 'notes' | 'startAt'>
     ) !== null ||
-    parseProgramCompletionOverride(
-      session as Pick<MemberScheduleSession, 'id' | 'objective' | 'notes' | 'startAt'>
+    parseProgramDoneOverride(
+      session as Pick<MemberScheduleSession, 'id' | 'objective' | 'completed' | 'updatedAt' | 'startAt'>
+    ) !== null ||
+    parseScheduleDoneOverride(
+      session as Pick<MemberScheduleSession, 'id' | 'objective' | 'completed' | 'updatedAt' | 'startAt'>
     ) !== null ||
     (session.objective ?? '').trim().startsWith(REG_STAT_PREFIX) ||
     session.id.startsWith('regstat__')
@@ -9397,6 +9376,12 @@ export async function deleteMemberScheduleSession(
     await deleteDoc(doc(db, 'memberSchedules', ackId));
   } catch {
     // Non-blocking cleanup if no ack exists
+  }
+  try {
+    const doneId = buildScheduleDoneDocId(sessionId);
+    await deleteDoc(doc(db, 'memberSchedules', doneId));
+  } catch {
+    // Non-blocking cleanup if no done override exists
   }
 }
 
@@ -10964,30 +10949,6 @@ export async function toggleTrainingProgramSessionCompleted(
         ? 'completed'
         : 'active';
 
-  const notifyProgramToggle = () => {
-    if (options?.actorRole !== 'member') return;
-    const match = /^w(\d+)-s(\d+)$/i.exec(cleanKey);
-    const sessionHumanLabel = match
-      ? `Semaine ${match[1]} · Séance ${match[2]}`
-      : cleanKey;
-    void notifyCoachesOfMemberActivityBestEffort({
-      type: 'program_session_completed',
-      coachUids: program.coachUid ? [program.coachUid] : [],
-      eventId: program.id,
-      eventTitle: program.title || `Programme ${program.distance}`,
-      eventStartAt: Timestamp.now(),
-      registrationId: sanitizeNotifId(`${program.id}_${cleanKey}`, program.id, 4),
-      memberEmail: program.memberEmail,
-      memberName: program.memberName,
-      details: completed
-        ? `${sessionHumanLabel} validée (${nextKeys.length}/${totalSessions}).`
-        : `Validation retirée sur ${sessionHumanLabel} (${nextKeys.length}/${totalSessions}).`,
-      targetSection: 'members',
-      includeReferentCoach: true,
-      skipEventCoachLookup: true,
-    });
-  };
-
   try {
     try {
       await updateDoc(doc(db, 'trainingPrograms', program.id), {
@@ -11026,107 +10987,127 @@ export async function toggleTrainingProgramSessionCompleted(
         (repairPatch || vmaSyncPatch) &&
         isFirestorePermissionDenied(firstError)
       ) {
-        await updateDoc(doc(db, 'trainingPrograms', program.id), {
-          ...(repairPatch ?? {}),
-          ...(vmaSyncPatch ?? {}),
-          completedSessionKeys: nextKeys,
-          status: nextStatus,
-          updatedAt: serverTimestamp(),
-        });
+        try {
+          await updateDoc(doc(db, 'trainingPrograms', program.id), {
+            ...(repairPatch ?? {}),
+            ...(vmaSyncPatch ?? {}),
+            completedSessionKeys: nextKeys,
+            status: nextStatus,
+            updatedAt: serverTimestamp(),
+          });
+        } catch (secondError) {
+          if (!isFirestorePermissionDenied(secondError)) {
+            throw secondError;
+          }
+          await persistMemberProgramDoneFallback();
+        }
+      } else if (isFirestorePermissionDenied(firstError)) {
+        await persistMemberProgramDoneFallback();
       } else {
         throw firstError;
       }
     }
-    void deleteDoc(
-      doc(db, 'memberSchedules', buildProgramCompletionDocId(program.id))
-    ).catch(() => {});
-    notifyProgramToggle();
-  } catch (error) {
-    const currentEmail = auth.currentUser?.email?.trim().toLowerCase() ?? '';
-    const currentUid = auth.currentUser?.uid ?? '';
-    const isProgramMember =
-      Boolean(currentUid) &&
-      Boolean(currentEmail) &&
-      currentEmail === program.memberEmail.trim().toLowerCase();
-    const hasAccess =
-      !program.isPaid ||
-      program.paymentStatus === 'paid' ||
-      program.paymentStatus === 'free';
 
-    if (isFirestorePermissionDenied(error) && isProgramMember && hasAccess) {
-      const docId = buildProgramCompletionDocId(program.id);
-      const overrideRef = doc(db, 'memberSchedules', docId);
-      const updatedAtMs = Date.now();
-      const updatedTimestamp = Timestamp.fromMillis(updatedAtMs);
-      const payloadNotes = JSON.stringify({
-        completedSessionKeys: nextKeys,
-        status: nextStatus,
-        updatedAtMs,
-      }).slice(0, VALIDATION_LIMITS.SCHEDULE_NOTES_MAX);
-      const objective = `${PROG_COMP_OVERRIDE_PREFIX}${program.id}`.slice(
-        0,
-        VALIDATION_LIMITS.SESSION_OBJECTIVE_MAX
-      );
-      try {
-        let alreadyExists = false;
-        try {
-          const existingSnap = await getDoc(overrideRef);
-          alreadyExists = existingSnap.exists();
-        } catch {
-          alreadyExists = false;
-        }
-        if (alreadyExists) {
-          await updateDoc(overrideRef, {
-            notes: payloadNotes,
-            startAt: updatedTimestamp,
-            completed,
-            updatedAt: serverTimestamp(),
-          });
-        } else {
-          const memberEmailKey = await hashEmailKey(currentEmail);
-          const memberName = (
-            program.memberName.trim() ||
-            currentEmail.split('@')[0] ||
-            'Adhérent'
-          ).slice(0, 125);
-          const rawCoachUid = (program.coachUid || '').trim().slice(0, 128);
-          const coachUid = /^[a-zA-Z0-9_\-]+$/.test(rawCoachUid) ? rawCoachUid : '';
-          const coachName = (program.coachName || 'Coach')
-            .trim()
-            .slice(0, VALIDATION_LIMITS.DISPLAY_NAME_MAX);
-          await setDoc(overrideRef, {
-            memberEmail: currentEmail,
-            memberEmailKey,
-            memberName,
-            title: 'Suivi programme running',
-            discipline: 'Course à pied',
-            notes: payloadNotes,
-            location: '',
-            startAt: updatedTimestamp,
-            durationMinutes: 30,
-            coachUid,
-            coachName,
-            objective,
-            isPaid: false,
-            priceCents: 0,
-            createdByUid: currentUid,
-            createdByRole: 'member',
-            completed,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-        }
-        notifyProgramToggle();
-        return;
-      } catch (fallbackError) {
-        handleFirestoreError(
-          fallbackError,
-          OperationType.WRITE,
-          `memberSchedules/${docId}`
+    async function persistMemberProgramDoneFallback() {
+      const currentEmail = auth.currentUser?.email?.trim().toLowerCase() ?? '';
+      const currentUid = auth.currentUser?.uid ?? '';
+      const isProgramMember =
+        Boolean(currentUid) &&
+        Boolean(currentEmail) &&
+        currentEmail === program.memberEmail.trim().toLowerCase();
+      const hasAccess =
+        !program.isPaid ||
+        program.paymentStatus === 'paid' ||
+        program.paymentStatus === 'free' ||
+        isGiftPaymentRef(program.paymentReference);
+      if (!isProgramMember || !hasAccess) {
+        throw new Error(
+          'Autorisation refusée pour enregistrer cette séance du programme.'
         );
       }
+      const docId = buildProgramDoneDocId(program.id, cleanKey);
+      const overrideRef = doc(db, 'memberSchedules', docId);
+      let alreadyExists = false;
+      try {
+        const snap = await getDoc(overrideRef);
+        alreadyExists = snap.exists();
+      } catch {
+        alreadyExists = false;
+      }
+      if (alreadyExists) {
+        await updateDoc(overrideRef, {
+          completed,
+          notes: completed ? 'completed' : 'pending',
+          updatedAt: serverTimestamp(),
+        });
+        return;
+      }
+      const memberEmailKey =
+        program.memberEmailKey || (await hashEmailKey(currentEmail));
+      const memberName = (
+        program.memberName.trim() ||
+        currentEmail.split('@')[0] ||
+        'Adhérent'
+      ).slice(0, 125);
+      const rawCoachUid = (program.coachUid || '').trim().slice(0, 128);
+      const coachUid = /^[a-zA-Z0-9_\-]+$/.test(rawCoachUid)
+        ? rawCoachUid
+        : '';
+      const coachName = (program.coachName || 'Coach')
+        .trim()
+        .slice(0, VALIDATION_LIMITS.DISPLAY_NAME_MAX);
+      await setDoc(overrideRef, {
+        memberEmail: currentEmail,
+        memberEmailKey,
+        memberName,
+        title: (program.title || `Séance ${cleanKey}`).slice(
+          0,
+          VALIDATION_LIMITS.TITLE_MAX
+        ),
+        discipline: 'Course à pied',
+        notes: completed ? 'completed' : 'pending',
+        location: '',
+        startAt: program.startAt ?? Timestamp.now(),
+        durationMinutes: 45,
+        coachUid,
+        coachName,
+        objective: `${PROG_DONE_OVERRIDE_PREFIX}${program.id}:${cleanKey}`.slice(
+          0,
+          VALIDATION_LIMITS.SESSION_OBJECTIVE_MAX
+        ),
+        isPaid: false,
+        priceCents: 0,
+        createdByUid: currentUid,
+        createdByRole: 'member',
+        completed,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
     }
 
+    if (options?.actorRole === 'member') {
+      const match = /^w(\d+)-s(\d+)$/i.exec(cleanKey);
+      const sessionHumanLabel = match
+        ? `Semaine ${match[1]} · Séance ${match[2]}`
+        : cleanKey;
+      void notifyCoachesOfMemberActivityBestEffort({
+        type: 'program_session_completed',
+        coachUids: program.coachUid ? [program.coachUid] : [],
+        eventId: program.id,
+        eventTitle: program.title || `Programme ${program.distance}`,
+        eventStartAt: Timestamp.now(),
+        registrationId: sanitizeNotifId(`${program.id}_${cleanKey}`, program.id, 4),
+        memberEmail: program.memberEmail,
+        memberName: program.memberName,
+        details: completed
+          ? `${sessionHumanLabel} validée (${nextKeys.length}/${totalSessions}).`
+          : `Validation retirée sur ${sessionHumanLabel} (${nextKeys.length}/${totalSessions}).`,
+        targetSection: 'members',
+        includeReferentCoach: true,
+        skipEventCoachLookup: true,
+      });
+    }
+  } catch (error) {
     handleFirestoreError(
       error,
       OperationType.UPDATE,
@@ -11321,6 +11302,7 @@ export async function deleteTrainingProgram(
       `${PROG_NOTIF_ACK_PREFIX}prog__${programId}`,
       `${PROG_NOTIF_ACK_PREFIX}week__${programId}__`,
       `${PROG_VMA_RESULT_PREFIX}${programId}`,
+      `${PROG_DONE_OVERRIDE_PREFIX}${programId}:`,
     ];
     const currentEmail = auth.currentUser?.email?.trim().toLowerCase() ?? '';
     const currentUid = auth.currentUser?.uid ?? '';

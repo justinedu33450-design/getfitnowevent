@@ -332,27 +332,27 @@ export function ExerciseBlocksEditor({
 
   return (
     <div
-      className={`rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] ${
-        compact ? 'p-3 space-y-2.5' : 'p-4 space-y-3'
+      className={`rounded-[12px] border border-emerald-200/80 bg-emerald-50/35 dark:border-[#2C3236] dark:bg-[#252A2E] ${
+        compact ? 'p-3 space-y-2.5' : 'p-3.5 space-y-3'
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           <Dumbbell
-            className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+            className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#B8ECE4]"
             aria-hidden="true"
           />
-          <span className="text-sm font-semibold tabular-nums text-[var(--ios-label)]">
+          <span className="font-display text-sm font-bold tabular-nums text-slate-900 dark:text-[#F2F5F5]">
             Exercices du programme ({blocks.length})
           </span>
-          <span className="text-[11px] text-[var(--ios-label-secondary)]">
+          <span className="text-[11px] text-slate-500 dark:text-[#7E8A8F]">
             · Glissez-déposez pour ajouter ou réorganiser
           </span>
         </div>
 
         {blocks.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#248A3D] tabular-nums dark:text-[#30D158]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 tabular-nums dark:text-[#B8ECE4]">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {totalEstimatedSeconds > 0
                 ? `Charge ~${formatClockMmSs(totalEstimatedSeconds)}`
@@ -362,7 +362,7 @@ export function ExerciseBlocksEditor({
               <button
                 type="button"
                 onClick={() => onApplyDurationMinutes(estimatedMinutes)}
-                className="rounded-[8px] border border-[#007AFF]/25 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/8 dark:border-[#0A84FF]/35 dark:bg-[#1C1C1E] dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/15 tabular-nums cursor-pointer"
+                className="rounded-[6px] border border-emerald-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-50 dark:border-[#B8ECE4]/40 dark:bg-[#121517] dark:text-[#B8ECE4] dark:hover:bg-[#2C3236] tabular-nums cursor-pointer"
               >
                 Appliquer ~{estimatedMinutes} min
               </button>
@@ -382,7 +382,7 @@ export function ExerciseBlocksEditor({
                   }
                   setCollapsedIndices(next);
                 }}
-                className="rounded-[8px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E] cursor-pointer"
+                className="rounded-[6px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5] cursor-pointer"
               >
                 {blocks.every((_, i) => collapsedIndices[i])
                   ? 'Tout déplier'
@@ -395,9 +395,9 @@ export function ExerciseBlocksEditor({
 
       {onObjectiveChange && (
         <div>
-          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ios-label-secondary)]">
+          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-[#9BA4A6]">
             <Target
-              className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]"
+              className="h-3.5 w-3.5 text-emerald-700 dark:text-[#B8ECE4]"
               aria-hidden="true"
             />
             Objectif de la séance (optionnel)
@@ -408,13 +408,13 @@ export function ExerciseBlocksEditor({
             value={objective ?? ''}
             onChange={(e) => onObjectiveChange(e.target.value)}
             placeholder="Ex. Circuit full body, Endurance & gainage..."
-            className="mt-1 min-h-[40px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-xs text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF]"
+            className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#2C3236] dark:bg-[#121517] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4]"
           />
         </div>
       )}
 
       {parsedFromSource.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3 py-2 text-xs text-[#0055B3] dark:border-[#0A84FF]/35 dark:bg-[#0A84FF]/15 dark:text-[#64D2FF]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-sky-200 bg-sky-50/80 px-3 py-2 text-xs text-sky-900 dark:border-sky-800/60 dark:bg-sky-950/35 dark:text-sky-100">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {parsedFromSource.length} exercice
@@ -424,7 +424,7 @@ export function ExerciseBlocksEditor({
           <button
             type="button"
             onClick={handleConvertTextToBlocks}
-            className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] bg-[#007AFF] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
+            className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] bg-sky-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-sky-800 dark:bg-sky-500 dark:text-[#1E2225] dark:hover:bg-sky-400 cursor-pointer"
           >
             Convertir en blocs
           </button>
@@ -454,15 +454,15 @@ export function ExerciseBlocksEditor({
               setDropTarget('append');
             }}
             onDrop={(e) => handleDropAt(e, 'append')}
-            className={`rounded-[12px] border-2 border-dashed px-3.5 py-3 text-xs transition-colors ${
+            className={`rounded-[10px] border-2 border-dashed px-3 py-3 text-xs transition-colors ${
               dragState || dropTarget === 'append'
-                ? 'border-[#007AFF] bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
-                : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] dark:bg-[#1C1C1E]'
+                ? 'border-emerald-500 bg-emerald-50/75 text-emerald-800 dark:border-[#B8ECE4] dark:bg-[#B8ECE4]/10 dark:text-[#B8ECE4]'
+                : 'border-slate-300 bg-white/80 text-slate-600 dark:border-[#2C2C2C] dark:bg-[#121517] dark:text-[#9BA4A6]'
             }`}
           >
             {dragState
               ? 'Déposez l’exercice ici pour créer un bloc'
-              : 'Insérez ou glissez-déposez chaque exercice sous forme de bloc (répétitions ou durée, tours, pauses et repos) pour structurer la séance.'}
+              : 'Insérez ou glissez-déposez chaque exercice sous forme de bloc (répétitions ou durée, tours, pauses et repos) pour piloter chaque étape directement avec le timer.'}
           </p>
         ) : (
           <div className="space-y-2.5">
@@ -542,22 +542,22 @@ export function ExerciseBlocksEditor({
                     handleDropAt(e, { index: idx, position });
                   }}
                   onDragEnd={resetDragState}
-                  className={`relative rounded-[14px] border bg-white p-3.5 shadow-2xs transition-all dark:bg-[#1C1C1E] ${
+                  className={`relative rounded-[12px] border bg-white p-3.5 shadow-2xs transition-all dark:bg-[#121517] ${
                     isDraggingThis
-                      ? 'scale-[0.985] border-[#007AFF] opacity-45 ring-2 ring-[#007AFF]/30 dark:border-[#0A84FF]'
-                      : 'border-[var(--ios-separator)]'
+                      ? 'scale-[0.985] border-emerald-500 opacity-45 ring-2 ring-emerald-500/30 dark:border-[#B8ECE4]'
+                      : 'border-slate-200 dark:border-[#2C3236]'
                   }`}
                 >
                   {showInsertBefore && (
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -top-2 left-2 right-2 z-10 h-1 rounded-full bg-[#007AFF] shadow-xs dark:bg-[#0A84FF]"
+                      className="pointer-events-none absolute -top-2 left-2 right-2 z-10 h-1 rounded-full bg-emerald-600 shadow-xs dark:bg-[#B8ECE4]"
                     />
                   )}
                   {showInsertAfter && (
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -bottom-2 left-2 right-2 z-10 h-1 rounded-full bg-[#007AFF] shadow-xs dark:bg-[#0A84FF]"
+                      className="pointer-events-none absolute -bottom-2 left-2 right-2 z-10 h-1 rounded-full bg-emerald-600 shadow-xs dark:bg-[#B8ECE4]"
                     />
                   )}
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -565,7 +565,7 @@ export function ExerciseBlocksEditor({
                       <span
                         data-drag-handle="true"
                         title="Glisser pour réorganiser"
-                        className="inline-flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-[6px] text-[var(--ios-label-tertiary)] hover:bg-[#F2F2F7] hover:text-[#007AFF] active:cursor-grabbing dark:hover:bg-[#2C2C2E] dark:hover:text-[#0A84FF]"
+                        className="inline-flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-[6px] text-slate-400 hover:bg-slate-100 hover:text-emerald-700 active:cursor-grabbing dark:text-[#7E8A8F] dark:hover:bg-[#2C3236] dark:hover:text-[#4ADE80]"
                       >
                         <GripVertical className="h-4 w-4" aria-hidden="true" />
                       </span>
@@ -583,7 +583,7 @@ export function ExerciseBlocksEditor({
                             ? 'Déplier les paramètres'
                             : 'Plier les paramètres'
                         }
-                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:hover:bg-[#2C2C2E] cursor-pointer"
+                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9BA4A6] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
                       >
                         {isCollapsed ? (
                           <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -591,7 +591,7 @@ export function ExerciseBlocksEditor({
                           <ChevronDown className="h-4 w-4" aria-hidden="true" />
                         )}
                       </button>
-                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] bg-[#007AFF] text-[11px] font-bold tabular-nums text-white dark:bg-[#0A84FF]">
+                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-slate-900 text-[11px] font-bold tabular-nums text-white dark:bg-[#B8ECE4] dark:text-[#14181A]">
                         {idx + 1}
                       </span>
                       <select
@@ -604,21 +604,21 @@ export function ExerciseBlocksEditor({
                             e.target.value as ExerciseCategory
                           )
                         }
-                        className={`min-h-[24px] rounded-[6px] border px-1.5 py-0.5 text-[10px] font-semibold cursor-pointer focus:outline-none ${catMeta.badgeClass}`}
+                        className={`min-h-[24px] rounded-[6px] border px-1.5 py-0.5 text-[11px] font-semibold cursor-pointer focus:outline-none ${catMeta.badgeClass}`}
                       >
                         <option value="strength">Renforcement</option>
                         <option value="running">Course</option>
                         <option value="mobility">Mobilité</option>
                       </select>
-                      <span className="truncate text-sm font-semibold text-[var(--ios-label)]">
+                      <span className="truncate font-display text-sm font-bold text-slate-900 dark:text-[#F2F5F5]">
                         {item.name || `Exercice ${idx + 1}`}
                       </span>
                       {isCollapsed ? (
-                        <span className="hidden sm:inline truncate text-[11px] font-medium text-[#248A3D] tabular-nums dark:text-[#30D158]">
+                        <span className="hidden sm:inline truncate text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#B8ECE4]">
                           · {formatExerciseParamsSummary(item)}
                         </span>
                       ) : (
-                        <span className="text-[11px] font-semibold text-[var(--ios-label-secondary)] tabular-nums">
+                        <span className="text-[11px] font-semibold text-slate-500 tabular-nums dark:text-[#7E8A8F]">
                           {blockSec > 0
                             ? `~${formatClockMmSs(blockSec)}`
                             : 'Durée libre'}
@@ -633,7 +633,7 @@ export function ExerciseBlocksEditor({
                         onClick={() => handleMoveBlock(idx, -1)}
                         aria-label={`Monter l’exercice ${idx + 1}`}
                         title="Monter"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] disabled:opacity-35 dark:bg-[#2C2C2E] cursor-pointer"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5] cursor-pointer"
                       >
                         <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -643,7 +643,7 @@ export function ExerciseBlocksEditor({
                         onClick={() => handleMoveBlock(idx, 1)}
                         aria-label={`Descendre l’exercice ${idx + 1}`}
                         title="Descendre"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] disabled:opacity-35 dark:bg-[#2C2C2E] cursor-pointer"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5] cursor-pointer"
                       >
                         <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -652,7 +652,7 @@ export function ExerciseBlocksEditor({
                         onClick={() => handleDuplicateBlock(idx)}
                         aria-label={`Dupliquer l’exercice ${idx + 1}`}
                         title="Dupliquer"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] disabled:opacity-35 dark:bg-[#2C2C2E] cursor-pointer"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5] cursor-pointer"
                       >
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -661,7 +661,7 @@ export function ExerciseBlocksEditor({
                         onClick={() => handleRemoveBlock(idx)}
                         aria-label={`Retirer l’exercice ${idx + 1}`}
                         title="Retirer"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#2C2C2E] dark:hover:text-[#FF6961] cursor-pointer"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#7E8A8F] dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -682,13 +682,13 @@ export function ExerciseBlocksEditor({
                           }
                           aria-label={`Nom de l’exercice ${idx + 1}`}
                           placeholder="Nom de l’exercice (ex. Squats gobelet, Fractionné 30/30...)"
-                          className="min-h-[38px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-xs font-semibold text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                          className="min-h-[36px] w-full rounded-[8px] border border-slate-300 bg-slate-50/70 px-2.5 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4]"
                         />
                       </div>
 
                       <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-5">
                         <div>
-                          <label className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)]">
+                          <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                             Répétitions
                           </label>
                           <input
@@ -709,12 +709,12 @@ export function ExerciseBlocksEditor({
                                 )
                               )
                             }
-                            className="mt-1 min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                            className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)]">
+                          <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                             Durée (sec)
                           </label>
                           <input
@@ -735,12 +735,12 @@ export function ExerciseBlocksEditor({
                                 )
                               )
                             }
-                            className="mt-1 min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                            className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)]">
+                          <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                             Nb tours
                           </label>
                           <input
@@ -761,12 +761,12 @@ export function ExerciseBlocksEditor({
                                 )
                               )
                             }
-                            className="mt-1 min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                            className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)]">
+                          <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                             Pause (sec)
                           </label>
                           <input
@@ -787,12 +787,12 @@ export function ExerciseBlocksEditor({
                                 )
                               )
                             }
-                            className="mt-1 min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                            className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)]">
+                          <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#7E8A8F]">
                             Repos (sec)
                           </label>
                           <input
@@ -813,7 +813,7 @@ export function ExerciseBlocksEditor({
                                 )
                               )
                             }
-                            className="mt-1 min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 text-xs font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                            className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:focus:border-[#B8ECE4]"
                           />
                         </div>
                       </div>
@@ -827,21 +827,21 @@ export function ExerciseBlocksEditor({
                             handleUpdateField(idx, 'notes', e.target.value)
                           }
                           placeholder="Consigne / charge / allure (ex. 12 kg, 90% VMA...)"
-                          className="min-h-[36px] flex-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-xs text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                          className="min-h-[34px] flex-1 rounded-[8px] border border-slate-200 bg-slate-50/70 px-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4]"
                         />
-                        <span className="shrink-0 text-[11px] font-medium text-[#248A3D] tabular-nums dark:text-[#30D158]">
+                        <span className="shrink-0 text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#B8ECE4]">
                           {formatExerciseParamsSummary(item)}
                         </span>
                       </div>
 
                       {libDetails?.description && (
-                        <div className="mt-2 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-2 text-[11px] leading-relaxed text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
-                          <span className="font-semibold text-[var(--ios-label)]">
+                        <div className="mt-2 rounded-[8px] border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#2C3236] dark:bg-[#252A2E] dark:text-[#9BA4A6]">
+                          <span className="font-semibold text-slate-700 dark:text-[#F2F5F5]">
                             Exécution &amp; posture :
                           </span>{' '}
                           {libDetails.description}
                           {libDetails.intensityHint && (
-                            <span className="mt-1 block text-[10px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
+                            <span className="mt-1 block text-[11px] font-medium text-emerald-700 dark:text-[#B8ECE4]">
                               Repère : {libDetails.intensityHint}
                             </span>
                           )}
@@ -861,7 +861,7 @@ export function ExerciseBlocksEditor({
         <button
           type="button"
           onClick={handleAddBlankBlock}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[#007AFF] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0062CC] disabled:opacity-50 dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-50 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Ajouter un bloc d’exercice</span>
@@ -870,7 +870,7 @@ export function ExerciseBlocksEditor({
         <button
           type="button"
           onClick={() => setShowLibraryPicker((prev) => !prev)}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[var(--ios-separator)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--ios-label)] transition-colors hover:bg-black/5 dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C] cursor-pointer"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-[#2C3236] dark:bg-[#121517] dark:text-[#F2F5F5] dark:hover:bg-[#242424] cursor-pointer"
         >
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
           <span>
@@ -882,16 +882,16 @@ export function ExerciseBlocksEditor({
       </div>
 
       {showLibraryPicker && (
-        <div className="rounded-[14px] border border-[var(--ios-separator)] bg-white p-3 space-y-2.5 dark:bg-[#1C1C1E]">
+        <div className="rounded-[12px] border border-slate-200 bg-white p-3 space-y-2.5 dark:border-[#2C3236] dark:bg-[#121517]">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[var(--ios-label)]">
+            <span className="text-xs font-bold text-slate-800 dark:text-[#F2F5F5]">
               Insérer un exercice existant comme bloc
             </span>
             <button
               type="button"
               onClick={() => setShowLibraryPicker(false)}
               aria-label="Fermer la bibliothèque"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-[6px] text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-[#7E8A8F] dark:hover:bg-[#2C3236] dark:hover:text-[#E5E5E5] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -900,7 +900,7 @@ export function ExerciseBlocksEditor({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ios-label-tertiary)]"
+                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
                 aria-hidden="true"
               />
               <input
@@ -908,7 +908,7 @@ export function ExerciseBlocksEditor({
                 value={librarySearch}
                 onChange={(e) => setLibrarySearch(e.target.value)}
                 placeholder="Rechercher un exercice..."
-                className="min-h-[36px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] pl-8 pr-3 text-xs text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
+                className="min-h-[36px] w-full rounded-[8px] border border-slate-300 bg-slate-50 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#F2F5F5] dark:placeholder:text-[#525252] dark:focus:border-[#B8ECE4]"
               />
             </div>
 
@@ -925,10 +925,10 @@ export function ExerciseBlocksEditor({
                   key={cat.id}
                   type="button"
                   onClick={() => setLibraryCategory(cat.id)}
-                  className={`min-h-[32px] rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${
+                  className={`min-h-[32px] rounded-[8px] border px-2 py-1 text-[11px] font-semibold cursor-pointer transition-colors ${
                     libraryCategory === cat.id
-                      ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
-                      : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E]'
+                      ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#B8ECE4] dark:bg-[#B8ECE4] dark:text-[#14181A]'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-[#2C3236] dark:bg-[#2C3236] dark:text-[#9BA4A6] dark:hover:text-[#E5E5E5]'
                   }`}
                 >
                   {cat.label}
@@ -939,7 +939,7 @@ export function ExerciseBlocksEditor({
 
           <div className="max-h-52 space-y-1.5 overflow-y-auto pr-0.5">
             {filteredPickerOptions.length === 0 ? (
-              <p className="py-4 text-center text-xs text-[var(--ios-label-secondary)]">
+              <p className="py-4 text-center text-xs text-slate-500 dark:text-[#7E8A8F]">
                 Aucun exercice trouvé.
               </p>
             ) : (
@@ -966,34 +966,34 @@ export function ExerciseBlocksEditor({
                       setDragState({ kind: 'picker', option: opt });
                     }}
                     onDragEnd={resetDragState}
-                    className={`group flex w-full items-center justify-between gap-2 rounded-[10px] border bg-[#F2F2F7] px-2.5 py-2 text-left transition-all select-none dark:bg-[#2C2C2E] ${
+                    className={`group flex w-full items-center justify-between gap-2 rounded-[8px] border bg-slate-50/70 px-2.5 py-2 text-left transition-all select-none dark:bg-[#2C3236] ${
                       isDisabled
-                        ? 'opacity-50 border-[var(--ios-separator)]'
+                        ? 'opacity-50 border-slate-200 dark:border-[#2C3236]'
                         : isBeingDragged
-                          ? 'scale-[0.98] border-[#007AFF] opacity-50 ring-2 ring-[#007AFF]/30 cursor-grabbing dark:border-[#0A84FF]'
-                          : 'border-[var(--ios-separator)] hover:border-[#007AFF]/50 hover:bg-[#007AFF]/8 cursor-grab active:cursor-grabbing dark:hover:border-[#0A84FF]/50 dark:hover:bg-[#0A84FF]/12'
+                          ? 'scale-[0.98] border-emerald-500 opacity-50 ring-2 ring-emerald-500/30 cursor-grabbing dark:border-[#B8ECE4]'
+                          : 'border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 cursor-grab active:cursor-grabbing dark:border-[#2C3236] dark:hover:border-[#4ADE80]/50 dark:hover:bg-[#4ADE80]/10'
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <span
                         aria-hidden="true"
                         title="Glisser vers les blocs"
-                        className="inline-flex shrink-0 items-center justify-center text-[var(--ios-label-tertiary)] group-hover:text-[#007AFF] dark:group-hover:text-[#0A84FF]"
+                        className="inline-flex shrink-0 items-center justify-center text-slate-300 group-hover:text-emerald-600 dark:text-[#525252] dark:group-hover:text-[#4ADE80]"
                       >
                         <GripVertical className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="truncate text-xs font-semibold text-[var(--ios-label)]">
+                          <span className="truncate text-xs font-semibold text-slate-900 dark:text-[#F2F5F5]">
                             {opt.name}
                           </span>
                           <span
-                            className={`rounded-[6px] border px-1.5 py-0.2 text-[9px] font-semibold ${meta.badgeClass}`}
+                            className={`rounded-[6px] border px-1.5 py-0.2 text-[11px] font-semibold ${meta.badgeClass}`}
                           >
                             {meta.shortLabel}
                           </span>
                         </div>
-                        <p className="mt-0.5 truncate text-[10px] text-[var(--ios-label-secondary)] tabular-nums">
+                        <p className="mt-0.5 truncate text-[11px] text-slate-500 tabular-nums dark:text-[#7E8A8F]">
                           {formatExerciseParamsSummary(opt.defaultParams)}
                         </p>
                       </div>
@@ -1003,7 +1003,7 @@ export function ExerciseBlocksEditor({
                       disabled={isDisabled}
                       onClick={() => handleInsertFromLibrary(opt)}
                       aria-label={`Ajouter ${opt.name}`}
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#007AFF] text-white hover:bg-[#0062CC] disabled:opacity-50 dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50 dark:bg-[#B8ECE4] dark:text-[#14181A] dark:hover:bg-[#C5F1EA] cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
