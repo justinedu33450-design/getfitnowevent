@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { GETFITNOW_G_PATH } from './BrandMark';
+import { BRAND_ICON_SRC } from './BrandMark';
 import { SplashProgressBar } from './SplashProgressBar';
 
 /** Target choreography duration in milliseconds */
@@ -231,8 +231,8 @@ export function SplashScreen({
 
       {/* Main centered composition */}
       <div className="relative z-[1] flex w-full max-w-[360px] flex-col items-center justify-center px-6 text-center">
-        {/* Stylized G symbol surrounded by a discreet luminous circular loading ring */}
-        <div className="splash-logo-reveal relative flex h-[156px] w-[156px] sm:h-[172px] sm:w-[172px] items-center justify-center">
+        {/* Exact faithful GetFitNow logo surrounded by a discreet luminous circular loading ring */}
+        <div className="splash-logo-reveal relative flex h-[176px] w-[176px] sm:h-[196px] sm:w-[196px] items-center justify-center">
           {/* Soft ambient mint aura pulsing discreetly behind the ring */}
           <div
             aria-hidden="true"
@@ -302,42 +302,17 @@ export function SplashScreen({
             </g>
           </svg>
 
-          {/* Stylized G symbol (#B8ECE4) directly inside the #1E2225 glass medallion */}
-          <div
-            className={`relative flex h-[96px] w-[96px] sm:h-[108px] sm:w-[108px] items-center justify-center rounded-[26px] border border-white/[0.14] bg-[#1E2225] ${
+          {/* Exact faithful GetFitNow metallic squircle logo inside the loading ring */}
+          <img
+            src={BRAND_ICON_SRC}
+            alt="GetFitNow"
+            width={108}
+            height={108}
+            draggable={false}
+            className={`relative h-[96px] w-[96px] sm:h-[108px] sm:w-[108px] object-contain ${
               prefersReducedMotion ? '' : 'splash-g-breath'
             }`}
-            style={{
-              backgroundImage:
-                'linear-gradient(145deg, rgba(232,248,245,0.08) 0%, rgba(184,236,228,0.02) 48%, rgba(30,34,37,0) 100%)',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)',
-            }}
-          >
-            <svg
-              viewBox="0 0 512 512"
-              className="h-[78%] w-[78%]"
-              fill="none"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient
-                  id={`splash-g-fill-${uid}`}
-                  x1="0%"
-                  y1="0%"
-                  x2="0%"
-                  y2="100%"
-                >
-                  <stop offset="0%" stopColor="#D3F7F1" />
-                  <stop offset="100%" stopColor="#B8ECE4" />
-                </linearGradient>
-              </defs>
-              <path
-                d={GETFITNOW_G_PATH}
-                fill={`url(#splash-g-fill-${uid})`}
-                transform="translate(256 256) scale(1.16) translate(-256 -256)"
-              />
-            </svg>
-          </div>
+          />
         </div>
 
         {/* Brand name & thin subtitle */}

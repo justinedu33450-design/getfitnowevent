@@ -57,6 +57,8 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
+          'brand-icon.png',
+          'brand-g.png',
           'icon.svg',
           'favicon.ico',
           'favicon-32x32.png',
