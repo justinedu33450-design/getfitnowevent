@@ -59,8 +59,8 @@ export default defineConfig(() => {
         includeAssets: [
           'brand-icon.png',
           'brand-g.png',
-          'icon.svg',
           'favicon.ico',
+          'favicon-16x16.png',
           'favicon-32x32.png',
           'apple-touch-icon.png',
           'pwa-192x192.png',
@@ -105,6 +105,8 @@ export default defineConfig(() => {
           clientsClaim: true,
           cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2}'],
+          globIgnores: ['**/assets/aistudio/**'],
+          ignoreURLParametersMatching: [/^v$/],
           navigateFallback: null,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           runtimeCaching: [

@@ -50,7 +50,7 @@ export function PWAInstallButton() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <img
-                    src="/apple-touch-icon.png"
+                    src="/apple-touch-icon.png?v=2"
                     alt="Icône GetFitNow"
                     className="h-11 w-11 rounded-[12px] border border-[#14181A]/[0.08] dark:border-[#F2F5F5]/[0.1]"
                   />
