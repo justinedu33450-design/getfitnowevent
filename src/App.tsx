@@ -378,7 +378,7 @@ export default function App() {
     document.documentElement.classList.toggle('dark', isDark);
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', isDark ? '#0e0e0e' : '#f8fafc');
+      themeMeta.setAttribute('content', isDark ? '#000000' : '#FFFFFF');
     }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -2019,7 +2019,7 @@ export default function App() {
   ]);
 
   const appShell = (
-    <div className="calendar-dot-backdrop flex min-h-screen flex-col pb-28 text-slate-900 transition-colors duration-150 dark:text-[#E5E5E5] md:pb-0">
+    <div className="flex min-h-screen flex-col bg-white pb-[calc(64px+env(safe-area-inset-bottom))] text-black transition-colors duration-150 dark:bg-black dark:text-white md:pb-0">
       {mapsQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 dark:bg-amber-950/80 dark:border-amber-800 dark:text-amber-200 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -2662,20 +2662,20 @@ export default function App() {
                     <div
                       role="tablist"
                       aria-label="Sous-sections de gestion coach"
-                      className="inline-flex flex-wrap items-center gap-1 rounded-[12px] border border-slate-200 bg-slate-100/90 p-1 dark:border-[#262626] dark:bg-[#1F1F1F]"
+                      className="inline-flex flex-wrap items-center gap-1 rounded-[12px] bg-[#F2F2F7] p-1 dark:bg-[#1C1C1E]"
                     >
                       <button
                         type="button"
                         role="tab"
                         aria-selected={manageTab === 'events'}
                         onClick={() => setManageTab('events')}
-                        className={`inline-flex min-h-[38px] items-center gap-2 rounded-[8px] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-[10px] px-4 py-2 text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                           manageTab === 'events'
-                            ? 'bg-white text-slate-900 shadow-xs dark:bg-[#161616] dark:text-[#E5E5E5]'
-                            : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                            ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
+                            : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                         }`}
                       >
-                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Calendar className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                         <span>Événements &amp; Disciplines</span>
                       </button>
                       <button
@@ -2683,13 +2683,13 @@ export default function App() {
                         role="tab"
                         aria-selected={manageTab === 'exercises'}
                         onClick={() => setManageTab('exercises')}
-                        className={`inline-flex min-h-[38px] items-center gap-2 rounded-[8px] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-[10px] px-4 py-2 text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                           manageTab === 'exercises'
-                            ? 'bg-white text-slate-900 shadow-xs dark:bg-[#161616] dark:text-[#E5E5E5]'
-                            : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                            ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
+                            : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                         }`}
                       >
-                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                        <BookOpen className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                         <span>Bibliothèque d’exercices &amp; Programmes</span>
                       </button>
                     </div>
@@ -2885,21 +2885,21 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-[#262626]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-slate-500 dark:text-[#8E8E8E] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <footer className="border-t border-[var(--ios-separator)] bg-[#F2F2F7]/60 dark:bg-[#1C1C1E]/60">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-[13px] leading-[18px] text-[var(--ios-label-secondary)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} GetFitNow Event · Réservations sportives en ligne</p>
           <div className="flex flex-wrap items-center gap-5">
             <button
               type="button"
               onClick={() => setActiveSection('calendar')}
-              className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
+              className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
             >
               Calendrier
             </button>
             <button
               type="button"
               onClick={() => setActiveSection('sessions')}
-              className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
+              className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
             >
               Séances
             </button>
@@ -2907,7 +2907,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveSection('messages')}
-                className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
               >
                 Messagerie
               </button>
@@ -2919,7 +2919,7 @@ export default function App() {
                   setMemberAuthReturnToCalendar(false);
                   setActiveSection('member-profile');
                 }}
-                className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
               >
                 Mon profil
               </button>
@@ -2928,7 +2928,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveSection('manage')}
-                className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
               >
                 Espace coach
               </button>
@@ -2940,7 +2940,7 @@ export default function App() {
                   setMemberAuthReturnToCalendar(false);
                   setActiveSection('manage');
                 }}
-                className="hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="min-h-[44px] hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
               >
                 Espace coach
               </button>
@@ -3104,19 +3104,19 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 left-4 z-50 flex max-w-sm items-start gap-2.5 rounded-[16px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-950 shadow-lg dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] md:bottom-5"
+          className="ios-material fixed bottom-[calc(64px+env(safe-area-inset-bottom))] left-4 z-50 flex max-w-sm items-start gap-3 rounded-[16px] border border-[var(--ios-separator)] px-4 py-3 text-[13px] leading-[18px] text-black shadow-xl dark:text-white md:bottom-5"
         >
           <Sparkles
-            className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+            className="mt-0.5 h-5 w-5 shrink-0 text-[#34C759] dark:text-[#30D158]"
             aria-hidden="true"
           />
           <div className="min-w-0 flex-1">
-            <p className="font-bold">
+            <p className="text-[15px] font-semibold">
               {badgeToast.badges.length === 1
                 ? `Nouveau badge débloqué : ${badgeToast.badges[0].title}`
                 : `${badgeToast.badges.length} nouveaux badges débloqués`}
             </p>
-            <p className="mt-0.5 text-emerald-800 dark:text-[#A3A3A3]">
+            <p className="mt-0.5 text-[var(--ios-label-secondary)]">
               {badgeToast.badges.map((b) => b.title).join(' · ')}
             </p>
             <button
@@ -3134,7 +3134,7 @@ export default function App() {
                     ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }, 100);
               }}
-              className="mt-2 inline-flex min-h-[30px] items-center rounded-[8px] bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+              className="mt-2 inline-flex min-h-[36px] items-center rounded-[12px] bg-[#007AFF] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
             >
               Voir mes badges
             </button>
@@ -3143,9 +3143,9 @@ export default function App() {
             type="button"
             onClick={() => setBadgeToast(null)}
             aria-label="Fermer la notification de badge"
-            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] text-emerald-700 hover:bg-emerald-100 dark:text-[#8E8E8E] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[var(--ios-label-secondary)] hover:bg-black/5 hover:text-black dark:hover:bg-white/10 dark:hover:text-white cursor-pointer"
           >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -3168,7 +3168,7 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-label="Modifier mon mot de passe"
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs dark:bg-black/75 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
           onClick={() => setPasswordModalOpen(false)}
         >
           <div
@@ -3189,7 +3189,7 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="signout-confirm-modal-title"
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs dark:bg-black/75 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
           onClick={() => {
             if (!isSigningOut) {
               setSignOutConfirmOpen(false);
@@ -3198,21 +3198,21 @@ export default function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-[20px] border border-slate-200 bg-white p-5 shadow-2xl dark:border-[#262626] dark:bg-[#161616] sm:max-w-md sm:rounded-[20px]"
+            className="w-full rounded-t-[24px] border border-[var(--ios-separator)] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl dark:bg-[#1C1C1E] sm:max-w-md sm:rounded-[24px] sm:pb-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#FF3B30]/12 text-[#FF3B30] dark:bg-[#FF453A]/15 dark:text-[#FF453A]">
                   <LogOut className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
                   <h3
                     id="signout-confirm-modal-title"
-                    className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]"
+                    className="ios-headline text-black dark:text-white"
                   >
                     Confirmer la déconnexion
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
+                  <p className="mt-1 text-[15px] leading-[20px] text-[var(--ios-label-secondary)]">
                     Voulez-vous vraiment vous déconnecter
                     {signOutFirstName ? ` (${signOutFirstName})` : ''} ?
                   </p>
@@ -3223,18 +3223,18 @@ export default function App() {
                 disabled={isSigningOut}
                 onClick={() => setSignOutConfirmOpen(false)}
                 aria-label="Fermer la fenêtre de confirmation"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white disabled:opacity-50 cursor-pointer"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end">
               <button
                 type="button"
                 disabled={isSigningOut}
                 onClick={() => setSignOutConfirmOpen(false)}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] disabled:opacity-50 cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[#F2F2F7] px-5 py-2.5 text-[15px] font-semibold text-black hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] disabled:opacity-50 cursor-pointer"
               >
                 Annuler
               </button>
@@ -3242,9 +3242,9 @@ export default function App() {
                 type="button"
                 disabled={isSigningOut}
                 onClick={() => void handleSignOut()}
-                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[10px] bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-600 disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-[#FF3B30] px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-[#E0352B] dark:bg-[#FF453A] dark:hover:bg-[#E83A30] disabled:opacity-60 cursor-pointer"
               >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <LogOut className="h-4 w-4" aria-hidden="true" />
                 {isSigningOut ? 'Déconnexion...' : 'Se déconnecter'}
               </button>
             </div>

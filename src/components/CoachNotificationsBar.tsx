@@ -99,7 +99,7 @@ function getNotificationMeta(
       return {
         label: 'Nouvel inscrit',
         badgeClass:
-          'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]',
+          'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]',
         showEventTime: true,
         icon: UserPlus,
       };
@@ -107,7 +107,7 @@ function getNotificationMeta(
       return {
         label: 'Désinscription',
         badgeClass:
-          'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
+          'border-[#FF3B30]/25 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF453A]',
         showEventTime: true,
         icon: UserMinus,
       };
@@ -115,7 +115,7 @@ function getNotificationMeta(
       return {
         label: 'Séance validée',
         badgeClass:
-          'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]',
+          'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]',
         showEventTime: true,
         icon: CheckCircle2,
       };
@@ -123,7 +123,7 @@ function getNotificationMeta(
       return {
         label: 'Avis adhérent',
         badgeClass:
-          'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+          'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#B25000] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]',
         showEventTime: true,
         icon: Star,
       };
@@ -131,7 +131,7 @@ function getNotificationMeta(
       return {
         label: 'J’aime',
         badgeClass:
-          'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
+          'border-[#FF3B30]/25 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF453A]',
         showEventTime: true,
         icon: Heart,
       };
@@ -139,7 +139,7 @@ function getNotificationMeta(
       return {
         label: 'Message reçu',
         badgeClass:
-          'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300',
+          'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]',
         showEventTime: false,
         icon: MessageSquare,
       };
@@ -147,7 +147,7 @@ function getNotificationMeta(
       return {
         label: 'Profil modifié',
         badgeClass:
-          'border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300',
+          'border-[#5856D6]/25 bg-[#5856D6]/10 text-[#5856D6] dark:border-[#5E5CE6]/30 dark:bg-[#5E5CE6]/15 dark:text-[#5E5CE6]',
         showEventTime: false,
         icon: UserCog,
       };
@@ -155,7 +155,7 @@ function getNotificationMeta(
       return {
         label: 'Coach référent',
         badgeClass:
-          'border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
+          'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]',
         showEventTime: false,
         icon: UserCheck,
       };
@@ -163,7 +163,7 @@ function getNotificationMeta(
       return {
         label: 'Séance réalisée',
         badgeClass:
-          'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]',
+          'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]',
         showEventTime: true,
         icon: Dumbbell,
       };
@@ -171,7 +171,7 @@ function getNotificationMeta(
       return {
         label: 'Séance réglée',
         badgeClass:
-          'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+          'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#B25000] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]',
         showEventTime: true,
         icon: CreditCard,
       };
@@ -179,7 +179,7 @@ function getNotificationMeta(
       return {
         label: 'Programme réglé',
         badgeClass:
-          'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+          'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#B25000] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]',
         showEventTime: false,
         icon: CreditCard,
       };
@@ -187,7 +187,7 @@ function getNotificationMeta(
       return {
         label: 'Test VMA',
         badgeClass:
-          'border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300',
+          'border-[#5856D6]/25 bg-[#5856D6]/10 text-[#5856D6] dark:border-[#5E5CE6]/30 dark:bg-[#5E5CE6]/15 dark:text-[#5E5CE6]',
         showEventTime: false,
         icon: Gauge,
       };
@@ -195,7 +195,7 @@ function getNotificationMeta(
       return {
         label: 'Séance programme',
         badgeClass:
-          'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]',
+          'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]',
         showEventTime: false,
         icon: Activity,
       };
@@ -203,7 +203,7 @@ function getNotificationMeta(
       return {
         label: 'Séance déplacée',
         badgeClass:
-          'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300',
+          'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]',
         showEventTime: true,
         icon: CalendarClock,
       };
@@ -211,7 +211,7 @@ function getNotificationMeta(
       return {
         label: 'Anniversaire',
         badgeClass:
-          'border-rose-200 bg-gradient-to-r from-rose-50 via-amber-50 to-pink-50 text-rose-800 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200',
+          'border-[#FF9500]/30 bg-[#FF9500]/12 text-[#B25000] dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]',
         showEventTime: false,
         icon: Cake,
       };
@@ -219,7 +219,7 @@ function getNotificationMeta(
       return {
         label: 'Activité',
         badgeClass:
-          'border-slate-200 bg-slate-50 text-slate-700 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3]',
+          'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]',
         showEventTime: false,
         icon: Bell,
       };
@@ -341,23 +341,26 @@ export function CoachNotificationsBar({
       role="dialog"
       aria-modal="true"
       aria-labelledby="coach-notifications-modal-title"
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs dark:bg-black/75 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
       onClick={onClosePanel}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[20px] border border-slate-200 bg-white shadow-2xl dark:border-[#262626] dark:bg-[#161616] sm:max-w-2xl sm:rounded-[20px]"
+        className="flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl dark:bg-[#1C1C1E] sm:max-w-2xl sm:rounded-[24px]"
       >
+        {/* Mobile grabber */}
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+
         {/* Header */}
-        <div className="flex flex-col gap-3 border-b border-slate-100 bg-emerald-50/70 px-5 py-4 dark:border-[#262626] dark:bg-[#1A1A1A] sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[var(--ios-separator)] bg-[#F2F2F7] px-5 py-4 dark:bg-[#1C1C1E] sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-emerald-100 text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]">
-              <Bell className="h-4 w-4" aria-hidden="true" />
+            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
+              <Bell className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
                 id="coach-notifications-modal-title"
-                className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]"
+                className="ios-headline text-black dark:text-white"
               >
                 {unread.length > 0
                   ? unread.length === 1
@@ -365,7 +368,7 @@ export function CoachNotificationsBar({
                     : `${unread.length} nouvelles activités adhérents`
                   : 'Notifications d’activité adhérents'}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A3A3A3]">
+              <p className="mt-0.5 ios-footnote text-[var(--ios-label-secondary)]">
                 Inscriptions, annulations, validations, avis, paiements, messages, tests VMA, anniversaires et mises à jour de profil.
               </p>
             </div>
@@ -376,9 +379,9 @@ export function CoachNotificationsBar({
               <button
                 type="button"
                 onClick={onMarkAllRead}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 dark:border-[#4ADE80]/30 dark:bg-[#1F1F1F] dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/15 whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-black/5 dark:bg-[#2C2C2E] dark:text-[#0A84FF] dark:hover:bg-[#3A3A3C] whitespace-nowrap cursor-pointer"
               >
-                <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <CheckCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 Tout marquer comme lu
               </button>
             )}
@@ -386,15 +389,15 @@ export function CoachNotificationsBar({
               type="button"
               onClick={onClosePanel}
               aria-label="Fermer les notifications"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] bg-white text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </div>
 
         {/* Filter bar */}
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-100 bg-slate-50/70 px-4 py-2.5 dark:border-[#262626] dark:bg-[#141414] sm:px-5">
+        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[var(--ios-separator)] bg-white px-4 py-2.5 dark:bg-[#1C1C1E] sm:px-5">
           {filterTabs.map((tab) => {
             const isActive = categoryFilter === tab.key;
             return (
@@ -402,18 +405,18 @@ export function CoachNotificationsBar({
                 key={tab.key}
                 type="button"
                 onClick={() => setCategoryFilter(tab.key)}
-                className={`inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[12px] px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   isActive
-                    ? 'border-emerald-300 bg-emerald-600 text-white dark:border-[#4ADE80]/40 dark:bg-[#4ADE80] dark:text-[#0F172A]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626]'
+                    ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                    : 'bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`tabular-nums rounded-[6px] px-1.5 py-0.2 text-[10px] font-bold ${
+                  className={`tabular-nums rounded-[6px] px-1.5 py-0.5 text-[11px] font-bold ${
                     isActive
-                      ? 'bg-white/20 text-white dark:bg-[#0F172A]/15 dark:text-[#0F172A]'
-                      : 'bg-slate-100 text-slate-700 dark:bg-[#262626] dark:text-[#E5E5E5]'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-white text-black dark:bg-[#1C1C1E] dark:text-white'
                   }`}
                 >
                   {tab.count}
@@ -424,9 +427,9 @@ export function CoachNotificationsBar({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+        <div className="flex-1 overflow-y-auto bg-[#F2F2F7] p-4 dark:bg-black sm:p-5">
           {filteredNotifications.length === 0 ? (
-            <div className="rounded-[12px] border border-slate-200/80 bg-slate-50/70 px-4 py-8 text-center text-xs text-slate-500 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#8E8E8E]">
+            <div className="rounded-[16px] border border-[var(--ios-separator)] bg-white px-4 py-10 text-center ios-footnote text-[var(--ios-label-secondary)] dark:bg-[#1C1C1E]">
               {notifications.length === 0
                 ? 'Aucune notification d’activité adhérent pour le moment.'
                 : 'Aucune notification dans cette catégorie.'}
@@ -445,18 +448,18 @@ export function CoachNotificationsBar({
                 return (
                   <div
                     key={notif.id}
-                    className={`flex flex-col gap-2.5 rounded-[12px] border px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between ${
+                    className={`flex flex-col gap-3 rounded-[16px] border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between ${
                       notif.read
-                        ? 'border-slate-200 bg-white/85 dark:border-[#262626] dark:bg-[#1F1F1F]/70'
+                        ? 'border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E]'
                         : isBirthday
-                          ? 'border-amber-300 bg-gradient-to-r from-amber-50/60 via-rose-50/40 to-white shadow-2xs dark:border-amber-500/45 dark:from-amber-950/30 dark:via-rose-950/20 dark:to-[#1F1F1F]'
-                          : 'border-emerald-300 bg-emerald-50/35 shadow-2xs dark:border-[#4ADE80]/40 dark:bg-[#1F1F1F]'
+                          ? 'border-[#FF9500]/45 bg-white shadow-xs dark:border-[#FF9F0A]/45 dark:bg-[#1C1C1E]'
+                          : 'border-[#007AFF]/40 bg-white shadow-xs dark:border-[#0A84FF]/45 dark:bg-[#1C1C1E]'
                     }`}
                   >
-                    <div className="min-w-0 space-y-1">
+                    <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
+                          className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
                         >
                           <TypeIcon className="h-3 w-3" aria-hidden="true" />
                           {meta.label}
@@ -464,29 +467,29 @@ export function CoachNotificationsBar({
                         {!notif.read && (
                           <span
                             title="Non lue"
-                            className="inline-block h-2 w-2 rounded-full bg-rose-500"
+                            className="inline-block h-2 w-2 rounded-full bg-[#FF3B30] dark:bg-[#FF453A]"
                           />
                         )}
-                        <span className="text-sm font-semibold text-slate-900 dark:text-[#E5E5E5]">
+                        <span className="text-[15px] font-semibold text-black dark:text-white">
                           {notif.memberName}
                         </span>
-                        <span className="text-xs text-slate-500 dark:text-[#8E8E8E] truncate">
+                        <span className="text-[13px] text-[var(--ios-label-secondary)] truncate">
                           ({notif.memberEmail})
                         </span>
                         {notif.invitedByName && (
-                          <span className="inline-flex items-center rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                          <span className="inline-flex items-center rounded-[8px] bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
                             Invité par {notif.invitedByName}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-[#A3A3A3]">
-                        <span className="font-medium text-slate-800 dark:text-[#E5E5E5]">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--ios-label-secondary)]">
+                        <span className="font-medium text-black dark:text-white">
                           {notif.eventTitle}
                         </span>
                         <span className="inline-flex items-center gap-1 tabular-nums">
                           <CalendarClock
-                            className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E]"
+                            className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)]"
                             aria-hidden="true"
                           />
                           {meta.showEventTime ? (
@@ -506,13 +509,13 @@ export function CoachNotificationsBar({
                       </div>
 
                       {notif.details && (
-                        <p className="text-xs leading-relaxed text-slate-600 dark:text-[#B5B5B5]">
+                        <p className="text-[13px] leading-relaxed text-[var(--ios-label-secondary)]">
                           {notif.details}
                         </p>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       {isBirthday ? (
                         <>
                           {onOpenMemberConversation && (
@@ -522,12 +525,9 @@ export function CoachNotificationsBar({
                                 if (!notif.read) onMarkRead(notif.id);
                                 onOpenMemberConversation(notif);
                               }}
-                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/50 whitespace-nowrap cursor-pointer"
+                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#FF9500]/12 px-3.5 py-2 text-[13px] font-semibold text-[#B25000] hover:bg-[#FF9500]/20 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A] whitespace-nowrap cursor-pointer"
                             >
-                              <Cake
-                                className="h-3.5 w-3.5"
-                                aria-hidden="true"
-                              />
+                              <Cake className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                               Souhaiter
                             </button>
                           )}
@@ -538,12 +538,9 @@ export function CoachNotificationsBar({
                                 if (!notif.read) onMarkRead(notif.id);
                                 onOpenMemberProfile(notif);
                               }}
-                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] whitespace-nowrap cursor-pointer"
+                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#F2F2F7] px-3.5 py-2 text-[13px] font-semibold text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] whitespace-nowrap cursor-pointer"
                             >
-                              <UserCheck
-                                className="h-3.5 w-3.5"
-                                aria-hidden="true"
-                              />
+                              <UserCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                               Fiche
                             </button>
                           )}
@@ -555,9 +552,9 @@ export function CoachNotificationsBar({
                             if (!notif.read) onMarkRead(notif.id);
                             onOpenEventRoster(notif.eventId);
                           }}
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 whitespace-nowrap cursor-pointer"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF]/12 px-3.5 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/20 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] whitespace-nowrap cursor-pointer"
                         >
-                          <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Users className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                           Voir les inscrits
                         </button>
                       ) : notif.type === 'member_message' &&
@@ -568,12 +565,9 @@ export function CoachNotificationsBar({
                             if (!notif.read) onMarkRead(notif.id);
                             onOpenMemberConversation(notif);
                           }}
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60 whitespace-nowrap cursor-pointer"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF]/12 px-3.5 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/20 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] whitespace-nowrap cursor-pointer"
                         >
-                          <MessageSquare
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
+                          <MessageSquare className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                           Ouvrir la discussion
                         </button>
                       ) : onOpenMemberProfile ? (
@@ -583,12 +577,9 @@ export function CoachNotificationsBar({
                             if (!notif.read) onMarkRead(notif.id);
                             onOpenMemberProfile(notif);
                           }}
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] whitespace-nowrap cursor-pointer"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#F2F2F7] px-3.5 py-2 text-[13px] font-semibold text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] whitespace-nowrap cursor-pointer"
                         >
-                          <UserCheck
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
+                          <UserCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                           Fiche adhérent
                         </button>
                       ) : null}
@@ -608,9 +599,9 @@ export function CoachNotificationsBar({
                               ? `Marquer comme lue la notification de ${notif.memberName} et notifier l’adhérent`
                               : `Marquer comme lue la notification de ${notif.memberName}`
                           }
-                          className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-slate-200 bg-white text-emerald-700 hover:bg-emerald-50 disabled:opacity-60 dark:border-[#262626] dark:bg-[#161616] dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/15 cursor-pointer"
+                          className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#34C759]/12 text-[#248A3D] hover:bg-[#34C759]/20 disabled:opacity-60 dark:bg-[#30D158]/15 dark:text-[#30D158] cursor-pointer"
                         >
-                          <Check className="h-4 w-4" aria-hidden="true" />
+                          <Check className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                         </button>
                       )}
 
@@ -619,9 +610,9 @@ export function CoachNotificationsBar({
                         onClick={() => onDelete(notif.id)}
                         title="Supprimer la notification"
                         aria-label={`Supprimer la notification de ${notif.memberName}`}
-                        className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:border-rose-800 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 cursor-pointer"
+                        className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:bg-[#FF3B30]/12 hover:text-[#FF3B30] dark:bg-[#2C2C2E] dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A] cursor-pointer"
                       >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -632,10 +623,10 @@ export function CoachNotificationsBar({
 
           {feedback && (
             <div
-              className={`mt-3 flex items-center justify-between gap-3 rounded-[10px] border px-3 py-2 text-xs ${
+              className={`mt-3 flex items-center justify-between gap-3 rounded-[12px] border px-3.5 py-2.5 text-[13px] ${
                 feedback.type === 'error'
-                  ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
-                  : 'border-emerald-200 bg-emerald-50/70 text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#1F1F1F] dark:text-[#E5E5E5]'
+                  ? 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF453A]'
+                  : 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
               }`}
             >
               <span>{feedback.text}</span>
@@ -643,9 +634,9 @@ export function CoachNotificationsBar({
                 type="button"
                 onClick={() => setFeedback(null)}
                 aria-label="Fermer le message de confirmation"
-                className="text-slate-500 hover:text-slate-800 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white cursor-pointer"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           )}

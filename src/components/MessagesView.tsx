@@ -878,19 +878,19 @@ export function MessagesView({
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       {/* Header */}
-      <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 dark:border-[#262626] sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[var(--ios-separator)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-[#E5E5E5] sm:text-2xl">
+            <h2 className="ios-title-1 font-bold text-black dark:text-white">
               Messagerie directe
             </h2>
             {totalUnreadCount > 0 && (
-              <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-rose-600 px-2 text-xs font-bold text-white tabular-nums">
+              <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-[#FF3B30] px-2 text-xs font-bold text-white tabular-nums dark:bg-[#FF453A]">
                 {totalUnreadCount}
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-slate-500 dark:text-[#8E8E8E]">
+          <p className="mt-1 text-[14px] text-[var(--ios-label-secondary)]">
             {isCoach
               ? 'Échangez en direct avec vos adhérents pour assurer un suivi personnalisé.'
               : 'Discutez en direct avec vos coachs pour poser vos questions et suivre votre progression.'}
@@ -900,7 +900,7 @@ export function MessagesView({
         <button
           type="button"
           onClick={() => setShowNewConversationPicker((prev) => !prev)}
-          className="inline-flex min-h-[42px] items-center gap-1.5 self-start rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] sm:self-auto cursor-pointer"
+          className="inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF] sm:self-auto cursor-pointer"
         >
           {showNewConversationPicker ? (
             <>
@@ -917,18 +917,18 @@ export function MessagesView({
       </div>
 
       {/* Master-Detail Messaging Workspace */}
-      <div className="mt-6 grid h-[calc(100dvh-250px)] min-h-[520px] max-h-[760px] grid-cols-1 overflow-hidden rounded-[16px] border border-slate-200 bg-white dark:border-[#262626] dark:bg-[#161616] md:grid-cols-12">
+      <div className="mt-6 grid h-[calc(100dvh-250px)] min-h-[520px] max-h-[760px] grid-cols-1 overflow-hidden rounded-[20px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] md:grid-cols-12">
         {/* Left Sidebar: Conversations & Contacts */}
         <aside
-          className={`flex flex-col border-slate-200 dark:border-[#262626] md:col-span-4 md:border-r lg:col-span-4 ${
+          className={`flex flex-col border-[var(--ios-separator)] md:col-span-4 md:border-r lg:col-span-4 ${
             mobileShowThread ? 'hidden md:flex' : 'flex'
           } min-h-0`}
         >
           {/* Search + Tabs */}
-          <div className="border-b border-slate-200 p-3.5 dark:border-[#262626] space-y-2.5">
+          <div className="border-b border-[var(--ios-separator)] p-3.5 space-y-2.5">
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#8E8E8E]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ios-label-tertiary)]"
                 aria-hidden="true"
               />
               <input
@@ -943,18 +943,18 @@ export function MessagesView({
                     : 'Rechercher une discussion...'
                 }
                 aria-label="Rechercher dans la messagerie"
-                className="min-h-[40px] w-full rounded-[10px] border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20 dark:focus:bg-[#1F1F1F]"
+                className="min-h-[42px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] pl-9 pr-3 text-[14px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#2C2C2E]"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-1 rounded-[10px] bg-slate-100 p-1 dark:bg-[#1F1F1F]">
+            <div className="grid grid-cols-2 gap-1 rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]">
               <button
                 type="button"
                 onClick={() => setShowNewConversationPicker(false)}
-                className={`min-h-[32px] rounded-[8px] px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[34px] rounded-[8px] px-2.5 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
                   !showNewConversationPicker
-                    ? 'bg-white text-slate-900 shadow-2xs dark:bg-[#161616] dark:text-[#E5E5E5]'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                    ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
+                    : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                 }`}
               >
                 Discussions ({visibleConversations.length})
@@ -962,10 +962,10 @@ export function MessagesView({
               <button
                 type="button"
                 onClick={() => setShowNewConversationPicker(true)}
-                className={`min-h-[32px] rounded-[8px] px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[34px] rounded-[8px] px-2.5 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
                   showNewConversationPicker
-                    ? 'bg-white text-slate-900 shadow-2xs dark:bg-[#161616] dark:text-[#E5E5E5]'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                    ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
+                    : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                 }`}
               >
                 {isCoach
@@ -976,11 +976,11 @@ export function MessagesView({
           </div>
 
           {/* List Area */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-[#262626]">
+          <div className="flex-1 overflow-y-auto divide-y divide-[var(--ios-separator)]">
             {showNewConversationPicker ? (
               isCoach ? (
                 filteredMemberContacts.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-slate-500 dark:text-[#8E8E8E]">
+                  <div className="p-6 text-center text-[13px] text-[var(--ios-label-secondary)]">
                     Aucun adhérent disponible pour démarrer une discussion.
                   </div>
                 ) : (
@@ -996,7 +996,7 @@ export function MessagesView({
                         key={member.emailKey}
                         type="button"
                         onClick={() => openContactForCoach(member)}
-                        className="flex w-full items-center gap-3 p-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-[#1F1F1F] cursor-pointer"
+                        className="flex w-full items-center gap-3 p-3.5 text-left transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.05] cursor-pointer"
                       >
                         <ProfileAvatar
                           name={member.name}
@@ -1005,30 +1005,30 @@ export function MessagesView({
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <p className="truncate text-sm font-semibold text-slate-900 dark:text-[#E5E5E5]">
+                            <p className="truncate text-[14px] font-semibold text-black dark:text-white">
                               {member.name}
                             </p>
                             {unread > 0 ? (
-                              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white tabular-nums">
+                              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FF3B30] px-1.5 text-[10px] font-bold text-white tabular-nums dark:bg-[#FF453A]">
                                 {unread}
                               </span>
                             ) : (
                               <span
                                 className={`text-[11px] font-medium ${
                                   member.followUpStatus === 'to_follow_up'
-                                    ? 'text-amber-700 dark:text-amber-400'
-                                    : 'text-slate-400 dark:text-[#525252]'
+                                    ? 'text-[#C93400] dark:text-[#FF9F0A]'
+                                    : 'text-[var(--ios-label-tertiary)]'
                                 }`}
                               >
                                 {FOLLOW_UP_LABELS[member.followUpStatus]}
                               </span>
                             )}
                           </div>
-                          <p className="truncate text-xs text-slate-500 dark:text-[#8E8E8E]">
+                          <p className="truncate text-[12px] text-[var(--ios-label-secondary)]">
                             {member.email}
                           </p>
                           {member.goal && (
-                            <p className="mt-0.5 truncate text-[11px] text-emerald-700 dark:text-[#4ADE80]">
+                            <p className="mt-0.5 truncate text-[11px] text-[#007AFF] dark:text-[#0A84FF]">
                               Objectif : {member.goal}
                             </p>
                           )}
@@ -1038,7 +1038,7 @@ export function MessagesView({
                   })
                 )
               ) : filteredCoachContacts.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-500 dark:text-[#8E8E8E]">
+                <div className="p-6 text-center text-[13px] text-[var(--ios-label-secondary)]">
                   Aucun coach actif disponible pour le moment.
                 </div>
               ) : (
@@ -1052,7 +1052,7 @@ export function MessagesView({
                         key={coach.uid}
                         type="button"
                         onClick={() => void openContactForMember(coach)}
-                        className="flex w-full items-center gap-3 p-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-[#1F1F1F] cursor-pointer"
+                        className="flex w-full items-center gap-3 p-3.5 text-left transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.05] cursor-pointer"
                       >
                         <ProfileAvatar
                           name={coach.name}
@@ -1061,22 +1061,22 @@ export function MessagesView({
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <p className="truncate text-sm font-semibold text-slate-900 dark:text-[#E5E5E5]">
+                            <p className="truncate text-[14px] font-semibold text-black dark:text-white">
                               {coach.name}
                             </p>
                             {unread > 0 && (
-                              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white tabular-nums">
+                              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FF3B30] px-1.5 text-[10px] font-bold text-white tabular-nums dark:bg-[#FF453A]">
                                 {unread}
                               </span>
                             )}
                           </div>
-                          <p className="truncate text-xs text-slate-500 dark:text-[#8E8E8E]">
+                          <p className="truncate text-[12px] text-[var(--ios-label-secondary)]">
                             {[coach.specialty, coach.city]
                               .filter(Boolean)
                               .join(' · ') || 'Coach sportif GetFitNow'}
                           </p>
                           {getCoachPricingItems(coach.pricing).length > 0 && (
-                            <p className="mt-0.5 truncate text-[11px] font-semibold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                            <p className="mt-0.5 truncate text-[11px] font-semibold text-[#248A3D] dark:text-[#30D158] tabular-nums">
                               {getCoachPricingItems(coach.pricing)
                                 .slice(0, 3)
                                 .map((p) => `${p.shortLabel} ${p.formattedPrice}`)
@@ -1091,15 +1091,15 @@ export function MessagesView({
               ) : filteredConversations.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-8 text-center">
                   <MessageSquare
-                    className="h-8 w-8 text-slate-300 dark:text-[#525252]"
+                    className="h-8 w-8 text-[var(--ios-label-tertiary)]"
                     aria-hidden="true"
                   />
-                  <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                  <p className="mt-3 ios-headline text-black dark:text-white">
                     {visibleConversations.length === 0
                       ? 'Aucune discussion pour le moment'
                       : 'Aucun résultat'}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                  <p className="mt-1 text-[13px] text-[var(--ios-label-secondary)]">
                     {visibleConversations.length === 0
                       ? isCoach
                         ? 'Sélectionnez un adhérent pour démarrer un échange de suivi.'
@@ -1110,7 +1110,7 @@ export function MessagesView({
                     <button
                       type="button"
                       onClick={() => setShowNewConversationPicker(true)}
-                      className="mt-4 inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                      className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF] cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       {isCoach ? 'Écrire à un adhérent' : 'Écrire à un coach'}
@@ -1140,8 +1140,8 @@ export function MessagesView({
                       key={conv.id}
                       className={`group relative transition-colors ${
                         isSelected
-                          ? 'bg-emerald-50/75 dark:bg-[#4ADE80]/10'
-                          : 'hover:bg-slate-50 dark:hover:bg-[#1F1F1F]'
+                          ? 'bg-[#007AFF]/10 dark:bg-[#0A84FF]/15'
+                          : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
                       }`}
                     >
                       <div className="flex items-start gap-2 p-3.5">
@@ -1158,24 +1158,24 @@ export function MessagesView({
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
                               <p
-                                className={`truncate text-sm ${
+                                className={`truncate text-[14px] ${
                                   unread > 0
-                                    ? 'font-bold text-slate-900 dark:text-[#E5E5E5]'
-                                    : 'font-semibold text-slate-900 dark:text-[#E5E5E5]'
+                                    ? 'font-bold text-black dark:text-white'
+                                    : 'font-semibold text-black dark:text-white'
                                 }`}
                               >
                                 {contactName}
                               </p>
-                              <span className="shrink-0 text-[11px] text-slate-400 dark:text-[#8E8E8E] tabular-nums">
+                              <span className="shrink-0 text-[11px] text-[var(--ios-label-tertiary)] tabular-nums">
                                 {formatConversationListTime(lastDate)}
                               </span>
                             </div>
                             <div className="mt-1 flex items-center justify-between gap-2">
                               <p
-                                className={`truncate text-xs ${
+                                className={`truncate text-[13px] ${
                                   unread > 0
-                                    ? 'font-semibold text-slate-800 dark:text-[#E5E5E5]'
-                                    : 'text-slate-500 dark:text-[#8E8E8E]'
+                                    ? 'font-semibold text-black dark:text-white'
+                                    : 'text-[var(--ios-label-secondary)]'
                                 }`}
                               >
                                 {sentByMe
@@ -1183,7 +1183,7 @@ export function MessagesView({
                                   : conv.lastMessageText}
                               </p>
                               {unread > 0 && (
-                                <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white tabular-nums">
+                                <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#FF3B30] px-1.5 text-[10px] font-bold text-white tabular-nums dark:bg-[#FF453A]">
                                   {unread}
                                 </span>
                               )}
@@ -1201,7 +1201,7 @@ export function MessagesView({
                           }}
                           aria-label={`Supprimer la discussion avec ${contactName}`}
                           title="Supprimer la discussion"
-                          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-slate-400 opacity-80 transition-opacity hover:bg-rose-50 hover:text-rose-600 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100 dark:text-[#8E8E8E] dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer"
+                          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-[var(--ios-label-tertiary)] opacity-80 transition-opacity hover:bg-[#FF3B30]/10 hover:text-[#D70015] focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A] cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -1209,8 +1209,8 @@ export function MessagesView({
                     </div>
 
                     {isConfirmingRowDelete && (
-                      <div className="flex items-center justify-between gap-2 border-t border-rose-200/80 bg-rose-50/90 px-3.5 py-2 dark:border-rose-900/60 dark:bg-rose-950/40">
-                        <span className="text-[11px] font-medium text-rose-800 dark:text-rose-200">
+                      <div className="flex items-center justify-between gap-2 border-t border-[#FF3B30]/20 bg-[#FF3B30]/10 px-3.5 py-2 dark:border-[#FF453A]/25 dark:bg-[#FF453A]/15">
+                        <span className="text-[11px] font-medium text-[#D70015] dark:text-[#FF6961]">
                           Supprimer cette discussion ?
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -1218,7 +1218,7 @@ export function MessagesView({
                             type="button"
                             disabled={isDeletingRow}
                             onClick={() => void handleDeleteConversation(conv)}
-                            className="rounded-[8px] bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                            className="rounded-[8px] bg-[#FF3B30] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#D70015] disabled:opacity-50 dark:bg-[#FF453A] cursor-pointer"
                           >
                             {isDeletingRow ? 'Suppression...' : 'Supprimer'}
                           </button>
@@ -1226,7 +1226,7 @@ export function MessagesView({
                             type="button"
                             disabled={isDeletingRow}
                             onClick={() => setConfirmDeleteConvId(null)}
-                            className="rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                            className="rounded-[8px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[11px] font-medium text-black hover:bg-black/[0.04] dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-white/[0.08] cursor-pointer"
                           >
                             Annuler
                           </button>
@@ -1242,19 +1242,19 @@ export function MessagesView({
 
         {/* Right Pane: Active Thread */}
         <div
-          className={`flex min-h-0 flex-col bg-slate-50/50 dark:bg-[#0E0E0E]/60 md:col-span-8 ${
+          className={`flex min-h-0 flex-col bg-[#F2F2F7]/60 dark:bg-black/40 md:col-span-8 ${
             mobileShowThread ? 'flex' : 'hidden md:flex'
           }`}
         >
           {!selectedThread ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-emerald-50 text-emerald-700 dark:border dark:border-[#4ADE80]/25 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
                 <MessageSquare className="h-7 w-7" aria-hidden="true" />
               </div>
-              <h3 className="mt-4 font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
+              <h3 className="mt-4 ios-headline text-black dark:text-white">
                 Sélectionnez ou démarrez une discussion
               </h3>
-              <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-[#8E8E8E]">
+              <p className="mt-1 max-w-sm text-[13px] text-[var(--ios-label-secondary)]">
                 {isCoach
                   ? 'Retrouvez vos échanges avec les adhérents pour ajuster leurs objectifs, répondre à leurs questions ou préparer la prochaine séance.'
                   : 'Échangez directement avec votre coach pour poser vos questions sur une séance ou faire le point sur votre suivi.'}
@@ -1262,7 +1262,7 @@ export function MessagesView({
               <button
                 type="button"
                 onClick={() => setShowNewConversationPicker(true)}
-                className="mt-5 inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF] cursor-pointer"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Nouvelle discussion
@@ -1271,13 +1271,13 @@ export function MessagesView({
           ) : (
             <>
               {/* Thread Header */}
-              <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 dark:border-[#262626] dark:bg-[#161616] sm:px-5">
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--ios-separator)] bg-white/90 px-4 py-3 backdrop-blur-md dark:bg-[#1C1C1E]/90 sm:px-5">
                 <div className="flex items-center gap-3 min-w-0">
                   <button
                     type="button"
                     onClick={() => setMobileShowThread(false)}
                     aria-label="Retour à la liste des discussions"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-[#262626] dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] md:hidden cursor-pointer"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[#007AFF] hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-[#0A84FF] dark:hover:bg-white/[0.12] md:hidden cursor-pointer"
                   >
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -1288,24 +1288,24 @@ export function MessagesView({
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="truncate font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5] sm:text-base">
+                      <h3 className="truncate ios-headline text-black dark:text-white">
                         {activeRecipientName}
                       </h3>
                       {isCoach && selectedThread.followUpStatus && (
                         <span
                           className={`hidden sm:inline-flex items-center rounded-[6px] border px-1.5 py-0.5 text-[10px] font-semibold ${
                             selectedThread.followUpStatus === 'to_follow_up'
-                              ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                              ? 'border-[#FF9500]/30 bg-[#FF9500]/10 text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
                               : selectedThread.followUpStatus === 'active'
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
-                                : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3]'
+                                ? 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                                : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]'
                           }`}
                         >
                           {FOLLOW_UP_LABELS[selectedThread.followUpStatus]}
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-xs text-slate-500 dark:text-[#8E8E8E]">
+                    <p className="truncate text-[12px] text-[var(--ios-label-secondary)]">
                       {selectedThread.subtitle ||
                         (isCoach ? selectedThread.memberEmail : 'Coach sportif')}
                     </p>
@@ -1319,9 +1319,9 @@ export function MessagesView({
                       onClick={() =>
                         onOpenMemberProfile(selectedThread.memberEmailKey)
                       }
-                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                      className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-1.5 text-[12px] font-semibold text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer"
                     >
-                      <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      <UserCheck className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                       <span className="hidden sm:inline">Voir fiche suivi</span>
                       <span className="sm:hidden">Fiche</span>
                     </button>
@@ -1340,10 +1340,10 @@ export function MessagesView({
                       }}
                       aria-label="Supprimer cette discussion"
                       title="Supprimer cette discussion"
-                      className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
                         confirmDeleteConvId === activeConversation.id
-                          ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:border-rose-800 dark:hover:bg-rose-950/40 dark:hover:text-rose-300'
+                          ? 'border-[#FF3B30]/35 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF453A]'
+                          : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/30 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#2C2C2E] dark:hover:border-[#FF453A]/30 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A]'
                       }`}
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1355,8 +1355,8 @@ export function MessagesView({
 
               {/* Inline Delete Confirmation Banner */}
               {activeConversation && confirmDeleteConvId === activeConversation.id && (
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200 bg-rose-50 px-4 py-2.5 dark:border-rose-900/70 dark:bg-rose-950/50 sm:px-5">
-                  <p className="text-xs font-medium text-rose-900 dark:text-rose-100">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#FF3B30]/25 bg-[#FF3B30]/10 px-4 py-2.5 dark:border-[#FF453A]/25 dark:bg-[#FF453A]/15 sm:px-5">
+                  <p className="text-[12px] font-medium text-[#D70015] dark:text-[#FF6961]">
                     Supprimer définitivement cette discussion et ses messages ?
                   </p>
                   <div className="flex items-center gap-2">
@@ -1364,7 +1364,7 @@ export function MessagesView({
                       type="button"
                       disabled={deletingConvId === activeConversation.id}
                       onClick={() => void handleDeleteConversation(activeConversation)}
-                      className="rounded-[10px] bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                      className="rounded-[10px] bg-[#FF3B30] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#D70015] disabled:opacity-50 dark:bg-[#FF453A] cursor-pointer"
                     >
                       {deletingConvId === activeConversation.id
                         ? 'Suppression...'
@@ -1374,7 +1374,7 @@ export function MessagesView({
                       type="button"
                       disabled={deletingConvId === activeConversation.id}
                       onClick={() => setConfirmDeleteConvId(null)}
-                      className="rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                      className="rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-1.5 text-[12px] font-medium text-black hover:bg-black/[0.04] dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-white/[0.08] cursor-pointer"
                     >
                       Annuler
                     </button>
@@ -1385,7 +1385,7 @@ export function MessagesView({
               {(deleteError || likeError) && (
                 <div
                   role="alert"
-                  className="flex items-center justify-between gap-2 border-b border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/60 dark:text-rose-200 sm:px-5"
+                  className="flex items-center justify-between gap-2 border-b border-[#FF3B30]/25 bg-[#FF3B30]/10 px-4 py-2 text-[12px] text-[#D70015] dark:border-[#FF453A]/25 dark:bg-[#FF453A]/15 dark:text-[#FF6961] sm:px-5"
                 >
                   <span>{deleteError || likeError}</span>
                   <button
@@ -1395,7 +1395,7 @@ export function MessagesView({
                       setLikeError(null);
                     }}
                     aria-label="Fermer le message d’erreur"
-                    className="rounded p-0.5 hover:bg-rose-100 dark:hover:bg-rose-900/60 cursor-pointer"
+                    className="rounded p-0.5 hover:bg-[#FF3B30]/15 dark:hover:bg-[#FF453A]/20 cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -1405,15 +1405,15 @@ export function MessagesView({
               {/* Messages Stream */}
               <div className="flex-1 overflow-y-auto p-4 space-y-4 sm:p-5">
                 {messagesLoading && messages.length === 0 ? (
-                  <div className="flex h-full items-center justify-center text-xs text-slate-500 dark:text-[#8E8E8E]">
+                  <div className="flex h-full items-center justify-center text-[13px] text-[var(--ios-label-secondary)]">
                     Chargement de la conversation...
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="flex h-full flex-col items-center justify-center text-center">
-                    <p className="text-sm font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                    <p className="ios-headline text-black dark:text-white">
                       Démarrer l’échange avec {activeRecipientName}
                     </p>
-                    <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-[#8E8E8E]">
+                    <p className="mt-1 max-w-sm text-[13px] text-[var(--ios-label-secondary)]">
                       Envoyez un message ci-dessous ou cliquez sur une suggestion rapide :
                     </p>
                     <div className="mt-4 flex flex-col gap-2 max-w-md w-full">
@@ -1425,7 +1425,7 @@ export function MessagesView({
                             setDraftText(suggestion);
                             composerInputRef.current?.focus();
                           }}
-                          className="rounded-[12px] border border-slate-200 bg-white px-3.5 py-2.5 text-left text-xs text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:border-[#4ADE80]/40 dark:hover:bg-[#1F1F1F] cursor-pointer"
+                          className="rounded-[14px] border border-[var(--ios-separator)] bg-white px-4 py-2.5 text-left text-[13px] text-black transition-colors hover:border-[#007AFF]/40 hover:bg-[#007AFF]/5 dark:bg-[#1C1C1E] dark:text-white dark:hover:border-[#0A84FF]/40 dark:hover:bg-[#2C2C2E] cursor-pointer"
                         >
                           « {suggestion} »
                         </button>
@@ -1471,7 +1471,7 @@ export function MessagesView({
                       <div key={msg.id} className="space-y-3">
                         {showDaySeparator && (
                           <div className="flex items-center justify-center">
-                            <span className="rounded-full border border-slate-200 bg-white px-3 py-0.5 text-[11px] font-medium text-slate-500 capitalize dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E]">
+                            <span className="rounded-full border border-[var(--ios-separator)] bg-white px-3 py-0.5 text-[11px] font-medium text-[var(--ios-label-secondary)] capitalize dark:bg-[#1C1C1E]">
                               {formatMessageDayHeader(msgDate)}
                             </span>
                           </div>
@@ -1483,14 +1483,14 @@ export function MessagesView({
                           }`}
                         >
                           <div
-                            className={`max-w-[85%] sm:max-w-[75%] rounded-[16px] px-3.5 py-2.5 text-sm shadow-2xs ${
+                            className={`max-w-[85%] sm:max-w-[75%] rounded-[18px] px-3.5 py-2.5 text-[14px] shadow-xs ${
                               isMine
-                                ? 'rounded-br-sm bg-emerald-700 text-white dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                                : 'rounded-bl-sm border border-slate-200 bg-white text-slate-800 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]'
+                                ? 'rounded-br-[4px] bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                                : 'rounded-bl-[4px] border border-[var(--ios-separator)] bg-white text-black dark:bg-[#2C2C2E] dark:text-white'
                             }`}
                           >
                             {!isMine && (
-                              <p className="mb-1 text-[11px] font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                              <p className="mb-1 text-[11px] font-semibold text-[#007AFF] dark:text-[#0A84FF]">
                                 {msg.senderName}
                               </p>
                             )}
@@ -1501,10 +1501,10 @@ export function MessagesView({
                                   <button
                                     type="button"
                                     onClick={() => onSelectEvent(linkedEvent)}
-                                    className={`inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-medium underline underline-offset-2 cursor-pointer ${
+                                    className={`inline-flex items-center gap-1 rounded-[8px] px-2 py-0.5 text-[11px] font-medium underline underline-offset-2 cursor-pointer ${
                                       isMine
-                                        ? 'bg-emerald-800/70 text-emerald-50 hover:bg-emerald-800 dark:bg-[#0A0A0A]/15 dark:text-[#0A0A0A] dark:hover:bg-[#0A0A0A]/25'
-                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+                                        ? 'bg-white/20 text-white hover:bg-white/30'
+                                        : 'bg-[#F2F2F7] text-black hover:bg-black/[0.06] dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-white/[0.12]'
                                     }`}
                                   >
                                     <CalendarDays
@@ -1515,10 +1515,10 @@ export function MessagesView({
                                   </button>
                                 ) : (
                                   <span
-                                    className={`inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-medium ${
+                                    className={`inline-flex items-center gap-1 rounded-[8px] px-2 py-0.5 text-[11px] font-medium ${
                                       isMine
-                                        ? 'bg-emerald-800/70 text-emerald-50 dark:bg-[#0A0A0A]/15 dark:text-[#0A0A0A]'
-                                        : 'bg-slate-100 text-slate-700 dark:bg-[#1F1F1F] dark:text-[#E5E5E5]'
+                                        ? 'bg-white/20 text-white'
+                                        : 'bg-[#F2F2F7] text-black dark:bg-[#1C1C1E] dark:text-white'
                                     }`}
                                   >
                                     <CalendarDays
@@ -1538,14 +1538,14 @@ export function MessagesView({
                             <div
                               className={`mt-1 flex items-center justify-end gap-1 text-[10px] tabular-nums ${
                                 isMine
-                                  ? 'text-emerald-100/90 dark:text-[#0A0A0A]/75'
-                                  : 'text-slate-400 dark:text-[#8E8E8E]'
+                                  ? 'text-white/80'
+                                  : 'text-[var(--ios-label-tertiary)]'
                               }`}
                             >
                               <span>{formatFrenchTime(msgDate)}</span>
                               {isMine && (
                                 <CheckCheck
-                                  className="h-3 w-3 opacity-80"
+                                  className="h-3 w-3 opacity-85"
                                   aria-hidden="true"
                                 />
                               )}
@@ -1566,16 +1566,16 @@ export function MessagesView({
                               title={likeTitle}
                               className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-0.5 text-[11px] font-medium transition-colors disabled:opacity-60 cursor-pointer ${
                                 likedByMe
-                                  ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800/80 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900/50'
+                                  ? 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] hover:bg-[#FF3B30]/15 dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF453A] dark:hover:bg-[#FF453A]/20'
                                   : likeCount > 0
-                                    ? 'border-slate-200 bg-white text-slate-600 hover:border-rose-200 hover:text-rose-600 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:border-rose-800 dark:hover:text-rose-300'
-                                    : 'border-transparent bg-transparent text-slate-400 hover:border-slate-200 hover:bg-white hover:text-rose-600 dark:text-[#8E8E8E] dark:hover:border-[#262626] dark:hover:bg-[#161616] dark:hover:text-rose-300'
+                                    ? 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/30 hover:text-[#D70015] dark:bg-[#1C1C1E] dark:hover:border-[#FF453A]/30 dark:hover:text-[#FF453A]'
+                                    : 'border-transparent bg-transparent text-[var(--ios-label-tertiary)] hover:border-[var(--ios-separator)] hover:bg-white hover:text-[#D70015] dark:hover:bg-[#1C1C1E] dark:hover:text-[#FF453A]'
                               }`}
                             >
                               <Heart
                                 className={`h-3.5 w-3.5 ${
                                   likeCount > 0
-                                    ? 'fill-rose-500 text-rose-500 dark:fill-rose-400 dark:text-rose-400'
+                                    ? 'fill-[#FF3B30] text-[#FF3B30] dark:fill-[#FF453A] dark:text-[#FF453A]'
                                     : ''
                                 }`}
                                 aria-hidden="true"
@@ -1587,7 +1587,7 @@ export function MessagesView({
                               )}
                             </button>
                             {likedByOther && (
-                              <span className="text-[10px] text-slate-400 dark:text-[#8E8E8E]">
+                              <span className="text-[10px] text-[var(--ios-label-tertiary)]">
                                 Aimé par {activeRecipientName}
                               </span>
                             )}
@@ -1603,12 +1603,12 @@ export function MessagesView({
               {/* Composer */}
               <form
                 onSubmit={handleFormSubmit}
-                className="border-t border-slate-200 bg-white p-3.5 dark:border-[#262626] dark:bg-[#161616] sm:p-4 space-y-2.5"
+                className="border-t border-[var(--ios-separator)] bg-white p-3.5 dark:bg-[#1C1C1E] sm:p-4 space-y-2.5"
               >
                 {sendError && (
                   <div
                     role="alert"
-                    className="rounded-[10px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
+                    className="rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 px-3 py-2 text-[12px] text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF6961]"
                   >
                     {sendError}
                   </div>
@@ -1617,7 +1617,7 @@ export function MessagesView({
                 {/* Optional Context Event Selector */}
                 <div className="flex flex-wrap items-center gap-2">
                   {contextEventId && contextEventTitle ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]">
+                    <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2.5 py-1 text-[12px] font-medium text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
                       <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Séance : {contextEventTitle}</span>
                       <button
@@ -1627,7 +1627,7 @@ export function MessagesView({
                           setContextEventTitle('');
                         }}
                         aria-label="Retirer la séance associée"
-                        className="ml-0.5 rounded p-0.5 hover:bg-emerald-100 dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+                        className="ml-0.5 rounded p-0.5 hover:bg-[#007AFF]/15 dark:hover:bg-[#0A84FF]/20 cursor-pointer"
                       >
                         <X className="h-3 w-3" aria-hidden="true" />
                       </button>
@@ -1644,7 +1644,7 @@ export function MessagesView({
                         setContextEventId(matched ? matched.id : '');
                         setContextEventTitle(matched ? matched.title : '');
                       }}
-                      className="min-h-[34px] max-w-full rounded-[10px] border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-600 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:focus:border-[#4ADE80]"
+                      className="min-h-[36px] max-w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[12px] text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF]"
                     >
                       <option value="">
                         Associer une séance (optionnel)...
@@ -1672,13 +1672,13 @@ export function MessagesView({
                       onKeyDown={handleComposerKeyDown}
                       placeholder={`Écrire un message à ${activeRecipientName}...`}
                       aria-label={`Message pour ${activeRecipientName}`}
-                      className="w-full resize-none rounded-[12px] border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                      className="w-full resize-none rounded-[14px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2.5 text-[14px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#2C2C2E]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={sending || draftText.trim().length === 0}
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[12px] bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-50 cursor-pointer"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF] disabled:opacity-50 cursor-pointer"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
                     <span className="hidden sm:inline">
@@ -1687,7 +1687,7 @@ export function MessagesView({
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-[#8E8E8E]">
+                <div className="flex items-center justify-between text-[11px] text-[var(--ios-label-tertiary)]">
                   <span>Entrée pour envoyer · Maj + Entrée pour saut de ligne</span>
                   <span className="tabular-nums">
                     {draftText.length}/{VALIDATION_LIMITS.MESSAGE_TEXT_MAX}

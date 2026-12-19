@@ -1389,21 +1389,21 @@ export function MemberWeeklyScheduleCard({
       return (
         <div
           key={entry.id}
-          className={`rounded-[10px] border p-2.5 text-xs transition-colors ${
+          className={`rounded-[14px] border p-3 text-xs transition-colors ${
             progSession.isRaceDay
-              ? 'border-amber-300 bg-amber-50/55 dark:border-amber-500/45 dark:bg-amber-950/20'
+              ? 'border-[#FF9500]/40 bg-[#FF9500]/8 dark:border-[#FF9F0A]/45 dark:bg-[#FF9F0A]/12'
               : progSession.isVmaTest
-                ? 'border-sky-300 bg-sky-50/60 dark:border-sky-500/40 dark:bg-sky-500/10'
-                : 'border-sky-200/90 bg-white dark:border-[#262626] dark:bg-[#161616]'
+                ? 'border-[#007AFF]/35 bg-[#007AFF]/8 dark:border-[#0A84FF]/40 dark:bg-[#0A84FF]/12'
+                : 'border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E]'
           } ${entry.attendedOrCompleted ? 'opacity-85' : ''}`}
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
               <Footprints
-                className="h-3.5 w-3.5 shrink-0 text-sky-700 dark:text-sky-400"
+                className="h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                 aria-hidden="true"
               />
-              <span className="truncate text-[11px] font-semibold text-slate-700 dark:text-[#E5E5E5] tabular-nums">
+              <span className="truncate text-[11px] font-semibold text-black dark:text-white tabular-nums">
                 {formatTimeRange(entry.startDate, entry.durationMinutes)}
               </span>
             </div>
@@ -1438,10 +1438,10 @@ export function MemberWeeklyScheduleCard({
                       ? `Marquer ${progSession.title} comme à faire`
                       : `Valider ${progSession.title}`
                 }
-                className={`inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-[8px] px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                className={`inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                   progSession.completed
-                    ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200/80 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
-                    : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-[#4ADE80]/40 dark:hover:text-[#4ADE80]'
+                    ? 'bg-[#34C759]/15 text-[#248A3D] hover:bg-[#34C759]/25 dark:bg-[#30D158]/20 dark:text-[#30D158]'
+                    : 'border border-[var(--ios-separator)] bg-[#F2F2F7] text-black hover:border-[#34C759]/50 hover:bg-[#34C759]/10 hover:text-[#248A3D] dark:bg-[#2C2C2E] dark:text-white dark:hover:text-[#30D158]'
                 }`}
               >
                 {progSession.completed ? (
@@ -1464,7 +1464,7 @@ export function MemberWeeklyScheduleCard({
                 </span>
               </button>
             ) : (
-              <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
                 <Lock className="h-3 w-3" aria-hidden="true" />
                 {formatPriceEuros(prog.priceCents)}
               </span>
@@ -1472,7 +1472,7 @@ export function MemberWeeklyScheduleCard({
           </div>
 
           <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
-            <p className="text-[10px] font-semibold text-sky-700 dark:text-sky-400 tabular-nums">
+            <p className="text-[11px] font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
               Plan {tpl.shortLabel} ·{' '}
               {progSession.isVmaTest
                 ? 'Test VMA'
@@ -1487,7 +1487,7 @@ export function MemberWeeklyScheduleCard({
                   : undefined;
               if (!hasAccess) {
                 return (
-                  <span className="text-[9px] font-semibold text-amber-700 dark:text-amber-400">
+                  <span className="text-[10px] font-semibold text-[#C93400] dark:text-[#FF9F0A]">
                     Paiement requis
                   </span>
                 );
@@ -1495,10 +1495,10 @@ export function MemberWeeklyScheduleCard({
               if (progSession.isVmaTest) {
                 return (
                   <span
-                    className={`text-[9px] font-semibold ${
+                    className={`text-[10px] font-semibold ${
                       prog.vmaTestStatus === 'completed'
-                        ? 'text-emerald-700 dark:text-[#4ADE80]'
-                        : 'text-sky-700 dark:text-sky-400'
+                        ? 'text-[#248A3D] dark:text-[#30D158]'
+                        : 'text-[#007AFF] dark:text-[#0A84FF]'
                     }`}
                   >
                     {prog.vmaTestStatus === 'completed'
@@ -1509,21 +1509,21 @@ export function MemberWeeklyScheduleCard({
               }
               if (delivery?.awaitingVma) {
                 return (
-                  <span className="text-[9px] font-semibold text-amber-700 dark:text-amber-400">
+                  <span className="text-[10px] font-semibold text-[#C93400] dark:text-[#FF9F0A]">
                     En attente du Test VMA
                   </span>
                 );
               }
               if (weekWindow?.unlocked) {
                 return (
-                  <span className="text-[9px] font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                  <span className="text-[10px] font-semibold text-[#248A3D] dark:text-[#30D158]">
                     {isFreeProgram ? 'Envoyée · Offert' : 'Envoyée'}
                   </span>
                 );
               }
               if (weekWindow) {
                 return (
-                  <span className="text-[9px] font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                  <span className="text-[10px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
                     Envoi le {formatFrenchDateShort(new Date(weekWindow.unlockAtMs))} à {formatFrenchTime(new Date(weekWindow.unlockAtMs))}
                   </span>
                 );
@@ -1534,25 +1534,25 @@ export function MemberWeeklyScheduleCard({
 
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
             <p
-              className={`font-display text-xs font-bold leading-snug text-slate-900 dark:text-[#E5E5E5] ${
-                entry.attendedOrCompleted ? 'line-through decoration-slate-400 dark:decoration-[#525252]' : ''
+              className={`text-[13px] font-semibold leading-snug text-black dark:text-white ${
+                entry.attendedOrCompleted ? 'line-through decoration-black/35 dark:decoration-white/35' : ''
               }`}
             >
               {progSession.title}
             </p>
             {progSession.isCustomized && (
-              <span className="rounded-[6px] bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+              <span className="rounded-[6px] bg-[#FF9500]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#C93400] dark:bg-[#FF9F0A]/20 dark:text-[#FF9F0A]">
                 Personnalisée
               </span>
             )}
           </div>
 
-          <p className="mt-0.5 text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3]">
+          <p className="mt-0.5 text-[12px] font-medium text-[var(--ios-label-secondary)]">
             {progSession.targetPaceLabel}
           </p>
 
           {progSession.isMovedByMember && (
-            <p className="mt-1 inline-flex items-center gap-1 rounded-[6px] bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 tabular-nums">
+            <p className="mt-1 inline-flex items-center gap-1 rounded-[6px] bg-[#FF9500]/12 px-1.5 py-0.5 text-[10px] font-semibold text-[#C93400] dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A] tabular-nums">
               <ArrowRightLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>
                 Déplacée · prévu initialement le{' '}
@@ -1562,7 +1562,7 @@ export function MemberWeeklyScheduleCard({
           )}
 
           {prog.coachName && (
-            <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+            <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-[var(--ios-label-secondary)]">
               <UserCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span className="truncate">Coach : {prog.coachName}</span>
             </p>
@@ -1572,37 +1572,37 @@ export function MemberWeeklyScheduleCard({
             <div className="mt-2 space-y-2">
               <div
                 aria-disabled="true"
-                className="rounded-[10px] border border-slate-200 bg-slate-100/80 p-2.5 text-slate-400 opacity-75 select-none pointer-events-none dark:border-[#262626] dark:bg-[#141414]/80 dark:text-[#737373] space-y-1"
+                className="rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-2.5 text-[var(--ios-label-secondary)] opacity-80 select-none pointer-events-none dark:bg-[#2C2C2E] space-y-1"
               >
-                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-[#737373]">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold">
                   <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Exercices &amp; description masqués</span>
                 </p>
-                <p className="text-[11px] leading-relaxed text-slate-500 dark:text-[#737373]">
+                <p className="text-[11px] leading-relaxed">
                   Programme personnalisé payant ({formatPriceEuros(prog.priceCents)}) : réglez pour débloquer le Test VMA, les exercices et la description de vos semaines ({deliveryByProgramId.get(prog.id)?.autoSendLabel ?? 'dimanche à 18h00'}).
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setPaymentTarget({ kind: 'program', program: prog })}
-                className="inline-flex min-h-[30px] w-full items-center justify-center gap-1.5 rounded-[8px] bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#007AFF] px-3 py-1 text-[12px] font-semibold text-white hover:opacity-90 dark:bg-[#0A84FF] whitespace-nowrap cursor-pointer"
               >
-                <CreditCard className="h-3 w-3" aria-hidden="true" />
+                <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Régler {formatPriceEuros(prog.priceCents)}</span>
               </button>
             </div>
           ) : (
             <>
               {!hasAccess && mode === 'coach' && (
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 dark:border-amber-800/70 dark:bg-amber-950/35">
-                  <span className="text-[10px] font-semibold text-amber-900 dark:text-amber-200 tabular-nums">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#FF9500]/25 bg-[#FF9500]/10 px-2.5 py-1.5 dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15">
+                  <span className="text-[11px] font-semibold text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
                     Paiement en attente · {formatPriceEuros(prog.priceCents)}
                   </span>
                   <button
                     type="button"
                     disabled={payingItemId === `program-${prog.id}`}
                     onClick={() => void handleCoachMarkProgramPaid(prog)}
-                    className="rounded-[8px] bg-emerald-700 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                    className="rounded-[8px] bg-[#34C759] px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90 dark:bg-[#30D158] dark:text-black disabled:opacity-60 whitespace-nowrap cursor-pointer"
                   >
                     {payingItemId === `program-${prog.id}`
                       ? 'Validation...'
@@ -1612,14 +1612,14 @@ export function MemberWeeklyScheduleCard({
               )}
 
               {hasAccess && progSession.isVmaTest && prog.vmaTestStatus === 'pending' && (
-                <div className="mt-2 rounded-[10px] border border-sky-200 bg-sky-50/80 p-2.5 dark:border-sky-800 dark:bg-sky-950/50">
-                  <p className="text-[11px] font-semibold text-sky-950 dark:text-sky-100">
+                <div className="mt-2 rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/8 p-2.5 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/12">
+                  <p className="text-[11px] font-semibold text-black dark:text-white">
                     Test VMA requis : l’envoi du programme ({prog.durationWeeks || 12} sem.) reste en attente jusqu’à validation. Dès validation, la Semaine 1 est envoyée immédiatement, puis la semaine suivante chaque {deliveryByProgramId.get(prog.id)?.autoSendLabel ?? 'dimanche à 18h00'}.
                   </p>
                   <button
                     type="button"
                     onClick={() => setVmaTestProgram(prog)}
-                    className="mt-1.5 inline-flex min-h-[30px] w-full items-center justify-center gap-1.5 rounded-[8px] bg-sky-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 whitespace-nowrap cursor-pointer"
+                    className="mt-1.5 inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#007AFF] px-3 py-1 text-[12px] font-semibold text-white hover:opacity-90 dark:bg-[#0A84FF] whitespace-nowrap cursor-pointer"
                   >
                     <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
@@ -1632,44 +1632,44 @@ export function MemberWeeklyScheduleCard({
               )}
 
               {progSession.exercises.length > 0 && (
-                <div className="mt-2 space-y-1.5 rounded-[10px] border border-slate-100 bg-slate-50/80 p-2 dark:border-[#262626] dark:bg-[#1F1F1F]">
+                <div className="mt-2 space-y-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-2 dark:bg-[#2C2C2E]">
                   {progSession.exercises.map((ex, idx) => {
                     const blockSec = estimateExerciseBlockSeconds(ex);
                     const libDetails = findExerciseLibraryDetails(ex, exercises);
                     return (
                       <div
                         key={`${ex.exerciseId}-${idx}`}
-                        className="rounded-[8px] border border-slate-200/80 bg-white px-2 py-1.5 dark:border-[#262626] dark:bg-[#161616]"
+                        className="rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1.5 dark:bg-[#1C1C1E]"
                       >
                         <div className="flex items-center justify-between gap-1.5">
-                          <p className="flex min-w-0 items-center gap-1.5 font-semibold text-[11px] leading-snug text-slate-900 dark:text-[#E5E5E5]">
-                            <span className="inline-flex h-4 shrink-0 items-center justify-center rounded-[4px] bg-slate-900 px-1 text-[9px] font-bold text-white tabular-nums dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
+                          <p className="flex min-w-0 items-center gap-1.5 font-semibold text-[11px] leading-snug text-black dark:text-white">
+                            <span className="inline-flex h-4 shrink-0 items-center justify-center rounded-[5px] bg-[#007AFF] px-1.5 text-[9px] font-bold text-white tabular-nums dark:bg-[#0A84FF]">
                               Bloc {idx + 1}
                             </span>
                             <span className="truncate">{ex.name}</span>
                           </p>
                           {blockSec > 0 && (
-                            <span className="shrink-0 text-[9px] font-semibold text-slate-500 tabular-nums dark:text-[#8E8E8E]">
+                            <span className="shrink-0 text-[10px] font-semibold text-[var(--ios-label-secondary)] tabular-nums">
                               ~{formatClockMmSs(blockSec)}
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                        <p className="mt-0.5 text-[11px] font-medium text-[#248A3D] dark:text-[#30D158] tabular-nums">
                           {formatExerciseParamsSummary(ex)}
                         </p>
                         {ex.notes && (
-                          <p className="mt-0.5 text-[10px] italic text-slate-500 dark:text-[#8E8E8E]">
+                          <p className="mt-0.5 text-[10px] italic text-[var(--ios-label-secondary)]">
                             {ex.notes}
                           </p>
                         )}
                         {libDetails?.description && (
-                          <div className="mt-1.5 rounded-[6px] border border-slate-100 bg-slate-50/80 px-2 py-1 text-[10px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3]">
-                            <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                          <div className="mt-1.5 rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 py-1 text-[10px] leading-relaxed text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
+                            <span className="font-semibold text-black dark:text-white">
                               Exécution &amp; posture :
                             </span>{' '}
                             {libDetails.description}
                             {libDetails.intensityHint && (
-                              <span className="mt-0.5 block text-[9px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                              <span className="mt-0.5 block text-[10px] font-medium text-[#248A3D] dark:text-[#30D158]">
                                 Repère : {libDetails.intensityHint}
                               </span>
                             )}
@@ -1682,12 +1682,12 @@ export function MemberWeeklyScheduleCard({
               )}
 
               {progSession.coachNotes && (
-                <p className="mt-1.5 rounded-[8px] bg-slate-50 px-2 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:bg-[#1F1F1F] dark:text-[#A3A3A3]">
+                <p className="mt-1.5 rounded-[10px] bg-[#F2F2F7] px-2.5 py-1.5 text-[11px] leading-relaxed text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
                   {progSession.coachNotes}
                 </p>
               )}
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 pt-2 dark:border-[#262626]">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--ios-separator)] pt-2">
                 <button
                   type="button"
                   onClick={() =>
@@ -1697,7 +1697,7 @@ export function MemberWeeklyScheduleCard({
                       session: progSession,
                     })
                   }
-                  className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-sky-500/40 dark:hover:bg-sky-950/40 whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[30px] items-center gap-1 rounded-[8px] bg-[#F2F2F7] px-2.5 py-1 text-[11px] font-semibold text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] whitespace-nowrap cursor-pointer"
                 >
                   <ArrowRightLeft className="h-3 w-3" aria-hidden="true" />
                   <span>
@@ -1710,7 +1710,7 @@ export function MemberWeeklyScheduleCard({
                     <button
                       type="button"
                       onClick={() => setPaymentTarget({ kind: 'program', program: prog })}
-                      className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#007AFF] hover:opacity-80 dark:text-[#0A84FF] whitespace-nowrap cursor-pointer"
                     >
                       <Receipt className="h-3 w-3" aria-hidden="true" />
                       <span>Reçu ({formatPriceEuros(prog.priceCents)})</span>
@@ -1726,7 +1726,7 @@ export function MemberWeeklyScheduleCard({
                           sessionKey: progSession.key,
                         })
                       }
-                      className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-900 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200 dark:hover:bg-sky-900/60 whitespace-nowrap cursor-pointer"
+                      className="inline-flex min-h-[30px] items-center gap-1 rounded-[8px] bg-[#007AFF]/10 px-2.5 py-1 text-[11px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] whitespace-nowrap cursor-pointer"
                     >
                       <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
                       <span>Modifier les exercices</span>
@@ -1752,10 +1752,10 @@ export function MemberWeeklyScheduleCard({
     return (
       <div
         key={entry.id}
-        className={`rounded-[10px] border p-2.5 text-xs transition-colors ${
+        className={`rounded-[14px] border p-3 text-xs transition-colors ${
           isEvent
-            ? 'border-emerald-200/90 bg-emerald-50/50 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10'
-            : 'border-slate-200 bg-white dark:border-[#262626] dark:bg-[#161616]'
+            ? 'border-[#34C759]/35 bg-[#34C759]/8 dark:border-[#30D158]/35 dark:bg-[#30D158]/10'
+            : 'border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E]'
         } ${entry.attendedOrCompleted ? 'opacity-85' : ''}`}
       >
         <div className="flex items-start justify-between gap-2">
@@ -1766,7 +1766,7 @@ export function MemberWeeklyScheduleCard({
                 className="h-3.5 w-3.5"
               />
             </span>
-            <span className="truncate text-[11px] font-semibold text-slate-700 dark:text-[#E5E5E5] tabular-nums">
+            <span className="truncate text-[11px] font-semibold text-black dark:text-white tabular-nums">
               {formatTimeRange(entry.startDate, entry.durationMinutes)}
             </span>
           </div>
@@ -1786,10 +1786,10 @@ export function MemberWeeklyScheduleCard({
                   ? `Marquer ${session.title} comme à faire`
                   : `Valider ${session.title}`
               }
-              className={`inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-[8px] px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+              className={`inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 session.completed
-                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200/80 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-[#4ADE80]/40 dark:hover:text-[#4ADE80]'
+                  ? 'bg-[#34C759]/15 text-[#248A3D] hover:bg-[#34C759]/25 dark:bg-[#30D158]/20 dark:text-[#30D158]'
+                  : 'border border-[var(--ios-separator)] bg-[#F2F2F7] text-black hover:border-[#34C759]/50 hover:bg-[#34C759]/10 hover:text-[#248A3D] dark:bg-[#2C2C2E] dark:text-white dark:hover:text-[#30D158]'
               }`}
             >
               {session.completed ? (
@@ -1812,7 +1812,7 @@ export function MemberWeeklyScheduleCard({
           )}
 
           {!isEvent && session && isLockedCustomForMember && (
-            <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
               <Lock className="h-3 w-3" aria-hidden="true" />
               {formatPriceEuros(session.priceCents ?? 900)}
             </span>
@@ -1846,9 +1846,9 @@ export function MemberWeeklyScheduleCard({
                   disabled={isValidatingEvent}
                   onClick={() => void handleValidateEventEntry(entry)}
                   aria-label={`Valider ma séance ${entry.title}`}
-                  className="inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-[8px] bg-emerald-700 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-[8px] bg-[#34C759] px-2.5 py-0.5 text-[11px] font-semibold text-white hover:opacity-90 dark:bg-[#30D158] dark:text-black disabled:opacity-60 whitespace-nowrap cursor-pointer"
                 >
-                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{isValidatingEvent ? 'Validation...' : 'Valider'}</span>
                 </button>
               );
@@ -1856,7 +1856,7 @@ export function MemberWeeklyScheduleCard({
 
             if (entry.attendedOrCompleted) {
               return (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-[8px] bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] tabular-nums">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-[8px] bg-[#34C759]/15 px-2 py-0.5 text-[11px] font-semibold text-[#248A3D] dark:bg-[#30D158]/20 dark:text-[#30D158] tabular-nums">
                   <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                   <span>Validée</span>
                 </span>
@@ -1864,7 +1864,7 @@ export function MemberWeeklyScheduleCard({
             }
 
             return (
-              <span className="shrink-0 text-[10px] font-semibold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+              <span className="shrink-0 text-[11px] font-semibold text-[#248A3D] dark:text-[#30D158] tabular-nums">
                 {isOngoingEvent ? 'En cours' : 'Inscrit'}
               </span>
             );
@@ -1872,14 +1872,14 @@ export function MemberWeeklyScheduleCard({
         </div>
 
         <p
-          className={`mt-1 font-display text-xs font-bold leading-snug text-slate-900 dark:text-[#E5E5E5] ${
-            entry.attendedOrCompleted ? 'line-through decoration-slate-400 dark:decoration-[#525252]' : ''
+          className={`mt-1 text-[13px] font-semibold leading-snug text-black dark:text-white ${
+            entry.attendedOrCompleted ? 'line-through decoration-black/35 dark:decoration-white/35' : ''
           }`}
         >
           {entry.title}
         </p>
 
-        <p className="mt-0.5 truncate text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3]">
+        <p className="mt-0.5 truncate text-[12px] font-medium text-[var(--ios-label-secondary)]">
           {entry.discipline}
           {isEvent
             ? ' · Événement inscrit'
@@ -1897,7 +1897,7 @@ export function MemberWeeklyScheduleCard({
         </p>
 
         {(entry.coachName || entry.location) && (
-          <div className="mt-1 space-y-0.5 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+          <div className="mt-1 space-y-0.5 text-[11px] text-[var(--ios-label-secondary)]">
             {entry.coachName && (
               <p className="flex items-center gap-1 truncate">
                 <UserCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -1917,7 +1917,7 @@ export function MemberWeeklyScheduleCard({
           entry.customMoveOverrideDoc &&
           entry.originalStartDate &&
           !isLockedCustomForMember && (
-            <p className="mt-1 inline-flex items-center gap-1 rounded-[6px] bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 tabular-nums">
+            <p className="mt-1 inline-flex items-center gap-1 rounded-[6px] bg-[#FF9500]/12 px-1.5 py-0.5 text-[10px] font-semibold text-[#C93400] dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A] tabular-nums">
               <ArrowRightLeft className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>
                 Déplacée · prévu le {formatFrenchDateShort(entry.originalStartDate)}
@@ -1926,7 +1926,7 @@ export function MemberWeeklyScheduleCard({
           )}
 
         {!isEvent && session?.objective && !isLockedCustomForMember && (
-          <p className="mt-1 inline-flex max-w-full items-center gap-1 rounded-[8px] bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]">
+          <p className="mt-1 inline-flex max-w-full items-center gap-1 rounded-[8px] bg-[#34C759]/12 px-2 py-0.5 text-[11px] font-semibold text-[#248A3D] dark:bg-[#30D158]/15 dark:text-[#30D158]">
             <Target className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="truncate">{session.objective}</span>
           </p>
@@ -1936,22 +1936,22 @@ export function MemberWeeklyScheduleCard({
           <div className="mt-2 space-y-2">
             <div
               aria-disabled="true"
-              className="rounded-[10px] border border-slate-200 bg-slate-100/80 p-2.5 text-slate-400 opacity-75 select-none pointer-events-none dark:border-[#262626] dark:bg-[#141414]/80 dark:text-[#737373] space-y-1"
+              className="rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-2.5 text-[var(--ios-label-secondary)] opacity-80 select-none pointer-events-none dark:bg-[#2C2C2E] space-y-1"
             >
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-[#737373]">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold">
                 <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Exercices &amp; description masqués</span>
               </p>
-              <p className="text-[11px] leading-relaxed text-slate-500 dark:text-[#737373]">
+              <p className="text-[11px] leading-relaxed">
                 Séance personnalisée payante ({formatPriceEuros(session.priceCents ?? 900)}) : réglez pour débloquer les exercices du programme et la description.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setPaymentTarget({ kind: 'session', session })}
-              className="inline-flex min-h-[30px] w-full items-center justify-center gap-1.5 rounded-[8px] bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] whitespace-nowrap cursor-pointer"
+              className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#007AFF] px-3 py-1 text-[12px] font-semibold text-white hover:opacity-90 dark:bg-[#0A84FF] whitespace-nowrap cursor-pointer"
             >
-              <CreditCard className="h-3 w-3" aria-hidden="true" />
+              <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Régler {formatPriceEuros(session.priceCents ?? 900)}</span>
             </button>
           </div>
@@ -1961,15 +1961,15 @@ export function MemberWeeklyScheduleCard({
               session &&
               mode === 'coach' &&
               isUnpaidCoachSession && (
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 dark:border-amber-800/70 dark:bg-amber-950/35">
-                  <span className="text-[10px] font-semibold text-amber-900 dark:text-amber-200 tabular-nums">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#FF9500]/25 bg-[#FF9500]/10 px-2.5 py-1.5 dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15">
+                  <span className="text-[11px] font-semibold text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
                     À régler · {formatPriceEuros(session.priceCents ?? 900)}
                   </span>
                   <button
                     type="button"
                     disabled={payingItemId === `custom-${session.id}`}
                     onClick={() => void handleCoachMarkSessionPaid(session)}
-                    className="rounded-[8px] bg-emerald-700 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                    className="rounded-[8px] bg-[#34C759] px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90 dark:bg-[#30D158] dark:text-black disabled:opacity-60 whitespace-nowrap cursor-pointer"
                   >
                     {payingItemId === `custom-${session.id}`
                       ? 'Confirmation...'
@@ -1979,8 +1979,8 @@ export function MemberWeeklyScheduleCard({
               )}
 
             {!isEvent && session?.exercises && session.exercises.length > 0 && (
-              <div className="mt-2 space-y-1.5 rounded-[10px] border border-slate-100 bg-slate-50/80 p-2 dark:border-[#262626] dark:bg-[#1F1F1F]">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+              <div className="mt-2 space-y-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-2 dark:bg-[#2C2C2E]">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)] tabular-nums">
                   {session.exercises.length} bloc
                   {session.exercises.length > 1 ? 's' : ''} d’exercices
                 </p>
@@ -1992,18 +1992,18 @@ export function MemberWeeklyScheduleCard({
                     return (
                       <div
                         key={`${ex.exerciseId || ex.name}-${idx}`}
-                        className="rounded-[8px] border border-slate-200/80 bg-white px-2 py-1.5 dark:border-[#262626] dark:bg-[#161616]"
+                        className="rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1.5 dark:bg-[#1C1C1E]"
                       >
                         <div className="flex items-start justify-between gap-1.5">
-                          <p className="flex min-w-0 items-center gap-1.5 font-semibold text-[11px] leading-snug text-slate-900 dark:text-[#E5E5E5]">
-                            <span className="inline-flex h-4 shrink-0 items-center justify-center rounded-[4px] bg-slate-900 px-1 text-[9px] font-bold text-white tabular-nums dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
+                          <p className="flex min-w-0 items-center gap-1.5 font-semibold text-[11px] leading-snug text-black dark:text-white">
+                            <span className="inline-flex h-4 shrink-0 items-center justify-center rounded-[5px] bg-[#007AFF] px-1.5 text-[9px] font-bold text-white tabular-nums dark:bg-[#0A84FF]">
                               Bloc {idx + 1}
                             </span>
                             <span className="truncate">{ex.name}</span>
                           </p>
                           <div className="flex shrink-0 items-center gap-1">
                             {blockSec > 0 && (
-                              <span className="text-[9px] font-semibold text-slate-500 tabular-nums dark:text-[#8E8E8E]">
+                              <span className="text-[10px] font-semibold text-[var(--ios-label-secondary)] tabular-nums">
                                 ~{formatClockMmSs(blockSec)}
                               </span>
                             )}
@@ -2014,22 +2014,22 @@ export function MemberWeeklyScheduleCard({
                             </span>
                           </div>
                         </div>
-                        <p className="mt-0.5 text-[10px] font-medium leading-relaxed text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                        <p className="mt-0.5 text-[11px] font-medium leading-relaxed text-[#248A3D] dark:text-[#30D158] tabular-nums">
                           {formatExerciseParamsSummary(ex)}
                         </p>
                         {ex.notes && (
-                          <p className="mt-0.5 text-[10px] italic text-slate-500 dark:text-[#8E8E8E]">
+                          <p className="mt-0.5 text-[10px] italic text-[var(--ios-label-secondary)]">
                             {ex.notes}
                           </p>
                         )}
                         {libDetails?.description && (
-                          <div className="mt-1.5 rounded-[6px] border border-slate-100 bg-slate-50/80 px-2 py-1 text-[10px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3]">
-                            <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                          <div className="mt-1.5 rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2 py-1 text-[10px] leading-relaxed text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
+                            <span className="font-semibold text-black dark:text-white">
                               Exécution &amp; posture :
                             </span>{' '}
                             {libDetails.description}
                             {libDetails.intensityHint && (
-                              <span className="mt-0.5 block text-[9px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                              <span className="mt-0.5 block text-[10px] font-medium text-[#248A3D] dark:text-[#30D158]">
                                 Repère : {libDetails.intensityHint}
                               </span>
                             )}
@@ -2043,7 +2043,7 @@ export function MemberWeeklyScheduleCard({
             )}
 
             {!isEvent && entry.notes && (
-              <p className="mt-1.5 line-clamp-3 whitespace-pre-line rounded-[8px] bg-slate-50 px-2 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:bg-[#1F1F1F] dark:text-[#A3A3A3]">
+              <p className="mt-1.5 line-clamp-3 whitespace-pre-line rounded-[10px] bg-[#F2F2F7] px-2.5 py-1.5 text-[11px] leading-relaxed text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
                 {entry.notes}
               </p>
             )}
@@ -2071,15 +2071,15 @@ export function MemberWeeklyScheduleCard({
             return null;
           }
           return (
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/60 pt-1.5 dark:border-[#4ADE80]/20">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#34C759]/25 pt-1.5 dark:border-[#30D158]/25">
               {canValidateEventNow ? (
                 <button
                   type="button"
                   disabled={isValidatingEvent}
                   onClick={() => void handleValidateEventEntry(entry)}
-                  className="inline-flex min-h-[26px] items-center gap-1 rounded-[8px] bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[30px] items-center gap-1 rounded-[8px] bg-[#34C759] px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90 dark:bg-[#30D158] dark:text-black disabled:opacity-60 whitespace-nowrap cursor-pointer"
                 >
-                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     {isValidatingEvent ? 'Validation...' : 'Valider ma séance'}
                   </span>
@@ -2091,7 +2091,7 @@ export function MemberWeeklyScheduleCard({
                 <button
                   type="button"
                   onClick={() => onSelectEvent(entry.matchedEvent!)}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 dark:text-[#4ADE80] dark:hover:text-[#22C55E] whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#007AFF] hover:opacity-80 dark:text-[#0A84FF] whitespace-nowrap cursor-pointer"
                 >
                   <span>Voir la séance</span>
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -2102,7 +2102,7 @@ export function MemberWeeklyScheduleCard({
         })()}
 
         {!isEvent && session && !isLockedCustomForMember && (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 pt-1.5 dark:border-[#262626]">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--ios-separator)] pt-1.5">
             {mode === 'member' ? (
               <button
                 type="button"
@@ -2115,7 +2115,7 @@ export function MemberWeeklyScheduleCard({
                     existingOverrideDoc: entry.customMoveOverrideDoc,
                   })
                 }
-                className="inline-flex min-h-[26px] items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-sky-500/40 dark:hover:bg-sky-950/40 whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-[8px] bg-[#F2F2F7] px-2.5 py-1 text-[11px] font-semibold text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] whitespace-nowrap cursor-pointer"
               >
                 <ArrowRightLeft className="h-3 w-3" aria-hidden="true" />
                 <span>
@@ -2131,7 +2131,7 @@ export function MemberWeeklyScheduleCard({
                 <button
                   type="button"
                   onClick={() => setPaymentTarget({ kind: 'session', session })}
-                  className="inline-flex items-center gap-1 rounded-[8px] px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-50 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/15 whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-[11px] font-medium text-[#007AFF] hover:bg-[#007AFF]/10 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/15 whitespace-nowrap cursor-pointer"
                 >
                   <Receipt className="h-3 w-3" aria-hidden="true" />
                   <span>Reçu</span>
@@ -2145,14 +2145,14 @@ export function MemberWeeklyScheduleCard({
                       type="button"
                       disabled={deletingId === session.id}
                       onClick={() => void handleDeleteSession(session.id)}
-                      className="rounded-[8px] bg-rose-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                      className="rounded-[8px] bg-[#FF3B30] px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90 dark:bg-[#FF453A] disabled:opacity-60 whitespace-nowrap cursor-pointer"
                     >
                       {deletingId === session.id ? 'Suppr...' : 'Confirmer'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(null)}
-                      className="rounded-[8px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] text-slate-600 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] whitespace-nowrap cursor-pointer"
+                      className="rounded-[8px] bg-[#F2F2F7] px-2.5 py-1 text-[11px] font-medium text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white whitespace-nowrap cursor-pointer"
                     >
                       Annuler
                     </button>
@@ -2163,7 +2163,7 @@ export function MemberWeeklyScheduleCard({
                       type="button"
                       onClick={() => openEditForm(session)}
                       aria-label={`Modifier ${session.title}`}
-                      className="inline-flex items-center gap-1 rounded-[8px] px-1.5 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5] whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-[11px] font-medium text-[#007AFF] hover:bg-[#007AFF]/10 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/15 whitespace-nowrap cursor-pointer"
                     >
                       <Pencil className="h-3 w-3" aria-hidden="true" />
                       <span>Modifier</span>
@@ -2172,7 +2172,7 @@ export function MemberWeeklyScheduleCard({
                       type="button"
                       onClick={() => setConfirmDeleteId(session.id)}
                       aria-label={`Supprimer ${session.title}`}
-                      className="inline-flex items-center gap-1 rounded-[8px] px-1.5 py-0.5 text-[11px] font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:text-[#8E8E8E] dark:hover:bg-rose-950/60 dark:hover:text-rose-300 whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-[11px] font-medium text-[#FF3B30] hover:bg-[#FF3B30]/10 dark:text-[#FF453A] dark:hover:bg-[#FF453A]/15 whitespace-nowrap cursor-pointer"
                     >
                       <Trash2 className="h-3 w-3" aria-hidden="true" />
                       <span>Suppr.</span>
@@ -2194,41 +2194,41 @@ export function MemberWeeklyScheduleCard({
   }, [weekDays, compactSelectedDayIso]);
 
   return (
-    <div className="rounded-[16px] border border-slate-200 bg-white p-4 dark:border-[#262626] dark:bg-[#161616] sm:p-5">
+    <div className="rounded-[20px] border border-[var(--ios-separator)] bg-white p-4 shadow-sm dark:bg-[#1C1C1E] sm:p-5">
       {/* Header */}
       <div
         className={`flex items-start justify-between gap-3 ${
-          expanded ? 'border-b border-slate-100 pb-4 dark:border-[#262626]' : ''
+          expanded ? 'border-b border-[var(--ios-separator)] pb-4' : ''
         }`}
       >
         <div className="flex min-w-0 items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-emerald-50 text-emerald-700 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]">
-            <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
+            <CalendarCheck2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
+            <h3 className="ios-headline text-black dark:text-white">
               {mode === 'coach'
                 ? 'Planning hebdomadaire personnalisé'
                 : 'Mon planning de la semaine'}
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+            <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
               {mode === 'coach'
                 ? 'Programme personnalisé hors événements publics + séances auxquelles l’adhérent s’est inscrit.'
                 : 'Retrouvez sur la semaine vos événements inscrits et votre programme personnalisé avec un coach.'}
             </p>
-            <p className="mt-1 text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3] tabular-nums">
+            <p className="mt-1 text-[12px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
               Semaine {weekNumber} ({weekRangeLabel}) · {weekCounts.total}{' '}
               séance{weekCounts.total > 1 ? 's' : ''} ({weekCounts.events}{' '}
               événement{weekCounts.events > 1 ? 's' : ''}, {weekCounts.custom}{' '}
               perso, {weekCounts.programs} plan running)
               {weekCounts.total > 0 && (
-                <span className="ml-1.5 font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                <span className="ml-1.5 font-semibold text-[#248A3D] dark:text-[#30D158]">
                   · {weekCounts.completed}/{weekCounts.total} validée
                   {weekCounts.completed > 1 ? 's' : ''}
                 </span>
               )}
               {memberPrograms.length > 0 && (
-                <span className="ml-1.5 font-semibold text-sky-700 dark:text-sky-400">
+                <span className="ml-1.5 font-semibold text-[#007AFF] dark:text-[#0A84FF]">
                   · {memberPrograms.length} programme
                   {memberPrograms.length > 1 ? 's' : ''} running attribué
                   {memberPrograms.length > 1 ? 's' : ''}
@@ -2248,10 +2248,10 @@ export function MemberWeeklyScheduleCard({
               ? 'Replier le planning hebdomadaire'
               : 'Déplier le planning hebdomadaire'
           }
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] cursor-pointer"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:bg-black/10 hover:text-black dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] dark:hover:text-white cursor-pointer"
         >
           <ChevronDown
-            className={`h-4 w-4 transition-transform duration-200 ${
+            className={`h-5 w-5 transition-transform duration-200 ${
               expanded ? 'rotate-180' : ''
             }`}
             aria-hidden="true"
@@ -2267,19 +2267,19 @@ export function MemberWeeklyScheduleCard({
                 <div
                   key={`sent-alert-${program.id}-${delivery.unlockedWeeks}`}
                   role="status"
-                  className="flex flex-col gap-2.5 rounded-[12px] border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs text-emerald-950 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5] sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2.5 rounded-[16px] border border-[#34C759]/25 bg-[#34C759]/10 p-3.5 text-xs text-black dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-white sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
                     <BellRing
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#34C759] dark:text-[#30D158]"
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <p className="font-bold">
+                      <p className="font-semibold">
                         Semaine {delivery.unlockedWeeks}/{delivery.totalWeeks} envoyée ·{' '}
                         {program.title}
                       </p>
-                      <p className="mt-0.5 text-emerald-800 dark:text-[#A3A3A3]">
+                      <p className="mt-0.5 text-[#248A3D] dark:text-[#30D158]">
                         {delivery.unlockedWeeks === 1
                           ? 'Test VMA validé : la Semaine 1 est envoyée dans votre planning.'
                           : `Nouvelle semaine disponible : vos séances de la semaine ${delivery.unlockedWeeks} viennent d’être envoyées.`}
@@ -2297,7 +2297,7 @@ export function MemberWeeklyScheduleCard({
                         setWeekAnchor(unlockedWeekWindow.firstSessionDate);
                         acknowledgeProgramWeek(program.id, delivery.unlockedWeeks);
                       }}
-                      className="inline-flex min-h-[32px] items-center rounded-[10px] bg-emerald-700 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] whitespace-nowrap cursor-pointer"
+                      className="inline-flex min-h-[36px] items-center rounded-[10px] bg-[#007AFF] px-3 py-1 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] whitespace-nowrap cursor-pointer"
                     >
                       Voir la semaine {delivery.unlockedWeeks}
                     </button>
@@ -2307,7 +2307,7 @@ export function MemberWeeklyScheduleCard({
                         acknowledgeProgramWeek(program.id, delivery.unlockedWeeks)
                       }
                       aria-label="Fermer la notification de semaine envoyée"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-emerald-800 hover:bg-emerald-100 dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5] cursor-pointer"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--ios-label-secondary)] hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/[0.1] dark:hover:text-white cursor-pointer"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -2318,10 +2318,10 @@ export function MemberWeeklyScheduleCard({
           )}
 
           {memberPrograms.length > 0 && (
-            <div className="rounded-[12px] border border-sky-200 bg-sky-50/60 p-3 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-2.5">
+            <div className="rounded-[16px] border border-[#007AFF]/20 bg-[#007AFF]/[0.06] p-3.5 dark:border-[#0A84FF]/25 dark:bg-[#0A84FF]/[0.1] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-1.5 text-xs font-bold text-sky-950 dark:text-[#E5E5E5]">
-                  <Footprints className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400" aria-hidden="true" />
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-black dark:text-white">
+                  <Footprints className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                   <span>
                     {memberPrograms.length === 1
                       ? 'Programme running attribué (envoi semaine par semaine)'
@@ -2361,32 +2361,32 @@ export function MemberWeeklyScheduleCard({
                   return (
                     <div
                       key={prog.id}
-                      className="flex flex-col justify-between gap-2 rounded-[10px] border border-sky-200/80 bg-white p-2.5 text-xs dark:border-[#262626] dark:bg-[#161616]"
+                      className="flex flex-col justify-between gap-2.5 rounded-[14px] border border-[var(--ios-separator)] bg-white p-3 text-xs dark:bg-[#1C1C1E]"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-[10px] font-semibold uppercase text-sky-700 dark:text-sky-400 tabular-nums">
+                          <p className="text-[11px] font-semibold uppercase text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
                             {tpl.shortLabel} · {prog.durationWeeks} sem. · {prog.sessionsPerWeek} séances/sem. · Jour 1 : {formatFrenchDateShort(startDate)}
                             {prog.goalAt
                               ? ` · Jour J : ${formatFrenchDateShort(prog.goalAt.toDate())}`
                               : ''}
                           </p>
-                          <p className="mt-0.5 truncate font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
+                          <p className="mt-0.5 truncate text-[15px] font-semibold tracking-[-0.015em] text-black dark:text-white">
                             {prog.title}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                          <p className="mt-0.5 text-xs text-[var(--ios-label-secondary)]">
                             Coach : {prog.coachName} · {doneCount}/{totalSessions} séances
                           </p>
                           {predictionReport && (
                             <p
-                              className={`mt-0.5 text-[10px] font-semibold tabular-nums ${
+                              className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
                                 predictionReport.verdict === 'achievable_now'
-                                  ? 'text-emerald-700 dark:text-[#4ADE80]'
+                                  ? 'text-[#248A3D] dark:text-[#30D158]'
                                   : predictionReport.verdict === 'achievable_with_plan'
-                                    ? 'text-sky-700 dark:text-sky-400'
+                                    ? 'text-[#007AFF] dark:text-[#0A84FF]'
                                     : predictionReport.verdict === 'ambitious'
-                                      ? 'text-amber-700 dark:text-amber-400'
-                                      : 'text-rose-700 dark:text-rose-400'
+                                      ? 'text-[#C93400] dark:text-[#FF9F0A]'
+                                      : 'text-[#D70015] dark:text-[#FF6961]'
                               }`}
                             >
                               VMA {prog.vmaKmh.toFixed(1)} km/h · Prédiction{' '}
@@ -2396,10 +2396,10 @@ export function MemberWeeklyScheduleCard({
                           )}
                           {delivery && (
                             <p
-                              className={`mt-0.5 text-[10px] font-semibold tabular-nums ${
+                              className={`mt-0.5 text-[11px] font-semibold tabular-nums ${
                                 !delivery.hasAccess || delivery.awaitingVma
-                                  ? 'text-amber-700 dark:text-amber-400'
-                                  : 'text-emerald-700 dark:text-[#4ADE80]'
+                                  ? 'text-[#C93400] dark:text-[#FF9F0A]'
+                                  : 'text-[#248A3D] dark:text-[#30D158]'
                               }`}
                             >
                               {!delivery.hasAccess
@@ -2413,10 +2413,10 @@ export function MemberWeeklyScheduleCard({
                           )}
                         </div>
                         <span
-                          className={`shrink-0 text-[10px] font-bold tabular-nums ${
+                          className={`shrink-0 text-[11px] font-semibold tabular-nums ${
                             hasAccess
-                              ? 'text-emerald-700 dark:text-[#4ADE80]'
-                              : 'text-amber-700 dark:text-amber-400'
+                              ? 'text-[#248A3D] dark:text-[#30D158]'
+                              : 'text-[#C93400] dark:text-[#FF9F0A]'
                           }`}
                         >
                           {isFreeProgram
@@ -2440,7 +2440,7 @@ export function MemberWeeklyScheduleCard({
                                   : startDate
                             );
                           }}
-                          className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] whitespace-nowrap cursor-pointer"
+                          className="inline-flex min-h-[32px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1 text-xs font-semibold text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] whitespace-nowrap cursor-pointer"
                         >
                           <span>
                             {mode === 'member' && delivery?.awaitingVma
@@ -2456,7 +2456,7 @@ export function MemberWeeklyScheduleCard({
                               setFilter('all');
                               setWeekAnchor(currentWeekFirstDate);
                             }}
-                            className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-900 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200 whitespace-nowrap cursor-pointer"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-[10px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2.5 py-1 text-xs font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] whitespace-nowrap cursor-pointer"
                           >
                             <span>Semaine {delivery.unlockedWeeks} (en cours)</span>
                           </button>
@@ -2466,7 +2466,7 @@ export function MemberWeeklyScheduleCard({
                           <button
                             type="button"
                             onClick={() => setPaymentTarget({ kind: 'program', program: prog })}
-                            className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] whitespace-nowrap cursor-pointer"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-[10px] bg-[#34C759] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2DB84E] dark:bg-[#30D158] dark:text-black dark:hover:bg-[#28C04E] whitespace-nowrap cursor-pointer"
                           >
                             <CreditCard className="h-3 w-3" aria-hidden="true" />
                             <span>Régler {formatPriceEuros(prog.priceCents)}</span>
@@ -2478,7 +2478,7 @@ export function MemberWeeklyScheduleCard({
                             type="button"
                             disabled={payingItemId === `program-${prog.id}`}
                             onClick={() => void handleCoachMarkProgramPaid(prog)}
-                            className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-[10px] bg-[#34C759] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2DB84E] dark:bg-[#30D158] dark:text-black dark:hover:bg-[#28C04E] disabled:opacity-50 whitespace-nowrap cursor-pointer"
                           >
                             <span>
                               {payingItemId === `program-${prog.id}`
@@ -2492,7 +2492,7 @@ export function MemberWeeklyScheduleCard({
                           <button
                             type="button"
                             onClick={() => setVmaTestProgram(prog)}
-                            className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] bg-sky-700 px-2.5 py-0.5 text-[11px] font-semibold text-white hover:bg-sky-800 whitespace-nowrap cursor-pointer"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-[10px] bg-[#007AFF] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] whitespace-nowrap cursor-pointer"
                           >
                             <Gauge className="h-3 w-3" aria-hidden="true" />
                             <span>
@@ -2511,14 +2511,14 @@ export function MemberWeeklyScheduleCard({
                                 [prog.id]: !prev[prog.id],
                               }))
                             }
-                            className={`inline-flex min-h-[28px] items-center gap-1 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                            className={`inline-flex min-h-[32px] items-center gap-1 rounded-[10px] border px-2.5 py-1 text-xs font-semibold whitespace-nowrap cursor-pointer ${
                               isPredictionExpanded
-                                ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                                ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
                                 : predictionReport &&
                                     (predictionReport.verdict === 'ambitious' ||
                                       predictionReport.verdict === 'unrealistic')
-                                  ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
-                                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+                                  ? 'border-[#FF9500]/35 bg-[#FF9500]/10 text-[#C93400] hover:bg-[#FF9500]/20 dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
+                                  : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12]'
                             }`}
                           >
                             <Gauge className="h-3 w-3" aria-hidden="true" />
@@ -2536,7 +2536,7 @@ export function MemberWeeklyScheduleCard({
                       </div>
 
                       {hasAccess && isPredictionExpanded && (
-                        <div className="mt-1 border-t border-slate-100 pt-2 dark:border-[#262626]">
+                        <div className="mt-1 border-t border-[var(--ios-separator)] pt-2">
                           <VmaRacePredictionChart
                             distance={prog.distance}
                             targetTimeSeconds={prog.targetTimeSeconds}
@@ -2574,7 +2574,7 @@ export function MemberWeeklyScheduleCard({
           {/* Toolbar: Week Navigation + Source Filter + Actions */}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center rounded-[10px] border border-slate-200 bg-slate-50 p-0.5 dark:border-[#262626] dark:bg-[#1F1F1F]">
+              <div className="inline-flex items-center rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]">
                 <button
                   type="button"
                   onClick={() =>
@@ -2587,14 +2587,14 @@ export function MemberWeeklyScheduleCard({
                     )
                   }
                   aria-label="Semaine précédente"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-slate-600 hover:bg-white hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#161616] dark:hover:text-[#E5E5E5] cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--ios-label-secondary)] hover:bg-white hover:text-black dark:hover:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setWeekAnchor(new Date())}
-                  className="min-h-[32px] rounded-[8px] px-2.5 text-xs font-semibold text-slate-800 hover:bg-white dark:text-[#E5E5E5] dark:hover:bg-[#161616] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[32px] rounded-[8px] px-2.5 text-xs font-semibold text-black hover:bg-white dark:text-white dark:hover:bg-[#2C2C2E] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Cette semaine
                 </button>
@@ -2610,7 +2610,7 @@ export function MemberWeeklyScheduleCard({
                     )
                   }
                   aria-label="Semaine suivante"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-slate-600 hover:bg-white hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#161616] dark:hover:text-[#E5E5E5] cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--ios-label-secondary)] hover:bg-white hover:text-black dark:hover:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -2619,7 +2619,7 @@ export function MemberWeeklyScheduleCard({
               <div
                 role="group"
                 aria-label="Filtrer les séances de la semaine"
-                className="inline-flex flex-wrap items-center gap-1 rounded-[10px] bg-slate-100 p-1 dark:bg-[#1F1F1F]"
+                className="inline-flex flex-wrap items-center gap-1 rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]"
               >
                 {(
                   [
@@ -2642,10 +2642,10 @@ export function MemberWeeklyScheduleCard({
                     key={tab.id}
                     type="button"
                     onClick={() => setFilter(tab.id)}
-                    className={`min-h-[30px] rounded-[8px] px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[32px] rounded-[8px] px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                       filter === tab.id
-                        ? 'bg-white text-slate-900 shadow-xs dark:bg-[#161616] dark:text-[#E5E5E5]'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                        ? 'bg-white text-black shadow-xs font-semibold dark:bg-[#2C2C2E] dark:text-white'
+                        : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                     }`}
                   >
                     {tab.label}
@@ -2664,7 +2664,7 @@ export function MemberWeeklyScheduleCard({
                       setIsFormOpen(false);
                       setRunningProgramModalOpen(true);
                     }}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-100 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3 py-1.5 text-xs font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Footprints className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Programme 5–42 km</span>
@@ -2676,7 +2676,7 @@ export function MemberWeeklyScheduleCard({
                       setIsFormOpen(false);
                       setProgramBuilderState({ open: true, editingSession: null });
                     }}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:border dark:border-[#262626] dark:hover:bg-[#262626] whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-1.5 text-xs font-semibold text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Programme (bibliothèque)</span>
@@ -2693,10 +2693,10 @@ export function MemberWeeklyScheduleCard({
                       onRequestCoachProgram(undefined);
                     }
                   }}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-1.5 text-xs font-semibold text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <MessageSquare
-                    className="h-3.5 w-3.5 text-emerald-700 dark:text-[#4ADE80]"
+                    className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]"
                     aria-hidden="true"
                   />
                   <span>Coachs, tarifs &amp; programme</span>
@@ -2712,7 +2712,7 @@ export function MemberWeeklyScheduleCard({
                         : weekDays[0];
                     openCreateForm(defaultTarget);
                   }}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Ajouter une séance perso</span>
@@ -2724,10 +2724,10 @@ export function MemberWeeklyScheduleCard({
           {actionFeedback && (
             <div
               role="status"
-              className={`rounded-[10px] border p-3 text-xs ${
+              className={`rounded-[12px] border p-3 text-xs font-medium ${
                 actionFeedback.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]'
-                  : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200'
+                  ? 'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                  : 'border-[#FF3B30]/25 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF6961]'
               }`}
             >
               {actionFeedback.text}
@@ -2739,15 +2739,15 @@ export function MemberWeeklyScheduleCard({
             <form
               ref={formContainerRef}
               onSubmit={handleSubmitForm}
-              className="rounded-[12px] border border-emerald-200 bg-emerald-50/40 p-4 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-3.5"
+              className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] space-y-3.5"
             >
-              <div className="flex items-center justify-between gap-2 border-b border-emerald-200/70 pb-2.5 dark:border-[#262626]">
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--ios-separator)] pb-2.5">
                 <div className="flex items-center gap-2 min-w-0">
                   <Dumbbell
-                    className="h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                    className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                     aria-hidden="true"
                   />
-                  <h4 className="font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5] truncate">
+                  <h4 className="ios-headline text-black dark:text-white truncate">
                     {editingSession
                       ? 'Modifier la séance personnalisée'
                       : `Nouvelle séance sur mesure pour ${memberName}`}
@@ -2760,7 +2760,7 @@ export function MemberWeeklyScheduleCard({
                     setEditingSession(null);
                   }}
                   aria-label="Fermer le formulaire"
-                  className="flex h-8 w-8 items-center justify-center rounded-[8px] text-slate-500 hover:bg-white hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:bg-[#161616] dark:hover:text-[#E5E5E5] cursor-pointer"
+                  className="flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--ios-label-secondary)] hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/[0.1] dark:hover:text-white cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -2770,7 +2770,7 @@ export function MemberWeeklyScheduleCard({
                 <div>
                   <label
                     htmlFor={`sched-title-${mode}`}
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-xs font-semibold text-black dark:text-white"
                   >
                     Titre de la séance *
                   </label>
@@ -2784,14 +2784,14 @@ export function MemberWeeklyScheduleCard({
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
                     placeholder="Ex. Renforcement haut du corps, Footing Z2..."
-                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 text-sm text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor={`sched-discipline-${mode}`}
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-xs font-semibold text-black dark:text-white"
                   >
                     Discipline *
                   </label>
@@ -2799,7 +2799,7 @@ export function MemberWeeklyScheduleCard({
                     id={`sched-discipline-${mode}`}
                     value={formDiscipline}
                     onChange={(e) => setFormDiscipline(e.target.value)}
-                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 text-sm text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                   >
                     {disciplineOptions.map((name) => (
                       <option key={name} value={name}>
@@ -2814,7 +2814,7 @@ export function MemberWeeklyScheduleCard({
                 <div>
                   <label
                     htmlFor={`sched-date-${mode}`}
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-xs font-semibold text-black dark:text-white"
                   >
                     Date *
                   </label>
@@ -2824,14 +2824,14 @@ export function MemberWeeklyScheduleCard({
                     required
                     value={formDate}
                     onChange={(e) => setFormDate(e.target.value)}
-                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20 tabular-nums"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 text-sm text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF] tabular-nums"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor={`sched-time-${mode}`}
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-xs font-semibold text-black dark:text-white"
                   >
                     Heure de début *
                   </label>
@@ -2841,14 +2841,14 @@ export function MemberWeeklyScheduleCard({
                     required
                     value={formTime}
                     onChange={(e) => setFormTime(e.target.value)}
-                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20 tabular-nums"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 text-sm text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF] tabular-nums"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor={`sched-duration-${mode}`}
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-xs font-semibold text-black dark:text-white"
                   >
                     Durée (minutes) *
                   </label>
@@ -2856,7 +2856,7 @@ export function MemberWeeklyScheduleCard({
                     id={`sched-duration-${mode}`}
                     value={formDuration}
                     onChange={(e) => setFormDuration(Number(e.target.value))}
-                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20 tabular-nums"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 text-sm text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF] tabular-nums"
                   >
                     {Array.from(new Set([...DURATION_PRESETS, formDuration]))
                       .sort((a, b) => a - b)
@@ -2873,7 +2873,7 @@ export function MemberWeeklyScheduleCard({
                 <div>
                   <label
                     htmlFor={`sched-coach-${mode}`}
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-xs font-semibold text-black dark:text-white"
                   >
                     Coach référent (optionnel)
                   </label>
@@ -2893,7 +2893,7 @@ export function MemberWeeklyScheduleCard({
                         );
                       }
                     }}
-                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 text-sm text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                   >
                     <option value="">Programme autonome (sans coach)</option>
                     {mode === 'coach' &&
@@ -2915,7 +2915,7 @@ export function MemberWeeklyScheduleCard({
                 <div>
                   <label
                     htmlFor={`sched-location-${mode}`}
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-xs font-semibold text-black dark:text-white"
                   >
                     Lieu (optionnel)
                   </label>
@@ -2926,7 +2926,7 @@ export function MemberWeeklyScheduleCard({
                     value={formLocation}
                     onChange={(e) => setFormLocation(e.target.value)}
                     placeholder="Ex. Salle, Domicile, Parc..."
-                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 text-sm text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                   />
                 </div>
               </div>
@@ -2934,7 +2934,7 @@ export function MemberWeeklyScheduleCard({
               <div>
                 <label
                   htmlFor={`sched-notes-${mode}`}
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                  className="block text-xs font-semibold text-black dark:text-white"
                 >
                   Consignes générales (ou texte à convertir en blocs)
                 </label>
@@ -2945,7 +2945,7 @@ export function MemberWeeklyScheduleCard({
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
                   placeholder="Ex. 4×10 squats gobelet, 3×12 pompes, 20 min cardio modéré..."
-                  className="mt-1 w-full rounded-[10px] border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                  className="mt-1 w-full rounded-[12px] border border-[var(--ios-separator)] bg-white p-3 text-sm text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                 />
               </div>
 
@@ -2962,24 +2962,24 @@ export function MemberWeeklyScheduleCard({
               />
 
               {/* Optional pricing for quick personalized session */}
-              <div className="rounded-[10px] border border-emerald-200/80 bg-white/80 p-3 dark:border-[#262626] dark:bg-[#161616] space-y-2.5">
+              <div className="rounded-[14px] border border-[var(--ios-separator)] bg-white p-3.5 dark:bg-[#1C1C1E] space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]">
-                    <CreditCard className="h-3.5 w-3.5 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-black dark:text-white">
+                    <CreditCard className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                     Tarification de la séance
                   </span>
                   <div
                     role="group"
                     aria-label="Séance gratuite ou payante"
-                    className="inline-flex items-center gap-1 rounded-[10px] bg-slate-200/80 p-0.5 dark:bg-[#1F1F1F]"
+                    className="inline-flex items-center gap-1 rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]"
                   >
                     <button
                       type="button"
                       onClick={() => setFormIsPaid(false)}
-                      className={`min-h-[26px] rounded-[8px] px-2.5 py-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
+                      className={`min-h-[28px] rounded-[8px] px-2.5 py-0.5 text-xs font-semibold cursor-pointer transition-all ${
                         !formIsPaid
-                          ? 'bg-white text-slate-900 shadow-xs dark:bg-[#161616] dark:text-[#E5E5E5]'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                          ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
+                          : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                       }`}
                     >
                       Offert (gratuit)
@@ -2987,10 +2987,10 @@ export function MemberWeeklyScheduleCard({
                     <button
                       type="button"
                       onClick={() => setFormIsPaid(true)}
-                      className={`min-h-[26px] rounded-[8px] px-2.5 py-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
+                      className={`min-h-[28px] rounded-[8px] px-2.5 py-0.5 text-xs font-semibold cursor-pointer transition-all ${
                         formIsPaid
-                          ? 'bg-emerald-700 text-white shadow-xs dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                          ? 'bg-[#007AFF] text-white shadow-xs dark:bg-[#0A84FF]'
+                          : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                       }`}
                     >
                       Payant
@@ -3003,7 +3003,7 @@ export function MemberWeeklyScheduleCard({
                     <div>
                       <label
                         htmlFor={`sched-price-${mode}`}
-                        className="block text-[11px] font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                        className="block text-[11px] font-semibold text-black dark:text-white"
                       >
                         Tarif (€) *
                       </label>
@@ -3019,7 +3019,7 @@ export function MemberWeeklyScheduleCard({
                           setFormPriceTouched(true);
                           setFormPriceEuros(e.target.value);
                         }}
-                        className="mt-1 min-h-[36px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] tabular-nums"
+                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-xs font-bold text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] tabular-nums"
                       />
                       {(() => {
                         const selCoach = formCoachUid
@@ -3038,7 +3038,7 @@ export function MemberWeeklyScheduleCard({
                               setFormPriceEuros((coachCents / 100).toFixed(2));
                               setFormPriceTouched(false);
                             }}
-                            className="mt-1 text-left text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#4ADE80] cursor-pointer"
+                            className="mt-1 text-left text-[11px] font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF] cursor-pointer"
                           >
                             Tarif de {selCoach?.displayName || 'ce coach'} :{' '}
                             {formatPriceEuros(coachCents)}
@@ -3049,7 +3049,7 @@ export function MemberWeeklyScheduleCard({
                     <div>
                       <label
                         htmlFor={`sched-pay-mode-${mode}`}
-                        className="block text-[11px] font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                        className="block text-[11px] font-semibold text-black dark:text-white"
                       >
                         Mode de règlement
                       </label>
@@ -3059,7 +3059,7 @@ export function MemberWeeklyScheduleCard({
                         onChange={(e) =>
                           setFormPaymentMode(e.target.value as EventPaymentMode)
                         }
-                        className="mt-1 min-h-[36px] w-full rounded-[10px] border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-xs text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
                       >
                         <option value="both">Carte en ligne ou sur place</option>
                         <option value="online">Carte en ligne uniquement</option>
@@ -3068,14 +3068,14 @@ export function MemberWeeklyScheduleCard({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-slate-600 dark:text-[#8E8E8E]">
+                  <p className="text-xs text-[var(--ios-label-secondary)]">
                     Séance offerte : accessible immédiatement dans le planning de l’adhérent sans paiement.
                   </p>
                 )}
               </div>
 
               {formError && (
-                <div className="rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+                <div className="rounded-[12px] border border-[#FF3B30]/25 bg-[#FF3B30]/10 p-3 text-xs text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
                   {formError}
                 </div>
               )}
@@ -3087,14 +3087,14 @@ export function MemberWeeklyScheduleCard({
                     setIsFormOpen(false);
                     setEditingSession(null);
                   }}
-                  className="min-h-[38px] rounded-[10px] border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                  className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-xs font-medium text-black hover:bg-black/[0.04] dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-white/[0.08] cursor-pointer"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={formSaving}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-50 cursor-pointer"
                 >
                   <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                   {formSaving
@@ -3118,20 +3118,20 @@ export function MemberWeeklyScheduleCard({
                 return (
                   <div
                     key={`locked-wk-${program.id}-${lockedWk}`}
-                    className="flex flex-col gap-2.5 rounded-[12px] border border-amber-200 bg-amber-50/75 p-3 text-xs text-amber-950 dark:border-amber-800/80 dark:bg-amber-950/35 dark:text-amber-100 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-2.5 rounded-[16px] border border-[#FF9500]/30 bg-[#FF9500]/10 p-3.5 text-xs text-black dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-white sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="flex items-start gap-2 min-w-0">
+                    <div className="flex items-start gap-2.5 min-w-0">
                       <Lock
-                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#FF9500] dark:text-[#FF9F0A]"
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
-                        <p className="font-bold">
+                        <p className="font-semibold">
                           {delivery.awaitingVma
                             ? `Envoi de « ${program.title} » en attente du Test VMA`
                             : `Semaine ${lockedWk}/${delivery.totalWeeks} de « ${program.title} » pas encore envoyée`}
                         </p>
-                        <p className="mt-0.5 text-amber-900/90 dark:text-amber-200/90">
+                        <p className="mt-0.5 text-[var(--ios-label-secondary)]">
                           {!delivery.hasAccess
                             ? `Réglez votre programme (${formatPriceEuros(program.priceCents)}) pour accéder au Test VMA, puis recevoir votre Semaine 1 dès validation du test et chaque semaine suivante le ${delivery.autoSendLabel}.`
                             : delivery.awaitingVma
@@ -3147,7 +3147,7 @@ export function MemberWeeklyScheduleCard({
                           onClick={() =>
                             setPaymentTarget({ kind: 'program', program })
                           }
-                          className="inline-flex min-h-[32px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] whitespace-nowrap cursor-pointer"
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] bg-[#34C759] px-3 py-1 text-xs font-semibold text-white hover:bg-[#2DB84E] dark:bg-[#30D158] dark:text-black dark:hover:bg-[#28C04E] whitespace-nowrap cursor-pointer"
                         >
                           <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Régler {formatPriceEuros(program.priceCents)}</span>
@@ -3156,7 +3156,7 @@ export function MemberWeeklyScheduleCard({
                         <button
                           type="button"
                           onClick={() => setVmaTestProgram(program)}
-                          className="inline-flex min-h-[32px] items-center gap-1.5 rounded-[10px] bg-sky-700 px-3 py-1 text-xs font-semibold text-white hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 whitespace-nowrap cursor-pointer"
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] bg-[#007AFF] px-3 py-1 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] whitespace-nowrap cursor-pointer"
                         >
                           <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Passer / saisir mon test VMA</span>
@@ -3168,7 +3168,7 @@ export function MemberWeeklyScheduleCard({
                             setFilter('all');
                             setWeekAnchor(targetAnchorDate);
                           }}
-                          className="inline-flex min-h-[32px] items-center rounded-[10px] border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-amber-950 hover:bg-amber-100/60 dark:border-amber-700 dark:bg-[#161616] dark:text-amber-100 whitespace-nowrap cursor-pointer"
+                          className="inline-flex min-h-[36px] items-center rounded-[10px] border border-[#FF9500]/30 bg-white px-3 py-1 text-xs font-semibold text-[#C93400] hover:bg-[#FF9500]/10 dark:bg-[#1C1C1E] dark:text-[#FF9F0A] whitespace-nowrap cursor-pointer"
                         >
                           Revenir à la semaine {delivery.unlockedWeeks}
                         </button>
@@ -3188,10 +3188,10 @@ export function MemberWeeklyScheduleCard({
                 <button
                   type="button"
                   onClick={() => setCompactSelectedDayIso('all')}
-                  className={`min-h-[30px] rounded-[8px] px-2.5 py-1 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[32px] rounded-[10px] px-3 py-1 text-xs font-semibold whitespace-nowrap cursor-pointer ${
                     compactSelectedDayIso === 'all'
-                      ? 'bg-slate-900 text-white dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:font-semibold'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3]'
+                      ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                      : 'border border-[var(--ios-separator)] bg-[#F2F2F7] text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white'
                   }`}
                 >
                   Toute la semaine ({weekEntries.length})
@@ -3216,12 +3216,12 @@ export function MemberWeeklyScheduleCard({
                       onClick={() =>
                         setCompactSelectedDayIso(isSelected ? 'all' : iso)
                       }
-                      className={`flex flex-col items-center rounded-[10px] border py-1.5 px-1 text-center transition-colors cursor-pointer ${
+                      className={`flex flex-col items-center rounded-[12px] border py-2 px-1 text-center transition-colors cursor-pointer ${
                         isSelected
-                          ? 'border-emerald-600 bg-emerald-50 text-emerald-950 dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                          ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
                           : isToday
-                            ? 'border-emerald-300 bg-white text-slate-900 dark:border-[#4ADE80]/40 dark:bg-[#1F1F1F] dark:text-[#4ADE80]'
-                            : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-white dark:border-[#262626] dark:bg-[#1F1F1F]/60 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                            ? 'border-[#007AFF]/40 bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF]/40 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
+                            : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white'
                       }`}
                     >
                       <span className="text-[10px] font-semibold uppercase">
@@ -3234,8 +3234,8 @@ export function MemberWeeklyScheduleCard({
                         className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
                           count > 0
                             ? isSelected
-                              ? 'bg-emerald-700 dark:bg-[#0A0A0A]'
-                              : 'bg-emerald-600 dark:bg-[#4ADE80]'
+                              ? 'bg-white'
+                              : 'bg-[#007AFF] dark:bg-[#0A84FF]'
                             : 'bg-transparent'
                         }`}
                       />
@@ -3258,25 +3258,25 @@ export function MemberWeeklyScheduleCard({
                   return (
                     <div
                       key={iso}
-                      className="rounded-[12px] border border-slate-200 bg-slate-50/50 p-3 dark:border-[#262626] dark:bg-[#1F1F1F]/60"
+                      className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7]/70 p-3 dark:bg-[#2C2C2E]/60"
                     >
                       <div className="flex items-center justify-between gap-2 pb-2">
-                        <span className="text-xs font-bold capitalize text-slate-800 dark:text-[#E5E5E5]">
+                        <span className="text-xs font-semibold capitalize text-black dark:text-white">
                           {formatFrenchDateShort(day)}
                         </span>
                         {mode === 'coach' && (
                           <button
                             type="button"
                             onClick={() => openCreateForm(day)}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 dark:text-[#4ADE80] cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#007AFF] hover:opacity-80 dark:text-[#0A84FF] cursor-pointer"
                           >
-                            <Plus className="h-3 w-3" aria-hidden="true" />
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Ajouter</span>
                           </button>
                         )}
                       </div>
                       {items.length === 0 ? (
-                        <p className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                        <p className="text-xs text-[var(--ios-label-secondary)]">
                           Aucune séance prévue ce jour.
                         </p>
                       ) : (
@@ -3293,7 +3293,7 @@ export function MemberWeeklyScheduleCard({
             /* Swipeable 7-Day Weekly Carousel (Mon–Sun) */
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E]">
+                <p className="text-xs font-medium text-[var(--ios-label-secondary)]">
                   Semaine {weekNumber} · Glissez de gauche à droite pour parcourir les jours
                 </p>
               </div>
@@ -3351,27 +3351,27 @@ export function MemberWeeklyScheduleCard({
                   return (
                     <div
                       key={iso}
-                      className={`flex-none w-[86%] sm:w-[calc((100%-0.75rem)/2)] md:w-[calc((100%-1.5rem)/3)] xl:w-[calc((100%-2.25rem)/4)] snap-start flex min-h-[210px] flex-col rounded-[12px] border p-3 ${
+                      className={`flex-none w-[86%] sm:w-[calc((100%-0.75rem)/2)] md:w-[calc((100%-1.5rem)/3)] xl:w-[calc((100%-2.25rem)/4)] snap-start flex min-h-[210px] flex-col rounded-[16px] border p-3 ${
                         isToday
-                          ? 'border-emerald-300 bg-emerald-50/25 dark:border-[#4ADE80]/35 dark:bg-[#4ADE80]/10'
-                          : 'border-slate-200 bg-slate-50/60 dark:border-[#262626] dark:bg-[#1F1F1F]/60'
+                          ? 'border-[#007AFF]/40 bg-[#007AFF]/[0.05] dark:border-[#0A84FF]/40 dark:bg-[#0A84FF]/[0.08]'
+                          : 'border-[var(--ios-separator)] bg-[#F2F2F7]/70 dark:bg-[#2C2C2E]/60'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1 border-b border-slate-200/80 pb-2 dark:border-[#262626]">
+                      <div className="flex items-center justify-between gap-1 border-b border-[var(--ios-separator)] pb-2">
                         <div className="min-w-0">
                           <p
                             className={`text-[11px] font-bold uppercase tracking-wide ${
                               isToday
-                                ? 'text-emerald-700 dark:text-[#4ADE80]'
-                                : 'text-slate-500 dark:text-[#8E8E8E]'
+                                ? 'text-[#007AFF] dark:text-[#0A84FF]'
+                                : 'text-[var(--ios-label-secondary)]'
                             }`}
                           >
                             {weekdayLabel}
                             {isToday ? ' · Auj.' : ''}
                           </p>
-                          <p className="text-sm font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                          <p className="text-sm font-bold text-black dark:text-white tabular-nums">
                             {day.getDate()}{' '}
-                            <span className="text-[11px] font-medium text-slate-500 dark:text-[#8E8E8E]">
+                            <span className="text-[11px] font-medium text-[var(--ios-label-secondary)]">
                               {monthLabel}
                             </span>
                           </p>
@@ -3383,7 +3383,7 @@ export function MemberWeeklyScheduleCard({
                             onClick={() => openCreateForm(day)}
                             aria-label={`Ajouter une séance le ${formatFrenchDateShort(day)}`}
                             title={`Ajouter le ${formatFrenchDateShort(day)}`}
-                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-500 hover:border-emerald-300 hover:text-emerald-700 dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:border-[#4ADE80]/40 dark:hover:text-[#4ADE80] cursor-pointer"
+                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:border-[#007AFF]/50 hover:text-[#007AFF] dark:bg-[#1C1C1E] dark:hover:text-[#0A84FF] cursor-pointer"
                           >
                             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -3392,12 +3392,12 @@ export function MemberWeeklyScheduleCard({
 
                       <div className="mt-2.5 flex-1 space-y-2">
                         {items.length === 0 ? (
-                          <div className="flex h-full min-h-[110px] flex-col items-center justify-center rounded-[10px] border border-dashed border-slate-200/90 px-2 py-4 text-center dark:border-[#262626]">
+                          <div className="flex h-full min-h-[110px] flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--ios-separator)] px-2 py-4 text-center">
                             <Clock
-                              className="h-4 w-4 text-slate-300 dark:text-[#525252]"
+                              className="h-4 w-4 text-[var(--ios-label-tertiary)]"
                               aria-hidden="true"
                             />
-                            <p className="mt-1 text-[11px] text-slate-400 dark:text-[#525252]">
+                            <p className="mt-1 text-[11px] text-[var(--ios-label-tertiary)]">
                               Repos / libre
                             </p>
                           </div>
@@ -3433,12 +3433,12 @@ export function MemberWeeklyScheduleCard({
                       aria-selected={isCurrent}
                       aria-label={`Aller au ${formatFrenchDateShort(day)}`}
                       onClick={() => scrollToDaySlide(idx)}
-                      className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                      className={`inline-flex min-h-[30px] items-center gap-1 rounded-[10px] border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
                         isCurrent
-                          ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                          ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
                           : isToday
-                            ? 'border-emerald-300 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/70 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
-                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                            ? 'border-[#007AFF]/35 bg-[#007AFF]/10 text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/40 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
+                            : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#1C1C1E] dark:hover:text-white'
                       }`}
                     >
                       <span className="capitalize">{weekdayShort}</span>
@@ -3448,8 +3448,8 @@ export function MemberWeeklyScheduleCard({
                           aria-hidden="true"
                           className={`h-1.5 w-1.5 rounded-full ${
                             isCurrent
-                              ? 'bg-white dark:bg-[#0A0A0A]'
-                              : 'bg-emerald-600 dark:bg-[#4ADE80]'
+                              ? 'bg-white'
+                              : 'bg-[#007AFF] dark:bg-[#0A84FF]'
                           }`}
                         />
                       )}
@@ -3461,18 +3461,18 @@ export function MemberWeeklyScheduleCard({
           )}
 
           {/* Concise legend */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500 dark:border-[#262626] dark:text-[#8E8E8E]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-separator)] pt-3 text-[11px] text-[var(--ios-label-secondary)]">
             <div className="flex flex-wrap items-center gap-4">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm border border-emerald-300 bg-emerald-100 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/20" />
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#34C759]/40 bg-[#34C759]/20 dark:border-[#30D158]/40 dark:bg-[#30D158]/25" />
                 Événements inscrits ({selfRegisteredEntries.length} au total)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm border border-slate-300 bg-white dark:border-[#262626] dark:bg-[#161616]" />
+                <span className="h-2.5 w-2.5 rounded-sm border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E]" />
                 Séances personnalisées ({customEntries.length} au total)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm border border-sky-300 bg-sky-100 dark:border-sky-500/40 dark:bg-sky-500/20" />
+                <span className="h-2.5 w-2.5 rounded-sm border border-[#007AFF]/40 bg-[#007AFF]/20 dark:border-[#0A84FF]/40 dark:bg-[#0A84FF]/25" />
                 Plans running 5–42 km ({programEntries.length} séances)
               </span>
             </div>
@@ -3648,26 +3648,27 @@ export function MemberWeeklyScheduleCard({
               role="dialog"
               aria-modal="true"
               aria-labelledby="reschedule-session-title"
-              className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+              className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
               onClick={() => !rescheduleSaving && setRescheduleTarget(null)}
             >
               <div
-                className="flex w-full max-w-md flex-col overflow-hidden rounded-t-[16px] border border-slate-200 bg-white shadow-2xl sm:rounded-[16px] dark:border-[#262626] dark:bg-[#161616]"
+                className="flex w-full max-w-md flex-col overflow-hidden rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl sm:rounded-[24px] dark:bg-[#1C1C1E]"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-[#262626]">
+                <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+                <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] px-5 py-4">
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
                       <ArrowRightLeft className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
                       <h3
                         id="reschedule-session-title"
-                        className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]"
+                        className="ios-headline text-black dark:text-white"
                       >
                         Déplacer la séance
                       </h3>
-                      <p className="mt-0.5 truncate text-xs font-medium text-slate-600 dark:text-[#A3A3A3]">
+                      <p className="mt-0.5 truncate text-xs font-medium text-[var(--ios-label-secondary)]">
                         {rescheduleTarget.session.title}
                       </p>
                     </div>
@@ -3677,29 +3678,29 @@ export function MemberWeeklyScheduleCard({
                     disabled={rescheduleSaving}
                     onClick={() => setRescheduleTarget(null)}
                     aria-label="Fermer"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5] cursor-pointer"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[var(--ios-label-secondary)] hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/[0.1] dark:hover:text-white cursor-pointer"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
                 <form onSubmit={handleSubmitReschedule} className="space-y-4 p-5">
-                  <div className="rounded-[10px] border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-xs dark:border-[#262626] dark:bg-[#1F1F1F] space-y-1">
-                    <p className="text-slate-600 dark:text-[#A3A3A3] tabular-nums">
-                      <span className="font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                  <div className="rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2.5 text-xs dark:bg-[#2C2C2E] space-y-1">
+                    <p className="text-[var(--ios-label-secondary)] tabular-nums">
+                      <span className="font-semibold text-black dark:text-white">
                         Jour prévu initialement :
                       </span>{' '}
                       {formatFrenchDateLong(originalDate)}
                     </p>
                     {existingOverrideDoc && (
-                      <p className="font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+                      <p className="font-semibold text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
                         Actuellement déplacée au {formatFrenchDateLong(currentDate)}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <p className="mb-1.5 text-[11px] font-semibold text-slate-600 dark:text-[#A3A3A3]">
+                    <p className="mb-1.5 text-xs font-semibold text-[var(--ios-label-secondary)]">
                       Décalage rapide depuis le jour actuel
                     </p>
                     <div className="grid grid-cols-4 gap-1.5">
@@ -3716,10 +3717,10 @@ export function MemberWeeklyScheduleCard({
                             key={opt.label}
                             type="button"
                             onClick={() => setRescheduleDateStr(candidateIso)}
-                            className={`min-h-[32px] rounded-[8px] border px-2 py-1 text-[11px] font-semibold tabular-nums transition-colors cursor-pointer ${
+                            className={`min-h-[36px] rounded-[10px] border px-2 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
                               isSelected
-                                ? 'border-sky-600 bg-sky-600 text-white dark:border-sky-400 dark:bg-sky-500 dark:text-[#0A0A0A]'
-                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+                                ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                                : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12]'
                             }`}
                           >
                             {opt.label}
@@ -3733,7 +3734,7 @@ export function MemberWeeklyScheduleCard({
                     <div>
                       <label
                         htmlFor={`reschedule-date-${mode}`}
-                        className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                        className="block text-xs font-semibold text-black dark:text-white"
                       >
                         Nouveau jour *
                       </label>
@@ -3743,13 +3744,13 @@ export function MemberWeeklyScheduleCard({
                         required
                         value={rescheduleDateStr}
                         onChange={(e) => setRescheduleDateStr(e.target.value)}
-                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                        className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-sm tabular-nums text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor={`reschedule-time-${mode}`}
-                        className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                        className="block text-xs font-semibold text-black dark:text-white"
                       >
                         Heure souhaitée *
                       </label>
@@ -3759,30 +3760,30 @@ export function MemberWeeklyScheduleCard({
                         required
                         value={rescheduleTimeStr}
                         onChange={(e) => setRescheduleTimeStr(e.target.value)}
-                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                        className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-sm tabular-nums text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
                       />
                     </div>
                   </div>
 
                   {exceedsGoalDate && goalAtDate && (
-                    <p className="rounded-[10px] border border-amber-200 bg-amber-50/80 p-2.5 text-[11px] text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200 tabular-nums">
+                    <p className="rounded-[12px] border border-[#FF9500]/30 bg-[#FF9500]/10 p-3 text-xs text-[#C93400] dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A] tabular-nums">
                       Attention : la date choisie est postérieure au Jour J de l’objectif ({formatFrenchDateShort(goalAtDate)}).
                     </p>
                   )}
 
                   {rescheduleError && (
-                    <div className="rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+                    <div className="rounded-[12px] border border-[#FF3B30]/25 bg-[#FF3B30]/10 p-3 text-xs text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
                       {rescheduleError}
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-[#262626]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-separator)] pt-3">
                     {existingOverrideDoc ? (
                       <button
                         type="button"
                         disabled={rescheduleSaving}
                         onClick={() => void handleResetReschedule()}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                        className="inline-flex min-h-[40px] items-center gap-1 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-1.5 text-xs font-semibold text-black hover:bg-black/[0.06] disabled:opacity-50 dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Jour initial</span>
@@ -3796,14 +3797,14 @@ export function MemberWeeklyScheduleCard({
                         type="button"
                         disabled={rescheduleSaving}
                         onClick={() => setRescheduleTarget(null)}
-                        className="min-h-[36px] rounded-[10px] border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                        className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-4 py-2 text-xs font-medium text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
                       >
                         Annuler
                       </button>
                       <button
                         type="submit"
                         disabled={rescheduleSaving}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0066D6] disabled:opacity-50 dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
                       >
                         <ArrowRightLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>
@@ -3823,22 +3824,23 @@ export function MemberWeeklyScheduleCard({
           role="dialog"
           aria-modal="true"
           aria-labelledby="coach-pricing-directory-title"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
           onClick={() => setCoachPricingModalOpen(false)}
         >
           <div
-            className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[16px] border border-slate-200 bg-white shadow-2xl sm:rounded-[16px] dark:border-[#262626] dark:bg-[#161616]"
+            className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl sm:rounded-[24px] dark:bg-[#1C1C1E]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-[#262626]">
+            <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] px-5 py-4">
               <div>
                 <h3
                   id="coach-pricing-directory-title"
-                  className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]"
+                  className="ios-title-3 text-black dark:text-white"
                 >
                   Coachs &amp; tarifs proposés
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                <p className="mt-0.5 text-xs text-[var(--ios-label-secondary)]">
                   Consultez les spécialités et les tarifs propres à chaque coach, puis contactez celui de votre choix.
                 </p>
               </div>
@@ -3846,7 +3848,7 @@ export function MemberWeeklyScheduleCard({
                 type="button"
                 onClick={() => setCoachPricingModalOpen(false)}
                 aria-label="Fermer"
-                className="flex h-9 w-9 items-center justify-center rounded-[10px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--ios-label-secondary)] hover:bg-black/[0.06] hover:text-black dark:hover:bg-white/[0.1] dark:hover:text-white cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -3859,7 +3861,7 @@ export function MemberWeeklyScheduleCard({
                 return (
                   <div
                     key={coach.uid}
-                    className="rounded-[12px] border border-slate-200 bg-slate-50/60 p-4 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-3"
+                    className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] space-y-3"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="flex items-start gap-3 min-w-0">
@@ -3869,18 +3871,18 @@ export function MemberWeeklyScheduleCard({
                           size="md"
                         />
                         <div className="min-w-0">
-                          <h4 className="font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5] truncate">
+                          <h4 className="ios-headline text-black dark:text-white truncate">
                             {coach.displayName}
                           </h4>
                           {(coach.specialty || coach.city || coach.region) && (
-                            <p className="mt-0.5 text-xs text-slate-600 dark:text-[#A3A3A3]">
+                            <p className="mt-0.5 text-xs text-[var(--ios-label-secondary)]">
                               {[coach.specialty, coach.city, coach.region]
                                 .filter(Boolean)
                                 .join(' · ')}
                             </p>
                           )}
                           {coach.bio && (
-                            <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-[#8E8E8E] line-clamp-2">
+                            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ios-label-secondary)] line-clamp-2">
                               {coach.bio}
                             </p>
                           )}
@@ -3893,14 +3895,14 @@ export function MemberWeeklyScheduleCard({
                           setCoachPricingModalOpen(false);
                           onRequestCoachProgram(coach);
                         }}
-                        className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] whitespace-nowrap cursor-pointer"
+                        className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] whitespace-nowrap cursor-pointer"
                       >
                         <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Contacter ce coach</span>
                       </button>
                     </div>
 
-                    <div className="border-t border-slate-200/80 pt-3 dark:border-[#262626]">
+                    <div className="border-t border-[var(--ios-separator)] pt-3">
                       {hasPricing ? (
                         <div className="space-y-2">
                           {pricingItems.length > 0 && (
@@ -3908,12 +3910,12 @@ export function MemberWeeklyScheduleCard({
                               {pricingItems.map((item) => (
                                 <div
                                   key={item.key}
-                                  className="flex items-center justify-between gap-2 rounded-[10px] border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs dark:border-[#262626] dark:bg-[#161616]"
+                                  className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-2 text-xs dark:bg-[#1C1C1E]"
                                 >
-                                  <span className="text-slate-600 dark:text-[#A3A3A3] truncate">
+                                  <span className="text-[var(--ios-label-secondary)] truncate">
                                     {item.label}
                                   </span>
-                                  <span className="font-bold text-emerald-700 dark:text-[#4ADE80] tabular-nums shrink-0">
+                                  <span className="font-bold text-[#248A3D] dark:text-[#30D158] tabular-nums shrink-0">
                                     {item.formattedPrice}
                                   </span>
                                 </div>
@@ -3921,13 +3923,13 @@ export function MemberWeeklyScheduleCard({
                             </div>
                           )}
                           {coach.pricing?.pricingNotes?.trim() && (
-                            <p className="text-[11px] leading-relaxed text-slate-600 dark:text-[#8E8E8E]">
+                            <p className="text-xs leading-relaxed text-[var(--ios-label-secondary)]">
                               {coach.pricing.pricingNotes.trim()}
                             </p>
                           )}
                         </div>
                       ) : (
-                        <p className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                        <p className="text-xs text-[var(--ios-label-secondary)]">
                           Tarifs standards · Discutez directement avec {coach.displayName} pour un devis adapté à vos objectifs.
                         </p>
                       )}

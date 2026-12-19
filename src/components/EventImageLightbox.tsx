@@ -45,7 +45,7 @@ export function EventImageLightbox({
         className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-center justify-between gap-3 bg-gradient-to-b from-black/85 via-black/40 to-transparent px-4 py-3 sm:px-6 sm:py-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="min-w-0 truncate text-sm font-semibold text-[#E5E5E5] drop-shadow-xs">
+        <p className="min-w-0 truncate text-sm font-semibold text-white drop-shadow-xs">
           {title}
         </p>
         <button
@@ -55,7 +55,7 @@ export function EventImageLightbox({
             onClose();
           }}
           aria-label="Fermer l’image en plein écran"
-          className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#262626] bg-[#161616]/90 text-[#E5E5E5] shadow-lg transition-colors hover:bg-[#1F1F1F] cursor-pointer"
+          className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-white/15 bg-[#1C1C1E]/85 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-[#2C2C2E] cursor-pointer"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>

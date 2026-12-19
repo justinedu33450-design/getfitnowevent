@@ -683,29 +683,33 @@ export function RunningProgramBuilderModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="running-program-builder-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 dark:bg-black/75 p-3 sm:p-5 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-md sm:items-center sm:p-5 dark:bg-black/70"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-[16px] border border-slate-200 bg-white shadow-2xl dark:border-[#262626] dark:bg-[#161616]"
+        className="flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl sm:rounded-[24px] dark:bg-[#1C1C1E]"
         onClick={(e) => e.stopPropagation()}
       >
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-black/15 sm:hidden dark:bg-white/20"
+        />
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-4 dark:border-[#262626] dark:bg-[#1F1F1F]">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] bg-white/90 px-5 py-4 backdrop-blur-md dark:bg-[#1C1C1E]/90">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/18 dark:text-[#0A84FF]">
               <Footprints className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
                 id="running-program-builder-title"
-                className="font-display text-lg font-bold text-slate-900 dark:text-[#E5E5E5]"
+                className="ios-title-3 font-bold text-[var(--ios-label)]"
               >
                 {editingProgram
                   ? `Modifier le programme ${tpl.shortLabel} (${durationWeeks} sem.)`
                   : `Créer un programme running (${durationWeeks} semaines)`}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+              <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
                 Plan spécifique 5 km, 10 km, 21 km ou 42 km · Durée adaptée au niveau · Test VMA effectuable n’importe quel jour
               </p>
             </div>
@@ -714,7 +718,7 @@ export function RunningProgramBuilderModal({
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -727,7 +731,7 @@ export function RunningProgramBuilderModal({
           <div className="flex-1 overflow-y-auto p-5 space-y-5">
             {/* Distance selector (5km, 10km, 21km, 42km) */}
             <div>
-              <span className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]">
+              <span className="block text-[13px] font-semibold text-[var(--ios-label)]">
                 Distance cible *
               </span>
               <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -740,18 +744,18 @@ export function RunningProgramBuilderModal({
                       type="button"
                       disabled={Boolean(editingProgram)}
                       onClick={() => handleDistanceChange(item.key)}
-                      className={`rounded-[12px] border p-3 text-left transition-colors ${
+                      className={`rounded-[14px] border p-3 text-left transition-colors ${
                         editingProgram ? 'opacity-80 cursor-default' : 'cursor-pointer'
                       } ${
                         active
-                          ? 'border-emerald-600 bg-emerald-50/80 text-emerald-950 dark:border-[#4ADE80] dark:bg-[#4ADE80]/15 dark:text-[#E5E5E5]'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                          ? 'border-[#007AFF] bg-[#007AFF]/10 text-[var(--ios-label)] dark:border-[#0A84FF] dark:bg-[#0A84FF]/15'
+                          : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E]'
                       }`}
                     >
-                      <p className={`text-base font-bold tabular-nums ${active ? 'dark:text-[#4ADE80]' : 'dark:text-[#E5E5E5]'}`}>
+                      <p className={`text-[16px] font-bold tabular-nums ${active ? 'text-[#007AFF] dark:text-[#0A84FF]' : 'text-[var(--ios-label)]'}`}>
                         {item.shortLabel}
                       </p>
-                      <p className="mt-0.5 text-[11px] tabular-nums text-slate-500 dark:text-[#8E8E8E]">
+                      <p className="mt-0.5 text-[12px] tabular-nums text-[var(--ios-label-secondary)]">
                         {itemWeeks} sem. · {formatPriceEuros(item.defaultPriceCents)}
                       </p>
                     </button>
@@ -763,10 +767,10 @@ export function RunningProgramBuilderModal({
             {/* Runner level selector (Débutant / Régulier / Expérimenté) */}
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]">
+                <span className="block text-[13px] font-semibold text-[var(--ios-label)]">
                   Niveau du coureur (adapte la durée du cycle) *
                 </span>
-                <span className="text-xs font-bold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                <span className="text-[13px] font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
                   Durée retenue : {durationWeeks} semaines
                 </span>
               </div>
@@ -779,19 +783,19 @@ export function RunningProgramBuilderModal({
                       key={opt.value}
                       type="button"
                       onClick={() => handleLevelChange(opt.value)}
-                      className={`rounded-[12px] border px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                      className={`rounded-[14px] border px-3 py-2.5 text-left transition-colors cursor-pointer ${
                         active
-                          ? 'border-emerald-600 bg-emerald-50/80 text-emerald-950 dark:border-[#4ADE80] dark:bg-[#4ADE80]/15 dark:text-[#E5E5E5]'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                          ? 'border-[#007AFF] bg-[#007AFF]/10 text-[var(--ios-label)] dark:border-[#0A84FF] dark:bg-[#0A84FF]/15'
+                          : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold">{opt.label}</span>
-                        <span className="text-[11px] font-bold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                        <span className="text-[13px] font-bold text-[var(--ios-label)]">{opt.label}</span>
+                        <span className="text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
                           {optWeeks} sem.
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                      <p className="mt-0.5 text-[12px] text-[var(--ios-label-secondary)]">
                         {opt.description}
                       </p>
                     </button>
@@ -806,7 +810,7 @@ export function RunningProgramBuilderModal({
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="rp-member"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    className="block text-[13px] font-semibold text-[var(--ios-label)]"
                   >
                     Adhérent destinataire *
                   </label>
@@ -822,10 +826,10 @@ export function RunningProgramBuilderModal({
                         <button
                           type="button"
                           onClick={() => setSelectedMemberEmail(selfCandidate.email)}
-                          className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                          className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                             isSelfSelected
-                              ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                              : 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20'
+                              ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                              : 'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25'
                           }`}
                         >
                           <UserCheck className="h-3 w-3" aria-hidden="true" />
@@ -835,9 +839,9 @@ export function RunningProgramBuilderModal({
                     })()}
                 </div>
                 {editingProgram || initialMember ? (
-                  <div className="mt-1 flex min-h-[42px] items-center gap-2 rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5]">
+                  <div className="mt-1 flex min-h-[44px] items-center gap-2 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] font-semibold text-[var(--ios-label)] dark:bg-[#2C2C2E]">
                     <UserCheck
-                      className="h-4 w-4 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                      className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                       aria-hidden="true"
                     />
                     <span className="truncate">
@@ -850,7 +854,7 @@ export function RunningProgramBuilderModal({
                     required
                     value={selectedMemberEmail}
                     onChange={(e) => setSelectedMemberEmail(e.target.value)}
-                    className="mt-1 min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                   >
                     <option value="">Sélectionner un adhérent...</option>
                     {memberCandidates.map((m) => (
@@ -868,9 +872,9 @@ export function RunningProgramBuilderModal({
                       value={selectedMemberEmail}
                       onChange={(e) => setSelectedMemberEmail(e.target.value)}
                       placeholder="email.adherent@exemple.fr"
-                      className="min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                      className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                     />
-                    <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                    <p className="text-[12px] text-[#C93400] dark:text-[#FF9F0A]">
                       Aucun adhérent répertorié pour l’instant : saisissez directement son email ou ajoutez-le dans Adhérents.
                     </p>
                   </div>
@@ -880,7 +884,7 @@ export function RunningProgramBuilderModal({
               <div>
                 <label
                   htmlFor="rp-title"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-semibold text-[var(--ios-label)]"
                 >
                   Intitulé du programme *
                 </label>
@@ -895,24 +899,24 @@ export function RunningProgramBuilderModal({
                     setTitle(e.target.value);
                     setTitleTouched(true);
                   }}
-                  className="mt-1 min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                  className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                 />
               </div>
             </div>
 
             {/* Objectif temps + Date de l'objectif + Démarrage souhaité & Date idéale */}
-            <div className="grid grid-cols-1 gap-4 rounded-[12px] border border-slate-200 bg-slate-50/70 p-4 dark:border-[#262626] dark:bg-[#1F1F1F] sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] sm:grid-cols-2">
               <div className="space-y-4">
                 <div>
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]">
-                    <Timer className="h-3.5 w-3.5 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+                  <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ios-label)]">
+                    <Timer className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                     Objectif temps de l’adhérent ({tpl.shortLabel}) *
                   </span>
                   <div className="mt-2 grid grid-cols-3 gap-2">
                     <div>
                       <label
                         htmlFor="rp-hours"
-                        className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-[#8E8E8E]"
+                        className="block text-[11px] font-semibold text-[var(--ios-label-secondary)]"
                       >
                         Heures
                       </label>
@@ -925,13 +929,13 @@ export function RunningProgramBuilderModal({
                         onChange={(e) =>
                           setTargetHours(Math.max(0, Math.min(9, Math.round(Number(e.target.value) || 0))))
                         }
-                        className="mt-1 min-h-[38px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]"
+                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[15px] font-bold tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="rp-mins"
-                        className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-[#8E8E8E]"
+                        className="block text-[11px] font-semibold text-[var(--ios-label-secondary)]"
                       >
                         Minutes
                       </label>
@@ -944,13 +948,13 @@ export function RunningProgramBuilderModal({
                         onChange={(e) =>
                           setTargetMinutes(Math.max(0, Math.min(59, Math.round(Number(e.target.value) || 0))))
                         }
-                        className="mt-1 min-h-[38px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]"
+                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[15px] font-bold tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="rp-secs"
-                        className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-[#8E8E8E]"
+                        className="block text-[11px] font-semibold text-[var(--ios-label-secondary)]"
                       >
                         Sec.
                       </label>
@@ -963,16 +967,16 @@ export function RunningProgramBuilderModal({
                         onChange={(e) =>
                           setTargetSeconds(Math.max(0, Math.min(59, Math.round(Number(e.target.value) || 0))))
                         }
-                        className="mt-1 min-h-[38px] w-full rounded-[8px] border border-slate-300 bg-white px-2.5 text-sm font-bold tabular-nums text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]"
+                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 text-[15px] font-bold tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                       />
                     </div>
                   </div>
-                  <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                  <p className="mt-2 text-[13px] font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
                     Objectif : {formatDurationHMS(targetTotalSeconds)} · Allure cible :{' '}
                     {formatPaceMinPerKm(targetPaceSecPerKm)}
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] text-slate-600 dark:text-[#A3A3A3] tabular-nums">
+                    <span className="text-[12px] text-[var(--ios-label-secondary)] tabular-nums">
                       VMA conseillée : ~
                       {estimateRequiredVmaForTarget(
                         distance,
@@ -987,9 +991,9 @@ export function RunningProgramBuilderModal({
                       type="button"
                       onClick={() => setShowBuilderVmaChart((prev) => !prev)}
                       aria-expanded={showBuilderVmaChart}
-                      className="inline-flex items-center gap-1 rounded-[7px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#222222] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-[9px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] font-semibold text-[var(--ios-label)] transition-colors hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:hover:bg-[#3A3A3C] cursor-pointer"
                     >
-                      <Gauge className="h-3 w-3 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+                      <Gauge className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                       <span>
                         {showBuilderVmaChart
                           ? 'Masquer graphique VMA'
@@ -1038,16 +1042,16 @@ export function RunningProgramBuilderModal({
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="rp-goal-date"
-                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]"
+                      className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ios-label)]"
                     >
-                      <Calendar className="h-3.5 w-3.5 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+                      <Calendar className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                       Date de l’objectif (course / échéance)
                     </label>
                     {goalDateStr && (
                       <button
                         type="button"
                         onClick={() => setGoalDateStr('')}
-                        className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] cursor-pointer"
+                        className="text-[12px] font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF] cursor-pointer"
                       >
                         Effacer
                       </button>
@@ -1058,9 +1062,9 @@ export function RunningProgramBuilderModal({
                     type="date"
                     value={goalDateStr}
                     onChange={(e) => setGoalDateStr(e.target.value)}
-                    className="mt-1.5 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                    className="mt-1.5 min-h-[42px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                   />
-                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                  <p className="mt-1.5 text-[12px] text-[var(--ios-label-secondary)]">
                     Calcule la date idéale de début et adapte automatiquement la dernière semaine (affûtage avant course et séance Jour J calée sur cette date).
                   </p>
                 </div>
@@ -1070,9 +1074,9 @@ export function RunningProgramBuilderModal({
                 <div>
                   <label
                     htmlFor="rp-start-date"
-                    className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]"
+                    className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ios-label)]"
                   >
-                    <Gauge className="h-3.5 w-3.5 text-emerald-600 dark:text-[#4ADE80]" aria-hidden="true" />
+                    <Gauge className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                     Démarrage souhaité du programme *
                   </label>
                   <input
@@ -1084,7 +1088,7 @@ export function RunningProgramBuilderModal({
                       setStartDateTouched(true);
                       setStartDateStr(e.target.value);
                     }}
-                    className="mt-2 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                    className="mt-2 min-h-[42px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                   />
                 </div>
 
@@ -1098,20 +1102,20 @@ export function RunningProgramBuilderModal({
 
                     if (idealStartInfo.isIdealDatePast) {
                       return (
-                        <div className="rounded-[10px] border border-amber-200 bg-amber-50/90 p-3 text-xs dark:border-amber-800/60 dark:bg-amber-950/35">
+                        <div className="rounded-[12px] border border-[#FF9500]/35 bg-[#FF9500]/12 p-3 text-[12px] dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15">
                           <div className="flex items-start gap-2">
                             <AlertTriangle
-                              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#C93400] dark:text-[#FF9F0A]"
                               aria-hidden="true"
                             />
                             <div className="min-w-0 flex-1 space-y-1">
-                              <p className="font-bold text-amber-950 dark:text-amber-200">
+                              <p className="font-bold text-[var(--ios-label)]">
                                 Date idéale dépassée :{' '}
-                                <span className="capitalize">
+                                <span className="capitalize text-[#C93400] dark:text-[#FF9F0A]">
                                   {formatFrenchDateLong(idealStartInfo.idealStartDate)}
                                 </span>
                               </p>
-                              <p className="text-[11px] leading-relaxed text-amber-900/90 dark:text-amber-300/90 tabular-nums">
+                              <p className="text-[12px] leading-relaxed text-[var(--ios-label-secondary)] tabular-nums">
                                 Pour un programme {tpl.shortLabel} sur {durationWeeks} sem. avant le{' '}
                                 {formatFrenchDateShort(parsedGoalDate)}, il reste {idealStartInfo.weeksUntilGoal} sem. : un démarrage dès aujourd’hui ({formatFrenchDateShort(idealStartInfo.recommendedStartDate)}) est recommandé.
                               </p>
@@ -1122,9 +1126,9 @@ export function RunningProgramBuilderModal({
                                     setStartDateStr(recommendedIso);
                                     setStartDateTouched(false);
                                   }}
-                                  className="mt-1 inline-flex items-center gap-1 rounded-[7px] bg-amber-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-800 dark:bg-amber-500 dark:text-[#0A0A0A] cursor-pointer"
+                                  className="mt-1 inline-flex items-center gap-1 rounded-[9px] bg-[#FF9500] px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#E08600] dark:bg-[#FF9F0A] dark:text-black cursor-pointer"
                                 >
-                                  <CalendarPlus className="h-3 w-3" aria-hidden="true" />
+                                  <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                                   <span>Démarrer aujourd’hui</span>
                                 </button>
                               )}
@@ -1135,25 +1139,25 @@ export function RunningProgramBuilderModal({
                     }
 
                     return (
-                      <div className="rounded-[10px] border border-emerald-200 bg-emerald-50/90 p-3 text-xs dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10">
+                      <div className="rounded-[12px] border border-[#34C759]/30 bg-[#34C759]/10 p-3 text-[12px] dark:border-[#30D158]/30 dark:bg-[#30D158]/15">
                         <div className="flex items-start gap-2">
                           <Sparkles
-                            className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                            className="mt-0.5 h-4 w-4 shrink-0 text-[#248A3D] dark:text-[#30D158]"
                             aria-hidden="true"
                           />
                           <div className="min-w-0 flex-1 space-y-1">
-                            <p className="font-bold text-emerald-950 dark:text-[#E5E5E5]">
+                            <p className="font-bold text-[var(--ios-label)]">
                               Date idéale de démarrage :{' '}
-                              <span className="capitalize text-emerald-800 dark:text-[#4ADE80]">
+                              <span className="capitalize text-[#248A3D] dark:text-[#30D158]">
                                 {formatFrenchDateLong(idealStartInfo.idealStartDate)}
                               </span>
                             </p>
-                            <p className="text-[11px] leading-relaxed text-emerald-900/85 dark:text-[#A3A3A3] tabular-nums">
+                            <p className="text-[12px] leading-relaxed text-[var(--ios-label-secondary)] tabular-nums">
                               Calculée pour {tpl.shortLabel} ({getProgramRunnerLevelLabel(runnerLevel)}, {durationWeeks} sem.) avant l’objectif du{' '}
                               {formatFrenchDateShort(parsedGoalDate)}.
                             </p>
                             {startDateStr === idealIso ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#248A3D] dark:text-[#30D158]">
                                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                 Date idéale sélectionnée
                               </span>
@@ -1164,9 +1168,9 @@ export function RunningProgramBuilderModal({
                                   setStartDateStr(idealIso);
                                   setStartDateTouched(false);
                                 }}
-                                className="mt-1 inline-flex items-center gap-1 rounded-[7px] bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                                className="mt-1 inline-flex items-center gap-1 rounded-[9px] bg-[#007AFF] px-2.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
                               >
-                                <CalendarPlus className="h-3 w-3" aria-hidden="true" />
+                                <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Appliquer la date idéale</span>
                               </button>
                             )}
@@ -1176,28 +1180,28 @@ export function RunningProgramBuilderModal({
                     );
                   })()
                 ) : (
-                  <div className="rounded-[10px] border border-dashed border-slate-300 bg-white/70 px-3 py-2.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#333333] dark:bg-[#161616] dark:text-[#8E8E8E]">
-                    <span className="font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                  <div className="rounded-[12px] border border-dashed border-[var(--ios-separator)] bg-white px-3 py-2.5 text-[12px] leading-relaxed text-[var(--ios-label-secondary)] dark:bg-[#1C1C1E]">
+                    <span className="font-semibold text-[var(--ios-label)]">
                       Date idéale de démarrage :
                     </span>{' '}
                     renseignez la date de l’objectif à gauche pour afficher automatiquement le jour idéal de début ({tpl.shortLabel} · {durationWeeks} sem.).
                   </div>
                 )}
 
-                <p className="text-[11px] leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
+                <p className="text-[12px] leading-relaxed text-[var(--ios-label-secondary)]">
                   Tant que le Test VMA n’est pas validé, l’envoi du programme reste en attente. Dès validation du test, la Semaine 1 est envoyée immédiatement sur les jours choisis ({formatPreferredDaysShort(preferredDays, sessionsPerWeek)}), puis les semaines suivantes chaque {autoSendLabel}.
                 </p>
               </div>
             </div>
 
             {/* Automatic Weekly Send Schedule (default: Sunday 18:00) */}
-            <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-4 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-2.5">
+            <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
-                  <Clock className="h-3.5 w-3.5 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+                <span className="flex items-center gap-1.5 text-[13px] font-bold text-[var(--ios-label)]">
+                  <Clock className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                   Envoi automatique des semaines suivantes (Sem. 2 à {durationWeeks})
                 </span>
-                <span className="text-[11px] font-semibold tabular-nums text-emerald-700 dark:text-[#4ADE80]">
+                <span className="text-[12px] font-semibold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
                   Chaque {autoSendLabel}
                 </span>
               </div>
@@ -1205,7 +1209,7 @@ export function RunningProgramBuilderModal({
                 <div>
                   <label
                     htmlFor="rp-autosend-day"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    className="block text-[13px] font-semibold text-[var(--ios-label)]"
                   >
                     Jour d’envoi hebdomadaire
                   </label>
@@ -1213,7 +1217,7 @@ export function RunningProgramBuilderModal({
                     id="rp-autosend-day"
                     value={autoSendDay}
                     onChange={(e) => setAutoSendDay(Number(e.target.value))}
-                    className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                    className="mt-1 min-h-[42px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                   >
                     {AUTO_SEND_WEEKDAY_OPTIONS.map((opt) => (
                       <option key={opt.day} value={opt.day}>
@@ -1225,7 +1229,7 @@ export function RunningProgramBuilderModal({
                 <div>
                   <label
                     htmlFor="rp-autosend-time"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    className="block text-[13px] font-semibold text-[var(--ios-label)]"
                   >
                     Heure d’envoi (18h00 par défaut)
                   </label>
@@ -1237,19 +1241,19 @@ export function RunningProgramBuilderModal({
                     onChange={(e) =>
                       setAutoSendTime(e.target.value || DEFAULT_AUTO_SEND_TIME)
                     }
-                    className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm font-semibold tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                    className="mt-1 min-h-[42px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] font-semibold tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                   />
                 </div>
               </div>
             </div>
 
             {/* Configurable Frequency (2..6 sessions/week, default 3) + Days */}
-            <div className="rounded-[12px] border border-slate-200 bg-white p-4 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-3">
+            <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                <span className="text-[13px] font-semibold text-[var(--ios-label)]">
                   Fréquence hebdomadaire sur {durationWeeks} semaines *
                 </span>
-                <span className="text-xs font-bold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                <span className="text-[13px] font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
                   {durationWeeks * sessionsPerWeek} séances au total
                 </span>
               </div>
@@ -1260,10 +1264,10 @@ export function RunningProgramBuilderModal({
                     key={n}
                     type="button"
                     onClick={() => handleSessionsPerWeekChange(n)}
-                    className={`min-h-[36px] rounded-[8px] border px-3.5 py-1.5 text-xs font-bold tabular-nums cursor-pointer ${
+                    className={`min-h-[40px] rounded-[10px] border px-3.5 py-1.5 text-[13px] font-semibold tabular-nums transition-colors cursor-pointer ${
                       sessionsPerWeek === n
-                        ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                        ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                        : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E]'
                     }`}
                   >
                     {n} séances / sem.
@@ -1272,7 +1276,7 @@ export function RunningProgramBuilderModal({
               </div>
 
               <div>
-                <span className="block text-[11px] font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                <span className="block text-[12px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
                   Jours d’entraînement préférés ({preferredDays.length}/{sessionsPerWeek} sélectionnés)
                 </span>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -1283,10 +1287,10 @@ export function RunningProgramBuilderModal({
                         key={w.day}
                         type="button"
                         onClick={() => togglePreferredDay(w.day)}
-                        className={`rounded-[8px] border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                        className={`min-h-[36px] rounded-[10px] border px-3 py-1 text-[13px] font-semibold transition-colors cursor-pointer ${
                           selected
-                            ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                            ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                            : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E]'
                         }`}
                       >
                         {w.short}
@@ -1298,26 +1302,26 @@ export function RunningProgramBuilderModal({
             </div>
 
             {/* Pricing: Free (offert) or Paid */}
-            <div className="rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-4 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-3">
+            <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <CreditCard className="h-4 w-4 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
-                  <span className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
+                  <CreditCard className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
+                  <span className="text-[14px] font-semibold text-[var(--ios-label)]">
                     Tarification du programme personnalisé
                   </span>
                 </div>
                 <div
                   role="group"
                   aria-label="Programme gratuit ou payant"
-                  className="inline-flex items-center gap-1 rounded-[10px] bg-slate-200/80 p-1 dark:border dark:border-[#262626] dark:bg-[#161616]"
+                  className="inline-flex items-center gap-1 rounded-[12px] border border-[var(--ios-separator)] bg-white p-1 dark:bg-[#1C1C1E]"
                 >
                   <button
                     type="button"
                     onClick={() => setIsPaid(false)}
-                    className={`min-h-[30px] rounded-[8px] px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                    className={`min-h-[32px] rounded-[9px] px-3 py-1 text-[12px] font-semibold cursor-pointer transition-colors ${
                       !isPaid
-                        ? 'bg-white text-slate-900 shadow-xs dark:bg-[#1F1F1F] dark:text-[#E5E5E5]'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                        ? 'bg-[#F2F2F7] text-[var(--ios-label)] shadow-xs dark:bg-[#2C2C2E]'
+                        : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
                     }`}
                   >
                     Offert (gratuit)
@@ -1325,10 +1329,10 @@ export function RunningProgramBuilderModal({
                   <button
                     type="button"
                     onClick={() => setIsPaid(true)}
-                    className={`min-h-[30px] rounded-[8px] px-3 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                    className={`min-h-[32px] rounded-[9px] px-3 py-1 text-[12px] font-semibold cursor-pointer transition-colors ${
                       isPaid
-                        ? 'bg-emerald-700 text-white shadow-xs dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                        ? 'bg-[#007AFF] text-white shadow-xs dark:bg-[#0A84FF]'
+                        : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
                     }`}
                   >
                     Payant
@@ -1342,7 +1346,7 @@ export function RunningProgramBuilderModal({
                     <div>
                       <label
                         htmlFor="rp-price"
-                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                        className="block text-[13px] font-semibold text-[var(--ios-label)]"
                       >
                         Tarif du programme (€) *
                       </label>
@@ -1358,7 +1362,7 @@ export function RunningProgramBuilderModal({
                           setPriceTouched(true);
                           setPriceEuros(e.target.value);
                         }}
-                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm font-bold tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                        className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] font-bold tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                       />
                       {hasCoachCustomRunningPrice(
                         selectedCoachEntry?.pricing,
@@ -1374,7 +1378,7 @@ export function RunningProgramBuilderModal({
                             setPriceEuros((customCents / 100).toFixed(2));
                             setPriceTouched(false);
                           }}
-                          className="mt-1 text-left text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#4ADE80] cursor-pointer"
+                          className="mt-1 text-left text-[12px] font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF] cursor-pointer"
                         >
                           Tarif de {selectedCoachEntry?.displayName || coachName} ({tpl.shortLabel}) :{' '}
                           {formatPriceEuros(
@@ -1390,7 +1394,7 @@ export function RunningProgramBuilderModal({
                     <div>
                       <label
                         htmlFor="rp-pay-mode"
-                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                        className="block text-[13px] font-semibold text-[var(--ios-label)]"
                       >
                         Mode de règlement autorisé *
                       </label>
@@ -1400,7 +1404,7 @@ export function RunningProgramBuilderModal({
                         onChange={(e) =>
                           setPaymentMode(e.target.value as EventPaymentMode)
                         }
-                        className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                        className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[14px] text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                       >
                         <option value="both">Carte en ligne ou sur place</option>
                         <option value="online">Carte en ligne uniquement</option>
@@ -1410,19 +1414,19 @@ export function RunningProgramBuilderModal({
                   </div>
 
                   {!editingProgram && (
-                    <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-[#A3A3A3] cursor-pointer">
+                    <label className="inline-flex items-center gap-2 text-[13px] text-[var(--ios-label)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={markPaid}
                         onChange={(e) => setMarkPaid(e.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 dark:accent-[#4ADE80]"
+                        className="h-4 w-4 rounded border-[var(--ios-separator)] text-[#007AFF] accent-[#007AFF] focus:ring-[#007AFF] dark:accent-[#0A84FF]"
                       />
                       <span>L’adhérent a déjà réglé sur place (débloquer immédiatement)</span>
                     </label>
                   )}
                 </>
               ) : (
-                <p className="rounded-[10px] border border-emerald-200/70 bg-white/80 px-3 py-2 text-xs text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]">
+                <p className="rounded-[12px] border border-[#34C759]/30 bg-[#34C759]/10 px-3 py-2 text-[12px] font-medium text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]">
                   Programme offert : aucun paiement demandé. Seule la séance Test VMA est disponible immédiatement ; l’envoi du programme reste en attente jusqu’à validation du test, puis la Semaine 1 est envoyée immédiatement et les suivantes chaque {autoSendLabel} ({formatPreferredDaysShort(preferredDays, sessionsPerWeek)}).
                 </p>
               )}
@@ -1433,7 +1437,7 @@ export function RunningProgramBuilderModal({
               <div>
                 <label
                   htmlFor="rp-coach"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-semibold text-[var(--ios-label)]"
                 >
                   Coach référent
                 </label>
@@ -1442,7 +1446,7 @@ export function RunningProgramBuilderModal({
                     id="rp-coach"
                     value={coachRefUid}
                     onChange={(e) => handleCoachChange(e.target.value)}
-                    className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[14px] text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                   >
                     {coachName && !coachDirectory.some((c) => c.uid === coachUid) && (
                       <option value={coachUid}>{coachName}</option>
@@ -1463,7 +1467,7 @@ export function RunningProgramBuilderModal({
                 ) : (
                   <div
                     id="rp-coach"
-                    className="mt-1 flex min-h-[40px] items-center rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5]"
+                    className="mt-1 flex min-h-[44px] items-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[14px] font-semibold text-[var(--ios-label)] dark:bg-[#2C2C2E]"
                   >
                     {coachName || editingProgram?.coachName || 'Coach'}
                   </div>
@@ -1472,7 +1476,7 @@ export function RunningProgramBuilderModal({
               <div>
                 <label
                   htmlFor="rp-notes"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-semibold text-[var(--ios-label)]"
                 >
                   Consignes personnalisées du coach
                 </label>
@@ -1483,28 +1487,28 @@ export function RunningProgramBuilderModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Ex. Bien respecter l’échauffement avant le test VMA..."
-                  className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                  className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[14px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                 />
               </div>
             </div>
 
             {/* 4-Phase dynamic structure & collapsible weekly sessions preview */}
-            <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[#262626] dark:bg-[#1F1F1F]">
+            <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setIsStructureExpanded((prev) => !prev)}
                   aria-expanded={isStructureExpanded}
-                  className="flex min-w-0 items-center gap-1.5 text-left text-xs font-bold text-slate-800 hover:text-emerald-700 dark:text-[#E5E5E5] dark:hover:text-[#4ADE80] tabular-nums cursor-pointer"
+                  className="flex min-w-0 items-center gap-1.5 text-left text-[13px] font-bold text-[var(--ios-label)] hover:text-[#007AFF] dark:hover:text-[#0A84FF] tabular-nums cursor-pointer"
                 >
                   {isStructureExpanded ? (
                     <ChevronDown
-                      className="h-4 w-4 shrink-0 text-slate-500 dark:text-[#8E8E8E]"
+                      className="h-4 w-4 shrink-0 text-[var(--ios-label-secondary)]"
                       aria-hidden="true"
                     />
                   ) : (
                     <ChevronRight
-                      className="h-4 w-4 shrink-0 text-slate-500 dark:text-[#8E8E8E]"
+                      className="h-4 w-4 shrink-0 text-[var(--ios-label-secondary)]"
                       aria-hidden="true"
                     />
                   )}
@@ -1515,14 +1519,14 @@ export function RunningProgramBuilderModal({
                 </button>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                  <span className="text-[12px] font-semibold text-[var(--ios-label-secondary)] tabular-nums">
                     Test VMA + {durationWeeks * sessionsPerWeek} séances
                   </span>
                   {isStructureExpanded && previewWeeks.length > 0 && (
                     <button
                       type="button"
                       onClick={toggleAllPreviewWeeks}
-                      className="rounded-[7px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                      className="rounded-[8px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E] cursor-pointer"
                     >
                       {allPreviewWeeksExpanded ? 'Tout plier' : 'Tout déplier'}
                     </button>
@@ -1530,7 +1534,7 @@ export function RunningProgramBuilderModal({
                   <button
                     type="button"
                     onClick={() => setIsStructureExpanded((prev) => !prev)}
-                    className="rounded-[7px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                    className="rounded-[8px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E] cursor-pointer"
                   >
                     {isStructureExpanded ? 'Plier' : 'Déplier'}
                   </button>
@@ -1543,7 +1547,7 @@ export function RunningProgramBuilderModal({
                     {phasesPreview.map((p) => (
                       <p
                         key={p}
-                        className="rounded-[8px] border border-slate-200/80 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3]"
+                        className="rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-2 text-[12px] font-medium text-[var(--ios-label-secondary)] dark:bg-[#1C1C1E]"
                       >
                         {p}
                       </p>
@@ -1572,86 +1576,86 @@ export function RunningProgramBuilderModal({
                       return (
                         <div
                           key={weekNum}
-                          className={`overflow-hidden rounded-[10px] border bg-white dark:bg-[#161616] ${
+                          className={`overflow-hidden rounded-[12px] border bg-white dark:bg-[#1C1C1E] ${
                             isAdaptedGoalWeek
-                              ? 'border-amber-300/90 dark:border-amber-600/40'
-                              : 'border-slate-200 dark:border-[#262626]'
+                              ? 'border-[#FF9500]/50 dark:border-[#FF9F0A]/45'
+                              : 'border-[var(--ios-separator)]'
                           }`}
                         >
                           <button
                             type="button"
                             onClick={() => togglePreviewWeek(weekNum)}
                             aria-expanded={isWeekExpanded}
-                            className="flex w-full items-start justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-slate-50/90 dark:hover:bg-[#1C1C1C] cursor-pointer"
+                            className="flex w-full items-start justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-[#F2F2F7]/60 dark:hover:bg-[#2C2C2E]/60 cursor-pointer"
                           >
                             <div className="flex min-w-0 flex-1 items-start gap-2">
                               {isWeekExpanded ? (
                                 <ChevronDown
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                                   aria-hidden="true"
                                 />
                               ) : (
                                 <ChevronRight
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-[#8E8E8E]"
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ios-label-tertiary)]"
                                   aria-hidden="true"
                                 />
                               )}
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                  <span className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                                  <span className="text-[13px] font-bold text-[var(--ios-label)] tabular-nums">
                                     {isVmaGroup
                                       ? 'Séance préalable · Test VMA'
                                       : `Semaine ${weekNum}/${durationWeeks}`}
                                   </span>
                                   {!isVmaGroup && firstDate && lastDate && (
-                                    <span className="text-[11px] font-medium text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                                    <span className="text-[12px] font-medium text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
                                       {formatFrenchDateShort(firstDate)} →{' '}
                                       {formatFrenchDateShort(lastDate)}
                                     </span>
                                   )}
                                   {isAdaptedGoalWeek && parsedGoalDate && (
-                                    <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+                                    <span className="text-[12px] font-semibold text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
                                       · Adaptée au Jour J ({formatFrenchDateShort(parsedGoalDate)})
                                     </span>
                                   )}
                                   {phaseText && (
-                                    <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                                    <span className="text-[12px] text-[var(--ios-label-secondary)]">
                                       · {phaseText}
                                     </span>
                                   )}
                                 </div>
                                 {!isWeekExpanded && compactTitles && (
-                                  <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                                  <p className="mt-0.5 truncate text-[12px] text-[var(--ios-label-secondary)]">
                                     {compactTitles}
                                   </p>
                                 )}
                               </div>
                             </div>
 
-                            <span className="shrink-0 text-[11px] font-semibold text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                            <span className="shrink-0 text-[12px] font-semibold text-[var(--ios-label-secondary)] tabular-nums">
                               {weekSessions.length} séance
                               {weekSessions.length > 1 ? 's' : ''}
                             </span>
                           </button>
 
                           {isWeekExpanded && (
-                            <div className="grid grid-cols-1 gap-2 border-t border-slate-100 bg-slate-50/40 p-2.5 sm:grid-cols-2 dark:border-[#262626] dark:bg-[#121212]">
+                            <div className="grid grid-cols-1 gap-2 border-t border-[var(--ios-separator)] bg-[#F2F2F7]/60 p-2.5 sm:grid-cols-2 dark:bg-[#000000]/35">
                               {weekSessions.map((sess) => (
                                 <div
                                   key={sess.key}
-                                  className={`rounded-[9px] border p-2.5 text-xs space-y-1.5 ${
+                                  className={`rounded-[12px] border p-3 text-[12px] space-y-1.5 ${
                                     sess.isRaceDay
-                                      ? 'border-amber-300 bg-amber-50/50 dark:border-amber-600/50 dark:bg-amber-950/20'
-                                      : 'border-slate-200/90 bg-white dark:border-[#262626] dark:bg-[#161616]'
+                                      ? 'border-[#FF9500]/45 bg-[#FF9500]/10 dark:border-[#FF9F0A]/45 dark:bg-[#FF9F0A]/15'
+                                      : 'border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E]'
                                   }`}
                                 >
                                   <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                                    <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
                                       <span
-                                        className={`rounded-[5px] px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                                        className={`font-bold ${
                                           sess.isRaceDay
-                                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300'
-                                            : 'bg-emerald-50 text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
+                                            ? 'text-[#C93400] dark:text-[#FF9F0A]'
+                                            : 'text-[#007AFF] dark:text-[#0A84FF]'
                                         }`}
                                       >
                                         {sess.isVmaTest
@@ -1660,7 +1664,8 @@ export function RunningProgramBuilderModal({
                                             ? `S${sess.weekNumber}·${sess.sessionIndexInWeek} · Jour J`
                                             : `S${sess.weekNumber}·${sess.sessionIndexInWeek}`}
                                       </span>
-                                      <span className="text-[11px] font-semibold text-slate-600 dark:text-[#A3A3A3] tabular-nums">
+                                      <span aria-hidden="true" className="text-[var(--ios-label-tertiary)]">·</span>
+                                      <span className="font-semibold text-[var(--ios-label-secondary)]">
                                         {sess.isVmaTest
                                           ? 'Jour libre'
                                           : `${formatFrenchDateShort(sess.scheduledDate)} · ${formatTimeRange(
@@ -1669,33 +1674,33 @@ export function RunningProgramBuilderModal({
                                             )}`}
                                       </span>
                                     </div>
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
                                       <Clock className="h-3 w-3" aria-hidden="true" />
                                       {sess.durationMinutes} min
                                     </span>
                                   </div>
 
-                                  <p className="font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
+                                  <p className="text-[13px] font-bold text-[var(--ios-label)]">
                                     {sess.title}
                                   </p>
 
                                   {sess.targetPaceLabel && (
-                                    <p className="text-[11px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                                    <p className="text-[12px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
                                       {sess.targetPaceLabel}
                                     </p>
                                   )}
 
                                   {sess.exercises.length > 0 && (
-                                    <ul className="space-y-1 rounded-[7px] border border-slate-100 bg-slate-50/70 p-2 dark:border-[#262626] dark:bg-[#1F1F1F]">
+                                    <ul className="space-y-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-2 dark:bg-[#2C2C2E]">
                                       {sess.exercises.map((ex, idx) => (
                                         <li
                                           key={`${sess.key}-${ex.exerciseId}-${idx}`}
-                                          className="text-[10px] leading-snug text-slate-700 dark:text-[#CCCCCC]"
+                                          className="text-[11px] leading-snug text-[var(--ios-label-secondary)]"
                                         >
-                                          <span className="font-semibold text-slate-900 dark:text-[#E5E5E5]">
+                                          <span className="font-semibold text-[var(--ios-label)]">
                                             {idx + 1}. {ex.name}
                                           </span>
-                                          <span className="block text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                                          <span className="block text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
                                             {formatExerciseParamsSummary(ex)}
                                           </span>
                                         </li>
@@ -1704,7 +1709,7 @@ export function RunningProgramBuilderModal({
                                   )}
 
                                   {sess.coachNotes && (
-                                    <p className="text-[10px] leading-relaxed text-slate-500 dark:text-[#8E8E8E]">
+                                    <p className="text-[11px] leading-relaxed text-[var(--ios-label-secondary)]">
                                       {sess.coachNotes}
                                     </p>
                                   )}
@@ -1721,14 +1726,14 @@ export function RunningProgramBuilderModal({
             </div>
 
             {error && (
-              <div className="rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200">
+              <div className="rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-[13px] font-medium text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
                 {error}
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-5 py-3.5 dark:border-[#262626] dark:bg-[#1F1F1F]">
-            <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ios-separator)] bg-[#F2F2F7]/85 px-5 py-3.5 backdrop-blur-md dark:bg-[#1C1C1E]/95">
+            <p className="text-[12px] text-[var(--ios-label-secondary)]">
               {isPaid
                 ? `Après paiement : Test VMA disponible. Tant qu’il n’est pas validé, l’envoi reste en attente ; dès validation, Semaine 1 envoyée puis chaque semaine suivante le ${autoSendLabel} (${durationWeeks} sem.).`
                 : `Programme offert : Test VMA disponible. Envoi du programme en attente jusqu’à validation du test, puis Semaine 1 immédiate et semaines suivantes chaque ${autoSendLabel} (${durationWeeks} sem.).`}
@@ -1737,14 +1742,14 @@ export function RunningProgramBuilderModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] rounded-[10px] border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[14px] font-semibold text-[var(--ios-label)] transition-colors hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 cursor-pointer"
               >
                 <CalendarPlus className="h-4 w-4" aria-hidden="true" />
                 {saving

@@ -801,25 +801,29 @@ export function ProgramBuilderModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="program-builder-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 dark:bg-black/75 p-3 sm:p-5 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-md sm:items-center sm:p-5 dark:bg-black/70"
     >
-      <div className="flex max-h-[94vh] w-full max-w-6xl xl:max-w-7xl flex-col overflow-hidden rounded-[16px] border border-slate-200 bg-white shadow-2xl dark:border-[#262626] dark:bg-[#161616]">
+      <div className="flex max-h-[94dvh] w-full max-w-6xl xl:max-w-7xl flex-col overflow-hidden rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl sm:rounded-[24px] dark:bg-[#1C1C1E]">
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-black/15 sm:hidden dark:bg-white/20"
+        />
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-4 dark:border-[#262626] dark:bg-[#1F1F1F]">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] bg-white/90 px-5 py-4 backdrop-blur-md dark:bg-[#1C1C1E]/90">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-emerald-100 text-emerald-700 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/18 dark:text-[#0A84FF]">
               <Dumbbell className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
                 id="program-builder-title"
-                className="font-display text-lg font-bold text-slate-900 dark:text-[#E5E5E5]"
+                className="ios-title-3 font-bold text-[var(--ios-label)]"
               >
                 {editingSession
                   ? 'Modifier le programme personnalisé'
                   : 'Préparer un programme personnalisé'}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+              <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
                 Sélectionnez les exercices selon les objectifs de l’adhérent et
                 ajustez répétitions, durée, tours, pause et repos.
               </p>
@@ -829,7 +833,7 @@ export function ProgramBuilderModal({
             type="button"
             onClick={onClose}
             aria-label="Fermer le constructeur de programme"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -840,35 +844,35 @@ export function ProgramBuilderModal({
           onSubmit={handleSubmit}
           className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <div className="flex min-h-0 flex-1 flex-col divide-y divide-slate-200 overflow-y-auto sm:flex-row sm:divide-x sm:divide-y-0 dark:divide-[#262626]">
+          <div className="flex min-h-0 flex-1 flex-col divide-y divide-[var(--ios-separator)] overflow-y-auto sm:flex-row sm:divide-x sm:divide-y-0">
             {/* Left Column: Compact Exercise Library Picker */}
-            <div className="flex shrink-0 flex-col bg-slate-50/40 p-3 sm:w-[245px] md:w-[275px] lg:w-[305px] sm:p-3.5 sm:overflow-y-auto dark:bg-[#0E0E0E]">
+            <div className="flex shrink-0 flex-col bg-[#F2F2F7]/75 p-3 sm:w-[250px] md:w-[280px] lg:w-[310px] sm:p-3.5 sm:overflow-y-auto dark:bg-[#000000]/45">
               <div className="flex items-center justify-between gap-1.5">
                 <button
                   type="button"
                   onClick={() => setIsLibraryCollapsed((prev) => !prev)}
                   aria-expanded={!isLibraryCollapsed}
-                  className="flex min-w-0 items-center gap-1.5 text-left font-display text-xs sm:text-sm font-bold text-slate-900 hover:text-emerald-700 dark:text-[#E5E5E5] dark:hover:text-[#4ADE80] cursor-pointer"
+                  className="flex min-h-[36px] min-w-0 items-center gap-1.5 text-left text-[13px] sm:text-[14px] font-bold text-[var(--ios-label)] transition-colors hover:text-[#007AFF] dark:hover:text-[#0A84FF] cursor-pointer"
                 >
                   {isLibraryCollapsed ? (
                     <ChevronRight
-                      className="h-4 w-4 shrink-0 text-slate-500 dark:text-[#8E8E8E]"
+                      className="h-4 w-4 shrink-0 text-[var(--ios-label-secondary)]"
                       aria-hidden="true"
                     />
                   ) : (
                     <ChevronDown
-                      className="h-4 w-4 shrink-0 text-slate-500 dark:text-[#8E8E8E]"
+                      className="h-4 w-4 shrink-0 text-[var(--ios-label-secondary)]"
                       aria-hidden="true"
                     />
                   )}
                   <BookOpen
-                    className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                    className="h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                     aria-hidden="true"
                   />
                   <span className="truncate">Bibliothèque</span>
                 </button>
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="text-[11px] font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                  <span className="text-[12px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
                     {filteredLibrary.length} ex.
                   </span>
                   {!isLibraryCollapsed && filteredLibrary.length > 0 && (
@@ -887,7 +891,7 @@ export function ProgramBuilderModal({
                         setExpandedLibraryIds(next);
                       }}
                       title="Plier / déplier tous les exercices"
-                      className="rounded-[6px] border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                      className="rounded-[8px] border border-[var(--ios-separator)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--ios-label-secondary)] transition-colors hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] cursor-pointer"
                     >
                       {filteredLibrary.some((ex) => expandedLibraryIds[ex.id])
                         ? 'Plier'
@@ -902,7 +906,7 @@ export function ProgramBuilderModal({
                   {/* Search */}
                   <div className="relative mt-2.5">
                     <Search
-                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-[#8E8E8E]"
+                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ios-label-tertiary)]"
                       aria-hidden="true"
                     />
                     <input
@@ -910,7 +914,7 @@ export function ProgramBuilderModal({
                       value={librarySearch}
                       onChange={(e) => setLibrarySearch(e.target.value)}
                       placeholder="Rechercher..."
-                      className="min-h-[34px] w-full rounded-[9px] border border-slate-300 bg-white pl-8 pr-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                      className="min-h-[38px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-8 pr-2.5 text-[13px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                     />
                   </div>
 
@@ -938,10 +942,10 @@ export function ProgramBuilderModal({
                             setLibraryGroup('all');
                           }
                         }}
-                        className={`rounded-[7px] border px-2 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                        className={`rounded-[9px] border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                           libraryCategory === cat.id
-                            ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                            ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                            : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E]'
                         }`}
                       >
                         {cat.label}
@@ -966,7 +970,7 @@ export function ProgramBuilderModal({
                           setLibraryCategory('all');
                         }
                       }}
-                      className="min-h-[32px] w-full rounded-[9px] border border-slate-300 bg-white px-2 text-[11px] font-medium text-slate-800 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                      className="min-h-[36px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-2.5 text-[12px] font-medium text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                     >
                       <option value="all">Tous les groupes</option>
                       {EXERCISE_GROUP_ORDER.map((gid) => {
@@ -985,22 +989,22 @@ export function ProgramBuilderModal({
                     <button
                       type="button"
                       onClick={() => setMatchGoalOnly((prev) => !prev)}
-                      className={`mt-2 inline-flex w-full items-center justify-between gap-1.5 rounded-[9px] border px-2.5 py-1.5 text-left text-[11px] transition-colors cursor-pointer ${
+                      className={`mt-2 inline-flex w-full items-center justify-between gap-1.5 rounded-[12px] border px-2.5 py-2 text-left text-[12px] transition-colors cursor-pointer ${
                         matchGoalOnly
-                          ? 'border-emerald-400 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                          ? 'border-[#007AFF]/40 bg-[#007AFF]/12 text-[#007AFF] dark:border-[#0A84FF]/45 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
+                          : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E]'
                       }`}
                     >
-                      <span className="flex min-w-0 items-center gap-1">
+                      <span className="flex min-w-0 items-center gap-1.5">
                         <Sparkles
-                          className="h-3 w-3 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                          className="h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                           aria-hidden="true"
                         />
                         <span className="truncate font-medium">
                           Objectif : {effectiveGoalText}
                         </span>
                       </span>
-                      <span className="shrink-0 text-[9px] font-bold uppercase">
+                      <span className="shrink-0 text-[11px] font-semibold">
                         {matchGoalOnly ? 'Actif' : 'Filtrer'}
                       </span>
                     </button>
@@ -1009,7 +1013,7 @@ export function ProgramBuilderModal({
                   {/* Library cards list */}
                   <div className="mt-2.5 space-y-2 sm:flex-1 sm:overflow-y-auto sm:pr-0.5">
                     {filteredLibrary.length === 0 ? (
-                      <div className="rounded-[10px] border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500 dark:border-[#262626] dark:text-[#8E8E8E]">
+                      <div className="rounded-[12px] border border-dashed border-[var(--ios-separator)] p-4 text-center text-[12px] text-[var(--ios-label-secondary)]">
                         Aucun exercice ne correspond à ce filtre.
                       </div>
                     ) : (
@@ -1044,12 +1048,12 @@ export function ProgramBuilderModal({
                               setDragState({ kind: 'library', option: ex });
                             }}
                             onDragEnd={resetDragState}
-                            className={`group rounded-[10px] border bg-white p-2.5 transition-all select-none cursor-grab active:cursor-grabbing dark:bg-[#161616] ${
+                            className={`group rounded-[14px] border bg-white p-2.5 transition-all select-none cursor-grab active:cursor-grabbing dark:bg-[#1C1C1E] ${
                               isBeingDragged
-                                ? 'scale-[0.98] border-emerald-500 opacity-50 ring-2 ring-emerald-500/30 dark:border-[#4ADE80]'
+                                ? 'scale-[0.98] border-[#007AFF] opacity-55 ring-2 ring-[#007AFF]/30 dark:border-[#0A84FF] dark:ring-[#0A84FF]/30'
                                 : isRecommended
-                                  ? 'border-emerald-200 hover:border-emerald-400 dark:border-[#4ADE80]/30 dark:hover:border-[#4ADE80]/60'
-                                  : 'border-slate-200 hover:border-slate-300 dark:border-[#262626] dark:hover:border-[#3A3A3A]'
+                                  ? 'border-[#007AFF]/35 hover:border-[#007AFF]/70 dark:border-[#0A84FF]/40 dark:hover:border-[#0A84FF]/70'
+                                  : 'border-[var(--ios-separator)] hover:border-black/25 dark:hover:border-white/25'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-1.5">
@@ -1057,7 +1061,7 @@ export function ProgramBuilderModal({
                                 <span
                                   aria-hidden="true"
                                   title="Glisser vers le programme"
-                                  className="inline-flex shrink-0 items-center justify-center text-slate-300 transition-colors group-hover:text-emerald-600 dark:text-[#525252] dark:group-hover:text-[#4ADE80]"
+                                  className="inline-flex shrink-0 items-center justify-center text-[var(--ios-label-tertiary)] transition-colors group-hover:text-[#007AFF] dark:group-hover:text-[#0A84FF]"
                                 >
                                   <GripVertical className="h-3.5 w-3.5" />
                                 </span>
@@ -1075,7 +1079,7 @@ export function ProgramBuilderModal({
                                       ? 'Plier les détails'
                                       : 'Déplier les détails'
                                   }
-                                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-slate-400 hover:bg-slate-100 hover:text-slate-800 dark:text-[#8E8E8E] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:hover:bg-[#2C2C2E] cursor-pointer"
                                 >
                                   {isExpanded ? (
                                     <ChevronDown
@@ -1090,12 +1094,12 @@ export function ProgramBuilderModal({
                                   )}
                                 </button>
                                 <div className="min-w-0 flex-1">
-                                  <p className="truncate font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
+                                  <p className="truncate text-[13px] font-semibold text-[var(--ios-label)]">
                                     {ex.name}
                                   </p>
-                                  <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--ios-label-secondary)]">
                                     <span
-                                      className={`inline-flex items-center gap-0.5 rounded-[5px] border px-1 py-0.2 text-[9px] font-semibold ${meta.badgeClass}`}
+                                      className={`inline-flex items-center gap-0.5 rounded-[6px] border px-1.5 py-0.2 text-[10px] font-semibold ${meta.badgeClass}`}
                                     >
                                       {ex.category === 'running' ? (
                                         <Footprints
@@ -1111,7 +1115,7 @@ export function ProgramBuilderModal({
                                       {meta.shortLabel}
                                     </span>
                                     {isRecommended && (
-                                      <span className="inline-flex items-center gap-0.5 rounded-[5px] bg-emerald-100 px-1 py-0.2 text-[9px] font-semibold text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]">
+                                      <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#007AFF] dark:text-[#0A84FF]">
                                         <Target
                                           className="h-2.5 w-2.5"
                                           aria-hidden="true"
@@ -1128,7 +1132,7 @@ export function ProgramBuilderModal({
                                 onClick={() => handleAddExercise(ex)}
                                 aria-label={`Ajouter ${ex.name}`}
                                 title="Ajouter au programme"
-                                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[7px] bg-emerald-700 px-2 text-[11px] font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] tabular-nums cursor-pointer"
+                                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[9px] bg-[#007AFF] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] tabular-nums cursor-pointer"
                               >
                                 {addedCount > 0 ? (
                                   <>
@@ -1145,22 +1149,22 @@ export function ProgramBuilderModal({
                             </div>
 
                             {isExpanded && (
-                              <div className="mt-2 space-y-1 border-t border-slate-100 pt-2 pl-6 dark:border-[#242424]">
-                                <p className="text-[11px] font-medium tabular-nums text-emerald-700 dark:text-[#4ADE80]">
+                              <div className="mt-2 space-y-1 border-t border-[var(--ios-separator)] pt-2 pl-7">
+                                <p className="text-[11px] font-semibold tabular-nums text-[#007AFF] dark:text-[#0A84FF]">
                                   {formatExerciseParamsSummary(ex.defaultParams)}
                                 </p>
                                 {ex.description && (
-                                  <p className="text-[11px] leading-snug text-slate-600 dark:text-[#A3A3A3]">
+                                  <p className="text-[11px] leading-snug text-[var(--ios-label-secondary)]">
                                     {ex.description}
                                   </p>
                                 )}
                                 {ex.intensityHint && (
-                                  <p className="text-[10px] text-slate-500 dark:text-[#8E8E8E]">
+                                  <p className="text-[11px] text-[var(--ios-label-secondary)]">
                                     Repère : {ex.intensityHint}
                                   </p>
                                 )}
                                 {ex.targetObjectives.length > 0 && (
-                                  <p className="text-[10px] text-slate-500 dark:text-[#8E8E8E]">
+                                  <p className="text-[11px] text-[var(--ios-label-secondary)]">
                                     Objectifs : {ex.targetObjectives.join(' · ')}
                                   </p>
                                 )}
@@ -1176,12 +1180,12 @@ export function ProgramBuilderModal({
             </div>
 
             {/* Right Column: Member + Session Metadata + Configurable Exercises */}
-            <div className="min-w-0 flex-1 space-y-4 p-3.5 sm:p-4 lg:p-5 sm:overflow-y-auto">
+            <div className="min-w-0 flex-1 space-y-4 p-4 sm:p-5 sm:overflow-y-auto">
               {/* Delivery Target + Member & Objective Section */}
-              <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[#262626] dark:bg-[#1F1F1F] space-y-3">
+              <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] space-y-3">
                 {!editingSession && (
                   <div>
-                    <span className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]">
+                    <span className="block text-[13px] font-semibold text-[var(--ios-label)]">
                       Diffusion de la séance sur mesure
                     </span>
                     <div
@@ -1192,10 +1196,10 @@ export function ProgramBuilderModal({
                       <button
                         type="button"
                         onClick={() => setDeliveryTarget('member')}
-                        className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-[12px] border px-2.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
                           deliveryTarget === 'member'
-                            ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                            ? 'border-[#007AFF] bg-[#007AFF] text-white shadow-xs dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                            : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E]'
                         }`}
                       >
                         <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1204,10 +1208,10 @@ export function ProgramBuilderModal({
                       <button
                         type="button"
                         onClick={() => setDeliveryTarget('calendar')}
-                        className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-[12px] border px-2.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
                           deliveryTarget === 'calendar'
-                            ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                            ? 'border-[#007AFF] bg-[#007AFF] text-white shadow-xs dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                            : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E]'
                         }`}
                       >
                         <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1216,17 +1220,17 @@ export function ProgramBuilderModal({
                       <button
                         type="button"
                         onClick={() => setDeliveryTarget('both')}
-                        className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-[12px] border px-2.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
                           deliveryTarget === 'both'
-                            ? 'border-emerald-600 bg-emerald-700 text-white shadow-xs dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                            ? 'border-[#007AFF] bg-[#007AFF] text-white shadow-xs dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                            : 'border-[var(--ios-separator)] bg-white text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E]'
                         }`}
                       >
                         <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Adhérent + Calendrier</span>
                       </button>
                     </div>
-                    <p className="mt-1.5 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                    <p className="mt-1.5 text-[12px] text-[var(--ios-label-secondary)]">
                       {deliveryTarget === 'member'
                         ? 'Privé : visible uniquement dans le suivi personnel de l’adhérent choisi.'
                         : deliveryTarget === 'calendar'
@@ -1246,7 +1250,7 @@ export function ProgramBuilderModal({
                       <div className="flex items-center justify-between gap-2">
                         <label
                           htmlFor="pb-member"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-[var(--ios-label)]"
                         >
                           Adhérent destinataire *
                         </label>
@@ -1262,10 +1266,10 @@ export function ProgramBuilderModal({
                               <button
                                 type="button"
                                 onClick={() => handleSelectMember(selfCandidate.email)}
-                                className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                                className={`inline-flex items-center gap-1 rounded-[9px] border px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                                   isSelfSelected
-                                    ? 'border-emerald-600 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                                    : 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20'
+                                    ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
+                                    : 'border-[#007AFF]/25 bg-[#007AFF]/10 text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25'
                                 }`}
                               >
                                 <UserCheck className="h-3 w-3" aria-hidden="true" />
@@ -1275,9 +1279,9 @@ export function ProgramBuilderModal({
                           })()}
                       </div>
                       {editingSession || initialMember ? (
-                        <div className="mt-1 flex min-h-[40px] items-center gap-2 rounded-[10px] border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]">
+                        <div className="mt-1 flex min-h-[44px] items-center gap-2 rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] font-semibold text-[var(--ios-label)] dark:bg-[#1C1C1E]">
                           <UserCheck
-                            className="h-4 w-4 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                            className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                             aria-hidden="true"
                           />
                           <span className="truncate">
@@ -1292,7 +1296,7 @@ export function ProgramBuilderModal({
                           value={selectedMemberEmail}
                           onChange={(e) => handleSelectMember(e.target.value)}
                           required
-                          className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                         >
                           <option value="">Sélectionner un adhérent...</option>
                           {memberCandidates.map((m) => (
@@ -1311,15 +1315,15 @@ export function ProgramBuilderModal({
                             value={selectedMemberEmail}
                             onChange={(e) => setSelectedMemberEmail(e.target.value)}
                             placeholder="email.adherent@exemple.fr"
-                            className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                            className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                           />
-                          <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                          <p className="text-[12px] text-[#C93400] dark:text-[#FF9F0A]">
                             Aucun adhérent répertorié pour l’instant : saisissez directement l’adresse email de l’adhérent ou utilisez « Calendrier général ».
                           </p>
                         </div>
                       )}
                       {selectedMember && (selectedMember.goal || selectedMember.fitnessLevel) && (
-                        <p className="mt-1 text-[11px] text-emerald-700 dark:text-[#4ADE80]">
+                        <p className="mt-1 text-[12px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
                           {selectedMember.goal
                             ? `Objectif profil : ${selectedMember.goal}`
                             : ''}
@@ -1337,7 +1341,7 @@ export function ProgramBuilderModal({
                   <div>
                     <label
                       htmlFor="pb-objective"
-                      className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                      className="block text-[13px] font-semibold text-[var(--ios-label)]"
                     >
                       Objectif du programme
                     </label>
@@ -1348,7 +1352,7 @@ export function ProgramBuilderModal({
                       value={objective}
                       onChange={(e) => setObjective(e.target.value)}
                       placeholder="Ex. 10 km sous 45 min, Renforcement dos..."
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                      className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                     />
                   </div>
                 </div>
@@ -1357,7 +1361,7 @@ export function ProgramBuilderModal({
                   <div>
                     <label
                       htmlFor="pb-title"
-                      className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                      className="block text-[13px] font-semibold text-[var(--ios-label)]"
                     >
                       Titre de la séance *
                     </label>
@@ -1370,14 +1374,14 @@ export function ProgramBuilderModal({
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="Ex. Séance Renforcement + VMA"
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                      className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="pb-discipline"
-                      className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                      className="block text-[13px] font-semibold text-[var(--ios-label)]"
                     >
                       Discipline *
                     </label>
@@ -1385,7 +1389,7 @@ export function ProgramBuilderModal({
                       id="pb-discipline"
                       value={discipline}
                       onChange={(e) => setDiscipline(e.target.value)}
-                      className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                      className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                     >
                       {disciplineOptions.map((d) => (
                         <option key={d} value={d}>
@@ -1399,7 +1403,7 @@ export function ProgramBuilderModal({
                 {showMemberPicker && (
                   <div className="space-y-1.5">
                     {deliveryTarget === 'both' && (
-                      <p className="text-[11px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                      <p className="text-[12px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
                         Date, horaire et durée pour le planning de l’adhérent uniquement (la version publique dans Séances reste sans date).
                       </p>
                     )}
@@ -1407,7 +1411,7 @@ export function ProgramBuilderModal({
                       <div>
                         <label
                           htmlFor="pb-date"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-[var(--ios-label)]"
                         >
                           Date *
                         </label>
@@ -1417,13 +1421,13 @@ export function ProgramBuilderModal({
                           required
                           value={sessionDate}
                           onChange={(e) => setSessionDate(e.target.value)}
-                          className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="pb-time"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-[var(--ios-label)]"
                         >
                           Heure de début *
                         </label>
@@ -1433,14 +1437,14 @@ export function ProgramBuilderModal({
                           required
                           value={sessionTime}
                           onChange={(e) => setSessionTime(e.target.value)}
-                          className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                         />
                       </div>
                       <div>
                         <div className="flex items-center justify-between gap-1">
                           <label
                             htmlFor="pb-duration"
-                            className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                            className="block text-[13px] font-semibold text-[var(--ios-label)]"
                           >
                             Durée (min) *
                           </label>
@@ -1448,7 +1452,7 @@ export function ProgramBuilderModal({
                             <button
                               type="button"
                               onClick={() => setDurationMinutes(estimatedMinutes)}
-                              className="text-[10px] font-semibold tabular-nums text-emerald-700 hover:underline dark:text-[#4ADE80] cursor-pointer"
+                              className="text-[11px] font-semibold tabular-nums text-[#007AFF] hover:underline dark:text-[#0A84FF] cursor-pointer"
                             >
                               Est. ~{estimatedMinutes} min
                             </button>
@@ -1458,7 +1462,7 @@ export function ProgramBuilderModal({
                           id="pb-duration"
                           value={durationMinutes}
                           onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                          className="mt-1 min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] tabular-nums text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                         >
                           {!DURATION_PRESETS.includes(durationMinutes) && (
                             <option value={durationMinutes}>
@@ -1496,16 +1500,16 @@ export function ProgramBuilderModal({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-display text-sm font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                    <h3 className="ios-headline font-bold tabular-nums text-[var(--ios-label)]">
                       Exercices du programme ({programExercises.length})
                     </h3>
-                    <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                    <span className="text-[12px] text-[var(--ios-label-secondary)]">
                       · Glissez-déposez pour ajouter ou réorganiser
                     </span>
                   </div>
                   {programExercises.length > 0 && (
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-[#A3A3A3] tabular-nums">
+                      <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
                         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                         Charge estimée : ~{estimatedMinutes} min
                       </span>
@@ -1524,7 +1528,7 @@ export function ProgramBuilderModal({
                             }
                             setCollapsedProgramIndices(next);
                           }}
-                          className="rounded-[6px] border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                          className="rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1 text-[11px] font-semibold text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#2C2C2E] cursor-pointer"
                         >
                           {programExercises.every(
                             (_, i) => collapsedProgramIndices[i]
@@ -1546,10 +1550,10 @@ export function ProgramBuilderModal({
                       setDropTarget('append');
                     }}
                     onDrop={(e) => handleDropAt(e, 'append')}
-                    className={`mt-2.5 rounded-[12px] border-2 border-dashed p-6 text-center text-xs transition-colors ${
+                    className={`mt-2.5 rounded-[16px] border-2 border-dashed p-6 text-center text-[13px] transition-colors ${
                       dragState || dropTarget === 'append'
-                        ? 'border-emerald-500 bg-emerald-50/75 text-emerald-800 dark:border-[#4ADE80] dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
-                        : 'border-slate-300 bg-slate-50/50 text-slate-500 dark:border-[#262626] dark:bg-[#1F1F1F]/50 dark:text-[#8E8E8E]'
+                        ? 'border-[#007AFF] bg-[#007AFF]/10 text-[#007AFF] dark:border-[#0A84FF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
+                        : 'border-[var(--ios-separator)] bg-[#F2F2F7]/70 text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]/60'
                     }`}
                   >
                     {dragState ? (
@@ -1642,22 +1646,22 @@ export function ProgramBuilderModal({
                             handleDropAt(e, { index: idx, position });
                           }}
                           onDragEnd={resetDragState}
-                          className={`relative rounded-[12px] border bg-white p-3.5 shadow-2xs transition-all dark:bg-[#1F1F1F] ${
+                          className={`relative rounded-[16px] border bg-white p-3.5 transition-all dark:bg-[#2C2C2E] ${
                             isDraggingThis
-                              ? 'scale-[0.985] border-emerald-500 opacity-45 ring-2 ring-emerald-500/30 dark:border-[#4ADE80]'
-                              : 'border-slate-200 dark:border-[#262626]'
+                              ? 'scale-[0.985] border-[#007AFF] opacity-45 ring-2 ring-[#007AFF]/30 dark:border-[#0A84FF] dark:ring-[#0A84FF]/30'
+                              : 'border-[var(--ios-separator)]'
                           }`}
                         >
                           {showInsertBefore && (
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute -top-2 left-2 right-2 z-10 h-1 rounded-full bg-emerald-600 shadow-xs dark:bg-[#4ADE80]"
+                              className="pointer-events-none absolute -top-2 left-2 right-2 z-10 h-1 rounded-full bg-[#007AFF] shadow-xs dark:bg-[#0A84FF]"
                             />
                           )}
                           {showInsertAfter && (
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute -bottom-2 left-2 right-2 z-10 h-1 rounded-full bg-emerald-600 shadow-xs dark:bg-[#4ADE80]"
+                              className="pointer-events-none absolute -bottom-2 left-2 right-2 z-10 h-1 rounded-full bg-[#007AFF] shadow-xs dark:bg-[#0A84FF]"
                             />
                           )}
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1665,7 +1669,7 @@ export function ProgramBuilderModal({
                               <span
                                 data-drag-handle="true"
                                 title="Glisser pour réorganiser"
-                                className="inline-flex h-6 w-6 shrink-0 cursor-grab items-center justify-center rounded-[6px] text-slate-400 hover:bg-slate-100 hover:text-emerald-700 active:cursor-grabbing dark:text-[#737373] dark:hover:bg-[#262626] dark:hover:text-[#4ADE80]"
+                                className="inline-flex h-7 w-7 shrink-0 cursor-grab items-center justify-center rounded-[8px] text-[var(--ios-label-tertiary)] hover:bg-[#F2F2F7] hover:text-[#007AFF] active:cursor-grabbing dark:hover:bg-[#1C1C1E] dark:hover:text-[#0A84FF]"
                               >
                                 <GripVertical
                                   className="h-4 w-4"
@@ -1686,7 +1690,7 @@ export function ProgramBuilderModal({
                                     ? 'Déplier les paramètres'
                                     : 'Plier les paramètres'
                                 }
-                                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:hover:bg-[#1C1C1E] cursor-pointer"
                               >
                                 {collapsedProgramIndices[idx] ? (
                                   <ChevronRight
@@ -1700,7 +1704,7 @@ export function ProgramBuilderModal({
                                   />
                                 )}
                               </button>
-                              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-slate-900 text-[11px] font-bold tabular-nums text-white dark:bg-[#4ADE80] dark:text-[#0A0A0A]">
+                              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] bg-[#007AFF] text-[12px] font-bold tabular-nums text-white dark:bg-[#0A84FF]">
                                 {idx + 1}
                               </span>
                               <span
@@ -1708,11 +1712,11 @@ export function ProgramBuilderModal({
                               >
                                 {meta.shortLabel}
                               </span>
-                              <span className="truncate font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
+                              <span className="truncate text-[15px] font-semibold text-[var(--ios-label)]">
                                 {item.name}
                               </span>
                               {collapsedProgramIndices[idx] && (
-                                <span className="hidden sm:inline truncate text-[11px] font-medium text-emerald-700 tabular-nums dark:text-[#4ADE80]">
+                                <span className="hidden sm:inline truncate text-[12px] font-medium text-[#007AFF] tabular-nums dark:text-[#0A84FF]">
                                   · {formatExerciseParamsSummary(item)}
                                 </span>
                               )}
@@ -1724,7 +1728,7 @@ export function ProgramBuilderModal({
                                 disabled={idx === 0}
                                 onClick={() => handleMoveItem(idx, -1)}
                                 aria-label="Monter l’exercice"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] disabled:opacity-35 dark:bg-[#1C1C1E] cursor-pointer"
                               >
                                 <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1733,7 +1737,7 @@ export function ProgramBuilderModal({
                                 disabled={idx === programExercises.length - 1}
                                 onClick={() => handleMoveItem(idx, 1)}
                                 aria-label="Descendre l’exercice"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] disabled:opacity-35 dark:bg-[#1C1C1E] cursor-pointer"
                               >
                                 <ArrowDown
                                   className="h-3.5 w-3.5"
@@ -1745,7 +1749,7 @@ export function ProgramBuilderModal({
                                 onClick={() => handleDuplicateItem(idx)}
                                 aria-label="Dupliquer l’exercice"
                                 title="Dupliquer"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5] cursor-pointer"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E] cursor-pointer"
                               >
                                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1754,7 +1758,7 @@ export function ProgramBuilderModal({
                                 onClick={() => handleRemoveItem(idx)}
                                 aria-label="Retirer l’exercice"
                                 title="Retirer"
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#1C1C1E] dark:hover:border-[#FF453A]/40 dark:hover:text-[#FF6961] cursor-pointer"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1766,7 +1770,7 @@ export function ProgramBuilderModal({
                               {/* 5 Numeric Parameters */}
                               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
                             <div>
-                              <label className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                              <label className="block text-[11px] font-semibold text-[var(--ios-label-secondary)]">
                                 Répétitions
                               </label>
                               <input
@@ -1787,12 +1791,12 @@ export function ProgramBuilderModal({
                                     )
                                   )
                                 }
-                                className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                                className="mt-1 min-h-[38px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-[13px] font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                              <label className="block text-[11px] font-semibold text-[var(--ios-label-secondary)]">
                                 Durée (sec)
                               </label>
                               <input
@@ -1813,12 +1817,12 @@ export function ProgramBuilderModal({
                                     )
                                   )
                                 }
-                                className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                                className="mt-1 min-h-[38px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-[13px] font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                              <label className="block text-[11px] font-semibold text-[var(--ios-label-secondary)]">
                                 Nb tours
                               </label>
                               <input
@@ -1839,12 +1843,12 @@ export function ProgramBuilderModal({
                                     )
                                   )
                                 }
-                                className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                                className="mt-1 min-h-[38px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-[13px] font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                              <label className="block text-[11px] font-semibold text-[var(--ios-label-secondary)]">
                                 Pause (sec)
                               </label>
                               <input
@@ -1865,12 +1869,12 @@ export function ProgramBuilderModal({
                                     )
                                   )
                                 }
-                                className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                                className="mt-1 min-h-[38px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-[13px] font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                              <label className="block text-[11px] font-semibold text-[var(--ios-label-secondary)]">
                                 Repos (sec)
                               </label>
                               <input
@@ -1891,7 +1895,7 @@ export function ProgramBuilderModal({
                                     )
                                   )
                                 }
-                                className="mt-1 min-h-[34px] w-full rounded-[8px] border border-slate-300 bg-slate-50 px-2 text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                                className="mt-1 min-h-[38px] w-full rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 text-[13px] font-semibold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                               />
                             </div>
                           </div>
@@ -1907,9 +1911,9 @@ export function ProgramBuilderModal({
                                 handleUpdateItemField(idx, 'notes', e.target.value)
                               }
                               placeholder="Consigne / charge / allure (ex. 12 kg, 90% VMA...)"
-                              className="min-h-[34px] flex-1 rounded-[8px] border border-slate-200 bg-slate-50/70 px-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                              className="min-h-[38px] flex-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[13px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                             />
-                            <span className="shrink-0 text-[11px] font-medium text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                            <span className="shrink-0 text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
                               {formatExerciseParamsSummary(item)}
                             </span>
                           </div>
@@ -1920,13 +1924,13 @@ export function ProgramBuilderModal({
                             );
                             if (!libDetails?.description) return null;
                             return (
-                              <div className="mt-2 rounded-[8px] border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3]">
-                                <span className="font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                              <div className="mt-2 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[12px] leading-relaxed text-[var(--ios-label-secondary)] dark:bg-[#1C1C1E]">
+                                <span className="font-semibold text-[var(--ios-label)]">
                                   Exécution &amp; posture :
                                 </span>{' '}
                                 {libDetails.description}
                                 {libDetails.intensityHint && (
-                                  <span className="mt-1 block text-[10px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                                  <span className="mt-1 block text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
                                     Repère : {libDetails.intensityHint}
                                   </span>
                                 )}
@@ -1951,7 +1955,7 @@ export function ProgramBuilderModal({
                 <div>
                   <label
                     htmlFor="pb-coach"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    className="block text-[13px] font-semibold text-[var(--ios-label)]"
                   >
                     Coach référent
                   </label>
@@ -1960,7 +1964,7 @@ export function ProgramBuilderModal({
                       id="pb-coach"
                       value={coachRefUid}
                       onChange={(e) => handleCoachRefChange(e.target.value)}
-                      className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                      className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[14px] text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                     >
                       {coachName &&
                         !coachDirectory.some((c) => c.uid === coachUid) && (
@@ -1975,7 +1979,7 @@ export function ProgramBuilderModal({
                   ) : (
                     <div
                       id="pb-coach"
-                      className="mt-1 flex min-h-[38px] items-center rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5]"
+                      className="mt-1 flex min-h-[44px] items-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[14px] font-semibold text-[var(--ios-label)] dark:bg-[#2C2C2E]"
                     >
                       {coachName || editingSession?.coachName || 'Coach'}
                     </div>
@@ -1986,7 +1990,7 @@ export function ProgramBuilderModal({
                   <div>
                     <label
                       htmlFor="pb-location"
-                      className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                      className="block text-[13px] font-semibold text-[var(--ios-label)]"
                     >
                       Lieu pour l’adhérent (optionnel)
                     </label>
@@ -1997,23 +2001,23 @@ export function ProgramBuilderModal({
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
                       placeholder="Ex. Piste, Salle, Domicile..."
-                      className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                      className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[14px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                     />
                   </div>
                 )}
               </div>
 
               {showCalendarFields && (
-                <div className="flex items-start gap-2.5 rounded-[12px] border border-sky-200/80 bg-sky-50/50 p-3.5 text-xs dark:border-sky-800/60 dark:bg-sky-950/20">
+                <div className="flex items-start gap-2.5 rounded-[16px] border border-[#007AFF]/25 bg-[#007AFF]/10 p-3.5 text-[13px] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15">
                   <Globe
-                    className="mt-0.5 h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 dark:text-[#E5E5E5]">
+                    <p className="font-semibold text-[var(--ios-label)]">
                       Publication permanente dans le menu Séances
                     </p>
-                    <p className="mt-0.5 leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
+                    <p className="mt-0.5 leading-relaxed text-[var(--ios-label-secondary)]">
                       Sans date, sans ville ni adresse et sans limite de places : cette séance reste affichée en permanence et accessible à tout le monde, peu importe le lieu.
                     </p>
                   </div>
@@ -2024,7 +2028,7 @@ export function ProgramBuilderModal({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor="pb-notes"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    className="block text-[13px] font-semibold text-[var(--ios-label)]"
                   >
                     Consignes &amp; description de la séance (échauffement / positions)
                   </label>
@@ -2040,7 +2044,7 @@ export function ProgramBuilderModal({
                           )
                         )
                       }
-                      className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#4ADE80] cursor-pointer"
+                      className="text-[12px] font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF] cursor-pointer"
                     >
                       Insérer les positions des exercices (1 à {programExercises.length})
                     </button>
@@ -2053,39 +2057,39 @@ export function ProgramBuilderModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Ex. 10 min d’échauffement progressif avant le bloc principal..."
-                  className="mt-1 w-full rounded-[10px] border border-slate-300 bg-white p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80]"
+                  className="mt-1 w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3 text-[14px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#2C2C2E] dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] dark:focus:ring-[#0A84FF]/20"
                 />
                 {showCalendarFields && programExercises.length > 0 && (
-                  <p className="mt-1 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+                  <p className="mt-1 text-[12px] text-[var(--ios-label-secondary)]">
                     Lors de la publication dans Séances, les informations des exercices selon leurs positions (1, 2, 3…) sont ajoutées automatiquement à la description.
                   </p>
                 )}
               </div>
 
               {/* Pricing: Free (offert) or Paid */}
-              <div className="rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-3.5 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 space-y-3">
+              <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <CreditCard
-                      className="h-4 w-4 text-emerald-700 dark:text-[#4ADE80]"
+                      className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]"
                       aria-hidden="true"
                     />
-                    <span className="text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
+                    <span className="text-[14px] font-semibold text-[var(--ios-label)]">
                       Tarification du programme personnalisé
                     </span>
                   </div>
                   <div
                     role="group"
                     aria-label="Programme gratuit ou payant"
-                    className="inline-flex items-center gap-1 rounded-[10px] border border-slate-200 bg-slate-100 p-1 dark:border-[#262626] dark:bg-[#1F1F1F]"
+                    className="inline-flex items-center gap-1 rounded-[12px] border border-[var(--ios-separator)] bg-white p-1 dark:bg-[#1C1C1E]"
                   >
                     <button
                       type="button"
                       onClick={() => setIsPaid(false)}
-                      className={`min-h-[28px] rounded-[8px] px-2.5 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                      className={`min-h-[32px] rounded-[9px] px-3 py-1 text-[12px] font-semibold cursor-pointer transition-colors ${
                         !isPaid
-                          ? 'bg-white text-slate-900 shadow-xs dark:bg-[#161616] dark:text-[#4ADE80]'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                          ? 'bg-[#F2F2F7] text-[var(--ios-label)] shadow-xs dark:bg-[#2C2C2E]'
+                          : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
                       }`}
                     >
                       Offert (gratuit)
@@ -2093,10 +2097,10 @@ export function ProgramBuilderModal({
                     <button
                       type="button"
                       onClick={() => setIsPaid(true)}
-                      className={`min-h-[28px] rounded-[8px] px-2.5 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                      className={`min-h-[32px] rounded-[9px] px-3 py-1 text-[12px] font-semibold cursor-pointer transition-colors ${
                         isPaid
-                          ? 'bg-emerald-700 text-white shadow-xs dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                          ? 'bg-[#007AFF] text-white shadow-xs dark:bg-[#0A84FF]'
+                          : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
                       }`}
                     >
                       Payant
@@ -2110,7 +2114,7 @@ export function ProgramBuilderModal({
                       <div>
                         <label
                           htmlFor="pb-price"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-[var(--ios-label)]"
                         >
                           Tarif (€) *
                         </label>
@@ -2126,7 +2130,7 @@ export function ProgramBuilderModal({
                             setPriceTouched(true);
                             setPriceEuros(e.target.value);
                           }}
-                          className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs font-bold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[15px] font-bold text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                         />
                         {hasCoachCustomSessionPrice(selectedCoachEntry?.pricing) && (
                           <button
@@ -2141,7 +2145,7 @@ export function ProgramBuilderModal({
                               );
                               setPriceTouched(false);
                             }}
-                            className="mt-1 text-left text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#4ADE80] tabular-nums cursor-pointer"
+                            className="mt-1 text-left text-[12px] font-semibold text-[#007AFF] hover:underline dark:text-[#0A84FF] tabular-nums cursor-pointer"
                           >
                             Tarif de {selectedCoachEntry?.displayName || coachName} :{' '}
                             {formatPriceEuros(
@@ -2155,7 +2159,7 @@ export function ProgramBuilderModal({
                       <div>
                         <label
                           htmlFor="pb-pay-mode"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-[var(--ios-label)]"
                         >
                           Mode de règlement *
                         </label>
@@ -2165,7 +2169,7 @@ export function ProgramBuilderModal({
                           onChange={(e) =>
                             setPaymentMode(e.target.value as EventPaymentMode)
                           }
-                          className="mt-1 min-h-[38px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                          className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 text-[14px] text-[var(--ios-label)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:bg-[#1C1C1E] dark:focus:border-[#0A84FF] dark:focus:ring-[#0A84FF]/20"
                         >
                           <option value="both">Carte en ligne ou sur place</option>
                           <option value="online">Carte en ligne uniquement</option>
@@ -2174,19 +2178,19 @@ export function ProgramBuilderModal({
                       </div>
                     </div>
                     {!editingSession && showMemberPicker && (
-                      <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-[#E5E5E5] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-[13px] text-[var(--ios-label)] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={markPaid}
                           onChange={(e) => setMarkPaid(e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 dark:border-[#262626] dark:bg-[#161616] dark:accent-[#4ADE80]"
+                          className="h-4 w-4 rounded border-[var(--ios-separator)] text-[#007AFF] accent-[#007AFF] focus:ring-[#007AFF] dark:accent-[#0A84FF]"
                         />
                         <span>L’adhérent a déjà réglé sur place (débloquer immédiatement)</span>
                       </label>
                     )}
                   </>
                 ) : (
-                  <p className="rounded-[10px] border border-emerald-200/70 bg-white/80 px-3 py-2 text-xs text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#161616] dark:text-[#E5E5E5]">
+                  <p className="rounded-[12px] border border-[#34C759]/30 bg-[#34C759]/10 px-3 py-2 text-[12px] font-medium text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]">
                     {deliveryTarget === 'calendar'
                       ? 'Séance gratuite : accessible en permanence et librement par tout le monde dans le menu Séances.'
                       : 'Programme offert : aucun paiement demandé (accès immédiat aux exercices).'}
@@ -2195,7 +2199,7 @@ export function ProgramBuilderModal({
               </div>
 
               {error && (
-                <div className="rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200">
+                <div className="rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-[13px] font-medium text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
                   {error}
                 </div>
               )}
@@ -2203,12 +2207,12 @@ export function ProgramBuilderModal({
           </div>
 
           {/* Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-5 py-3.5 dark:border-[#262626] dark:bg-[#1F1F1F]">
-            <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ios-separator)] bg-[#F2F2F7]/85 px-5 py-3.5 backdrop-blur-md dark:bg-[#1C1C1E]/95">
+            <p className="text-[12px] text-[var(--ios-label-secondary)]">
               {editingSession || deliveryTarget === 'member' ? (
                 <>
                   Le programme apparaîtra automatiquement dans l’espace{' '}
-                  <strong className="text-slate-700 dark:text-[#E5E5E5]">
+                  <strong className="text-[var(--ios-label)]">
                     Mon suivi → Planning de la semaine
                   </strong>{' '}
                   de l’adhérent.
@@ -2216,7 +2220,7 @@ export function ProgramBuilderModal({
               ) : deliveryTarget === 'calendar' ? (
                 <>
                   La séance et ses exercices apparaîtront en permanence dans le menu{' '}
-                  <strong className="text-slate-700 dark:text-[#E5E5E5]">
+                  <strong className="text-[var(--ios-label)]">
                     Séances
                   </strong>{' '}
                   pour tout le monde, sans date, sans ville et sans limite.
@@ -2224,11 +2228,11 @@ export function ProgramBuilderModal({
               ) : (
                 <>
                   La séance sera ajoutée au{' '}
-                  <strong className="text-slate-700 dark:text-[#E5E5E5]">
+                  <strong className="text-[var(--ios-label)]">
                     suivi de l’adhérent
                   </strong>{' '}
                   et publiée en permanence dans{' '}
-                  <strong className="text-slate-700 dark:text-[#E5E5E5]">
+                  <strong className="text-[var(--ios-label)]">
                     Séances
                   </strong>
                   .
@@ -2239,14 +2243,14 @@ export function ProgramBuilderModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] rounded-[10px] border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-[14px] font-semibold text-[var(--ios-label)] transition-colors hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 cursor-pointer"
               >
                 <CalendarPlus className="h-4 w-4" aria-hidden="true" />
                 {saving

@@ -620,8 +620,7 @@ export function MemberPortalView({
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 dark:border-[#262626] sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[var(--ios-separator)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4 min-w-0">
           <ProfileAvatar
             name={fullName}
@@ -631,53 +630,52 @@ export function MemberPortalView({
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-[#E5E5E5] sm:text-2xl truncate">
+              <h2 className="ios-title-1 font-bold text-black dark:text-white truncate">
                 {fullName}
               </h2>
               {isMemberBirthday && (
-                <span className="inline-flex items-center gap-1 rounded-[6px] border border-amber-200 bg-gradient-to-r from-amber-50 to-rose-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-700/50 dark:from-amber-950/50 dark:to-rose-950/40 dark:text-amber-300">
-                  <Cake className="h-3 w-3 shrink-0 text-rose-500 dark:text-amber-300" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 rounded-[12px] bg-[#FF9500]/15 px-2.5 py-1 text-[11px] font-semibold text-[#FF9500] dark:bg-[#FF9F0A]/20 dark:text-[#FF9F0A]">
+                  <Cake className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Joyeux anniversaire !
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-[#8E8E8E] truncate">
+            <p className="ios-subheadline mt-0.5 text-[var(--ios-label-secondary)] truncate">
               Coach référent : {referentCoachName}
             </p>
           </div>
         </div>
       </div>
 
-      {/* 4-Column Personal KPI Strip */}
-      <div className="mt-6 grid grid-cols-2 divide-y divide-slate-200 rounded-[16px] border border-slate-200 bg-white dark:divide-[#262626] dark:border-[#262626] dark:bg-[#161616] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <div className="mt-6 grid grid-cols-2 divide-y divide-[var(--ios-separator)] rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#1C1C1E] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="p-4 sm:px-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E]">
+          <p className="ios-footnote text-[var(--ios-label-secondary)]">
             Inscriptions totales
           </p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+          <p className="ios-title-2 mt-1 font-semibold text-black dark:text-white tabular-nums">
             {statsTotalRegistrationsCount}
           </p>
         </div>
         <div className="p-4 sm:px-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E]">Séances à venir</p>
-          <p className="mt-1 text-2xl font-semibold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+          <p className="ios-footnote text-[var(--ios-label-secondary)]">Séances à venir</p>
+          <p className="ios-title-2 mt-1 font-semibold text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
             {upcomingRegistrations.length}
           </p>
         </div>
         <div className="p-4 sm:px-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E]">Séances passées</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+          <p className="ios-footnote text-[var(--ios-label-secondary)]">Séances passées</p>
+          <p className="ios-title-2 mt-1 font-semibold text-black dark:text-white tabular-nums">
             {statsPastCount}
           </p>
         </div>
         <div className="p-4 sm:px-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E]">
+          <p className="ios-footnote text-[var(--ios-label-secondary)]">
             Présences validées
           </p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+          <p className="ios-title-2 mt-1 font-semibold text-[#34C759] dark:text-[#30D158] tabular-nums">
             {attendedCount}
           </p>
-          <p className="mt-0.5 text-[11px] text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+          <p className="ios-caption-2 mt-0.5 text-[var(--ios-label-secondary)] tabular-nums">
             {badgesSummary.unlockedCount} badge
             {badgesSummary.unlockedCount > 1 ? 's' : ''} validé
             {badgesSummary.unlockedCount > 1 ? 's' : ''}
@@ -689,20 +687,20 @@ export function MemberPortalView({
         <div
           role="status"
           aria-live="polite"
-          className="mt-5 flex flex-col gap-3 rounded-[16px] border border-emerald-200 bg-emerald-50 p-4 text-emerald-950 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5] sm:flex-row sm:items-center sm:justify-between"
+          className="mt-5 flex flex-col gap-3 rounded-[16px] border border-[#34C759]/30 bg-[#34C759]/10 p-4 text-black dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-white sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex items-start gap-2.5 min-w-0">
             <Sparkles
-              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#248A3D] dark:text-[#30D158]"
               aria-hidden="true"
             />
-            <div className="min-w-0 text-xs">
-              <p className="font-bold">
+            <div className="min-w-0 text-[13px]">
+              <p className="font-semibold">
                 {newlyUnlockedBadges.length === 1
                   ? `Félicitations ! Nouveau badge débloqué : ${newlyUnlockedBadges[0].title}`
                   : `Félicitations ! ${newlyUnlockedBadges.length} nouveaux badges débloqués`}
               </p>
-              <p className="mt-0.5 text-emerald-800 dark:text-[#A3A3A3]">
+              <p className="mt-0.5 text-[rgba(60,60,67,0.75)] dark:text-[rgba(235,235,245,0.75)]">
                 {newlyUnlockedBadges.map((b) => b.title).join(' · ')}
               </p>
             </div>
@@ -716,7 +714,7 @@ export function MemberPortalView({
                   .getElementById('member-badges-section')
                   ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
               }}
-              className="inline-flex min-h-[36px] items-center rounded-[10px] bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] whitespace-nowrap cursor-pointer"
+              className="inline-flex min-h-[40px] items-center rounded-[12px] bg-[#34C759] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[#2DB84E] dark:bg-[#30D158] dark:text-black dark:hover:bg-[#28BC4D] whitespace-nowrap cursor-pointer"
             >
               Voir mes badges
             </button>
@@ -724,7 +722,7 @@ export function MemberPortalView({
               type="button"
               onClick={() => setNewlyUnlockedBadges([])}
               aria-label="Fermer la notification de badge"
-              className="flex h-9 w-9 items-center justify-center rounded-[10px] text-emerald-700 hover:bg-emerald-100 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+              className="flex h-10 w-10 items-center justify-center rounded-[12px] text-[#248A3D] hover:bg-[#34C759]/15 dark:text-[#30D158] dark:hover:bg-[#30D158]/20 cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -761,20 +759,20 @@ export function MemberPortalView({
       {/* Personal Event Tracking + Member Badges */}
       <div className="mt-6 space-y-6">
           {/* Event Tracking Card */}
-          <div className="rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#262626] dark:bg-[#161616]">
+          <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-5 dark:bg-[#1C1C1E]">
           <div
             className={
               trackingExpanded
-                ? 'border-b border-slate-100 pb-4 dark:border-[#262626]'
+                ? 'border-b border-[var(--ios-separator)] pb-4'
                 : ''
             }
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
+                <h3 className="ios-headline text-black dark:text-white">
                   Mon suivi des événements
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                <p className="ios-footnote mt-0.5 text-[var(--ios-label-secondary)]">
                   Retrouvez vos séances réservées et l’historique de vos présences.
                 </p>
               </div>
@@ -788,10 +786,10 @@ export function MemberPortalView({
                     ? 'Replier le suivi des événements'
                     : 'Déplier le suivi des événements'
                 }
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-white text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
               >
                 <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-200 ${
+                  className={`h-5 w-5 transition-transform duration-200 ${
                     trackingExpanded ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -804,7 +802,7 @@ export function MemberPortalView({
                 <div
                   role="group"
                   aria-label="Filtrer mes événements"
-                  className="inline-flex flex-wrap items-center gap-1 rounded-[10px] bg-slate-100 p-1 dark:bg-[#1F1F1F]"
+                  className="inline-flex flex-wrap items-center gap-1 rounded-[12px] bg-white p-1 dark:bg-[#2C2C2E]"
                 >
                   <button
                     type="button"
@@ -812,10 +810,10 @@ export function MemberPortalView({
                       setTrackingTab('upcoming');
                       setConfirmCancelRegId(null);
                     }}
-                    className={`min-h-[34px] rounded-[8px] px-3 py-1 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                    className={`min-h-[38px] rounded-[10px] px-3 py-1 text-[13px] font-semibold whitespace-nowrap cursor-pointer ${
                       trackingTab === 'upcoming'
-                        ? 'bg-white text-slate-900 shadow-xs dark:bg-[#161616] dark:text-[#E5E5E5]'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                        ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                        : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                     }`}
                   >
                     À venir ({upcomingRegistrations.length})
@@ -826,17 +824,17 @@ export function MemberPortalView({
                       setTrackingTab('history');
                       setConfirmCancelRegId(null);
                     }}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] px-3 py-1 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] px-3 py-1 text-[13px] font-semibold whitespace-nowrap cursor-pointer ${
                       trackingTab === 'history'
-                        ? 'bg-white text-slate-900 shadow-xs dark:bg-[#161616] dark:text-[#E5E5E5]'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                        ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                        : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                     }`}
                   >
                     <span>Historique ({pastRegistrations.length})</span>
                     {endedUnvalidatedRegistrations.length > 0 && (
                       <span
                         aria-label={`${endedUnvalidatedRegistrations.length} séance(s) à valider`}
-                        className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums"
+                        className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FF3B30] px-1 text-[11px] font-semibold text-white tabular-nums dark:bg-[#FF453A]"
                       >
                         {endedUnvalidatedRegistrations.length}
                       </span>
@@ -849,10 +847,10 @@ export function MemberPortalView({
                         setTrackingTab('cancelled');
                         setConfirmCancelRegId(null);
                       }}
-                      className={`min-h-[34px] rounded-[8px] px-3 py-1 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                      className={`min-h-[38px] rounded-[10px] px-3 py-1 text-[13px] font-semibold whitespace-nowrap cursor-pointer ${
                         trackingTab === 'cancelled'
-                          ? 'bg-white text-slate-900 shadow-xs dark:bg-[#161616] dark:text-[#E5E5E5]'
-                          : 'text-slate-600 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                          ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                          : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                       }`}
                     >
                       Annulées ({cancelledRegistrations.length})
@@ -866,19 +864,19 @@ export function MemberPortalView({
           {trackingExpanded && (
           <div id="member-tracking-details">
           {endedUnvalidatedRegistrations.length > 0 && (
-            <div className="mt-4 flex flex-col gap-2.5 rounded-[12px] border border-amber-200 bg-amber-50/90 p-3.5 dark:border-amber-800/60 dark:bg-amber-950/40 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-4 flex flex-col gap-2.5 rounded-[12px] border border-[#FF9500]/35 bg-[#FF9500]/12 p-3.5 dark:border-[#FF9F0A]/40 dark:bg-[#FF9F0A]/15 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-2.5 min-w-0">
                 <BellRing
-                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#C93400] dark:text-[#FF9F0A]"
                   aria-hidden="true"
                 />
-                <div className="text-xs text-amber-950 dark:text-amber-200">
+                <div className="text-[13px] text-black dark:text-white">
                   <p className="font-semibold">
                     {endedUnvalidatedRegistrations.length === 1
                       ? '1 séance terminée attend votre validation'
                       : `${endedUnvalidatedRegistrations.length} séances terminées attendent votre validation`}
                   </p>
-                  <p className="mt-0.5 text-amber-900/80 dark:text-amber-200/85">
+                  <p className="mt-0.5 text-[rgba(60,60,67,0.75)] dark:text-[rgba(235,235,245,0.75)]">
                     Pensez à valider les séances que vous venez d’effectuer.
                   </p>
                 </div>
@@ -887,7 +885,7 @@ export function MemberPortalView({
                 <button
                   type="button"
                   onClick={() => setTrackingTab('history')}
-                  className="inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-[10px] bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500 whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-[12px] bg-[#FF9500] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:opacity-90 dark:bg-[#FF9F0A] dark:text-black whitespace-nowrap cursor-pointer"
                 >
                   Valider dans l’historique
                 </button>
@@ -896,7 +894,7 @@ export function MemberPortalView({
           )}
 
           {validationError && (
-            <div className="mt-3 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200">
+            <div className="mt-3 rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-[13px] text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
               {validationError}
             </div>
           )}
@@ -904,10 +902,10 @@ export function MemberPortalView({
           {cancelFeedback && (
             <div
               role="status"
-              className={`mt-3 rounded-[10px] border p-3 text-xs ${
+              className={`mt-3 rounded-[12px] border p-3 text-[13px] ${
                 cancelFeedback.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]'
-                  : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200'
+                  ? 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                  : 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]'
               }`}
             >
               {cancelFeedback.text}
@@ -929,17 +927,17 @@ export function MemberPortalView({
           {displayedRegistrations.length === 0 ? (
             <div className="py-10 text-center">
               <UserCheck
-                className="mx-auto h-9 w-9 text-slate-300 dark:text-[#525252]"
+                className="mx-auto h-9 w-9 text-[rgba(60,60,67,0.3)] dark:text-[rgba(235,235,245,0.3)]"
                 aria-hidden="true"
               />
-              <h4 className="mt-3 font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
+              <h4 className="ios-headline mt-3 text-black dark:text-white">
                 {trackingTab === 'upcoming'
                   ? 'Aucune séance réservée à venir'
                   : trackingTab === 'history'
                     ? 'Aucune séance passée pour le moment'
                     : 'Aucune inscription annulée'}
               </h4>
-              <p className="mt-1 text-xs text-slate-500 dark:text-[#8E8E8E]">
+              <p className="mt-1 text-[13px] text-[var(--ios-label-secondary)]">
                 {trackingTab === 'upcoming'
                   ? 'Parcourez le calendrier pour réserver votre prochaine séance sportive.'
                   : trackingTab === 'history'
@@ -951,7 +949,7 @@ export function MemberPortalView({
                   <button
                     type="button"
                     onClick={onExploreCalendar}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
                   >
                     <CalendarDays className="h-4 w-4" aria-hidden="true" />
                     Explorer le calendrier
@@ -960,7 +958,7 @@ export function MemberPortalView({
                     <button
                       type="button"
                       onClick={onExploreNearby}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-4 py-2 text-[14px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25 cursor-pointer"
                     >
                       <LocateFixed className="h-4 w-4" aria-hidden="true" />
                       Autour de moi
@@ -1031,7 +1029,7 @@ export function MemberPortalView({
                 return (
                   <div
                     key={reg.id}
-                    className="rounded-[12px] border border-slate-200 p-4 transition-colors hover:border-slate-300 dark:border-[#262626] dark:bg-[#1F1F1F]/70 dark:hover:border-[#3A3A3A]"
+                    className="rounded-[16px] border border-[var(--ios-separator)] bg-white p-4 transition-colors dark:bg-[#2C2C2E]"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 space-y-1.5">
@@ -1050,60 +1048,60 @@ export function MemberPortalView({
                           )}
 
                           {isCancelled ? (
-                            <span className="inline-flex flex-wrap items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400">
+                            <span className="inline-flex flex-wrap items-center gap-1.5 text-[12px] font-semibold text-[#D70015] dark:text-[#FF6961]">
                               <span>Annulé par vous-même</span>
                             </span>
                           ) : reg.attended ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#248A3D] dark:text-[#30D158]">
                               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                               Séance validée
                             </span>
                           ) : isOngoing ? (
-                            <span className="text-xs font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                            <span className="text-[12px] font-semibold text-[#007AFF] dark:text-[#0A84FF]">
                               Séance en cours
                             </span>
                           ) : trackingTab === 'upcoming' ? (
-                            <span className="text-xs font-semibold text-emerald-700 dark:text-[#4ADE80]">
+                            <span className="text-[12px] font-semibold text-[#248A3D] dark:text-[#30D158]">
                               {isPermanentReg ? 'Accès permanent' : 'Place confirmée'}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center rounded-[6px] border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300">
+                            <span className="inline-flex items-center rounded-[8px] border border-[#FF9500]/35 bg-[#FF9500]/12 px-2 py-0.5 text-[11px] font-semibold text-[#C93400] dark:border-[#FF9F0A]/40 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]">
                               À valider
                             </span>
                           )}
 
                           <span
-                            className={`inline-flex items-center rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                            className={`inline-flex items-center rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                               payInfo.status === 'paid'
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
+                                ? 'border-[#34C759]/30 bg-[#34C759]/12 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
                                 : payInfo.status === 'pending'
-                                  ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300'
+                                  ? 'border-[#FF9500]/35 bg-[#FF9500]/12 text-[#C93400] dark:border-[#FF9F0A]/40 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
                                   : payInfo.status === 'refunded'
-                                    ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300'
-                                    : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3]'
+                                    ? 'border-[#FF3B30]/30 bg-[#FF3B30]/12 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]'
+                                    : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] dark:bg-[#1C1C1E]'
                             }`}
                           >
                             {payInfo.shortLabel}
                           </span>
 
                           {isHostedGuest && (
-                            <span className="inline-flex items-center rounded-[6px] border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]">
+                            <span className="inline-flex items-center rounded-[8px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
                               Invité : {reg.firstName} {reg.lastName}
                             </span>
                           )}
                           {!isHostedGuest && reg.isGuest && reg.invitedByName && (
-                            <span className="inline-flex items-center rounded-[6px] border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]">
+                            <span className="inline-flex items-center rounded-[8px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
                               Invité par {reg.invitedByName}
                             </span>
                           )}
                         </div>
 
-                        <h4 className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
+                        <h4 className="ios-headline text-black dark:text-white">
                           {matchedEvent?.title || reg.eventTitle}
                         </h4>
 
                         {isHostedGuest && (
-                          <p className="text-xs text-emerald-800 dark:text-[#4ADE80]">
+                          <p className="text-[12px] text-[#007AFF] dark:text-[#0A84FF]">
                             Accompagnant inscrit : {reg.firstName} {reg.lastName}
                             {reg.email && !isTechnicalGuestEmail(reg.email)
                               ? ` (${reg.email})`
@@ -1111,9 +1109,9 @@ export function MemberPortalView({
                           </p>
                         )}
 
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-[#A3A3A3]">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[var(--ios-label-secondary)]">
                           <span className="inline-flex items-center gap-1.5 tabular-nums">
-                            <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E]" aria-hidden="true" />
+                            <Clock className="h-3.5 w-3.5 text-[var(--ios-label-secondary)]" aria-hidden="true" />
                             {isPermanentReg ? (
                               'Accès permanent · Sans date ni horaire'
                             ) : (
@@ -1133,7 +1131,7 @@ export function MemberPortalView({
 
                           {matchedEvent && (
                             <span className="inline-flex items-center gap-1">
-                              <MapPin className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E]" aria-hidden="true" />
+                              <MapPin className="h-3.5 w-3.5 text-[var(--ios-label-secondary)]" aria-hidden="true" />
                               {isPermanentReg
                                 ? 'Accessible partout · Sans ville ni limite'
                                 : `${matchedEvent.location} · ${matchedEvent.city}`}
@@ -1141,7 +1139,7 @@ export function MemberPortalView({
                           )}
 
                           {reg.paymentReference && (
-                            <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                            <span className="text-[12px] text-[var(--ios-label-secondary)] tabular-nums">
                               Réf. {reg.paymentReference}
                             </span>
                           )}
@@ -1175,9 +1173,9 @@ export function MemberPortalView({
                               type="button"
                               disabled={isValidating}
                               onClick={() => void handleValidateSession(reg)}
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 whitespace-nowrap cursor-pointer"
+                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#34C759] px-4 py-2 text-[15px] font-semibold text-white hover:bg-[#2DB84E] dark:bg-[#30D158] dark:text-black dark:hover:bg-[#28BC4D] disabled:opacity-60 whitespace-nowrap cursor-pointer"
                             >
-                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                               {isValidating ? 'Validation...' : 'Valider ma séance'}
                             </button>
                           )}
@@ -1213,7 +1211,7 @@ export function MemberPortalView({
                                   cardLast4: reg.cardLast4,
                                 })
                               }
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-1.5 text-[13px] font-medium text-black hover:opacity-85 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
                             >
                               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                               Reçu
@@ -1226,7 +1224,7 @@ export function MemberPortalView({
                             <button
                               type="button"
                               onClick={() => downloadEventIcs(matchedEvent)}
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-1.5 text-[13px] font-medium text-black hover:opacity-85 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
                             >
                               <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                               Agenda .ics
@@ -1236,7 +1234,7 @@ export function MemberPortalView({
                             <button
                               type="button"
                               onClick={() => onSelectEvent(matchedEvent)}
-                              className="inline-flex min-h-[38px] items-center rounded-[10px] border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                              className="inline-flex min-h-[40px] items-center rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3 py-1.5 text-[13px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25 cursor-pointer"
                             >
                               {isPermanentReg ? 'Voir la séance' : 'Détails & carte'}
                             </button>
@@ -1248,7 +1246,7 @@ export function MemberPortalView({
                                 setCancelFeedback(null);
                                 setConfirmCancelRegId(reg.id);
                               }}
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:border-rose-300 hover:bg-rose-50 dark:border-rose-900/70 dark:bg-[#161616] dark:text-rose-300 dark:hover:bg-rose-950/50 cursor-pointer"
+                              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 px-3 py-1.5 text-[13px] font-medium text-[#D70015] hover:bg-[#FF3B30]/15 dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961] dark:hover:bg-[#FF453A]/25 cursor-pointer"
                             >
                               <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                               Annuler
@@ -1267,7 +1265,7 @@ export function MemberPortalView({
                       if (!canReviewReg) {
                         if (isOwnRegistration && !isCancelled && isEnded && !reg.attended) {
                           return (
-                            <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs text-slate-500 dark:border-[#262626] dark:text-[#8E8E8E]">
+                            <p className="mt-3 border-t border-[var(--ios-separator)] pt-2.5 text-[13px] text-[var(--ios-label-secondary)]">
                               Validez votre séance pour pouvoir laisser un avis et un commentaire.
                             </p>
                           );
@@ -1284,7 +1282,7 @@ export function MemberPortalView({
                         Boolean(myReview) && deletingReviewId === myReview?.id;
 
                       return (
-                        <div className="mt-3 border-t border-slate-100 pt-3 dark:border-[#262626]">
+                        <div className="mt-3 border-t border-[var(--ios-separator)] pt-3">
                           {isComposerOpen ? (
                             <EventReviewComposer
                               initialRating={myReview?.rating ?? 5}
@@ -1321,10 +1319,10 @@ export function MemberPortalView({
                               }}
                             />
                           ) : myReview ? (
-                            <div className="space-y-1.5 rounded-[10px] border border-slate-200/80 bg-slate-50/80 p-3 dark:border-[#262626] dark:bg-[#161616]">
+                            <div className="space-y-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3 dark:bg-[#1C1C1E]">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                                  <span className="text-[13px] font-semibold text-black dark:text-white">
                                     Votre avis
                                   </span>
                                   <StarRatingDisplay rating={myReview.rating} />
@@ -1336,7 +1334,7 @@ export function MemberPortalView({
                                       setReviewError(null);
                                       setReviewingRegId(reg.id);
                                     }}
-                                    className="min-h-[30px] rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                                    className="min-h-[34px] rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] font-medium text-black hover:opacity-85 dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
                                   >
                                     Modifier
                                   </button>
@@ -1347,7 +1345,7 @@ export function MemberPortalView({
                                         setConfirmDeleteReviewId(myReview.id)
                                       }
                                       aria-label="Supprimer mon avis"
-                                      className="inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:border-rose-800 dark:hover:text-rose-400 cursor-pointer"
+                                      className="inline-flex min-h-[34px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#2C2C2E] dark:hover:text-[#FF6961] cursor-pointer"
                                     >
                                       <Trash2 className="h-3 w-3" aria-hidden="true" />
                                       Supprimer
@@ -1355,12 +1353,12 @@ export function MemberPortalView({
                                   )}
                                 </div>
                               </div>
-                              <p className="text-xs leading-relaxed text-slate-700 dark:text-[#E5E5E5] whitespace-pre-line break-words">
+                              <p className="text-[13px] leading-relaxed text-black dark:text-white whitespace-pre-line break-words">
                                 {myReview.comment}
                               </p>
                               {isConfirmingReviewDel && (
-                                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 text-xs dark:border-[#262626]">
-                                  <span className="text-rose-800 dark:text-rose-200">
+                                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-separator)] pt-2 text-[12px]">
+                                  <span className="text-[#D70015] dark:text-[#FF6961]">
                                     Supprimer définitivement votre avis ?
                                   </span>
                                   <div className="flex items-center gap-1.5">
@@ -1382,7 +1380,7 @@ export function MemberPortalView({
                                           setDeletingReviewId(null);
                                         }
                                       }}
-                                      className="min-h-[28px] rounded-[6px] bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+                                      className="min-h-[32px] rounded-[8px] bg-[#FF3B30] px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer"
                                     >
                                       {isDeletingThis
                                         ? 'Suppression...'
@@ -1394,7 +1392,7 @@ export function MemberPortalView({
                                       onClick={() =>
                                         setConfirmDeleteReviewId(null)
                                       }
-                                      className="min-h-[28px] rounded-[6px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-700 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] cursor-pointer"
+                                      className="min-h-[32px] rounded-[8px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] text-black dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
                                     >
                                       Non
                                     </button>
@@ -1404,7 +1402,7 @@ export function MemberPortalView({
                             </div>
                           ) : (
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+                              <span className="text-[13px] text-[var(--ios-label-secondary)]">
                                 Comment s’est passée cette séance ?
                               </span>
                               <button
@@ -1413,7 +1411,7 @@ export function MemberPortalView({
                                   setReviewError(null);
                                   setReviewingRegId(reg.id);
                                 }}
-                                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[10px] border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3 py-1.5 text-[13px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25 cursor-pointer"
                               >
                                 <MessageSquare
                                   className="h-3.5 w-3.5"
@@ -1428,8 +1426,8 @@ export function MemberPortalView({
                     })()}
 
                     {isConfirmingCancel && canCancelReg && (
-                      <div className="mt-3 flex flex-col gap-2.5 rounded-[10px] border border-rose-200 bg-rose-50/80 p-3 dark:border-rose-800/60 dark:bg-rose-950/40 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="text-xs text-rose-950 dark:text-rose-200">
+                      <div className="mt-3 flex flex-col gap-2.5 rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-[13px] text-black dark:text-white">
                           <strong>Confirmer l’annulation ?</strong>{' '}
                           {isHostedGuest
                             ? `La place de ${reg.firstName} ${reg.lastName} sera libérée.`
@@ -1443,7 +1441,7 @@ export function MemberPortalView({
                             type="button"
                             disabled={isCancelling}
                             onClick={() => void handleConfirmCancelRegistration(reg)}
-                            className="inline-flex min-h-[36px] items-center justify-center rounded-[10px] bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+                            className="inline-flex min-h-[38px] items-center justify-center rounded-[12px] bg-[#FF3B30] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer"
                           >
                             {isCancelling ? 'Annulation...' : 'Confirmer l’annulation'}
                           </button>
@@ -1451,7 +1449,7 @@ export function MemberPortalView({
                             type="button"
                             disabled={isCancelling}
                             onClick={() => setConfirmCancelRegId(null)}
-                            className="inline-flex min-h-[36px] items-center justify-center rounded-[10px] border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                            className="inline-flex min-h-[38px] items-center justify-center rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 py-1.5 text-[13px] font-medium text-black hover:opacity-85 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
                           >
                             Conserver ma place
                           </button>
@@ -1483,27 +1481,27 @@ export function MemberPortalView({
           role="dialog"
           aria-modal="true"
           aria-labelledby="member-profile-modal-title"
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs dark:bg-black/75 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
           onClick={() => setProfileModalOpen(false)}
         >
           <div
             id="member-profile-modal"
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[20px] border border-slate-200 bg-white shadow-2xl dark:border-[#262626] dark:bg-[#161616] sm:max-w-xl sm:rounded-[20px]"
+            className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl dark:bg-[#1C1C1E] sm:max-w-xl sm:rounded-[24px]"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-[#262626]">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] px-5 py-4">
               <div className="flex min-w-0 items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-slate-700 dark:bg-[#1F1F1F] dark:text-[#E5E5E5]">
-                  <UserCheck className="h-4 w-4" aria-hidden="true" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]">
+                  <UserCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
                   <h3
                     id="member-profile-modal-title"
-                    className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]"
+                    className="ios-headline text-black dark:text-white"
                   >
                     Mon profil adhérent
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                  <p className="ios-footnote mt-0.5 text-[var(--ios-label-secondary)]">
                     Ces informations pré-remplissent vos réservations et apparaissent sur votre suivi coach.
                   </p>
                 </div>
@@ -1512,9 +1510,9 @@ export function MemberPortalView({
                 type="button"
                 onClick={() => setProfileModalOpen(false)}
                 aria-label="Fermer la fenêtre du profil"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -1536,7 +1534,7 @@ export function MemberPortalView({
                   <div>
                     <label
                       htmlFor="my-member-firstname"
-                      className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                      className="block text-[13px] font-semibold text-black dark:text-white"
                     >
                       Prénom *
                     </label>
@@ -1548,14 +1546,14 @@ export function MemberPortalView({
                       maxLength={VALIDATION_LIMITS.FIRST_NAME_MAX}
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                      className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[rgba(60,60,67,0.4)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:placeholder:text-[rgba(235,235,245,0.4)] dark:focus:border-[#0A84FF]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="my-member-lastname"
-                      className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                      className="block text-[13px] font-semibold text-black dark:text-white"
                     >
                       Nom *
                     </label>
@@ -1567,7 +1565,7 @@ export function MemberPortalView({
                       maxLength={VALIDATION_LIMITS.LAST_NAME_MAX}
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
-                      className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                      className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[rgba(60,60,67,0.4)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:placeholder:text-[rgba(235,235,245,0.4)] dark:focus:border-[#0A84FF]"
                     />
                   </div>
                 </div>
@@ -1575,7 +1573,7 @@ export function MemberPortalView({
                 <div>
                   <label
                     htmlFor="my-member-email"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-[13px] font-semibold text-black dark:text-white"
                   >
                     Adresse email connectée
                   </label>
@@ -1584,14 +1582,14 @@ export function MemberPortalView({
                     type="email"
                     readOnly
                     value={user.email || ''}
-                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-sm text-slate-600 dark:border-[#262626] dark:bg-[#1F1F1F]/60 dark:text-[#A3A3A3]"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7]/70 px-3.5 text-[15px] text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]/60"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="my-member-phone"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-[13px] font-semibold text-black dark:text-white"
                   >
                     Téléphone
                   </label>
@@ -1602,7 +1600,7 @@ export function MemberPortalView({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="06 12 34 56 78"
-                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[rgba(60,60,67,0.4)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:placeholder:text-[rgba(235,235,245,0.4)] dark:focus:border-[#0A84FF]"
                   />
                 </div>
 
@@ -1610,7 +1608,7 @@ export function MemberPortalView({
                   <div className="sm:col-span-8">
                     <label
                       htmlFor="my-member-birthdate"
-                      className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                      className="block text-[13px] font-semibold text-black dark:text-white"
                     >
                       Date de naissance
                     </label>
@@ -1621,14 +1619,14 @@ export function MemberPortalView({
                       max={todayIso}
                       value={birthDate}
                       onChange={(e) => setBirthDate(e.target.value)}
-                      className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                      className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
                     />
                   </div>
                   <div className="sm:col-span-4">
-                    <span className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]">
+                    <span className="block text-[13px] font-semibold text-black dark:text-white">
                       Âge (auto)
                     </span>
-                    <div className="mt-1 flex min-h-[44px] items-center rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-800 tabular-nums dark:border-[#262626] dark:bg-[#1F1F1F]/60 dark:text-[#E5E5E5]">
+                    <div className="mt-1 flex min-h-[44px] items-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7]/70 px-3.5 text-[15px] font-semibold text-black tabular-nums dark:bg-[#2C2C2E]/60 dark:text-white">
                       {computedAge !== null ? `${computedAge} ans` : '—'}
                     </div>
                   </div>
@@ -1637,7 +1635,7 @@ export function MemberPortalView({
                 <div>
                   <label
                     htmlFor="my-member-fitness-level"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-[13px] font-semibold text-black dark:text-white"
                   >
                     Niveau sportif
                   </label>
@@ -1647,7 +1645,7 @@ export function MemberPortalView({
                     onChange={(e) =>
                       setFitnessLevel(e.target.value as FitnessLevel | '')
                     }
-                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
                   >
                     <option value="">Sélectionner votre niveau</option>
                     {FITNESS_LEVEL_OPTIONS.map((opt) => (
@@ -1661,7 +1659,7 @@ export function MemberPortalView({
                 <div>
                   <label
                     htmlFor="my-member-goal"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+                    className="block text-[13px] font-semibold text-black dark:text-white"
                   >
                     Objectif sportif
                   </label>
@@ -1672,34 +1670,34 @@ export function MemberPortalView({
                     value={goal}
                     onChange={(e) => setGoal(e.target.value)}
                     placeholder="Ex. Remise en forme, endurance, mobilité..."
-                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[rgba(60,60,67,0.4)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:placeholder:text-[rgba(235,235,245,0.4)] dark:focus:border-[#0A84FF]"
                   />
                 </div>
 
                 {feedback && (
                   <div
-                    className={`rounded-[10px] border p-3 text-xs ${
+                    className={`rounded-[12px] border p-3 text-[13px] ${
                       feedback.type === 'success'
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]'
-                        : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200'
+                        ? 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                        : 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]'
                     }`}
                   >
                     {feedback.text}
                   </div>
                 )}
 
-                <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
+                <div className="flex flex-col-reverse gap-2.5 pt-2 pb-[env(safe-area-inset-bottom)] sm:flex-row sm:items-center sm:justify-end sm:pb-0">
                   <button
                     type="button"
                     onClick={() => setProfileModalOpen(false)}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[#F2F2F7] px-5 py-2.5 text-[15px] font-semibold text-black hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] cursor-pointer"
                   >
                     Fermer
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-[#007AFF] px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 cursor-pointer"
                   >
                     <Save className="h-4 w-4" aria-hidden="true" />
                     {saving ? 'Enregistrement...' : 'Enregistrer mon profil'}

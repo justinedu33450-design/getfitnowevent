@@ -17,7 +17,6 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { AppSection } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -33,8 +32,8 @@ function MobileNavIcon({
   if (!active) {
     return (
       <OutlineIcon
-        className="h-[22px] w-[22px]"
-        strokeWidth={2}
+        className="h-[25px] w-[25px]"
+        strokeWidth={1.75}
         aria-hidden="true"
       />
     );
@@ -45,7 +44,7 @@ function MobileNavIcon({
       return (
         <svg
           viewBox="0 0 24 24"
-          className="h-[22px] w-[22px]"
+          className="h-[25px] w-[25px]"
           fill="currentColor"
           aria-hidden="true"
         >
@@ -60,7 +59,7 @@ function MobileNavIcon({
       return (
         <svg
           viewBox="0 0 24 24"
-          className="h-[22px] w-[22px]"
+          className="h-[25px] w-[25px]"
           fill="currentColor"
           aria-hidden="true"
         >
@@ -79,7 +78,7 @@ function MobileNavIcon({
       return (
         <svg
           viewBox="0 0 24 24"
-          className="h-[22px] w-[22px]"
+          className="h-[25px] w-[25px]"
           fill="currentColor"
           aria-hidden="true"
         >
@@ -93,7 +92,7 @@ function MobileNavIcon({
       return (
         <svg
           viewBox="0 0 24 24"
-          className="h-[22px] w-[22px]"
+          className="h-[25px] w-[25px]"
           fill="currentColor"
           aria-hidden="true"
         >
@@ -104,7 +103,7 @@ function MobileNavIcon({
       return (
         <svg
           viewBox="0 0 24 24"
-          className="h-[22px] w-[22px]"
+          className="h-[25px] w-[25px]"
           fill="currentColor"
           aria-hidden="true"
         >
@@ -119,7 +118,7 @@ function MobileNavIcon({
       return (
         <svg
           viewBox="0 0 24 24"
-          className="h-[22px] w-[22px]"
+          className="h-[25px] w-[25px]"
           fill="currentColor"
           aria-hidden="true"
         >
@@ -134,7 +133,7 @@ function MobileNavIcon({
       return (
         <svg
           viewBox="0 0 24 24"
-          className="h-[22px] w-[22px]"
+          className="h-[25px] w-[25px]"
           fill="currentColor"
           aria-hidden="true"
         >
@@ -146,8 +145,8 @@ function MobileNavIcon({
     default:
       return (
         <OutlineIcon
-          className="h-[22px] w-[22px]"
-          strokeWidth={2}
+          className="h-[25px] w-[25px]"
+          strokeWidth={1.75}
           aria-hidden="true"
         />
       );
@@ -345,6 +344,8 @@ export function TopBar({
           },
         ];
 
+  const mobileTabItems = navItems.slice(0, 5);
+
   const settingsButton = (
     <button
       ref={settingsButtonRef}
@@ -362,39 +363,34 @@ export function TopBar({
       aria-expanded={settingsMenuOpen}
       aria-haspopup="menu"
       title="Paramètres"
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-[10px] border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616] ${
+      className={`inline-flex h-11 w-11 items-center justify-center rounded-[12px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] ${
         settingsMenuOpen
-          ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
-          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A] dark:hover:text-[#E5E5E5]'
+          ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+          : 'text-[#007AFF] hover:bg-black/5 dark:text-[#0A84FF] dark:hover:bg-white/10'
       }`}
     >
-      <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <Settings className="h-[22px] w-[22px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
     </button>
   );
 
   return (
     <>
-      <header className="calendar-dot-backdrop sticky top-0 z-30 border-b border-slate-200 dark:border-[#262626]">
-        <div className="mx-auto flex min-h-14 max-w-7xl items-center justify-between gap-3 px-4 py-1.5 sm:h-16 sm:gap-8 sm:px-6 sm:py-0 lg:px-8">
-          {/* Zone 1: Brand Wordmark */}
+      <header className="ios-material sticky top-0 z-30 border-b border-[var(--ios-separator)] pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-[44px] max-w-7xl items-center justify-between gap-3 px-4 sm:h-14 sm:gap-8 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => onNavigate('calendar')}
-            className="inline-flex min-w-0 flex-col items-start text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] rounded-[10px]"
+            className="inline-flex min-h-[44px] min-w-0 items-center text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] rounded-[12px]"
           >
-            <span className="font-display text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-[#E5E5E5] whitespace-nowrap sm:text-xl">
+            <span className="ios-headline text-black dark:text-white whitespace-nowrap">
               GetFitNow Event
-            </span>
-            <span className="text-[11px] font-medium leading-tight text-emerald-700 dark:text-[#4ADE80] sm:text-xs">
-              Événements sportifs collectifs et suivi personnalisé
             </span>
           </button>
 
-          {/* Zone 2: Navigation links (Desktop) */}
           {navItems.length > 0 && (
             <nav
               aria-label="Navigation principale"
-              className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium"
+              className="hidden md:flex items-center gap-5 lg:gap-7 text-[15px]"
             >
               {navItems.map((item) => {
                 const isActive = activeSection === item.id;
@@ -403,17 +399,17 @@ export function TopBar({
                     key={item.id}
                     type="button"
                     onClick={() => onNavigate(item.id)}
-                    className={`relative inline-flex items-center gap-1.5 py-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] rounded ${
+                    className={`relative inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] rounded-[12px] ${
                       isActive
-                        ? 'text-slate-900 font-semibold dark:text-[#E5E5E5]'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                        ? 'text-[#007AFF] font-semibold dark:text-[#0A84FF]'
+                        : 'text-[var(--ios-label-secondary)] font-normal hover:text-black dark:hover:text-white'
                     }`}
                   >
                     <span>{item.label}</span>
                     {item.badge !== undefined && (
                       <span
                         aria-label={`${item.badge} notification(s)`}
-                        className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[11px] font-bold text-white tabular-nums shadow-xs"
+                        className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FF3B30] px-1.5 text-[11px] font-semibold text-white tabular-nums dark:bg-[#FF453A]"
                       >
                         {item.badge}
                       </span>
@@ -421,7 +417,7 @@ export function TopBar({
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-0 -bottom-[19px] h-0.5 bg-emerald-600 dark:bg-[#4ADE80]"
+                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#007AFF] dark:bg-[#0A84FF]"
                       />
                     )}
                   </button>
@@ -430,13 +426,12 @@ export function TopBar({
             </nav>
           )}
 
-          {/* Zone 3: Primary Actions + Settings Dropdown */}
-          <div className="relative flex items-center gap-2 shrink-0">
+          <div className="relative flex items-center gap-1 shrink-0">
             <PWAInstallButton />
 
             {isSignedIn &&
               (isCoach ? (
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   {onToggleNotifications && (
                     <button
                       type="button"
@@ -454,15 +449,15 @@ export function TopBar({
                           ? 'Fermer les notifications'
                           : 'Ouvrir les notifications'
                       }
-                      className={`relative flex h-10 w-10 items-center justify-center rounded-[10px] border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616] ${
+                      className={`relative flex h-11 w-11 items-center justify-center rounded-[12px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] ${
                         notificationsOpen
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A] dark:hover:text-[#E5E5E5]'
+                          ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                          : 'text-[#007AFF] hover:bg-black/5 dark:text-[#0A84FF] dark:hover:bg-white/10'
                       }`}
                     >
-                      <Bell className="h-4 w-4" aria-hidden="true" />
+                      <Bell className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
                       {unreadCoachNotificationsCount > 0 && (
-                        <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white tabular-nums ring-2 ring-white dark:ring-[#161616] shadow-xs">
+                        <span className="absolute right-1.5 top-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF3B30] px-1 text-[11px] font-semibold leading-none text-white tabular-nums dark:bg-[#FF453A]">
                           {unreadCoachNotificationsCount}
                         </span>
                       )}
@@ -470,7 +465,7 @@ export function TopBar({
                   )}
                 </div>
               ) : (
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   {onToggleNotifications && (
                     <button
                       type="button"
@@ -488,15 +483,15 @@ export function TopBar({
                           ? 'Fermer les notifications'
                           : 'Ouvrir les notifications'
                       }
-                      className={`relative flex h-10 w-10 items-center justify-center rounded-[10px] border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#161616] ${
+                      className={`relative flex h-11 w-11 items-center justify-center rounded-[12px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] ${
                         notificationsOpen
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/25'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A] dark:hover:text-[#E5E5E5]'
+                          ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                          : 'text-[#007AFF] hover:bg-black/5 dark:text-[#0A84FF] dark:hover:bg-white/10'
                       }`}
                     >
-                      <Bell className="h-4 w-4" aria-hidden="true" />
+                      <Bell className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
                       {unreadMemberNotificationsCount > 0 && (
-                        <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white tabular-nums ring-2 ring-white dark:ring-[#161616] shadow-xs">
+                        <span className="absolute right-1.5 top-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF3B30] px-1 text-[11px] font-semibold leading-none text-white tabular-nums dark:bg-[#FF453A]">
                           {unreadMemberNotificationsCount}
                         </span>
                       )}
@@ -512,78 +507,115 @@ export function TopBar({
                 ref={settingsDropdownRef}
                 role="menu"
                 aria-label="Menu des paramètres"
-                className="absolute right-0 top-full z-50 mt-2 w-56 rounded-[12px] border border-slate-200 bg-white p-1.5 shadow-lg dark:border-[#262626] dark:bg-[#161616]"
+                className="ios-material absolute right-0 top-full z-50 mt-2 w-64 rounded-[16px] border border-[var(--ios-separator)] p-1.5 shadow-xl"
               >
                 {isSignedIn &&
-                  (onOpenProfile || onOpenPersonalTracking || onOpenPasswordSettings) && (
-                  <div className="mb-1 space-y-0.5 border-b border-slate-100 pb-1 dark:border-[#262626]">
-                    {onOpenProfile && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setSettingsMenuOpen(false);
-                          setOpenSettingsSection(null);
-                          onOpenProfile();
-                        }}
-                        className={`flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                          (isCoach && activeSection === 'coaches') ||
-                          (!isCoach && activeSection === 'member-profile')
-                            ? 'bg-emerald-50 text-emerald-900 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F]'
-                        }`}
-                      >
-                        <UserCheck
-                          className="h-4 w-4 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
-                          aria-hidden="true"
-                        />
-                        <span>Mon profil</span>
-                      </button>
-                    )}
+                  (onOpenProfile ||
+                    onOpenPersonalTracking ||
+                    onOpenPasswordSettings ||
+                    isCoach) && (
+                    <div className="mb-1 space-y-0.5 border-b border-[var(--ios-separator)] pb-1">
+                      {onOpenProfile && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setSettingsMenuOpen(false);
+                            setOpenSettingsSection(null);
+                            onOpenProfile();
+                          }}
+                          className={`flex min-h-[44px] w-full items-center gap-3 rounded-[12px] px-3 text-[15px] font-medium transition-colors cursor-pointer ${
+                            (isCoach && activeSection === 'coaches') ||
+                            (!isCoach && activeSection === 'member-profile')
+                              ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                              : 'text-black hover:bg-black/5 dark:text-white dark:hover:bg-white/10'
+                          }`}
+                        >
+                          <UserCheck
+                            className="h-5 w-5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          <span>Mon profil</span>
+                        </button>
+                      )}
 
-                    {isCoach && onOpenPersonalTracking && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setSettingsMenuOpen(false);
-                          setOpenSettingsSection(null);
-                          onOpenPersonalTracking();
-                        }}
-                        className={`flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                          activeSection === 'member-profile'
-                            ? 'bg-emerald-50 text-emerald-900 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F]'
-                        }`}
-                      >
-                        <ClipboardList
-                          className="h-4 w-4 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
-                          aria-hidden="true"
-                        />
-                        <span>Mon suivi perso</span>
-                      </button>
-                    )}
+                      {isCoach && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setSettingsMenuOpen(false);
+                            setOpenSettingsSection(null);
+                            onNavigate('coaches');
+                          }}
+                          className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] px-3 text-[15px] font-medium transition-colors cursor-pointer md:hidden ${
+                            activeSection === 'coaches'
+                              ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                              : 'text-black hover:bg-black/5 dark:text-white dark:hover:bg-white/10'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-3">
+                            <ShieldCheck
+                              className="h-5 w-5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                            <span>Espace coachs</span>
+                          </span>
+                          {pendingCoachRequestsCount > 0 && (
+                            <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FF3B30] px-1.5 text-[11px] font-semibold text-white tabular-nums dark:bg-[#FF453A]">
+                              {pendingCoachRequestsCount}
+                            </span>
+                          )}
+                        </button>
+                      )}
 
-                    {onOpenPasswordSettings && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setSettingsMenuOpen(false);
-                          setOpenSettingsSection(null);
-                          onOpenPasswordSettings();
-                        }}
-                        className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F] cursor-pointer"
-                      >
-                        <KeyRound
-                          className="h-4 w-4 shrink-0 text-slate-500 dark:text-[#A3A3A3]"
-                          aria-hidden="true"
-                        />
-                        <span>Modifier mot de passe</span>
-                      </button>
-                    )}
-                  </div>
-                )}
+                      {isCoach && onOpenPersonalTracking && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setSettingsMenuOpen(false);
+                            setOpenSettingsSection(null);
+                            onOpenPersonalTracking();
+                          }}
+                          className={`flex min-h-[44px] w-full items-center gap-3 rounded-[12px] px-3 text-[15px] font-medium transition-colors cursor-pointer ${
+                            activeSection === 'member-profile'
+                              ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                              : 'text-black hover:bg-black/5 dark:text-white dark:hover:bg-white/10'
+                          }`}
+                        >
+                          <ClipboardList
+                            className="h-5 w-5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          <span>Mon suivi perso</span>
+                        </button>
+                      )}
+
+                      {onOpenPasswordSettings && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setSettingsMenuOpen(false);
+                            setOpenSettingsSection(null);
+                            onOpenPasswordSettings();
+                          }}
+                          className="flex min-h-[44px] w-full items-center gap-3 rounded-[12px] px-3 text-[15px] font-medium text-black transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/10 cursor-pointer"
+                        >
+                          <KeyRound
+                            className="h-5 w-5 shrink-0 text-[var(--ios-label-secondary)]"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          <span>Modifier mot de passe</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                 <div>
                   <button
@@ -594,17 +626,18 @@ export function TopBar({
                       )
                     }
                     aria-expanded={openSettingsSection === 'calendar'}
-                    className="flex w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F] cursor-pointer"
+                    className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] px-3 text-[15px] font-medium text-black transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/10 cursor-pointer"
                   >
-                    <span className="inline-flex items-center gap-2.5">
+                    <span className="inline-flex items-center gap-3">
                       <CalendarDays
-                        className="h-4 w-4 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                        className="h-5 w-5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+                        strokeWidth={1.75}
                         aria-hidden="true"
                       />
                       <span>Calendrier</span>
                     </span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 dark:text-[#8E8E8E] ${
+                      className={`h-4 w-4 shrink-0 text-[var(--ios-label-secondary)] transition-transform duration-150 ${
                         openSettingsSection === 'calendar' ? 'rotate-180' : ''
                       }`}
                       aria-hidden="true"
@@ -612,22 +645,22 @@ export function TopBar({
                   </button>
 
                   {openSettingsSection === 'calendar' && (
-                    <div className="mt-1 space-y-0.5 border-t border-slate-100 pt-1 pl-2 dark:border-[#262626]">
+                    <div className="mt-1 space-y-0.5 border-t border-[var(--ios-separator)] pt-1 pl-2">
                       <button
                         type="button"
                         role="menuitemradio"
                         aria-checked={calendarViewMode === 'month'}
                         onClick={() => onSelectCalendarViewMode('month')}
-                        className={`flex w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] px-3 text-[15px] transition-colors cursor-pointer ${
                           calendarViewMode === 'month'
-                            ? 'bg-emerald-50 text-emerald-900 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5]'
+                            ? 'bg-[#007AFF]/12 font-semibold text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                            : 'text-[var(--ios-label-secondary)] hover:bg-black/5 hover:text-black dark:hover:bg-white/10 dark:hover:text-white'
                         }`}
                       >
                         <span>Mois</span>
                         {calendarViewMode === 'month' && (
                           <Check
-                            className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                            className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                             aria-hidden="true"
                           />
                         )}
@@ -638,16 +671,16 @@ export function TopBar({
                         role="menuitemradio"
                         aria-checked={calendarViewMode === 'week'}
                         onClick={() => onSelectCalendarViewMode('week')}
-                        className={`flex w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] px-3 text-[15px] transition-colors cursor-pointer ${
                           calendarViewMode === 'week'
-                            ? 'bg-emerald-50 text-emerald-900 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5]'
+                            ? 'bg-[#007AFF]/12 font-semibold text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                            : 'text-[var(--ios-label-secondary)] hover:bg-black/5 hover:text-black dark:hover:bg-white/10 dark:hover:text-white'
                         }`}
                       >
                         <span>Semaine</span>
                         {calendarViewMode === 'week' && (
                           <Check
-                            className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                            className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                             aria-hidden="true"
                           />
                         )}
@@ -656,7 +689,7 @@ export function TopBar({
                   )}
                 </div>
 
-                <div className="mt-1 border-t border-slate-100 pt-1 dark:border-[#262626]">
+                <div className="mt-1 border-t border-[var(--ios-separator)] pt-1">
                   <button
                     type="button"
                     onClick={() =>
@@ -665,29 +698,32 @@ export function TopBar({
                       )
                     }
                     aria-expanded={openSettingsSection === 'themes'}
-                    className="flex w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F] cursor-pointer"
+                    className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] px-3 text-[15px] font-medium text-black transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/10 cursor-pointer"
                   >
-                    <span className="inline-flex items-center gap-2.5">
+                    <span className="inline-flex items-center gap-3">
                       {theme === 'auto' ? (
                         <Sunrise
-                          className="h-4 w-4 shrink-0 text-amber-500 dark:text-[#4ADE80]"
+                          className="h-5 w-5 shrink-0 text-[#FF9500] dark:text-[#FF9F0A]"
+                          strokeWidth={1.75}
                           aria-hidden="true"
                         />
                       ) : resolvedTheme === 'dark' ? (
                         <Moon
-                          className="h-4 w-4 shrink-0 text-indigo-500 dark:text-indigo-300"
+                          className="h-5 w-5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+                          strokeWidth={1.75}
                           aria-hidden="true"
                         />
                       ) : (
                         <Sun
-                          className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400"
+                          className="h-5 w-5 shrink-0 text-[#FF9500] dark:text-[#FF9F0A]"
+                          strokeWidth={1.75}
                           aria-hidden="true"
                         />
                       )}
                       <span>Thèmes</span>
                     </span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 dark:text-[#8E8E8E] ${
+                      className={`h-4 w-4 shrink-0 text-[var(--ios-label-secondary)] transition-transform duration-150 ${
                         openSettingsSection === 'themes' ? 'rotate-180' : ''
                       }`}
                       aria-hidden="true"
@@ -695,32 +731,27 @@ export function TopBar({
                   </button>
 
                   {openSettingsSection === 'themes' && (
-                    <div className="mt-1 space-y-0.5 border-t border-slate-100 pt-1 pl-2 dark:border-[#262626]">
+                    <div className="mt-1 space-y-0.5 border-t border-[var(--ios-separator)] pt-1 pl-2">
                       <button
                         type="button"
                         role="menuitemradio"
                         aria-checked={theme === 'auto'}
                         onClick={() => onSelectTheme('auto')}
-                        className={`flex w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] px-3 py-1.5 text-[15px] transition-colors cursor-pointer ${
                           theme === 'auto'
-                            ? 'bg-emerald-50 text-emerald-900 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5]'
+                            ? 'bg-[#007AFF]/12 font-semibold text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                            : 'text-[var(--ios-label-secondary)] hover:bg-black/5 hover:text-black dark:hover:bg-white/10 dark:hover:text-white'
                         }`}
                       >
-                        <span className="inline-flex min-w-0 items-center gap-2.5 text-left">
+                        <span className="inline-flex min-w-0 items-center gap-3 text-left">
                           <Sunrise
-                            className="h-4 w-4 shrink-0 text-amber-500 dark:text-[#4ADE80]"
+                            className="h-5 w-5 shrink-0 text-[#FF9500] dark:text-[#FF9F0A]"
+                            strokeWidth={1.75}
                             aria-hidden="true"
                           />
                           <span className="min-w-0">
                             <span className="block truncate">Automatique</span>
-                            <span
-                              className={`block truncate text-[10px] leading-tight ${
-                                theme === 'auto'
-                                  ? 'text-emerald-700/85 dark:text-[#4ADE80]/80'
-                                  : 'text-slate-400 dark:text-[#737373]'
-                              }`}
-                            >
+                            <span className="block truncate text-[11px] leading-[13px] text-[var(--ios-label-secondary)]">
                               {solarScheduleLabel
                                 ? `Soleil · ${solarScheduleLabel}`
                                 : 'Lever & coucher du soleil'}
@@ -729,7 +760,7 @@ export function TopBar({
                         </span>
                         {theme === 'auto' && (
                           <Check
-                            className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                            className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                             aria-hidden="true"
                           />
                         )}
@@ -740,22 +771,23 @@ export function TopBar({
                         role="menuitemradio"
                         aria-checked={theme === 'light'}
                         onClick={() => onSelectTheme('light')}
-                        className={`flex w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] px-3 text-[15px] transition-colors cursor-pointer ${
                           theme === 'light'
-                            ? 'bg-emerald-50 text-emerald-900 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5]'
+                            ? 'bg-[#007AFF]/12 font-semibold text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                            : 'text-[var(--ios-label-secondary)] hover:bg-black/5 hover:text-black dark:hover:bg-white/10 dark:hover:text-white'
                         }`}
                       >
-                        <span className="inline-flex items-center gap-2.5">
+                        <span className="inline-flex items-center gap-3">
                           <Sun
-                            className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400"
+                            className="h-5 w-5 shrink-0 text-[#FF9500] dark:text-[#FF9F0A]"
+                            strokeWidth={1.75}
                             aria-hidden="true"
                           />
                           <span>Clair</span>
                         </span>
                         {theme === 'light' && (
                           <Check
-                            className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                            className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                             aria-hidden="true"
                           />
                         )}
@@ -766,22 +798,23 @@ export function TopBar({
                         role="menuitemradio"
                         aria-checked={theme === 'dark'}
                         onClick={() => onSelectTheme('dark')}
-                        className={`flex w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[12px] px-3 text-[15px] transition-colors cursor-pointer ${
                           theme === 'dark'
-                            ? 'bg-emerald-50 text-emerald-900 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5]'
+                            ? 'bg-[#007AFF]/12 font-semibold text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                            : 'text-[var(--ios-label-secondary)] hover:bg-black/5 hover:text-black dark:hover:bg-white/10 dark:hover:text-white'
                         }`}
                       >
-                        <span className="inline-flex items-center gap-2.5">
+                        <span className="inline-flex items-center gap-3">
                           <Moon
-                            className="h-4 w-4 shrink-0 text-indigo-500 dark:text-indigo-300"
+                            className="h-5 w-5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+                            strokeWidth={1.75}
                             aria-hidden="true"
                           />
                           <span>Sombre</span>
                         </span>
                         {theme === 'dark' && (
                           <Check
-                            className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-[#4ADE80]"
+                            className="h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                             aria-hidden="true"
                           />
                         )}
@@ -791,7 +824,7 @@ export function TopBar({
                 </div>
 
                 {isSignedIn && onSignOut && (
-                  <div className="mt-1 border-t border-slate-100 pt-1 dark:border-[#262626]">
+                  <div className="mt-1 border-t border-[var(--ios-separator)] pt-1">
                     <button
                       type="button"
                       role="menuitem"
@@ -800,9 +833,9 @@ export function TopBar({
                         setOpenSettingsSection(null);
                         onSignOut();
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 cursor-pointer"
+                      className="flex min-h-[44px] w-full items-center gap-3 rounded-[12px] px-3 text-[15px] font-medium text-[#FF3B30] transition-colors hover:bg-[#FF3B30]/10 dark:text-[#FF453A] dark:hover:bg-[#FF453A]/15 cursor-pointer"
                     >
-                      <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <LogOut className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>Déconnexion</span>
                     </button>
                   </div>
@@ -813,55 +846,46 @@ export function TopBar({
         </div>
       </header>
 
-      {/* Mobile Floating Glassmorphism Pill Navigation */}
-      {navItems.length > 0 && (
+      {mobileTabItems.length > 0 && (
         <nav
           aria-label="Navigation mobile"
-          className={`glass-pill-nav fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] left-1/2 z-40 inline-flex w-fit max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center justify-center rounded-full p-1.5 md:hidden ${
-            navItems.length >= 6 ? 'gap-1' : 'gap-1.5'
-          }`}
+          className="ios-material fixed bottom-0 inset-x-0 z-40 border-t border-[var(--ios-separator)] pb-[env(safe-area-inset-bottom)] md:hidden"
         >
-          {navItems.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onNavigate(item.id)}
-                aria-current={isActive ? 'page' : undefined}
-                aria-label={item.label}
-                title={item.label}
-                className={`relative z-10 flex h-[46px] shrink-0 items-center justify-center rounded-full transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/60 dark:focus-visible:ring-white/80 ${
-                  navItems.length >= 6 ? 'w-[46px]' : 'w-[54px]'
-                } ${
-                  isActive
-                    ? 'text-slate-950 dark:text-white'
-                    : 'text-slate-700/75 hover:text-slate-950 dark:text-white/65 dark:hover:text-white/90'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="mobile-nav-active-pill"
-                    transition={{ type: 'spring', stiffness: 440, damping: 34 }}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-full bg-slate-900/[0.09] ring-1 ring-inset ring-slate-900/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:bg-slate-200/[0.16] dark:ring-white/15 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
-                  />
-                )}
-                <div className="relative z-10 flex items-center justify-center">
-                  <MobileNavIcon
-                    id={item.id}
-                    outlineIcon={item.icon}
-                    active={isActive}
-                  />
-                  {item.badge !== undefined && (
-                    <span className="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums ring-2 ring-white/90 dark:bg-rose-500 dark:ring-slate-900/90 shadow-xs">
-                      {item.badge}
-                    </span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
+          <div className="mx-auto flex h-[49px] max-w-lg items-center justify-around px-2">
+            {mobileTabItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  aria-label={item.label}
+                  className={`relative flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[12px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF] ${
+                    isActive
+                      ? 'text-[#007AFF] dark:text-[#0A84FF]'
+                      : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
+                  }`}
+                >
+                  <div className="relative flex items-center justify-center">
+                    <MobileNavIcon
+                      id={item.id}
+                      outlineIcon={item.icon}
+                      active={isActive}
+                    />
+                    {item.badge !== undefined && (
+                      <span className="absolute -right-2.5 -top-1 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#FF3B30] px-1 text-[11px] font-semibold leading-none text-white tabular-nums dark:bg-[#FF453A]">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                  <span className="ios-caption-2 max-w-full truncate font-medium">
+                    {item.mobileLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
       )}
     </>

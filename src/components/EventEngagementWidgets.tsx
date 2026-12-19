@@ -55,14 +55,14 @@ export function EventLikeButton({
         e.stopPropagation();
         onClick(e);
       }}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-[10px] border font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-60 ${
+      className={`inline-flex items-center justify-center gap-1.5 rounded-[12px] border font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-60 ${
         compact
-          ? 'min-h-[34px] px-2.5 py-1 text-xs'
-          : 'min-h-[38px] px-3 py-1.5 text-xs'
+          ? 'min-h-[36px] px-2.5 py-1 text-[12px]'
+          : 'min-h-[40px] px-3 py-1.5 text-[13px]'
       } ${
         liked
-          ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50'
-          : 'border-slate-200 bg-white text-slate-600 hover:border-rose-200 hover:text-rose-700 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:border-rose-800/70 dark:hover:text-rose-300'
+          ? 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#FF3B30] hover:bg-[#FF3B30]/15 dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF453A] dark:hover:bg-[#FF453A]/25'
+          : 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[rgba(60,60,67,0.75)] hover:border-[#FF3B30]/30 hover:text-[#FF3B30] dark:bg-[#2C2C2E] dark:text-[rgba(235,235,245,0.75)] dark:hover:border-[#FF453A]/35 dark:hover:text-[#FF453A]'
       }`}
     >
       <Heart
@@ -101,8 +101,8 @@ export function EventShareButton({
         e.stopPropagation();
         onClick(e);
       }}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-slate-200 bg-white font-medium text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50/70 hover:text-emerald-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:border-[#4ADE80]/40 dark:hover:bg-[#4ADE80]/10 dark:hover:text-[#4ADE80] whitespace-nowrap shrink-0 cursor-pointer ${
-        compact ? 'h-[34px] w-[34px]' : 'min-h-[38px] px-3 py-1.5 text-xs'
+      className={`inline-flex items-center justify-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] font-medium text-[rgba(60,60,67,0.75)] transition-colors hover:border-[#007AFF]/35 hover:bg-[#007AFF]/10 hover:text-[#007AFF] dark:bg-[#2C2C2E] dark:text-[rgba(235,235,245,0.75)] dark:hover:border-[#0A84FF]/40 dark:hover:bg-[#0A84FF]/15 dark:hover:text-[#0A84FF] whitespace-nowrap shrink-0 cursor-pointer ${
+        compact ? 'h-[36px] w-[36px]' : 'min-h-[40px] px-3 py-1.5 text-[13px]'
       }`}
     >
       <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -126,16 +126,16 @@ export function EventRatingInline({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 text-xs text-slate-600 dark:text-[#A3A3A3] whitespace-nowrap shrink-0 ${className}`}
+      className={`inline-flex items-center gap-1 text-[12px] text-[rgba(60,60,67,0.7)] dark:text-[rgba(235,235,245,0.7)] whitespace-nowrap shrink-0 ${className}`}
     >
       <Star
-        className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500"
+        className="h-3.5 w-3.5 shrink-0 fill-[#FF9500] text-[#FF9500] dark:fill-[#FF9F0A] dark:text-[#FF9F0A]"
         aria-hidden="true"
       />
-      <span className="font-semibold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+      <span className="font-semibold text-black dark:text-white tabular-nums">
         {summary.averageRating.toFixed(1)}
       </span>
-      <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+      <span className="text-[11px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums">
         ({summary.count} avis)
       </span>
     </span>
@@ -162,8 +162,8 @@ export function StarRatingDisplay({
           key={value}
           className={`${iconClass} ${
             value <= clamped
-              ? 'fill-amber-400 text-amber-500'
-              : 'text-slate-300 dark:text-[#525252]'
+              ? 'fill-[#FF9500] text-[#FF9500] dark:fill-[#FF9F0A] dark:text-[#FF9F0A]'
+              : 'text-black/15 dark:text-white/20'
           }`}
           aria-hidden="true"
         />
@@ -276,10 +276,10 @@ export function EventReviewComposer({
   return (
     <form
       onSubmit={(e) => void handleSubmit(e)}
-      className="space-y-3 rounded-[12px] border border-slate-200 bg-slate-50/80 p-3.5 dark:border-[#262626] dark:bg-[#1F1F1F]"
+      className="space-y-3 rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]">
+        <span className="text-[13px] font-semibold text-black dark:text-white">
           {isEditing
             ? 'Modifier votre avis'
             : requireGuestIdentity
@@ -303,20 +303,20 @@ export function EventReviewComposer({
                 onMouseEnter={() => setHoveredRating(starValue)}
                 onMouseLeave={() => setHoveredRating(null)}
                 onClick={() => setRating(starValue)}
-                className="flex h-9 w-9 items-center justify-center rounded-[8px] transition-transform hover:scale-105 cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-[10px] transition-transform hover:scale-105 cursor-pointer"
               >
                 <Star
                   className={`h-5 w-5 ${
                     filled
-                      ? 'fill-amber-400 text-amber-500'
-                      : 'text-slate-300 dark:text-[#525252]'
+                      ? 'fill-[#FF9500] text-[#FF9500] dark:fill-[#FF9F0A] dark:text-[#FF9F0A]'
+                      : 'text-black/15 dark:text-white/20'
                   }`}
                   aria-hidden="true"
                 />
               </button>
             );
           })}
-          <span className="ml-1 text-xs font-semibold text-slate-700 dark:text-[#E5E5E5] tabular-nums">
+          <span className="ml-1 text-[13px] font-semibold text-black dark:text-white tabular-nums">
             {rating}/5
           </span>
         </div>
@@ -327,7 +327,7 @@ export function EventReviewComposer({
           <div>
             <label
               htmlFor="guest-review-first-name"
-              className="mb-1 block text-[11px] font-medium text-slate-700 dark:text-[#A3A3A3]"
+              className="mb-1 block text-[12px] font-medium text-[rgba(60,60,67,0.7)] dark:text-[rgba(235,235,245,0.7)]"
             >
               Prénom *
             </label>
@@ -339,13 +339,13 @@ export function EventReviewComposer({
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="Votre prénom"
-              className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+              className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 text-[15px] text-black placeholder:text-[rgba(60,60,67,0.4)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:placeholder:text-[rgba(235,235,245,0.4)] dark:focus:border-[#0A84FF]"
             />
           </div>
           <div>
             <label
               htmlFor="guest-review-last-name"
-              className="mb-1 block text-[11px] font-medium text-slate-700 dark:text-[#A3A3A3]"
+              className="mb-1 block text-[12px] font-medium text-[rgba(60,60,67,0.7)] dark:text-[rgba(235,235,245,0.7)]"
             >
               Nom *
             </label>
@@ -357,7 +357,7 @@ export function EventReviewComposer({
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="Votre nom"
-              className="min-h-[40px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+              className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 text-[15px] text-black placeholder:text-[rgba(60,60,67,0.4)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:placeholder:text-[rgba(235,235,245,0.4)] dark:focus:border-[#0A84FF]"
             />
           </div>
         </div>
@@ -371,9 +371,9 @@ export function EventReviewComposer({
           onChange={(e) => setComment(e.target.value)}
           placeholder="Partagez votre ressenti sur l’intensité, le coaching, les sensations..."
           aria-label="Commentaire sur la séance"
-          className="w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+          className="w-full rounded-[12px] border border-[var(--ios-separator)] bg-white px-3.5 py-2.5 text-[15px] text-black placeholder:text-[rgba(60,60,67,0.4)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:placeholder:text-[rgba(235,235,245,0.4)] dark:focus:border-[#0A84FF]"
         />
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
           <span>
             {publicPreview
               ? `Affiché publiquement : ${publicPreview}`
@@ -388,10 +388,10 @@ export function EventReviewComposer({
       {displayedError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200"
+          className="flex items-start gap-2 rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-2.5 text-[13px] text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]"
         >
           <AlertTriangle
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF3B30] dark:text-[#FF453A]"
             aria-hidden="true"
           />
           <span>{displayedError}</span>
@@ -404,7 +404,7 @@ export function EventReviewComposer({
             type="button"
             disabled={submitting}
             onClick={onCancel}
-            className="min-h-[38px] rounded-[10px] border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+            className="min-h-[40px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-1.5 text-[13px] font-medium text-black hover:opacity-85 dark:bg-[#1C1C1E] dark:text-white cursor-pointer"
           >
             Annuler
           </button>
@@ -412,7 +412,7 @@ export function EventReviewComposer({
         <button
           type="submit"
           disabled={submitting}
-          className="min-h-[38px] rounded-[10px] bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+          className="min-h-[40px] rounded-[12px] bg-[#007AFF] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 cursor-pointer"
         >
           {submitting
             ? 'Publication...'
@@ -574,16 +574,16 @@ export function EventReviewsSection({
   return (
     <div
       ref={sectionRef}
-      className="space-y-3 border-t border-slate-200 pt-4 dark:border-[#262626]"
+      className="space-y-3 border-t border-[var(--ios-separator)] pt-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <MessageSquare
-            className="h-4 w-4 text-slate-400 dark:text-[#8E8E8E]"
+            className="h-4 w-4 text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]"
             aria-hidden="true"
           />
-          <h3 className="text-xs font-semibold text-slate-800 dark:text-[#E5E5E5]">
-            Avis & commentaires des participants
+          <h3 className="text-[13px] font-semibold text-black dark:text-white">
+            Avis &amp; commentaires des participants
           </h3>
         </div>
         {summary && summary.count > 0 && <EventRatingInline summary={summary} />}
@@ -592,7 +592,7 @@ export function EventReviewsSection({
       {guestSuccessMsg && (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]"
+          className="flex items-start gap-2 rounded-[12px] border border-[#34C759]/30 bg-[#34C759]/10 p-2.5 text-[13px] text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]"
         >
           <CheckCircle2
             className="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -621,18 +621,18 @@ export function EventReviewsSection({
       {deleteError && (
         <div
           role="alert"
-          className="rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200"
+          className="rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-2.5 text-[13px] text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]"
         >
           {deleteError}
         </div>
       )}
 
       {reviews.length === 0 ? (
-        <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+        <p className="text-[13px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)]">
           {emptyMessage}
         </p>
       ) : (
-        <div className="divide-y divide-slate-100 rounded-[12px] border border-slate-200 bg-white dark:divide-[#262626] dark:border-[#262626] dark:bg-[#1F1F1F]">
+        <div className="divide-y divide-[var(--ios-separator)] rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E]">
           {reviews.map((review) => {
             const isAuthor =
               Boolean(currentUserUid) && review.authorUid === currentUserUid;
@@ -645,19 +645,19 @@ export function EventReviewsSection({
               <div key={review.id} className="space-y-1.5 p-3.5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-semibold text-slate-900 dark:text-[#E5E5E5]">
+                    <div className="flex flex-wrap items-center gap-2 text-[13px]">
+                      <span className="font-semibold text-black dark:text-white">
                         {review.authorName}
                       </span>
                       {isAuthor && (
-                        <span className="text-[11px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                        <span className="text-[12px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
                           · Vous
                         </span>
                       )}
-                      <span className="text-slate-300 dark:text-[#525252]">
+                      <span className="text-[rgba(60,60,67,0.3)] dark:text-[rgba(235,235,245,0.3)]">
                         ·
                       </span>
-                      <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E] tabular-nums capitalize">
+                      <span className="text-[12px] text-[rgba(60,60,67,0.6)] dark:text-[rgba(235,235,245,0.6)] tabular-nums capitalize">
                         {dateMeta.label}
                         {dateMeta.edited ? ' (modifié)' : ''}
                       </span>
@@ -676,7 +676,7 @@ export function EventReviewsSection({
                             setSubmitError(null);
                             setComposerOpen(true);
                           }}
-                          className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1 text-[12px] font-medium text-black hover:opacity-85 dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
                         >
                           <Edit3 className="h-3 w-3" aria-hidden="true" />
                           Modifier
@@ -690,7 +690,7 @@ export function EventReviewsSection({
                             setConfirmDeleteId(review.id);
                           }}
                           aria-label={`Supprimer l’avis de ${review.authorName}`}
-                          className="inline-flex min-h-[32px] items-center gap-1 rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:border-rose-800/60 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 cursor-pointer"
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1 text-[12px] font-medium text-[rgba(60,60,67,0.75)] hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:bg-[#2C2C2E] dark:text-[rgba(235,235,245,0.75)] dark:hover:text-[#FF6961] cursor-pointer"
                         >
                           <Trash2 className="h-3 w-3" aria-hidden="true" />
                           Supprimer
@@ -700,13 +700,13 @@ export function EventReviewsSection({
                   )}
                 </div>
 
-                <p className="text-sm leading-relaxed text-slate-700 dark:text-[#A3A3A3] whitespace-pre-line break-words">
+                <p className="text-[14px] leading-relaxed text-[rgba(60,60,67,0.8)] dark:text-[rgba(235,235,245,0.8)] whitespace-pre-line break-words">
                   {review.comment}
                 </p>
 
                 {isConfirmingDelete && canDelete && (
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs dark:border-rose-800/60 dark:bg-rose-950/40">
-                    <span className="text-rose-900 dark:text-rose-200">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 px-3 py-2 text-[12px] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15">
+                    <span className="text-[#D70015] dark:text-[#FF6961]">
                       Confirmer la suppression de cet avis ?
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -714,7 +714,7 @@ export function EventReviewsSection({
                         type="button"
                         disabled={isDeleting}
                         onClick={() => void handleDelete(review.id)}
-                        className="min-h-[30px] rounded-[8px] bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+                        className="min-h-[32px] rounded-[8px] bg-[#FF3B30] px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer"
                       >
                         {isDeleting ? 'Suppression...' : 'Confirmer'}
                       </button>
@@ -722,7 +722,7 @@ export function EventReviewsSection({
                         type="button"
                         disabled={isDeleting}
                         onClick={() => setConfirmDeleteId(null)}
-                        className="min-h-[30px] rounded-[8px] border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] cursor-pointer"
+                        className="min-h-[32px] rounded-[8px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[12px] text-black dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
                       >
                         Non
                       </button>

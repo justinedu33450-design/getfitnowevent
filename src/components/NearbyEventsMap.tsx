@@ -543,7 +543,7 @@ export function NearbyEventsMap({
       )}
 
       {/* Location & Radius Control Card */}
-      <div className="rounded-[16px] border border-slate-200 bg-white p-4 dark:border-[#262626] dark:bg-[#161616] sm:p-5">
+      <div className="rounded-[16px] border border-[var(--ios-separator)] bg-white p-4 dark:bg-[#1C1C1E] sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Device Geolocation Controls */}
           <div className="flex flex-col gap-2 min-w-0">
@@ -552,7 +552,7 @@ export function NearbyEventsMap({
                 type="button"
                 onClick={requestDeviceLocation}
                 disabled={locating}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-60 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer whitespace-nowrap touch-manipulation"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#0062CC] disabled:opacity-60 dark:bg-[#0A84FF] dark:hover:bg-[#409CFF] cursor-pointer whitespace-nowrap touch-manipulation"
               >
                 {locating ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -569,9 +569,9 @@ export function NearbyEventsMap({
               <button
                 type="button"
                 onClick={() => setShowManualPicker((prev) => !prev)}
-                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2 text-[13px] font-medium text-black transition-colors hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer whitespace-nowrap"
               >
-                <MapPin className="h-3.5 w-3.5 text-slate-500 dark:text-[#8E8E8E]" aria-hidden="true" />
+                <MapPin className="h-3.5 w-3.5 text-[var(--ios-label-secondary)]" aria-hidden="true" />
                 {showManualPicker ? 'Fermer la saisie' : 'Autre adresse de départ'}
               </button>
 
@@ -580,7 +580,7 @@ export function NearbyEventsMap({
                   <button
                     type="button"
                     onClick={() => setRecenterNonce((n) => n + 1)}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer whitespace-nowrap"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[13px] font-medium text-black transition-colors hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer whitespace-nowrap"
                     title="Recentrer la carte sur le rayon"
                   >
                     <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
@@ -589,7 +589,7 @@ export function NearbyEventsMap({
                   <button
                     type="button"
                     onClick={handleClearLocation}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-1 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-white cursor-pointer whitespace-nowrap"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[13px] font-medium text-[var(--ios-label-secondary)] transition-colors hover:bg-black/[0.06] hover:text-black dark:bg-[#2C2C2E] dark:hover:bg-white/[0.12] dark:hover:text-white cursor-pointer whitespace-nowrap"
                     title="Effacer la position utilisée"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -600,7 +600,7 @@ export function NearbyEventsMap({
             </div>
 
             {searchCenter ? (
-              <p className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-[#4ADE80]">
+              <p className="flex items-center gap-1.5 text-[12px] text-[#007AFF] dark:text-[#0A84FF]">
                 <Navigation className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate font-medium">
                   Centre actif : {searchCenter.label}
@@ -610,7 +610,7 @@ export function NearbyEventsMap({
                 </span>
               </p>
             ) : (
-              <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+              <p className="text-[12px] text-[var(--ios-label-secondary)]">
                 Activez la localisation de votre appareil, saisissez un lieu ou touchez directement la carte pour filtrer par rayon.
               </p>
             )}
@@ -618,13 +618,13 @@ export function NearbyEventsMap({
 
           {/* Radius Selector */}
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
-            <span className="text-xs font-semibold text-slate-700 dark:text-[#E5E5E5] whitespace-nowrap">
+            <span className="text-[13px] font-semibold text-black dark:text-white whitespace-nowrap">
               Rayon de recherche :
             </span>
             <div
               role="group"
               aria-label="Choisir le rayon en kilomètres"
-              className="flex flex-col gap-2 rounded-[10px] bg-slate-100 p-1.5 dark:border dark:border-[#262626] dark:bg-[#1F1F1F]"
+              className="flex flex-col gap-2 rounded-[12px] bg-[#F2F2F7] p-1.5 dark:border dark:border-[var(--ios-separator)] dark:bg-[#2C2C2E]"
             >
               <div className="flex flex-wrap items-center gap-1">
                 <button
@@ -633,7 +633,7 @@ export function NearbyEventsMap({
                   disabled={radiusKm <= MIN_RADIUS_KM}
                   aria-label="Réduire le rayon et agrandir le zoom sur la carte"
                   title="Réduire le rayon (zoom avant)"
-                  className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-40 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                  className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-white text-black transition-colors hover:bg-black/[0.04] disabled:opacity-40 dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-white/[0.08] cursor-pointer"
                 >
                   <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -642,10 +642,10 @@ export function NearbyEventsMap({
                     key={km}
                     type="button"
                     onClick={() => updateRadiusKm(km)}
-                    className={`min-h-[34px] rounded-[8px] px-2.5 py-1 text-xs font-semibold tabular-nums whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`min-h-[34px] rounded-[8px] px-2.5 py-1 text-[12px] font-semibold tabular-nums whitespace-nowrap cursor-pointer transition-colors ${
                       radiusKm === km
-                        ? 'bg-emerald-700 text-white shadow-xs dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                        ? 'bg-white text-[#007AFF] shadow-xs dark:bg-[#1C1C1E] dark:text-[#0A84FF]'
+                        : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                     }`}
                   >
                     {km} km
@@ -657,7 +657,7 @@ export function NearbyEventsMap({
                   disabled={radiusKm >= MAX_RADIUS_KM}
                   aria-label="Agrandir le rayon et réduire le zoom sur la carte"
                   title="Agrandir le rayon (zoom arrière)"
-                  className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-40 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                  className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-[var(--ios-separator)] bg-white text-black transition-colors hover:bg-black/[0.04] disabled:opacity-40 dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-white/[0.08] cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -671,9 +671,9 @@ export function NearbyEventsMap({
                   value={radiusKm}
                   onChange={(e) => updateRadiusKm(Number(e.target.value))}
                   aria-label="Ajuster le rayon de recherche pour réduire ou agrandir la carte"
-                  className="min-h-[44px] flex-1 cursor-pointer py-2 touch-pan-y accent-emerald-700 dark:accent-[#4ADE80]"
+                  className="min-h-[44px] flex-1 cursor-pointer py-2 touch-pan-y accent-[#007AFF] dark:accent-[#0A84FF]"
                 />
-                <span className="min-w-[52px] text-right text-[11px] font-bold text-emerald-700 tabular-nums dark:text-[#4ADE80]">
+                <span className="min-w-[52px] text-right text-[12px] font-bold text-[#007AFF] tabular-nums dark:text-[#0A84FF]">
                   {radiusKm} km
                 </span>
               </div>
@@ -697,11 +697,11 @@ export function NearbyEventsMap({
         {geoError && (
           <div
             role="status"
-            className="mt-3 flex flex-col gap-2.5 rounded-[12px] border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-100 sm:flex-row sm:items-start sm:justify-between"
+            className="mt-3 flex flex-col gap-2.5 rounded-[12px] border border-[#FF9500]/30 bg-[#FF9500]/10 px-3.5 py-3 text-[13px] text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A] sm:flex-row sm:items-start sm:justify-between"
           >
             <div className="flex items-start gap-2 min-w-0">
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#FF9500] dark:text-[#FF9F0A]"
                 aria-hidden="true"
               />
               <div className="space-y-2 min-w-0">
@@ -711,7 +711,7 @@ export function NearbyEventsMap({
                     type="button"
                     onClick={requestDeviceLocation}
                     disabled={locating}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[8px] bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-amber-800 disabled:opacity-60 dark:bg-amber-400 dark:text-[#0A0A0A] dark:hover:bg-amber-300 cursor-pointer touch-manipulation"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[#FF9500] px-3 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#E08600] disabled:opacity-60 dark:bg-[#FF9F0A] dark:text-black dark:hover:bg-[#FFB340] cursor-pointer touch-manipulation"
                   >
                     <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
                     Réessayer (GPS)
@@ -721,7 +721,7 @@ export function NearbyEventsMap({
                       href={window.location.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[8px] border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-950 transition-colors hover:bg-amber-100/70 dark:border-[#262626] dark:bg-[#161616] dark:text-amber-200 dark:hover:bg-[#262626] touch-manipulation"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[#FF9500]/30 bg-white px-3 py-1.5 text-[12px] font-semibold text-[#C93400] transition-colors hover:bg-[#FF9500]/10 dark:border-[var(--ios-separator)] dark:bg-[#1C1C1E] dark:text-[#FF9F0A] dark:hover:bg-[#2C2C2E] touch-manipulation"
                     >
                       Ouvrir dans {isAppleMobileDevice() ? 'Safari' : 'un onglet'}
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -734,7 +734,7 @@ export function NearbyEventsMap({
               type="button"
               onClick={() => setGeoError(null)}
               aria-label="Fermer le message de localisation"
-              className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center self-end rounded-[8px] text-amber-800 transition-colors hover:bg-amber-100 dark:text-amber-200 dark:hover:bg-amber-900/50 cursor-pointer touch-manipulation sm:self-start"
+              className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center self-end rounded-[8px] text-[#C93400] transition-colors hover:bg-[#FF9500]/15 dark:text-[#FF9F0A] dark:hover:bg-[#FF9F0A]/20 cursor-pointer touch-manipulation sm:self-start"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -769,14 +769,14 @@ export function NearbyEventsMap({
             resolvingPlaces={resolvingPlaces}
           />
         ) : (
-          <div className="rounded-[16px] border border-slate-200 bg-white p-5 text-center text-xs text-slate-600 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] space-y-3">
+          <div className="rounded-[16px] border border-[var(--ios-separator)] bg-white p-5 text-center text-[13px] text-[var(--ios-label-secondary)] dark:bg-[#1C1C1E] space-y-3">
             <p>
               L’aperçu carte interactive n’est pas disponible dans cette session (lien sans clé Google Maps ou cache PWA iOS/mobile ancien). La localisation de votre appareil, le rayon en kilomètres et le classement des séances par distance restent actifs ci-dessous.
             </p>
             <button
               type="button"
               onClick={() => void forceRefreshAppCache()}
-              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[10px] border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-4 py-2 text-[13px] font-semibold text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Actualiser l’application
@@ -789,12 +789,12 @@ export function NearbyEventsMap({
       <div className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
+            <h3 className="ios-headline text-black dark:text-white">
               {searchCenter
                 ? `${nearbyEvents.length} séance${nearbyEvents.length > 1 ? 's' : ''} dans un rayon de ${radiusKm} km`
                 : `${nearbyEvents.length} séance${nearbyEvents.length > 1 ? 's' : ''} géolocalisée${nearbyEvents.length > 1 ? 's' : ''}`}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+            <p className="text-[13px] text-[var(--ios-label-secondary)]">
               {searchCenter
                 ? 'Classées de la plus proche à la plus éloignée autour de votre position.'
                 : 'Activez votre position GPS pour filtrer et trier par distance.'}
@@ -804,40 +804,40 @@ export function NearbyEventsMap({
             </p>
           </div>
           {resolvingPlaces && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--ios-label-secondary)]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
               Localisation des lieux en cours...
             </span>
           )}
         </div>
 
         {nearbyEvents.length === 0 ? (
-          <div className="rounded-[16px] border border-dashed border-slate-300 bg-white p-8 text-center dark:border-[#262626] dark:bg-[#161616]">
+          <div className="rounded-[16px] border border-dashed border-[var(--ios-separator)] bg-white p-8 text-center dark:bg-[#1C1C1E]">
             <Compass
-              className="mx-auto h-8 w-8 text-slate-300 dark:text-[#525252]"
+              className="mx-auto h-8 w-8 text-[var(--ios-label-tertiary)]"
               aria-hidden="true"
             />
-            <p className="mt-2 font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
+            <p className="mt-2 ios-headline text-black dark:text-white">
               {searchCenter
                 ? `Aucune séance dans un rayon de ${radiusKm} km`
                 : 'Aucune séance géolocalisée disponible'}
             </p>
             {searchCenter && closestOutside && closestOutside.distanceKm !== null ? (
-              <p className="mt-1 text-xs text-slate-500 dark:text-[#8E8E8E]">
+              <p className="mt-1 text-[13px] text-[var(--ios-label-secondary)]">
                 La séance la plus proche (« {closestOutside.event.title} » à{' '}
                 {closestOutside.event.city}) se situe à{' '}
-                <strong className="text-slate-800 dark:text-[#E5E5E5] tabular-nums">
+                <strong className="text-black dark:text-white tabular-nums">
                   {formatDistanceKm(closestOutside.distanceKm)}
                 </strong>
                 .
               </p>
             ) : (
-              <p className="mt-1 text-xs text-slate-500 dark:text-[#8E8E8E]">
+              <p className="mt-1 text-[13px] text-[var(--ios-label-secondary)]">
                 Essayez d’élargir le rayon de recherche ou de modifier vos filtres de discipline et de période.
               </p>
             )}
             {searchCenter?.source === 'network' && (
-              <p className="mt-2 text-xs text-amber-800 dark:text-amber-300">
+              <p className="mt-2 text-[12px] text-[#C93400] dark:text-[#FF9F0A]">
                 La localisation réseau sur mobile peut indiquer une ville distante. Activez le GPS ou choisissez une ville disponible ci-dessous.
               </p>
             )}
@@ -846,7 +846,7 @@ export function NearbyEventsMap({
                 type="button"
                 onClick={requestDeviceLocation}
                 disabled={locating}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer touch-manipulation"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0062CC] disabled:opacity-60 dark:bg-[#0A84FF] dark:hover:bg-[#409CFF] cursor-pointer touch-manipulation"
               >
                 <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
                 Me localiser (GPS)
@@ -858,7 +858,7 @@ export function NearbyEventsMap({
                     setRadiusKm(suggestedLargerRadius);
                     setRecenterNonce((n) => n + 1);
                   }}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer touch-manipulation"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-4 py-2 text-[13px] font-semibold text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer touch-manipulation"
                 >
                   Élargir le rayon à {suggestedLargerRadius} km
                 </button>
@@ -867,7 +867,7 @@ export function NearbyEventsMap({
                 <button
                   type="button"
                   onClick={handleClearLocation}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer touch-manipulation"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-4 py-2 text-[13px] font-medium text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer touch-manipulation"
                 >
                   Voir toutes les séances
                 </button>
@@ -880,11 +880,11 @@ export function NearbyEventsMap({
                     key={item.city}
                     type="button"
                     onClick={() => handleSelectQuickCity(item)}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-[#4ADE80]/40 dark:hover:bg-[#4ADE80]/10 dark:hover:text-[#4ADE80] cursor-pointer touch-manipulation"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-1.5 text-[12px] font-medium text-black transition-colors hover:border-[#007AFF]/40 hover:bg-[#007AFF]/10 hover:text-[#007AFF] dark:bg-[#2C2C2E] dark:text-white dark:hover:border-[#0A84FF]/40 dark:hover:bg-[#0A84FF]/15 dark:hover:text-[#0A84FF] cursor-pointer touch-manipulation"
                   >
-                    <MapPin className="h-3 w-3 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+                    <MapPin className="h-3 w-3 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                     <span>{item.city}</span>
-                    <span className="text-[10px] opacity-70 tabular-nums">({item.count})</span>
+                    <span className="text-[11px] opacity-70 tabular-nums">({item.count})</span>
                   </button>
                 ))}
               </div>
@@ -906,23 +906,23 @@ export function NearbyEventsMap({
               return (
                 <article
                   key={event.id}
-                  className={`flex flex-col justify-between rounded-[16px] border border-l-4 ${discStyle.leftBorder} bg-white p-4 transition-colors dark:bg-[#161616] ${
+                  className={`flex flex-col justify-between rounded-[16px] border bg-white p-4 transition-colors dark:bg-[#1C1C1E] ${
                     isSelected
-                      ? 'border-emerald-500 ring-2 ring-emerald-500/20 dark:border-[#4ADE80] dark:ring-[#4ADE80]/20'
-                      : 'border-slate-200 hover:border-slate-300 dark:border-[#262626] dark:hover:border-[#333333]'
+                      ? 'border-[#007AFF] ring-2 ring-[#007AFF]/20 dark:border-[#0A84FF] dark:ring-[#0A84FF]/25'
+                      : 'border-[var(--ios-separator)] hover:border-black/20 dark:hover:border-white/20'
                   }`}
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {distanceKm !== null && (
-                          <span className="inline-flex items-center gap-1 rounded-[6px] border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 tabular-nums dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]">
+                          <span className="inline-flex items-center gap-1 rounded-[8px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-bold text-[#007AFF] tabular-nums dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
                             <Navigation className="h-3 w-3" aria-hidden="true" />
                             À {formatDistanceKm(distanceKm)}
                           </span>
                         )}
                         <span
-                          className={`inline-flex items-center gap-1 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
+                          className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
                         >
                           <DisciplineIcon
                             disciplineName={event.discipline}
@@ -932,45 +932,45 @@ export function NearbyEventsMap({
                           {event.discipline}
                         </span>
                         <span
-                          className={`inline-flex items-center rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                          className={`inline-flex items-center rounded-[8px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                             event.isPaid
-                              ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300'
-                              : 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
+                              ? 'border-[#FF9500]/30 bg-[#FF9500]/10 text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
+                              : 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]'
                           }`}
                         >
                           {formatEventPrice(event)}
                         </span>
                         {registeredEventIds?.has(event.id) && (
-                          <span className="inline-flex items-center rounded-[6px] border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]">
+                          <span className="inline-flex items-center rounded-[8px] border border-[#34C759]/30 bg-[#34C759]/10 px-2 py-0.5 text-[11px] font-semibold text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]">
                             Inscrit
                           </span>
                         )}
                       </div>
 
                       <span
-                        className={`text-xs font-semibold ${
+                        className={`text-[12px] font-semibold ${
                           evalInfo.state === 'open'
-                            ? 'text-emerald-700 dark:text-[#4ADE80]'
+                            ? 'text-[#248A3D] dark:text-[#30D158]'
                             : evalInfo.state === 'closed'
-                              ? 'text-amber-700 dark:text-amber-400'
+                              ? 'text-[#C93400] dark:text-[#FF9F0A]'
                               : evalInfo.state === 'full' ||
                                   evalInfo.state === 'cancelled'
-                                ? 'text-rose-700 dark:text-rose-400'
-                                : 'text-slate-500 dark:text-[#8E8E8E]'
+                                ? 'text-[#D70015] dark:text-[#FF453A]'
+                                : 'text-[var(--ios-label-secondary)]'
                         }`}
                       >
                         {evalInfo.statusLabel}
                       </span>
                     </div>
 
-                    <h4 className="mt-2 font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
+                    <h4 className="mt-2 ios-headline text-black dark:text-white">
                       {event.title}
                     </h4>
 
-                    <div className="mt-2.5 space-y-1 text-xs text-slate-600 dark:text-[#A3A3A3]">
+                    <div className="mt-2.5 space-y-1 text-[13px] text-[var(--ios-label-secondary)]">
                       <p className="flex items-center gap-1.5 tabular-nums">
                         <Clock
-                          className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0"
+                          className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0"
                           aria-hidden="true"
                         />
                         <span className="capitalize">
@@ -980,19 +980,19 @@ export function NearbyEventsMap({
                       </p>
                       <p className="flex items-center gap-1.5">
                         <MapPin
-                          className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0"
+                          className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0"
                           aria-hidden="true"
                         />
                         <span className="truncate">
                           {event.location} ·{' '}
-                          <strong className="text-slate-900 dark:text-[#E5E5E5]">
+                          <strong className="font-semibold text-black dark:text-white">
                             {event.city}
                           </strong>
                         </span>
                       </p>
                       <p className="flex items-center gap-1.5">
                         <UserCheck
-                          className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0"
+                          className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0"
                           aria-hidden="true"
                         />
                         <span className="truncate">
@@ -1002,12 +1002,12 @@ export function NearbyEventsMap({
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-[#262626]">
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--ios-separator)] pt-3">
                     {hasMapsApiKey && (
                       <button
                         type="button"
                         onClick={() => handleFocusEventOnMap(event.id)}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer touch-manipulation"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[13px] font-medium text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] cursor-pointer touch-manipulation"
                       >
                         <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                         Centrer
@@ -1016,7 +1016,7 @@ export function NearbyEventsMap({
                     <a
                       href={buildDirectionsUrl(searchCenter, pos, event)}
                       {...getExternalMapLinkProps()}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[10px] border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] touch-manipulation"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-2 text-[13px] font-medium text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12] touch-manipulation"
                     >
                       Itinéraire
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -1024,10 +1024,10 @@ export function NearbyEventsMap({
                     <button
                       type="button"
                       onClick={() => onSelectEvent(event)}
-                      className={`flex-1 min-h-[44px] rounded-[10px] px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer touch-manipulation ${
+                      className={`flex-1 min-h-[44px] rounded-[12px] px-3.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer touch-manipulation ${
                         canBook
-                          ? 'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E]'
-                          : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+                          ? 'bg-[#007AFF] text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF]'
+                          : 'border border-[var(--ios-separator)] bg-[#F2F2F7] text-black hover:bg-black/[0.06] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.12]'
                       }`}
                     >
                       {canBook ? 'Voir & réserver' : 'Voir détails'}
@@ -1178,7 +1178,7 @@ function NearbyGoogleMapCanvas({
     status === APILoadingStatus.AUTH_FAILURE
   ) {
     return (
-      <div className="rounded-[16px] border border-amber-200 bg-amber-50 p-5 text-center text-xs text-amber-900 dark:border-amber-800/60 dark:bg-[#161616] dark:text-amber-200">
+      <div className="rounded-[16px] border border-[#FF9500]/30 bg-[#FF9500]/10 p-5 text-center text-[13px] text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#1C1C1E] dark:text-[#FF9F0A]">
         Impossible d’afficher la carte interactive Google Maps pour le moment. Les séances situées dans votre rayon restent listées et triées par distance ci-dessous.
       </div>
     );
@@ -1189,7 +1189,7 @@ function NearbyGoogleMapCanvas({
   const initialZoom = searchCenter ? 11 : entries.length > 1 ? 6 : 5;
 
   return (
-    <div className="overflow-hidden rounded-[16px] border border-slate-200 bg-white dark:border-[#262626] dark:bg-[#161616]">
+    <div className="overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E]">
       <div
         ref={containerRef}
         className="relative h-[300px] w-full sm:h-[420px] lg:h-[460px]"
@@ -1230,10 +1230,10 @@ function NearbyGoogleMapCanvas({
               <Circle
                 center={{ lat: searchCenter.lat, lng: searchCenter.lng }}
                 radius={radiusKm * 1000}
-                strokeColor={isDark ? '#4ADE80' : '#059669'}
+                strokeColor={isDark ? '#0A84FF' : '#007AFF'}
                 strokeOpacity={0.85}
                 strokeWeight={2}
-                fillColor={isDark ? '#4ADE80' : '#10b981'}
+                fillColor={isDark ? '#0A84FF' : '#007AFF'}
                 fillOpacity={isDark ? 0.14 : 0.1}
                 clickable={false}
               />
@@ -1248,9 +1248,9 @@ function NearbyGoogleMapCanvas({
                 }}
               >
                 <div className="relative flex items-center justify-center">
-                  <span className="absolute h-7 w-7 animate-ping rounded-full bg-emerald-500/35 dark:bg-[#4ADE80]/35" />
-                  <span className="relative flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-emerald-600 shadow-md dark:border-[#161616] dark:bg-[#4ADE80]">
-                    <span className="h-2 w-2 rounded-full bg-white dark:bg-[#0A0A0A]" />
+                  <span className="absolute h-7 w-7 animate-ping rounded-full bg-[#007AFF]/35 dark:bg-[#0A84FF]/35" />
+                  <span className="relative flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[#007AFF] shadow-md dark:border-[#1C1C1E] dark:bg-[#0A84FF]">
+                    <span className="h-2 w-2 rounded-full bg-white" />
                   </span>
                 </div>
               </AdvancedMarker>
@@ -1297,8 +1297,8 @@ function NearbyGoogleMapCanvas({
                 }}
               >
                 <Pin
-                  background={isSelected ? '#161616' : discStyle.hex}
-                  borderColor={isSelected ? '#4ADE80' : discStyle.borderHex}
+                  background={isSelected ? '#1C1C1E' : discStyle.hex}
+                  borderColor={isSelected ? '#007AFF' : discStyle.borderHex}
                   glyphColor="#ffffff"
                   scale={isSelected ? 1.18 : 1}
                 >
@@ -1326,7 +1326,7 @@ function NearbyGoogleMapCanvas({
               <div className="space-y-1.5 pt-0.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {selectedEntry.distanceKm !== null && (
-                    <span className="inline-flex items-center rounded-[6px] bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-800 tabular-nums">
+                    <span className="inline-flex items-center rounded-[6px] bg-[#007AFF]/10 px-1.5 py-0.5 text-[11px] font-bold text-[#007AFF] tabular-nums">
                       À {formatDistanceKm(selectedEntry.distanceKm)}
                     </span>
                   )}
@@ -1356,7 +1356,7 @@ function NearbyGoogleMapCanvas({
                 </p>
                 <p className="text-[11px] font-medium opacity-90">
                   {formatEventCoachesLabel(selectedEntry.event)} ·{' '}
-                  <span className="font-semibold text-emerald-700 tabular-nums">
+                  <span className="font-semibold text-[#248A3D] tabular-nums">
                     {formatEventPrice(selectedEntry.event)}
                   </span>
                 </p>
@@ -1364,7 +1364,7 @@ function NearbyGoogleMapCanvas({
                   <button
                     type="button"
                     onClick={() => onSelectEvent(selectedEntry.event)}
-                    className="min-h-[44px] flex-1 rounded-[8px] bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer touch-manipulation"
+                    className="min-h-[40px] flex-1 rounded-[10px] bg-[#007AFF] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0062CC] cursor-pointer touch-manipulation"
                   >
                     Voir &amp; réserver
                   </button>
@@ -1375,7 +1375,7 @@ function NearbyGoogleMapCanvas({
                       selectedEntry.event
                     )}
                     {...getExternalMapLinkProps()}
-                    className="inline-flex min-h-[44px] items-center gap-1 rounded-[8px] border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 touch-manipulation"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-2.5 py-1.5 text-xs font-medium text-black hover:bg-black/[0.06] touch-manipulation"
                   >
                     Itinéraire
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -1387,8 +1387,8 @@ function NearbyGoogleMapCanvas({
         </GoogleMap>
 
         {resolvingPlaces && (
-          <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-[10px] border border-slate-200 bg-white/95 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 shadow-xs dark:border-[#262626] dark:bg-[#161616]/95 dark:text-[#E5E5E5]">
-            <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
+          <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-white/95 px-3 py-1.5 text-[11px] font-medium text-black shadow-xs backdrop-blur-md dark:bg-[#1C1C1E]/95 dark:text-white">
+            <RefreshCw className="h-3 w-3 animate-spin text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
             Géolocalisation des lieux...
           </div>
         )}
@@ -1547,11 +1547,11 @@ function ManualStartingPointPanel({
   };
 
   return (
-    <div className="mt-3 border-t border-slate-100 pt-3 dark:border-[#262626] space-y-3">
+    <div className="mt-3 border-t border-[var(--ios-separator)] pt-3 space-y-3">
       <div>
         <label
           htmlFor="nearby-manual-address"
-          className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+          className="block text-[13px] font-semibold text-black dark:text-white"
         >
           Choisir un point de départ (adresse ou ville)
         </label>
@@ -1602,7 +1602,7 @@ function ManualStartingPointPanel({
                   );
                 }
               }}
-              className="mt-1 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer touch-manipulation shrink-0"
+              className="mt-1 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF] cursor-pointer touch-manipulation shrink-0"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               Valider
@@ -1610,7 +1610,7 @@ function ManualStartingPointPanel({
           </div>
         )}
         {lookupError && (
-          <p className="mt-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+          <p className="mt-1.5 text-[12px] font-medium text-[#C93400] dark:text-[#FF9F0A]">
             {lookupError}
           </p>
         )}
@@ -1618,7 +1618,7 @@ function ManualStartingPointPanel({
 
       {quickStartCities.length > 0 && (
         <div>
-          <p className="text-[11px] font-medium text-slate-500 dark:text-[#8E8E8E]">
+          <p className="text-[12px] font-medium text-[var(--ios-label-secondary)]">
             Villes disponibles en 1 appui :
           </p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -1630,11 +1630,11 @@ function ManualStartingPointPanel({
                   setLookupError(null);
                   onSelectQuickCity(item);
                 }}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-[#4ADE80]/40 dark:hover:bg-[#4ADE80]/10 dark:hover:text-[#4ADE80] cursor-pointer touch-manipulation"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 py-1.5 text-[12px] font-medium text-black transition-colors hover:border-[#007AFF]/40 hover:bg-[#007AFF]/10 hover:text-[#007AFF] dark:bg-[#2C2C2E] dark:text-white dark:hover:border-[#0A84FF]/40 dark:hover:bg-[#0A84FF]/15 dark:hover:text-[#0A84FF] cursor-pointer touch-manipulation"
               >
-                <MapPin className="h-3 w-3 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+                <MapPin className="h-3 w-3 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
                 <span>{item.city}</span>
-                <span className="text-[10px] opacity-70 tabular-nums">
+                <span className="text-[11px] opacity-70 tabular-nums">
                   ({item.count})
                 </span>
               </button>
@@ -1745,7 +1745,7 @@ function ManualAddressWithPlacesSearch({
         type="button"
         disabled={searching || value.trim().length < 2}
         onClick={() => void runTextLookup(value)}
-        className="mt-1 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer touch-manipulation shrink-0"
+        className="mt-1 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0062CC] disabled:opacity-50 dark:bg-[#0A84FF] dark:hover:bg-[#409CFF] cursor-pointer touch-manipulation shrink-0"
       >
         {searching ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

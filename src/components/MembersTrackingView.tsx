@@ -533,12 +533,12 @@ export function MembersTrackingView({
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-slate-200 dark:border-[#262626] pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[var(--ios-separator)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-[#E5E5E5] sm:text-2xl">
+          <h2 className="ios-title-2 font-bold text-[var(--ios-label)]">
             Suivi des adhérents
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-[#8E8E8E]">
+          <p className="mt-1 ios-subheadline text-[var(--ios-label-secondary)]">
             Vos adhérents rattachés ({currentCoachName || coachEmail}) · Ajoutez, suivez ou réaffectez un adhérent à un coach.
           </p>
         </div>
@@ -548,7 +548,7 @@ export function MembersTrackingView({
             <button
               type="button"
               onClick={onOpenPersonalTracking}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-emerald-200 dark:border-[#4ADE80]/30 bg-emerald-50 dark:bg-[#4ADE80]/10 px-3.5 py-2 text-xs font-semibold text-emerald-900 dark:text-[#4ADE80] hover:bg-emerald-100 dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-3.5 py-2 text-[13px] font-semibold text-[#007AFF] hover:bg-[#007AFF]/15 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] dark:hover:bg-[#0A84FF]/25 cursor-pointer transition-colors"
             >
               <UserCheck className="h-4 w-4" aria-hidden="true" />
               Mon suivi perso
@@ -561,7 +561,7 @@ export function MembersTrackingView({
               setFeedback(null);
               setIsAddModalOpen(true);
             }}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer transition-colors"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Ajouter un adhérent
@@ -571,54 +571,54 @@ export function MembersTrackingView({
             type="button"
             onClick={handleExportMembers}
             disabled={filteredMembers.length === 0}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-[#E5E5E5] hover:bg-slate-50 dark:hover:bg-[#1F1F1F] disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 py-2 text-[13px] font-semibold text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] disabled:opacity-50 cursor-pointer transition-colors"
           >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <Download className="h-4 w-4" aria-hidden="true" />
             Exporter CSV
           </button>
 
           <button
             type="button"
             onClick={onSignOut}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#161616] px-3 py-2 text-xs font-medium text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-50 dark:hover:bg-[#1F1F1F] hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[var(--ios-separator)] bg-white px-3 py-2 text-[13px] font-medium text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] hover:text-[var(--ios-label)] dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E] cursor-pointer transition-colors"
           >
-            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            <LogOut className="h-4 w-4" aria-hidden="true" />
             Déconnexion
           </button>
         </div>
       </div>
 
       {/* 4-Column Summary Strip */}
-      <div className="mt-6 grid grid-cols-2 divide-y divide-slate-200 dark:divide-[#262626] rounded-[16px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#161616] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <div className="mt-6 grid grid-cols-2 divide-y divide-[var(--ios-separator)] rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="p-4 sm:px-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E]">
+          <p className="text-[12px] font-medium text-[var(--ios-label-secondary)]">
             Adhérents enregistrés
           </p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+          <p className="mt-1 text-[24px] font-semibold text-[var(--ios-label)] tabular-nums">
             {stats.total}
           </p>
         </div>
         <div className="p-4 sm:px-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E]">
+          <p className="text-[12px] font-medium text-[var(--ios-label-secondary)]">
             Réservations à venir
           </p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+          <p className="mt-1 text-[24px] font-semibold text-[var(--ios-label)] tabular-nums">
             {stats.upcomingTotal}
           </p>
         </div>
         <div className="p-4 sm:px-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E]">
+          <p className="text-[12px] font-medium text-[var(--ios-label-secondary)]">
             Assiduité moyenne
           </p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+          <p className="mt-1 text-[24px] font-semibold text-[var(--ios-label)] tabular-nums">
             {stats.avgAttendance !== null ? `${stats.avgAttendance}%` : '—'}
           </p>
         </div>
         <div className="p-4 sm:px-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E]">
+          <p className="text-[12px] font-medium text-[var(--ios-label-secondary)]">
             Profils à relancer
           </p>
-          <p className="mt-1 text-2xl font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
+          <p className="mt-1 text-[24px] font-semibold text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
             {stats.toFollowUp}
           </p>
         </div>
@@ -626,10 +626,10 @@ export function MembersTrackingView({
 
       {feedback && (
         <div
-          className={`mt-5 rounded-[12px] border p-3.5 text-sm ${
+          className={`mt-5 rounded-[14px] border p-3.5 text-[14px] font-medium ${
             feedback.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]'
-              : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200'
+              ? 'border-[#34C759]/30 bg-[#34C759]/12 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+              : 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]'
           }`}
         >
           {feedback.text}
@@ -641,7 +641,7 @@ export function MembersTrackingView({
         <div
           role="group"
           aria-label="Filtrer par statut de suivi"
-          className="flex flex-wrap items-center gap-1 rounded-[10px] border border-slate-200 dark:border-[#262626] bg-slate-100 dark:bg-[#1F1F1F] p-1"
+          className="flex flex-wrap items-center gap-1 rounded-[12px] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-1"
         >
           {(
             [
@@ -655,10 +655,10 @@ export function MembersTrackingView({
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`min-h-[32px] rounded-[8px] px-3 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`min-h-[36px] rounded-[10px] px-3 py-1 text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 statusFilter === tab.id
-                  ? 'bg-white dark:bg-[#161616] text-slate-900 dark:text-[#E5E5E5] shadow-sm'
-                  : 'text-slate-600 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#E5E5E5]'
+                  ? 'bg-white dark:bg-[#1C1C1E] text-[var(--ios-label)] shadow-xs font-semibold'
+                  : 'text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
               }`}
             >
               {tab.label}
@@ -668,7 +668,7 @@ export function MembersTrackingView({
 
         <div className="relative w-full sm:w-72">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#8E8E8E]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ios-label-tertiary)]"
             aria-hidden="true"
           />
           <input
@@ -677,25 +677,25 @@ export function MembersTrackingView({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher nom, email, objectif..."
             aria-label="Rechercher un adhérent"
-            className="min-h-[40px] w-full rounded-[10px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] pl-9 pr-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+            className="min-h-[44px] sm:min-h-[40px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] pl-9 pr-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
           />
         </div>
       </div>
 
       {/* Members Table / Mobile Cards */}
       {filteredMembers.length === 0 ? (
-        <div className="mt-6 rounded-[16px] border border-dashed border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] p-10 text-center sm:p-12">
-          <UserCheck className="mx-auto h-9 w-9 text-slate-400 dark:text-[#8E8E8E]" aria-hidden="true" />
-          <h3 className="mt-3 font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
+        <div className="mt-6 rounded-[20px] border border-dashed border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] p-10 text-center sm:p-12">
+          <UserCheck className="mx-auto h-9 w-9 text-[var(--ios-label-tertiary)]" aria-hidden="true" />
+          <h3 className="mt-3 ios-headline font-bold text-[var(--ios-label)]">
             Aucun adhérent trouvé
           </h3>
-          <p className="mt-1 text-sm text-slate-500 dark:text-[#8E8E8E]">
+          <p className="mt-1 ios-subheadline text-[var(--ios-label-secondary)]">
             Ajoutez un adhérent manuellement ou attendez qu’un participant s’inscrive à une séance via le calendrier.
           </p>
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer transition-colors"
           >
             <UserPlus className="h-4 w-4" aria-hidden="true" />
             Ajouter un adhérent
@@ -718,7 +718,7 @@ export function MembersTrackingView({
                 <div
                   key={member.emailKey}
                   onClick={() => setSelectedMemberKey(member.emailKey)}
-                  className="cursor-pointer rounded-[16px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#161616] p-4 active:bg-slate-50 dark:active:bg-[#1F1F1F]"
+                  className="cursor-pointer rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] p-4 active:bg-[#F2F2F7] dark:active:bg-[#2C2C2E] transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
@@ -728,26 +728,26 @@ export function MembersTrackingView({
                         size="md"
                       />
                       <div className="min-w-0">
-                        <p className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5] truncate">
+                        <p className="ios-headline font-bold text-[var(--ios-label)] truncate">
                           {member.firstName} {member.lastName}
                           {memberAge !== null && (
-                            <span className="ml-1.5 text-xs font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                            <span className="ml-1.5 text-[13px] font-medium text-[var(--ios-label-secondary)] tabular-nums">
                               · {memberAge} ans
                             </span>
                           )}
                         </p>
-                        <p className="truncate text-xs text-slate-500 dark:text-[#8E8E8E]">
+                        <p className="truncate text-[13px] text-[var(--ios-label-secondary)]">
                           {member.email}
                         </p>
                       </div>
                     </div>
                     <span
-                      className={`shrink-0 text-xs font-semibold ${
+                      className={`shrink-0 text-[13px] font-semibold ${
                         followStatus === 'active'
-                          ? 'text-emerald-700 dark:text-[#4ADE80]'
+                          ? 'text-[#248A3D] dark:text-[#30D158]'
                           : followStatus === 'to_follow_up'
-                            ? 'text-amber-700 dark:text-amber-400'
-                            : 'text-slate-500 dark:text-[#8E8E8E]'
+                            ? 'text-[#C93400] dark:text-[#FF9F0A]'
+                            : 'text-[var(--ios-label-secondary)]'
                       }`}
                     >
                       {FOLLOW_UP_LABELS[followStatus]}
@@ -755,9 +755,9 @@ export function MembersTrackingView({
                   </div>
 
                   {(memberLevelShort || member.profile?.goal) && (
-                    <div className="mt-2 space-y-0.5 text-xs text-slate-600 dark:text-[#A3A3A3]">
+                    <div className="mt-2 space-y-0.5 text-[13px] text-[var(--ios-label-secondary)]">
                       {memberLevelShort && (
-                        <p className="font-medium text-emerald-700 dark:text-[#4ADE80]">
+                        <p className="font-medium text-[#007AFF] dark:text-[#0A84FF]">
                           Niveau : {memberLevelShort}
                         </p>
                       )}
@@ -769,7 +769,7 @@ export function MembersTrackingView({
                     </div>
                   )}
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-[#262626] pt-3 text-xs text-slate-600 dark:text-[#A3A3A3]">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-separator)] pt-3 text-[13px] text-[var(--ios-label-secondary)]">
                     <span className="tabular-nums">
                       {member.totalRegistrations} séances · {member.attendedCount}{' '}
                       prés.
@@ -786,12 +786,12 @@ export function MembersTrackingView({
                           type="button"
                           onClick={() => onMessageMember(member)}
                           aria-label={`Envoyer un message à ${member.firstName} ${member.lastName}`}
-                          className="relative inline-flex min-h-[38px] items-center gap-1 rounded-[10px] border border-emerald-200 dark:border-[#4ADE80]/30 bg-emerald-50 dark:bg-[#4ADE80]/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 dark:text-[#4ADE80] cursor-pointer"
+                          className="relative inline-flex min-h-[40px] items-center gap-1 rounded-[10px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2.5 py-1.5 text-[13px] font-semibold text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] cursor-pointer transition-colors"
                         >
                           <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Message</span>
                           {(unreadMessagesByMemberKey?.get(member.emailKey) ?? 0) > 0 && (
-                            <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums">
+                            <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF3B30] dark:bg-[#FF453A] px-1 text-[10px] font-bold text-white tabular-nums">
                               {unreadMessagesByMemberKey?.get(member.emailKey)}
                             </span>
                           )}
@@ -800,7 +800,7 @@ export function MembersTrackingView({
                       <button
                         type="button"
                         onClick={() => setSelectedMemberKey(member.emailKey)}
-                        className="min-h-[38px] rounded-[10px] border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#1F1F1F] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-[#E5E5E5] cursor-pointer"
+                        className="min-h-[40px] rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-1.5 text-[13px] font-semibold text-[var(--ios-label)] cursor-pointer transition-colors"
                       >
                         Fiche
                       </button>
@@ -811,14 +811,14 @@ export function MembersTrackingView({
                             type="button"
                             disabled={deletingKey === member.emailKey}
                             onClick={() => void handleDeleteMember(member)}
-                            className="min-h-[38px] rounded-[10px] bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
+                            className="min-h-[40px] rounded-[10px] bg-[#FF3B30] px-2.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] cursor-pointer"
                           >
                             Suppr.
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteKey(null)}
-                            className="min-h-[38px] rounded-[10px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-2.5 py-1.5 text-xs text-slate-600 dark:text-[#A3A3A3] cursor-pointer"
+                            className="min-h-[40px] rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 py-1.5 text-[13px] text-[var(--ios-label)] cursor-pointer"
                           >
                             Non
                           </button>
@@ -828,7 +828,7 @@ export function MembersTrackingView({
                           type="button"
                           onClick={() => setConfirmDeleteKey(member.emailKey)}
                           aria-label={`Supprimer ${member.firstName} ${member.lastName}`}
-                          className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] text-slate-500 dark:text-[#A3A3A3] hover:border-rose-200 dark:hover:border-rose-800/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer"
+                          className="flex h-[40px] w-[40px] items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:hover:border-[#FF453A]/40 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A] cursor-pointer transition-colors"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -841,13 +841,13 @@ export function MembersTrackingView({
           </div>
 
           {/* Desktop Table (>= md) */}
-          <div className="mt-5 hidden overflow-hidden rounded-[16px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#161616] md:block">
+          <div className="mt-5 hidden overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] md:block">
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
-                <thead className="border-b border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#1F1F1F] text-xs font-semibold text-slate-600 dark:text-[#A3A3A3]">
+              <table className="w-full border-collapse text-left text-[14px]">
+                <thead className="border-b border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[12px] font-semibold text-[var(--ios-label-secondary)]">
                   <tr>
                     <th className="px-4 py-3.5">Adhérent</th>
-                    <th className="px-4 py-3.5">Âge & Niveau</th>
+                    <th className="px-4 py-3.5">Âge &amp; Niveau</th>
                     <th className="px-4 py-3.5">Objectif</th>
                     <th className="px-4 py-3.5 text-right">Réservations</th>
                     <th className="px-4 py-3.5 text-right">Présences</th>
@@ -856,7 +856,7 @@ export function MembersTrackingView({
                     <th className="px-4 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-[#262626]">
+                <tbody className="divide-y divide-[var(--ios-separator)]">
                   {filteredMembers.map((member) => {
                     const followStatus: FollowUpStatus =
                       member.profile?.followUpStatus ?? 'active';
@@ -872,7 +872,7 @@ export function MembersTrackingView({
                       <tr
                         key={member.emailKey}
                         onClick={() => setSelectedMemberKey(member.emailKey)}
-                        className="cursor-pointer hover:bg-slate-50/80 dark:hover:bg-[#1F1F1F]/60"
+                        className="cursor-pointer hover:bg-[#F2F2F7]/65 dark:hover:bg-[#2C2C2E]/60 transition-colors"
                       >
                         <td className="px-4 py-3.5">
                           <div className="flex items-center gap-3">
@@ -882,40 +882,40 @@ export function MembersTrackingView({
                               size="sm"
                             />
                             <div className="min-w-0">
-                              <p className="font-semibold text-slate-900 dark:text-[#E5E5E5]">
+                              <p className="font-semibold text-[var(--ios-label)]">
                                 {member.firstName} {member.lastName}
                               </p>
-                              <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">{member.email}</p>
+                              <p className="text-[12px] text-[var(--ios-label-secondary)]">{member.email}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-xs">
+                        <td className="px-4 py-3.5 text-[12px]">
                           <div className="space-y-0.5">
-                            <p className="font-semibold text-slate-800 dark:text-[#E5E5E5] tabular-nums">
+                            <p className="font-semibold text-[var(--ios-label)] tabular-nums">
                               {memberAge !== null ? `${memberAge} ans` : 'Âge —'}
                             </p>
-                            <p className="text-slate-600 dark:text-[#A3A3A3]">
+                            <p className="text-[var(--ios-label-secondary)]">
                               {memberLevelShort || 'Niveau non renseigné'}
                             </p>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-slate-600 dark:text-[#A3A3A3] max-w-[180px] truncate">
+                        <td className="px-4 py-3.5 text-[13px] text-[var(--ios-label-secondary)] max-w-[180px] truncate">
                           {member.profile?.goal || 'Non renseigné'}
                         </td>
-                        <td className="px-4 py-3.5 text-right tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                        <td className="px-4 py-3.5 text-right tabular-nums text-[var(--ios-label)]">
                           {member.totalRegistrations}
                         </td>
-                        <td className="px-4 py-3.5 text-right tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                        <td className="px-4 py-3.5 text-right tabular-nums text-[var(--ios-label)]">
                           {member.attendedCount}
                           {member.attendanceRate !== null && (
-                            <span className="ml-1 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                            <span className="ml-1 text-[12px] text-[var(--ios-label-secondary)]">
                               ({member.attendanceRate}%)
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-slate-600 dark:text-[#A3A3A3]">
+                        <td className="px-4 py-3.5 text-[13px] text-[var(--ios-label-secondary)]">
                           {member.nextSessionDate ? (
-                            <span className="font-medium text-emerald-700 dark:text-[#4ADE80] capitalize">
+                            <span className="font-medium text-[#248A3D] dark:text-[#30D158] capitalize">
                               À venir : {formatFrenchDateShort(member.nextSessionDate)}
                             </span>
                           ) : member.lastSessionDate ? (
@@ -923,7 +923,7 @@ export function MembersTrackingView({
                               Dernière : {formatFrenchDateShort(member.lastSessionDate)}
                             </span>
                           ) : member.upcomingRegistrationsCount > 0 ? (
-                            <span className="font-medium text-emerald-700 dark:text-[#4ADE80]">
+                            <span className="font-medium text-[#248A3D] dark:text-[#30D158]">
                               Accès permanent
                             </span>
                           ) : (
@@ -932,12 +932,12 @@ export function MembersTrackingView({
                         </td>
                         <td className="px-4 py-3.5">
                           <span
-                            className={`text-xs font-semibold ${
+                            className={`text-[13px] font-semibold ${
                               followStatus === 'active'
-                                ? 'text-emerald-700 dark:text-[#4ADE80]'
+                                ? 'text-[#248A3D] dark:text-[#30D158]'
                                 : followStatus === 'to_follow_up'
-                                  ? 'text-amber-700 dark:text-amber-400'
-                                  : 'text-slate-500 dark:text-[#8E8E8E]'
+                                  ? 'text-[#C93400] dark:text-[#FF9F0A]'
+                                  : 'text-[var(--ios-label-secondary)]'
                             }`}
                           >
                             {FOLLOW_UP_LABELS[followStatus]}
@@ -954,11 +954,11 @@ export function MembersTrackingView({
                                 onClick={() => onMessageMember(member)}
                                 title={`Envoyer un message à ${member.firstName} ${member.lastName}`}
                                 aria-label={`Envoyer un message à ${member.firstName} ${member.lastName}`}
-                                className="relative inline-flex h-[34px] items-center gap-1 rounded-[8px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-2.5 text-xs font-medium text-slate-700 dark:text-[#E5E5E5] hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 dark:hover:border-[#4ADE80]/40 dark:hover:bg-[#4ADE80]/10 dark:hover:text-[#4ADE80] cursor-pointer"
+                                className="relative inline-flex h-[36px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2.5 text-[12px] font-medium text-[var(--ios-label)] hover:border-[#007AFF]/35 hover:bg-[#007AFF]/10 hover:text-[#007AFF] dark:hover:border-[#0A84FF]/40 dark:hover:bg-[#0A84FF]/15 dark:hover:text-[#0A84FF] cursor-pointer transition-colors"
                               >
                                 <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                                 {(unreadMessagesByMemberKey?.get(member.emailKey) ?? 0) > 0 && (
-                                  <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums">
+                                  <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF3B30] dark:bg-[#FF453A] px-1 text-[10px] font-bold text-white tabular-nums">
                                     {unreadMessagesByMemberKey?.get(member.emailKey)}
                                   </span>
                                 )}
@@ -967,7 +967,7 @@ export function MembersTrackingView({
                             <button
                               type="button"
                               onClick={() => setSelectedMemberKey(member.emailKey)}
-                              className="min-h-[34px] rounded-[8px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 py-1 text-xs font-medium text-slate-700 dark:text-[#E5E5E5] hover:bg-slate-50 dark:hover:bg-[#262626] cursor-pointer"
+                              className="min-h-[36px] rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 py-1 text-[12px] font-semibold text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
                             >
                               Ouvrir
                             </button>
@@ -978,14 +978,14 @@ export function MembersTrackingView({
                                   type="button"
                                   disabled={deletingKey === member.emailKey}
                                   onClick={() => void handleDeleteMember(member)}
-                                  className="min-h-[34px] rounded-[8px] bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
+                                  className="min-h-[36px] rounded-[10px] bg-[#FF3B30] px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] cursor-pointer"
                                 >
                                   Suppr.
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteKey(null)}
-                                  className="min-h-[34px] rounded-[8px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-2 py-1 text-xs text-slate-600 dark:text-[#A3A3A3] cursor-pointer"
+                                  className="min-h-[36px] rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-2 py-1 text-[12px] text-[var(--ios-label)] cursor-pointer"
                                 >
                                   Non
                                 </button>
@@ -996,7 +996,7 @@ export function MembersTrackingView({
                                 onClick={() => setConfirmDeleteKey(member.emailKey)}
                                 title="Supprimer cet adhérent"
                                 aria-label={`Supprimer ${member.firstName} ${member.lastName}`}
-                                className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] text-slate-500 dark:text-[#A3A3A3] hover:border-rose-200 dark:hover:border-rose-800/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer"
+                                className="flex h-[36px] w-[36px] items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[var(--ios-label-secondary)] hover:border-[#FF3B30]/40 hover:bg-[#FF3B30]/10 hover:text-[#D70015] dark:hover:border-[#FF453A]/40 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A] cursor-pointer transition-colors"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -1208,22 +1208,23 @@ function AddMemberModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-member-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 dark:bg-black/75 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 dark:bg-black/70 backdrop-blur-md sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-[16px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#161616] shadow-2xl sm:rounded-[16px]"
+        className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-[24px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] shadow-2xl sm:rounded-[24px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#262626] p-4 sm:p-6">
+        <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+        <div className="flex items-center justify-between border-b border-[var(--ios-separator)] p-4 sm:p-6">
           <div>
             <h2
               id="add-member-title"
-              className="font-display text-lg font-bold text-slate-900 dark:text-[#E5E5E5] sm:text-xl"
+              className="ios-title-3 font-bold text-[var(--ios-label)]"
             >
               Ajouter un adhérent
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+            <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)]">
               Créez manuellement une fiche adhérent dans votre suivi coaching.
             </p>
           </div>
@@ -1231,7 +1232,7 @@ function AddMemberModal({
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="flex h-11 w-11 items-center justify-center rounded-[10px] text-slate-500 dark:text-[#8E8E8E] hover:bg-slate-100 dark:hover:bg-[#1F1F1F] hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] cursor-pointer transition-colors"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -1252,7 +1253,7 @@ function AddMemberModal({
             <div>
               <label
                 htmlFor="add-member-firstname"
-                className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                className="block text-[13px] font-semibold text-[var(--ios-label)]"
               >
                 Prénom *
               </label>
@@ -1265,14 +1266,14 @@ function AddMemberModal({
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder="Ex. Camille"
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="add-member-lastname"
-                className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                className="block text-[13px] font-semibold text-[var(--ios-label)]"
               >
                 Nom *
               </label>
@@ -1285,7 +1286,7 @@ function AddMemberModal({
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 placeholder="Ex. Durand"
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
               />
             </div>
           </div>
@@ -1293,7 +1294,7 @@ function AddMemberModal({
           <div>
             <label
               htmlFor="add-member-email"
-              className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+              className="block text-[13px] font-semibold text-[var(--ios-label)]"
             >
               Adresse email *
             </label>
@@ -1305,7 +1306,7 @@ function AddMemberModal({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="camille.durand@exemple.fr"
-              className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+              className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
             />
           </div>
 
@@ -1313,7 +1314,7 @@ function AddMemberModal({
             <div>
               <label
                 htmlFor="add-member-phone"
-                className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                className="block text-[13px] font-semibold text-[var(--ios-label)]"
               >
                 Téléphone
               </label>
@@ -1324,14 +1325,14 @@ function AddMemberModal({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="06 12 34 56 78"
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] tabular-nums focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="add-member-status"
-                className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                className="block text-[13px] font-semibold text-[var(--ios-label)]"
               >
                 Statut de suivi
               </label>
@@ -1341,7 +1342,7 @@ function AddMemberModal({
                 onChange={(e) =>
                   setFollowUpStatus(e.target.value as FollowUpStatus)
                 }
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
               >
                 <option value="active">Actif</option>
                 <option value="to_follow_up">À relancer</option>
@@ -1354,7 +1355,7 @@ function AddMemberModal({
             <div className="sm:col-span-8">
               <label
                 htmlFor="add-member-birthdate"
-                className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                className="block text-[13px] font-semibold text-[var(--ios-label)]"
               >
                 Date de naissance
               </label>
@@ -1365,14 +1366,14 @@ function AddMemberModal({
                 max={todayIso}
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-[15px] text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
               />
             </div>
             <div className="sm:col-span-4">
-              <span className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]">
+              <span className="block text-[13px] font-semibold text-[var(--ios-label)]">
                 Âge (auto)
               </span>
-              <div className="mt-1 flex min-h-[44px] items-center rounded-[10px] border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#1F1F1F] px-3 text-sm font-semibold text-slate-800 dark:text-[#E5E5E5] tabular-nums">
+              <div className="mt-1 flex min-h-[44px] items-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-[15px] font-semibold text-[var(--ios-label)] tabular-nums">
                 {computedAge !== null ? `${computedAge} ans` : '—'}
               </div>
             </div>
@@ -1381,7 +1382,7 @@ function AddMemberModal({
           <div>
             <label
               htmlFor="add-member-fitness-level"
-              className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+              className="block text-[13px] font-semibold text-[var(--ios-label)]"
             >
               Niveau sportif
             </label>
@@ -1391,7 +1392,7 @@ function AddMemberModal({
               onChange={(e) =>
                 setFitnessLevel(e.target.value as FitnessLevel | '')
               }
-              className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+              className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
             >
               <option value="">Sélectionner un niveau</option>
               {FITNESS_LEVEL_OPTIONS.map((opt) => (
@@ -1405,7 +1406,7 @@ function AddMemberModal({
           <div>
             <label
               htmlFor="add-member-goal"
-              className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+              className="block text-[13px] font-semibold text-[var(--ios-label)]"
             >
               Objectif sportif
             </label>
@@ -1416,14 +1417,14 @@ function AddMemberModal({
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
               placeholder="Ex. Remise en forme, endurance..."
-              className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+              className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="add-member-referent-coach"
-              className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+              className="block text-[13px] font-semibold text-[var(--ios-label)]"
             >
               Coach référent (rattachement)
             </label>
@@ -1431,7 +1432,7 @@ function AddMemberModal({
               id="add-member-referent-coach"
               value={referentCoachUid}
               onChange={(e) => setReferentCoachUid(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+              className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
             >
               {coachOptions.map((c) => (
                 <option key={c.uid} value={c.uid}>
@@ -1440,7 +1441,7 @@ function AddMemberModal({
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-[#8E8E8E]">
+            <p className="mt-1 text-[12px] text-[var(--ios-label-secondary)]">
               Seul le coach référent choisi pourra voir et gérer cet adhérent dans son espace.
             </p>
           </div>
@@ -1448,7 +1449,7 @@ function AddMemberModal({
           <div>
             <label
               htmlFor="add-member-notes"
-              className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+              className="block text-[13px] font-semibold text-[var(--ios-label)]"
             >
               Notes de coaching
             </label>
@@ -1459,28 +1460,28 @@ function AddMemberModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Antécédents, préférences, disponibilités..."
-              className="mt-1 w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] p-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+              className="mt-1 w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:bg-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
             />
           </div>
 
           {error && (
-            <p className="rounded-[10px] border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-800 dark:text-rose-200">
+            <p className="rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-[13px] text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
               {error}
             </p>
           )}
 
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 dark:border-[#262626] pt-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 border-t border-[var(--ios-separator)] pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-4 py-2 text-xs font-medium text-slate-700 dark:text-[#E5E5E5] hover:bg-slate-50 dark:hover:bg-[#262626] cursor-pointer"
+              className="min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 py-2 text-[13px] font-semibold text-[var(--ios-label)] hover:bg-[#E5E5EA] dark:hover:bg-[#3A3A3C] cursor-pointer transition-colors"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] disabled:opacity-60 cursor-pointer transition-colors"
             >
               <UserPlus className="h-4 w-4" aria-hidden="true" />
               {saving ? 'Création...' : 'Créer la fiche adhérent'}
@@ -1724,14 +1725,15 @@ function MemberDetailDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="member-drawer-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 dark:bg-black/75 backdrop-blur-xs sm:items-stretch sm:justify-end"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 dark:bg-black/70 backdrop-blur-md sm:items-stretch sm:justify-end"
       onClick={onClose}
     >
       <div
-        className="flex h-[92dvh] w-full max-w-xl flex-col rounded-t-[16px] border-t border-slate-200 dark:border-[#262626] bg-white dark:bg-[#161616] shadow-2xl sm:h-full sm:rounded-none sm:border-t-0 sm:border-l"
+        className="flex h-[92dvh] w-full max-w-xl flex-col rounded-t-[24px] border-t border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] shadow-2xl sm:h-full sm:rounded-none sm:border-t-0 sm:border-l"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-[#262626] p-4 sm:p-6">
+        <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--ios-separator)] p-4 sm:p-6">
           <div className="flex items-center gap-3.5 min-w-0">
             <ProfileAvatar
               name={`${member.firstName} ${member.lastName}`}
@@ -1745,16 +1747,16 @@ function MemberDetailDrawer({
             <div className="min-w-0">
               <h2
                 id="member-drawer-title"
-                className="font-display text-lg font-bold text-slate-900 dark:text-[#E5E5E5] sm:text-xl truncate"
+                className="ios-title-3 font-bold text-[var(--ios-label)] truncate"
               >
                 {member.firstName} {member.lastName}
               </h2>
-              <p className="mt-0.5 truncate text-sm text-slate-500 dark:text-[#8E8E8E]">
+              <p className="mt-0.5 truncate text-[14px] text-[var(--ios-label-secondary)]">
                 {member.email}
                 {computedAge !== null ? ` · ${computedAge} ans` : ''}
                 {headerLevelLabel ? ` · ${headerLevelLabel}` : ''}
               </p>
-              <p className="mt-1.5 text-xs text-slate-600 dark:text-[#A3A3A3] tabular-nums">
+              <p className="mt-1.5 text-[12px] text-[var(--ios-label-secondary)] tabular-nums">
                 {member.totalRegistrations} séance
                 {member.totalRegistrations > 1 ? 's' : ''} réservée
                 {member.totalRegistrations > 1 ? 's' : ''} · {member.attendedCount}{' '}
@@ -1767,7 +1769,7 @@ function MemberDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Fermer la fiche adhérent"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-slate-500 dark:text-[#8E8E8E] hover:bg-slate-100 dark:hover:bg-[#1F1F1F] hover:text-slate-900 dark:hover:text-[#E5E5E5] cursor-pointer"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] cursor-pointer transition-colors"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -1775,24 +1777,24 @@ function MemberDetailDrawer({
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4 sm:p-6">
           {onMessageMember && (
-            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] border border-emerald-200 bg-emerald-50/70 px-4 py-3 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10">
-              <div className="text-xs text-emerald-950 dark:text-[#E5E5E5]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[16px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-4 py-3 dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/12">
+              <div className="text-[13px] text-[var(--ios-label)]">
                 <p className="font-semibold">
                   Échanger en direct avec {member.firstName}
                 </p>
-                <p className="text-emerald-800/85 dark:text-[#A3A3A3]">
+                <p className="text-[var(--ios-label-secondary)]">
                   Posez vos questions de suivi ou partagez des consignes.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onMessageMember}
-                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[10px] bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer transition-colors"
               >
-                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                <MessageSquare className="h-4 w-4" aria-hidden="true" />
                 <span>Envoyer un message</span>
                 {unreadMessagesCount > 0 && (
-                  <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums">
+                  <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF3B30] dark:bg-[#FF453A] px-1 text-[10px] font-bold text-white tabular-nums">
                     {unreadMessagesCount}
                   </span>
                 )}
@@ -1800,15 +1802,15 @@ function MemberDetailDrawer({
             </div>
           )}
           {/* Referent Coach Assignment Card */}
-          <div className="rounded-[12px] border border-slate-200 dark:border-[#262626] bg-slate-50/80 dark:bg-[#1F1F1F] p-4 space-y-2.5">
+          <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs">
-                <p className="font-bold text-slate-900 dark:text-[#E5E5E5]">
+              <div className="text-[13px]">
+                <p className="font-bold text-[var(--ios-label)]">
                   Coach référent &amp; rattachement
                 </p>
-                <p className="mt-0.5 text-slate-500 dark:text-[#8E8E8E]">
+                <p className="mt-0.5 text-[var(--ios-label-secondary)]">
                   Actuellement rattaché à{' '}
-                  <span className="font-semibold text-slate-800 dark:text-[#E5E5E5]">
+                  <span className="font-semibold text-[var(--ios-label)]">
                     {currentReferentName}
                   </span>
                 </p>
@@ -1825,7 +1827,7 @@ function MemberDetailDrawer({
                     setReassignFeedback(null);
                     setReassignError(null);
                   }}
-                  className="min-h-[38px] flex-1 rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] px-3 text-xs text-slate-900 dark:text-[#E5E5E5] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                  className="min-h-[40px] flex-1 rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3 text-[13px] text-[var(--ios-label)] focus:border-[#007AFF] dark:focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
                 >
                   {coachOptions.map((c) => (
                     <option key={c.uid} value={c.uid}>
@@ -1843,7 +1845,7 @@ function MemberDetailDrawer({
                       selectedReferentUid === member.profile?.referentCoachUid)
                   }
                   onClick={() => void handleAssignReferentCoach()}
-                  className="min-h-[38px] shrink-0 rounded-[10px] bg-slate-900 dark:bg-[#4ADE80] px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#0A0A0A] hover:bg-slate-800 dark:hover:bg-[#22C55E] disabled:opacity-50 cursor-pointer"
+                  className="min-h-[40px] shrink-0 rounded-[12px] bg-[#007AFF] dark:bg-[#0A84FF] px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:hover:bg-[#0070E0] disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {reassignSaving
                     ? 'Rattachement...'
@@ -1853,23 +1855,23 @@ function MemberDetailDrawer({
             )}
 
             {reassignFeedback && (
-              <p className="text-xs font-medium text-emerald-700 dark:text-[#4ADE80]">
+              <p className="text-[13px] font-medium text-[#248A3D] dark:text-[#30D158]">
                 {reassignFeedback}
               </p>
             )}
             {reassignError && (
-              <p className="text-xs text-rose-700 dark:text-rose-300">
+              <p className="text-[13px] text-[#D70015] dark:text-[#FF6961]">
                 {reassignError}
               </p>
             )}
           </div>
 
           {/* Coaching Profile Form */}
-          <div className="rounded-[12px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] p-4 sm:p-5">
+          <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7]/75 dark:bg-[#2C2C2E]/75 p-4 sm:p-5">
             <div
               className={`flex items-start justify-between gap-3 ${
                 profileExpanded
-                  ? 'border-b border-slate-100 pb-3.5 dark:border-[#262626]'
+                  ? 'border-b border-[var(--ios-separator)] pb-3.5'
                   : ''
               }`}
             >
@@ -1880,14 +1882,14 @@ function MemberDetailDrawer({
                 aria-controls="member-drawer-profile-form"
                 className="flex flex-1 items-start gap-3 text-left min-w-0 cursor-pointer"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-slate-700 dark:bg-[#161616] dark:text-[#A3A3A3]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-white dark:bg-[#1C1C1E] text-[#007AFF] dark:text-[#0A84FF]">
                   <UserCheck className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
-                    Informations & suivi du coach
+                  <h3 className="ios-headline font-bold text-[var(--ios-label)]">
+                    Informations &amp; suivi du coach
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E] truncate">
+                  <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)] truncate">
                     Statut : {FOLLOW_UP_LABELS[followUpStatus]}
                     {headerLevelLabel ? ` · ${headerLevelLabel}` : ''}
                     {goal.trim() ? ` · ${goal.trim()}` : ''}
@@ -1905,7 +1907,7 @@ function MemberDetailDrawer({
                     ? 'Replier les informations et le suivi du coach'
                     : 'Déplier les informations et le suivi du coach'
                 }
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] cursor-pointer transition-colors"
               >
                 <ChevronDown
                   className={`h-4 w-4 transition-transform duration-200 ${
@@ -1934,7 +1936,7 @@ function MemberDetailDrawer({
               <div>
                 <label
                   htmlFor="member-firstname"
-                  className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-medium text-[var(--ios-label)]"
                 >
                   Prénom *
                 </label>
@@ -1946,14 +1948,14 @@ function MemberDetailDrawer({
                   maxLength={VALIDATION_LIMITS.FIRST_NAME_MAX}
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                  className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] dark:focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="member-lastname"
-                  className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-medium text-[var(--ios-label)]"
                 >
                   Nom *
                 </label>
@@ -1965,7 +1967,7 @@ function MemberDetailDrawer({
                   maxLength={VALIDATION_LIMITS.LAST_NAME_MAX}
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                  className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] dark:focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
                 />
               </div>
             </div>
@@ -1974,7 +1976,7 @@ function MemberDetailDrawer({
               <div>
                 <label
                   htmlFor="member-status"
-                  className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-medium text-[var(--ios-label)]"
                 >
                   Statut de suivi
                 </label>
@@ -1984,7 +1986,7 @@ function MemberDetailDrawer({
                   onChange={(e) =>
                     setFollowUpStatus(e.target.value as FollowUpStatus)
                   }
-                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                  className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] dark:focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
                 >
                   <option value="active">Actif</option>
                   <option value="to_follow_up">À relancer</option>
@@ -1995,7 +1997,7 @@ function MemberDetailDrawer({
               <div>
                 <label
                   htmlFor="member-phone"
-                  className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-medium text-[var(--ios-label)]"
                 >
                   Téléphone
                 </label>
@@ -2006,7 +2008,7 @@ function MemberDetailDrawer({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="06 12 34 56 78"
-                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                  className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] tabular-nums focus:border-[#007AFF] dark:focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
                 />
               </div>
             </div>
@@ -2015,7 +2017,7 @@ function MemberDetailDrawer({
               <div className="sm:col-span-8">
                 <label
                   htmlFor="member-birthdate"
-                  className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-medium text-[var(--ios-label)]"
                 >
                   Date de naissance
                 </label>
@@ -2026,14 +2028,14 @@ function MemberDetailDrawer({
                   max={todayIso}
                   value={birthDate}
                   onChange={(e) => setBirthDate(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                  className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3 text-[15px] text-[var(--ios-label)] tabular-nums focus:border-[#007AFF] dark:focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
                 />
               </div>
               <div className="sm:col-span-4">
-                <span className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]">
+                <span className="block text-[13px] font-medium text-[var(--ios-label)]">
                   Âge (auto)
                 </span>
-                <div className="mt-1 flex min-h-[44px] items-center rounded-[10px] border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#161616] px-3 text-sm font-semibold text-slate-800 dark:text-[#E5E5E5] tabular-nums">
+                <div className="mt-1 flex min-h-[44px] items-center rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3 text-[15px] font-semibold text-[var(--ios-label)] tabular-nums">
                   {computedAge !== null ? `${computedAge} ans` : '—'}
                 </div>
               </div>
@@ -2042,7 +2044,7 @@ function MemberDetailDrawer({
             <div>
               <label
                 htmlFor="member-fitness-level"
-                className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+                className="block text-[13px] font-medium text-[var(--ios-label)]"
               >
                 Niveau sportif
               </label>
@@ -2052,7 +2054,7 @@ function MemberDetailDrawer({
                 onChange={(e) =>
                   setFitnessLevel(e.target.value as FitnessLevel | '')
                 }
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3 text-[15px] text-[var(--ios-label)] focus:border-[#007AFF] dark:focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
               >
                 <option value="">Non renseigné</option>
                 {FITNESS_LEVEL_OPTIONS.map((opt) => (
@@ -2066,7 +2068,7 @@ function MemberDetailDrawer({
             <div>
               <label
                 htmlFor="member-goal"
-                className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+                className="block text-[13px] font-medium text-[var(--ios-label)]"
               >
                 Objectif sportif
               </label>
@@ -2077,16 +2079,16 @@ function MemberDetailDrawer({
                 value={goal}
                 onChange={(e) => setGoal(e.target.value)}
                 placeholder="Ex. Remise en forme, préparation semi-marathon..."
-                className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] dark:focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="member-notes"
-                className="block text-xs font-medium text-slate-700 dark:text-[#A3A3A3]"
+                className="block text-[13px] font-medium text-[var(--ios-label)]"
               >
-                Notes de séance, antécédents & progression
+                Notes de séance, antécédents &amp; progression
               </label>
               <textarea
                 id="member-notes"
@@ -2095,19 +2097,19 @@ function MemberDetailDrawer({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Genou gauche sensible, progresse vite sur les kettlebells..."
-                className="mt-1 w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] p-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                className="mt-1 w-full rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] p-3 text-[15px] text-[var(--ios-label)] placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] dark:focus:border-[#0A84FF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/20 dark:focus:ring-[#0A84FF]/20"
               />
             </div>
 
             {saveError && (
-              <p className="rounded-[10px] border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-800 dark:text-rose-200">
+              <p className="rounded-[12px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 p-3 text-[13px] text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
                 {saveError}
               </p>
             )}
 
             <div className="flex items-center justify-between gap-3">
               {savedNotice ? (
-                <span className="text-xs font-medium text-emerald-700 dark:text-[#4ADE80]">
+                <span className="text-[13px] font-medium text-[#248A3D] dark:text-[#30D158]">
                   Fiche de suivi enregistrée.
                 </span>
               ) : (
@@ -2116,7 +2118,7 @@ function MemberDetailDrawer({
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] rounded-[10px] bg-slate-900 dark:bg-[#4ADE80] px-4 py-2 text-xs font-semibold text-white dark:text-[#0A0A0A] hover:bg-slate-800 dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+                className="min-h-[44px] rounded-[12px] bg-[#007AFF] dark:bg-[#0A84FF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0062CC] dark:hover:bg-[#0070E0] disabled:opacity-60 cursor-pointer transition-colors"
               >
                 {saving ? 'Enregistrement...' : 'Enregistrer le suivi'}
               </button>
@@ -2167,11 +2169,11 @@ function MemberDetailDrawer({
               title="Badges & récompenses obtenus"
             />
 
-            <div className="rounded-[12px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] p-4 sm:p-5">
+            <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7]/75 dark:bg-[#2C2C2E]/75 p-4 sm:p-5">
               <div
                 className={`flex items-start justify-between gap-3 ${
                   historyExpanded
-                    ? 'border-b border-slate-100 pb-3.5 dark:border-[#262626]'
+                    ? 'border-b border-[var(--ios-separator)] pb-3.5'
                     : ''
                 }`}
               >
@@ -2182,7 +2184,7 @@ function MemberDetailDrawer({
                   aria-controls="member-drawer-history-panel"
                   className="flex flex-1 items-start gap-3 text-left min-w-0 cursor-pointer"
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-slate-700 dark:bg-[#161616] dark:text-[#A3A3A3]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-white dark:bg-[#1C1C1E] text-[#007AFF] dark:text-[#0A84FF]">
                     <History className="h-4 w-4" aria-hidden="true" />
                   </div>
                   {(() => {
@@ -2225,10 +2227,10 @@ function MemberDetailDrawer({
                     }
                     return (
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
+                        <h3 className="ios-headline font-bold text-[var(--ios-label)]">
                           Historique des séances ({historyCountedRegs.length})
                         </h3>
-                        <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                        <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)] tabular-nums">
                           {parts.join(' · ')}
                         </p>
                       </div>
@@ -2246,7 +2248,7 @@ function MemberDetailDrawer({
                       ? 'Replier l’historique des séances'
                       : 'Déplier l’historique des séances'
                   }
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)] cursor-pointer transition-colors"
                 >
                   <ChevronDown
                     className={`h-4 w-4 transition-transform duration-200 ${
@@ -2260,7 +2262,7 @@ function MemberDetailDrawer({
               {historyExpanded && (
                 <div id="member-drawer-history-panel" className="mt-4">
                   {member.registrations.length === 0 ? (
-                    <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+                    <p className="text-[13px] text-[var(--ios-label-secondary)]">
                       Aucune séance réservée pour le moment.
                     </p>
                   ) : (
@@ -2288,36 +2290,36 @@ function MemberDetailDrawer({
                         return (
                           <div
                             key={reg.id}
-                            className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#161616] px-3.5 py-2.5 text-sm"
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3.5 py-2.5 text-[14px]"
                           >
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <p className="font-medium text-slate-900 dark:text-[#E5E5E5] truncate">
+                                <p className="font-semibold text-[var(--ios-label)] truncate">
                                   {reg.eventTitle}
                                 </p>
                                 {isUpcoming && (
-                                  <span className="inline-flex items-center rounded-[6px] border border-emerald-200 dark:border-[#4ADE80]/30 bg-emerald-50 dark:bg-[#4ADE80]/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-[#4ADE80]">
+                                  <span className="inline-flex items-center rounded-[8px] border border-[#34C759]/30 bg-[#34C759]/12 px-1.5 py-0.5 text-[11px] font-semibold text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]">
                                     {isPermanentReg ? 'Accès permanent' : 'Participe'}
                                   </span>
                                 )}
                                 {isPastParticipated && (
-                                  <span className="inline-flex items-center rounded-[6px] border border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#1F1F1F] px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-[#A3A3A3]">
+                                  <span className="inline-flex items-center rounded-[8px] border border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ios-label-secondary)]">
                                     A participé
                                   </span>
                                 )}
                                 {isMemberCancelled && (
-                                  <span className="inline-flex items-center rounded-[6px] border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 text-[11px] font-semibold text-rose-800 dark:text-rose-300">
+                                  <span className="inline-flex items-center rounded-[8px] border border-[#FF3B30]/30 bg-[#FF3B30]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
                                     Annulé par l’adhérent
                                   </span>
                                 )}
                                 {isAdminCancelled && (
-                                  <span className="inline-flex items-center rounded-[6px] border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/35 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                                  <span className="inline-flex items-center rounded-[8px] border border-[#FF9500]/30 bg-[#FF9500]/12 px-1.5 py-0.5 text-[11px] font-semibold text-[#C93400] dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]">
                                     Annulé par l’administrateur
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-[#8E8E8E] tabular-nums">
-                                <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] text-[var(--ios-label-secondary)] tabular-nums">
+                                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                 {isPermanentReg ? (
                                   <span>
                                     Accès permanent · Sans date · Accessible partout
@@ -2329,7 +2331,7 @@ function MemberDetailDrawer({
                                       {formatFrenchTime(startDate)}
                                     </span>
                                     {isUpcoming && (
-                                      <span className="text-emerald-700 dark:text-[#4ADE80] font-semibold">
+                                      <span className="text-[#248A3D] dark:text-[#30D158] font-semibold">
                                         · À venir
                                       </span>
                                     )}
@@ -2347,10 +2349,10 @@ function MemberDetailDrawer({
                                     !reg.attended
                                   )
                                 }
-                                className={`inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-[8px] border px-3 py-1 text-xs font-semibold cursor-pointer ${
+                                className={`inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-[10px] border px-3 py-1 text-[12px] font-semibold cursor-pointer transition-colors ${
                                   reg.attended
-                                    ? 'border-emerald-200 dark:border-[#4ADE80]/30 bg-emerald-50 dark:bg-[#4ADE80]/10 text-emerald-800 dark:text-[#4ADE80]'
-                                    : 'border-slate-200 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] text-slate-600 dark:text-[#A3A3A3] hover:bg-slate-50 dark:hover:bg-[#262626]'
+                                    ? 'border-[#34C759]/30 bg-[#34C759]/12 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                                    : 'border-[var(--ios-separator)] bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[var(--ios-label-secondary)] hover:text-[var(--ios-label)]'
                                 }`}
                               >
                                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2368,12 +2370,12 @@ function MemberDetailDrawer({
           </div>
 
           {/* Delete Member Section */}
-          <div className="border-t border-slate-200 dark:border-[#262626] pt-5">
-            <div className="rounded-[12px] border border-rose-200 dark:border-rose-800/60 bg-rose-50/50 dark:bg-rose-950/30 p-4">
-              <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200">
+          <div className="border-t border-[var(--ios-separator)] pt-5">
+            <div className="rounded-[16px] border border-[#FF3B30]/30 bg-[#FF3B30]/8 dark:border-[#FF453A]/35 dark:bg-[#FF453A]/10 p-4">
+              <h4 className="text-[13px] font-bold text-[#D70015] dark:text-[#FF6961]">
                 Suppression de l’adhérent
               </h4>
-              <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">
+              <p className="mt-1 text-[13px] text-[#D70015]/85 dark:text-[#FF6961]/90">
                 Efface totalement toutes ses données de la base de données (fiche, inscriptions, paiements et notifications). Il pourra se réinscrire ultérieurement comme un nouvel adhérent.
               </p>
 
@@ -2383,14 +2385,14 @@ function MemberDetailDrawer({
                     type="button"
                     disabled={deleting}
                     onClick={onDelete}
-                    className="min-h-[40px] rounded-[10px] bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+                    className="min-h-[40px] rounded-[12px] bg-[#FF3B30] px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-[#D70015] dark:bg-[#FF453A] disabled:opacity-60 cursor-pointer"
                   >
                     {deleting ? 'Suppression...' : 'Confirmer la suppression'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="min-h-[40px] rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 py-2 text-xs font-medium text-slate-700 dark:text-[#E5E5E5] hover:bg-slate-50 dark:hover:bg-[#262626] cursor-pointer"
+                    className="min-h-[40px] rounded-[12px] border border-[var(--ios-separator)] bg-white dark:bg-[#1C1C1E] px-3 py-2 text-[13px] font-medium text-[var(--ios-label)] hover:bg-[#F2F2F7] dark:hover:bg-[#2C2C2E] cursor-pointer"
                   >
                     Annuler
                   </button>
@@ -2399,9 +2401,9 @@ function MemberDetailDrawer({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] border border-rose-300 dark:border-rose-800/60 bg-white dark:bg-[#1F1F1F] px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                  className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[#FF3B30]/35 bg-white dark:bg-[#1C1C1E] px-3.5 py-2 text-[13px] font-semibold text-[#D70015] dark:text-[#FF453A] hover:bg-[#FF3B30]/10 dark:hover:bg-[#FF453A]/15 cursor-pointer transition-colors"
                 >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                   Supprimer cet adhérent
                 </button>
               )}

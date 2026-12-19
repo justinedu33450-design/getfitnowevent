@@ -95,14 +95,14 @@ export function PasswordSettingsCard({
     <div
       className={
         onClose
-          ? 'max-h-[92vh] overflow-y-auto rounded-t-[20px] border border-slate-200 bg-white p-5 shadow-2xl dark:border-[#262626] dark:bg-[#161616] sm:rounded-[20px]'
-          : 'rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#262626] dark:bg-[#161616]'
+          ? 'max-h-[92vh] overflow-y-auto rounded-t-[24px] border border-[var(--ios-separator)] bg-white p-5 shadow-2xl dark:bg-[#1C1C1E] sm:rounded-[24px]'
+          : 'rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-5 dark:bg-[#1C1C1E]'
       }
     >
       <div
         className={`flex items-start justify-between gap-3 ${
           isBodyVisible
-            ? 'border-b border-slate-100 pb-3.5 dark:border-[#262626]'
+            ? 'border-b border-[var(--ios-separator)] pb-3.5'
             : ''
         }`}
       >
@@ -111,18 +111,18 @@ export function PasswordSettingsCard({
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="flex flex-1 items-start gap-3 text-left cursor-pointer"
+            className="flex flex-1 min-h-[44px] items-start gap-3 text-left cursor-pointer"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-slate-700 dark:bg-[#1F1F1F] dark:text-[#E5E5E5]">
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
+              <KeyRound className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
+              <h3 className="ios-headline text-black dark:text-white">
                 {hasPassword
                   ? 'Modifier mon mot de passe'
                   : 'Définir mon mot de passe de connexion'}
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+              <p className="mt-0.5 ios-footnote text-[var(--ios-label-secondary)]">
                 {hasPassword
                   ? 'Mettez à jour le mot de passe associé à votre compte.'
                   : 'Définissez un mot de passe personnel pour sécuriser votre connexion par email.'}
@@ -131,16 +131,16 @@ export function PasswordSettingsCard({
           </button>
         ) : (
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-slate-700 dark:bg-[#1F1F1F] dark:text-[#E5E5E5]">
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
+              <KeyRound className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]">
+              <h3 className="ios-headline text-black dark:text-white">
                 {hasPassword
                   ? 'Modifier mon mot de passe'
                   : 'Définir mon mot de passe de connexion'}
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+              <p className="mt-0.5 ios-footnote text-[var(--ios-label-secondary)]">
                 {hasPassword
                   ? 'Mettez à jour le mot de passe associé à votre compte.'
                   : 'Définissez un mot de passe personnel pour sécuriser votre connexion par email.'}
@@ -155,12 +155,13 @@ export function PasswordSettingsCard({
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
             aria-label={expanded ? 'Replier la section mot de passe' : 'Déplier la section mot de passe'}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-white text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
           >
             <ChevronDown
-              className={`h-4 w-4 transition-transform duration-200 ${
+              className={`h-5 w-5 transition-transform duration-200 ${
                 expanded ? 'rotate-180' : ''
               }`}
+              strokeWidth={1.75}
               aria-hidden="true"
             />
           </button>
@@ -171,9 +172,9 @@ export function PasswordSettingsCard({
             type="button"
             onClick={onClose}
             aria-label="Fermer la fenêtre de modification du mot de passe"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -188,7 +189,7 @@ export function PasswordSettingsCard({
           <div>
             <label
               htmlFor="pwd-current"
-              className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+              className="block text-[13px] font-semibold text-black dark:text-white"
             >
               Mot de passe actuel *
             </label>
@@ -200,7 +201,7 @@ export function PasswordSettingsCard({
                 autoComplete="off"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white pl-3 pr-10 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-3.5 pr-11 text-[15px] text-black focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
               />
               <button
                 type="button"
@@ -211,7 +212,7 @@ export function PasswordSettingsCard({
                     : 'Afficher le mot de passe actuel'
                 }
                 aria-pressed={showCurrentPassword}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-[10px] text-slate-400 hover:text-slate-700 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[12px] text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white cursor-pointer"
               >
                 {showCurrentPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -233,7 +234,7 @@ export function PasswordSettingsCard({
           <div>
             <label
               htmlFor="pwd-new"
-              className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+              className="block text-[13px] font-semibold text-black dark:text-white"
             >
               Nouveau mot de passe *
             </label>
@@ -247,7 +248,7 @@ export function PasswordSettingsCard({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="6 caractères minimum"
-                className="min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white pl-3 pr-10 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-3.5 pr-11 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
               />
               <button
                 type="button"
@@ -258,7 +259,7 @@ export function PasswordSettingsCard({
                     : 'Afficher le nouveau mot de passe'
                 }
                 aria-pressed={showNewPassword}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-[10px] text-slate-400 hover:text-slate-700 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[12px] text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white cursor-pointer"
               >
                 {showNewPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -272,7 +273,7 @@ export function PasswordSettingsCard({
           <div>
             <label
               htmlFor="pwd-confirm"
-              className="block text-xs font-semibold text-slate-700 dark:text-[#E5E5E5]"
+              className="block text-[13px] font-semibold text-black dark:text-white"
             >
               Confirmer le mot de passe *
             </label>
@@ -286,7 +287,7 @@ export function PasswordSettingsCard({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Répétez le mot de passe"
-                className="min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white pl-3 pr-10 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+                className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-3.5 pr-11 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
               />
               <button
                 type="button"
@@ -297,7 +298,7 @@ export function PasswordSettingsCard({
                     : 'Afficher la confirmation du mot de passe'
                 }
                 aria-pressed={showConfirmPassword}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-[10px] text-slate-400 hover:text-slate-700 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[12px] text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white cursor-pointer"
               >
                 {showConfirmPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -311,10 +312,10 @@ export function PasswordSettingsCard({
 
         {feedback && (
           <div
-            className={`rounded-[10px] border p-3 text-xs ${
+            className={`rounded-[12px] border p-3 text-[13px] ${
               feedback.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]'
-                : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200'
+                ? 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                : 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF453A]'
             }`}
           >
             {feedback.text}
@@ -325,9 +326,9 @@ export function PasswordSettingsCard({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[10px] bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[15px] font-semibold text-white hover:opacity-90 dark:bg-[#0A84FF] disabled:opacity-60 cursor-pointer"
           >
-            <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+            <KeyRound className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             {saving
               ? 'Enregistrement...'
               : hasPassword

@@ -103,7 +103,7 @@ function AttendeeAvatarCircle({ attendee }: { attendee: EventAttendeeAvatar }) {
         title={attendee.name}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
-        className="relative h-7 w-7 shrink-0 rounded-full bg-slate-100 object-cover ring-2 ring-white dark:bg-[#262626] dark:ring-[#1B1B1B]"
+        className="relative h-7 w-7 shrink-0 rounded-full bg-[#F2F2F7] object-cover ring-2 ring-white dark:bg-[#2C2C2E] dark:ring-[#1C1C1E]"
       />
     );
   }
@@ -113,7 +113,7 @@ function AttendeeAvatarCircle({ attendee }: { attendee: EventAttendeeAvatar }) {
       <span
         title={attendee.name}
         aria-label={attendee.name}
-        className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-500 ring-2 ring-white dark:border-[#333333] dark:bg-[#262626] dark:text-[#A3A3A3] dark:ring-[#1B1B1B]"
+        className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] ring-2 ring-white dark:bg-[#2C2C2E] dark:ring-[#1C1C1E]"
       >
         <User className="h-3.5 w-3.5" aria-hidden="true" />
       </span>
@@ -124,7 +124,7 @@ function AttendeeAvatarCircle({ attendee }: { attendee: EventAttendeeAvatar }) {
     <span
       title={attendee.name}
       aria-label={attendee.name}
-      className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 font-display text-[10px] font-bold text-emerald-800 ring-2 ring-white select-none dark:border-[#4ADE80]/30 dark:bg-[#1F2E24] dark:text-[#4ADE80] dark:ring-[#1B1B1B]"
+      className="relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#007AFF]/20 bg-[#007AFF]/12 text-[10px] font-semibold text-[#007AFF] ring-2 ring-white select-none dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/20 dark:text-[#0A84FF] dark:ring-[#1C1C1E]"
     >
       {getAttendeeInitials(attendee.name)}
     </span>
@@ -296,19 +296,19 @@ export function CalendarView({
 
     const statusColor =
       evalState === 'open'
-        ? 'text-emerald-700 dark:text-[#4ADE80]'
+        ? 'text-[#34C759] dark:text-[#30D158]'
         : evalState === 'closed'
-          ? 'text-amber-700 dark:text-amber-400'
+          ? 'text-[#FF9500] dark:text-[#FF9F0A]'
           : evalState === 'full' || evalState === 'cancelled'
-            ? 'text-rose-700 dark:text-rose-400'
-            : 'text-slate-500 dark:text-[#8E8E8E]';
+            ? 'text-[#FF3B30] dark:text-[#FF453A]'
+            : 'text-[var(--ios-label-secondary)]';
 
     const container =
       evalState === 'cancelled'
-        ? `border-slate-200 border-l-4 ${discStyle.leftBorder} bg-slate-100 text-slate-500 line-through hover:bg-slate-200/70 dark:border-[#262626] dark:bg-[#1F1F1F]/70 dark:text-[#8E8E8E] dark:hover:bg-[#1F1F1F]`
+        ? 'border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] line-through hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:hover:bg-[#2C2C2E]'
         : isMuted
-          ? `border-slate-200 border-l-4 ${discStyle.leftBorder} bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F]/50 dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F]`
-          : `${discStyle.border} border-l-4 ${discStyle.leftBorder} ${discStyle.cardBg} text-slate-900 dark:text-[#E5E5E5]`;
+          ? 'border-[var(--ios-separator)] bg-[#F2F2F7]/70 text-[var(--ios-label-secondary)] hover:bg-[#F2F2F7] dark:bg-[#1C1C1E]/70 dark:hover:bg-[#1C1C1E]'
+          : `${discStyle.border} ${discStyle.cardBg} text-black dark:text-white`;
 
     return {
       discStyle,
@@ -322,25 +322,22 @@ export function CalendarView({
   return (
     <section
       id="calendrier-section"
-      className="calendar-dot-backdrop w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
+      className="w-full flex-1 bg-white px-4 py-6 dark:bg-black sm:px-6 sm:py-8 lg:px-8"
     >
       <div className="mx-auto max-w-4xl space-y-5">
-      {/* Two Vertically Stacked Cards: Calendar (Top) + Selected Day Detail (Bottom) */}
       <div className="flex flex-col gap-5">
-        {/* Card 1: Calendar */}
-        <div className="overflow-hidden rounded-[16px] border border-slate-200 bg-white p-4 shadow-sm dark:border-[#262626] dark:bg-[#161616] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.85)] sm:p-5">
-          {/* Month / Period Navigation Header (#1F1F1F, radius 10px) */}
-          <div className="flex items-center justify-between rounded-[10px] bg-slate-100 px-2 py-1.5 dark:bg-[#1F1F1F]">
+        <div className="overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#1C1C1E] sm:p-5">
+          <div className="flex items-center justify-between rounded-[12px] bg-white px-2 py-1.5 dark:bg-[#2C2C2E]">
             <button
               type="button"
               onClick={handlePrev}
               aria-label="Période précédente"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white hover:text-slate-950 dark:text-[#A3A3A3] dark:hover:bg-[#2A2A2A] dark:hover:text-[#E5E5E5] cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-[12px] text-[#007AFF] transition-colors hover:bg-[#F2F2F7] dark:text-[#0A84FF] dark:hover:bg-[#3A3A3C] cursor-pointer"
             >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              <ChevronLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
 
-            <h2 className="font-display text-sm font-semibold tracking-tight text-slate-900 capitalize dark:text-[#E5E5E5] sm:text-base">
+            <h2 className="ios-headline text-black capitalize dark:text-white">
               {headerTitle}
             </h2>
 
@@ -348,9 +345,9 @@ export function CalendarView({
               type="button"
               onClick={handleNext}
               aria-label="Période suivante"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white hover:text-slate-950 dark:text-[#A3A3A3] dark:hover:bg-[#2A2A2A] dark:hover:text-[#E5E5E5] cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-[12px] text-[#007AFF] transition-colors hover:bg-[#F2F2F7] dark:text-[#0A84FF] dark:hover:bg-[#3A3A3C] cursor-pointer"
             >
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              <ChevronRight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
 
@@ -360,7 +357,7 @@ export function CalendarView({
                 {Array.from({ length: 35 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-11 sm:h-12 animate-pulse rounded-full bg-slate-100 dark:bg-[#1F1F1F]"
+                    className="h-11 sm:h-12 animate-pulse rounded-full bg-white dark:bg-[#2C2C2E]"
                   />
                 ))}
               </div>
@@ -372,7 +369,7 @@ export function CalendarView({
                 {WEEKDAY_LABELS.map((day) => (
                   <div
                     key={day}
-                    className="py-1 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#8E8E8E]"
+                    className="py-1 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--ios-label-secondary)]"
                   >
                     {day}
                   </div>
@@ -409,17 +406,17 @@ export function CalendarView({
                           setSelectedDate(dayDate);
                         }
                       }}
-                      className="group relative flex min-h-[48px] items-center justify-center rounded-xl transition-colors cursor-pointer sm:min-h-[56px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]"
+                      className="group relative flex min-h-[48px] items-center justify-center rounded-[12px] transition-colors cursor-pointer sm:min-h-[56px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]"
                     >
                       <span
-                        className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full font-sans text-sm tabular-nums transition-all sm:h-11 sm:w-11 ${
+                        className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full text-[15px] tabular-nums transition-all ${
                           isSelected
-                            ? 'bg-emerald-500 font-semibold text-white shadow-sm dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
+                            ? 'bg-[#007AFF] font-semibold text-white dark:bg-[#0A84FF]'
                             : isToday
-                              ? 'ring-1 ring-emerald-500/60 font-semibold text-slate-900 hover:bg-slate-100 dark:ring-[#4ADE80]/50 dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F]'
+                              ? 'bg-[#007AFF]/12 font-semibold text-[#007AFF] hover:bg-[#007AFF]/20 dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
                               : isCurrentMonth
-                                ? 'font-medium text-slate-800 hover:bg-slate-100 dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F]'
-                                : 'font-normal text-slate-300 hover:bg-slate-50 dark:text-[#525252] dark:hover:bg-[#1B1B1B]'
+                                ? 'font-normal text-black hover:bg-white dark:text-white dark:hover:bg-[#2C2C2E]'
+                                : 'font-normal text-[var(--ios-label-tertiary)] hover:bg-white/60 dark:hover:bg-[#2C2C2E]/60'
                         }`}
                       >
                         {dayDate.getDate()}
@@ -428,12 +425,12 @@ export function CalendarView({
                             aria-hidden="true"
                             className={`absolute -right-1 -top-1 inline-flex items-center justify-center rounded-full ring-2 tabular-nums leading-none ${
                               dayEvents.length > 1
-                                ? 'h-[16px] min-w-[16px] px-1 text-[10px] font-bold text-white dark:text-[#0A0A0A]'
-                                : 'h-[13px] w-[13px]'
+                                ? 'h-[17px] min-w-[17px] px-1 text-[11px] font-semibold text-white'
+                                : 'h-[12px] w-[12px]'
                             } ${
                               isSelected
-                                ? 'bg-emerald-700 ring-white dark:bg-[#4ADE80] dark:ring-[#161616]'
-                                : 'bg-emerald-600 ring-white dark:bg-[#4ADE80] dark:ring-[#161616]'
+                                ? 'bg-[#34C759] ring-[#F2F2F7] dark:bg-[#30D158] dark:ring-[#1C1C1E]'
+                                : 'bg-[#007AFF] ring-[#F2F2F7] dark:bg-[#0A84FF] dark:ring-[#1C1C1E]'
                             }`}
                           >
                             {dayEvents.length > 1 ? dayEvents.length : null}
@@ -450,7 +447,7 @@ export function CalendarView({
                           }}
                           title="Planifier une séance ce jour"
                           aria-label={`Planifier une séance le ${formatFrenchDateLong(dayDate)}`}
-                          className="hidden h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:bg-[#262626] dark:hover:text-[#4ADE80] sm:group-hover:inline-flex absolute right-1 bottom-1 cursor-pointer"
+                          className="hidden h-5 w-5 items-center justify-center rounded-full text-[var(--ios-label-secondary)] hover:bg-black/[0.06] hover:text-[#007AFF] dark:hover:bg-white/[0.1] dark:hover:text-[#0A84FF] sm:group-hover:inline-flex absolute right-1 bottom-1 cursor-pointer"
                         >
                           <Plus className="h-3 w-3" aria-hidden="true" />
                         </button>
@@ -462,7 +459,7 @@ export function CalendarView({
             </div>
           ) : (
             /* Week View */
-            <div className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 dark:divide-[#262626] dark:border-[#262626]">
+            <div className="mt-4 divide-y divide-[var(--ios-separator)] overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-white dark:bg-[#2C2C2E]">
               {weekDays.map((dayDate) => {
                 const isToday = isSameCalendarDay(dayDate, today);
                 const isSelected = isSameCalendarDay(dayDate, selectedDate);
@@ -476,8 +473,8 @@ export function CalendarView({
                     onClick={() => setSelectedDate(dayDate)}
                     className={`flex flex-col gap-3 p-3.5 sm:p-4 md:flex-row md:items-start md:gap-4 transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-emerald-50/40 dark:bg-[#1C1C1C]'
-                        : 'hover:bg-slate-50/70 dark:hover:bg-[#1B1B1B]'
+                        ? 'bg-[#007AFF]/[0.06] dark:bg-[#0A84FF]/[0.1]'
+                        : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 md:w-36 md:shrink-0 xl:w-44">
@@ -485,8 +482,8 @@ export function CalendarView({
                         <p
                           className={`text-sm font-semibold capitalize ${
                             isSelected
-                              ? 'text-emerald-700 dark:text-[#4ADE80]'
-                              : 'text-slate-900 dark:text-[#E5E5E5]'
+                              ? 'text-[#007AFF] dark:text-[#0A84FF]'
+                              : 'text-black dark:text-white'
                           }`}
                         >
                           {new Intl.DateTimeFormat('fr-FR', {
@@ -496,7 +493,7 @@ export function CalendarView({
                           }).format(dayDate)}
                         </p>
                         {isToday && (
-                          <span className="text-xs font-medium text-emerald-700 dark:text-[#4ADE80]">
+                          <span className="text-xs font-medium text-[#007AFF] dark:text-[#0A84FF]">
                             Aujourd’hui
                           </span>
                         )}
@@ -508,7 +505,7 @@ export function CalendarView({
                             e.stopPropagation();
                             onCreateEventForDate(dayDate);
                           }}
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-[#262626] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-[#007AFF] dark:bg-[#1C1C1E] dark:hover:text-[#0A84FF] cursor-pointer"
                           title="Ajouter une séance ce jour"
                         >
                           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -518,7 +515,7 @@ export function CalendarView({
 
                     <div className="min-w-0 flex-1 space-y-2.5">
                       {dayEvents.length === 0 ? (
-                        <p className="py-1 text-xs text-slate-400 dark:text-[#525252]">
+                        <p className="py-1 text-xs text-[var(--ios-label-tertiary)]">
                           Aucune séance programmée
                         </p>
                       ) : (
@@ -550,7 +547,7 @@ export function CalendarView({
                                   onSelectEvent(ev);
                                 }
                               }}
-                              className={`flex w-full min-w-0 flex-col gap-3 rounded-lg border p-3 sm:p-3.5 text-left transition-colors cursor-pointer xl:flex-row xl:items-center xl:justify-between xl:gap-4 ${style.container}`}
+                              className={`flex w-full min-w-0 flex-col gap-3 rounded-[14px] border p-3 sm:p-3.5 text-left transition-colors cursor-pointer xl:flex-row xl:items-center xl:justify-between xl:gap-4 ${style.container}`}
                             >
                               <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start">
                                 {coverImageSrc && (
@@ -564,7 +561,7 @@ export function CalendarView({
                                       });
                                     }}
                                     aria-label={`Agrandir le visuel de ${ev.title}`}
-                                    className="group relative aspect-[16/9] w-full overflow-hidden rounded-md border border-slate-200/80 bg-slate-900 dark:border-[#262626] sm:aspect-auto sm:h-20 sm:w-28 sm:shrink-0 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]"
+                                    className="group relative aspect-[16/9] w-full overflow-hidden rounded-[10px] border border-[var(--ios-separator)] bg-black sm:aspect-auto sm:h-20 sm:w-28 sm:shrink-0 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]"
                                   >
                                     <img
                                       src={coverImageSrc}
@@ -573,7 +570,7 @@ export function CalendarView({
                                       style={{ objectPosition: coverImagePosition }}
                                       loading="lazy"
                                     />
-                                    <span className="pointer-events-none absolute bottom-1 right-1 inline-flex items-center justify-center rounded bg-slate-950/65 p-1 text-white/95 backdrop-blur-xs">
+                                    <span className="pointer-events-none absolute bottom-1 right-1 inline-flex items-center justify-center rounded-[6px] bg-black/65 p-1 text-white/95 backdrop-blur-md">
                                       <Maximize2 className="h-3 w-3" aria-hidden="true" />
                                     </span>
                                   </button>
@@ -587,7 +584,7 @@ export function CalendarView({
                                       )}
                                     </span>
                                     <span
-                                      className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold bg-white dark:bg-[#161616] shrink-0 ${style.discStyle.border} ${style.discStyle.text}`}
+                                      className={`inline-flex items-center gap-1 rounded-[6px] border px-1.5 py-0.5 text-[11px] font-semibold bg-white dark:bg-[#1C1C1E] shrink-0 ${style.discStyle.border} ${style.discStyle.text}`}
                                     >
                                       <DisciplineIcon
                                         disciplineName={ev.discipline}
@@ -607,10 +604,10 @@ export function CalendarView({
                                     )}
                                   </div>
 
-                                  <div className="space-y-0.5 text-xs text-slate-600 dark:text-[#A3A3A3]">
+                                  <div className="space-y-0.5 text-xs text-[var(--ios-label-secondary)]">
                                     <p className="flex items-start gap-1.5 min-w-0">
                                       <MapPin
-                                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-[#737373]"
+                                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ios-label-tertiary)]"
                                         aria-hidden="true"
                                       />
                                       <span className="break-words">
@@ -620,7 +617,7 @@ export function CalendarView({
                                     </p>
                                     <p className="flex items-center gap-1.5 min-w-0 text-[11px]">
                                       <UserCheck
-                                        className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-[#737373]"
+                                        className="h-3.5 w-3.5 shrink-0 text-[var(--ios-label-tertiary)]"
                                         aria-hidden="true"
                                       />
                                       <span className="truncate">
@@ -631,18 +628,18 @@ export function CalendarView({
                                 </div>
                               </div>
 
-                              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5 dark:border-[#262626] xl:border-t-0 xl:pt-0 xl:flex-nowrap xl:shrink-0 xl:justify-end">
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ios-separator)] pt-2.5 xl:border-t-0 xl:pt-0 xl:flex-nowrap xl:shrink-0 xl:justify-end">
                                 <div className="flex flex-wrap items-center gap-1.5 xl:justify-end">
                                   {registeredEventIds?.has(ev.id) && (
-                                    <span className="inline-flex items-center rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]">
+                                    <span className="inline-flex items-center rounded-[6px] border border-[#34C759]/25 bg-[#34C759]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]">
                                       Inscrit
                                     </span>
                                   )}
                                   <span
                                     className={`inline-flex items-center rounded-[6px] border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                                       ev.isPaid
-                                        ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300'
-                                        : 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
+                                        ? 'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
+                                        : 'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]'
                                     }`}
                                   >
                                     {formatEventPrice(ev)}
@@ -673,16 +670,15 @@ export function CalendarView({
           )}
         </div>
 
-        {/* Card 2: Selected Day Detail / Context Panel */}
         <aside
           id="day-agenda-panel"
-          className="flex flex-col rounded-[16px] border border-slate-200 bg-white p-4 shadow-sm dark:border-[#262626] dark:bg-[#161616] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.85)] sm:p-5"
+          className="flex flex-col rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#1C1C1E] sm:p-5"
         >
           <div>
             <div
               className={`flex items-center justify-between gap-3 ${
                 dayAgendaExpanded
-                  ? 'border-b border-slate-100 pb-4 dark:border-[#262626]'
+                  ? 'border-b border-[var(--ios-separator)] pb-4'
                   : ''
               }`}
             >
@@ -691,15 +687,15 @@ export function CalendarView({
                 onClick={() => setDayAgendaExpanded((prev) => !prev)}
                 aria-expanded={dayAgendaExpanded}
                 aria-controls="day-agenda-panel-body"
-                className="flex-1 text-left min-w-0 cursor-pointer"
+                className="min-h-[44px] flex-1 text-left min-w-0 cursor-pointer"
               >
-                <div className="flex items-center gap-2 text-emerald-700 dark:text-[#4ADE80]">
-                  <CalendarIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <h3 className="font-display text-base font-semibold capitalize sm:text-lg">
+                <div className="flex items-center gap-2 text-[#007AFF] dark:text-[#0A84FF]">
+                  <CalendarIcon className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <h3 className="ios-title-3 font-semibold capitalize text-black dark:text-white">
                     {formatFrenchDateLong(selectedDate)}
                   </h3>
                 </div>
-                <p className="mt-1 text-xs text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                <p className="ios-footnote mt-1 text-[var(--ios-label-secondary)] tabular-nums">
                   {eventsForSelectedDay.length === 0
                     ? 'Aucune séance ce jour'
                     : `${eventsForSelectedDay.length} séance${eventsForSelectedDay.length > 1 ? 's' : ''} ce jour`}
@@ -716,10 +712,10 @@ export function CalendarView({
                     ? 'Replier le programme du jour sélectionné'
                     : 'Déplier le programme du jour sélectionné'
                 }
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-white text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
               >
                 <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-200 ${
+                  className={`h-5 w-5 transition-transform duration-200 ${
                     dayAgendaExpanded ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
@@ -735,15 +731,15 @@ export function CalendarView({
                       <div
                         role="group"
                         aria-label="Afficher le programme du jour en liste ou sur une carte"
-                        className="flex items-center gap-1 rounded-[10px] bg-slate-100 p-1 dark:bg-[#1F1F1F]"
+                        className="flex items-center gap-1 rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]"
                       >
                         <button
                           type="button"
                           onClick={() => setDayDisplayMode('list')}
-                          className={`inline-flex min-h-[32px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                          className={`inline-flex min-h-[32px] items-center gap-1 rounded-[8px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                             dayDisplayMode === 'list'
-                              ? 'bg-white text-slate-900 shadow-sm dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:font-semibold'
-                              : 'text-slate-600 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                              ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
+                              : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                           }`}
                         >
                           <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -752,10 +748,10 @@ export function CalendarView({
                         <button
                           type="button"
                           onClick={() => setDayDisplayMode('map')}
-                          className={`inline-flex min-h-[32px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                          className={`inline-flex min-h-[32px] items-center gap-1 rounded-[8px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                             dayDisplayMode === 'map'
-                              ? 'bg-white text-slate-900 shadow-sm dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:font-semibold'
-                              : 'text-slate-600 hover:text-slate-900 dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                              ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
+                              : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
                           }`}
                         >
                           <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -770,7 +766,7 @@ export function CalendarView({
                       <button
                         type="button"
                         onClick={() => onCreateEventForDate(selectedDate)}
-                        className="inline-flex min-h-[38px] items-center gap-1 rounded-[10px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A] whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex min-h-[38px] items-center gap-1 rounded-[10px] border border-[var(--ios-separator)] bg-white px-3 py-1.5 text-xs font-semibold text-black hover:bg-black/[0.04] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         Planifier
@@ -781,24 +777,25 @@ export function CalendarView({
 
             <div className="mt-4 space-y-3">
               {eventsForSelectedDay.length === 0 ? (
-                <div className="rounded-[12px] border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center dark:border-[#262626] dark:bg-[#1B1B1B]">
+                <div className="rounded-[16px] bg-white p-6 text-center dark:bg-[#2C2C2E]">
                   <CalendarIcon
-                    className="mx-auto h-7 w-7 text-slate-400 dark:text-[#525252]"
+                    className="mx-auto h-7 w-7 text-[var(--ios-label-secondary)]"
+                    strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                  <p className="mt-2 text-sm font-medium text-slate-700 dark:text-[#E5E5E5]">
+                  <p className="ios-headline mt-2 text-black dark:text-white">
                     Aucune séance ce jour
                   </p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                  <p className="ios-footnote mt-1 text-[var(--ios-label-secondary)]">
                     Sélectionnez une autre date sur le calendrier ou consultez la liste des séances.
                   </p>
                   {isCoach && (
                     <button
                       type="button"
                       onClick={() => onCreateEventForDate(selectedDate)}
-                      className="mt-4 inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                      className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 py-2 text-[15px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
                     >
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Plus className="h-4 w-4" aria-hidden="true" />
                       Créer une séance ce jour
                     </button>
                   )}
@@ -812,7 +809,7 @@ export function CalendarView({
                     heightClass="h-[300px] sm:h-[360px]"
                     onSelectEvent={onSelectEvent}
                   />
-                  <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+                  <p className="text-xs text-[var(--ios-label-secondary)]">
                     {eventsForSelectedDay.length} séance
                     {eventsForSelectedDay.length > 1 ? 's' : ''} ce jour · Touchez un repère sur la carte pour ouvrir la réservation.
                   </p>
@@ -843,7 +840,7 @@ export function CalendarView({
                       return (
                         <div
                           key={ev.id}
-                          className={`flex flex-col overflow-hidden rounded-[12px] border border-slate-200 border-l-4 ${discStyle.leftBorder} bg-white transition-colors hover:border-slate-300 dark:border-[#262626] dark:bg-[#1B1B1B] dark:hover:border-[#3A3A3A] shrink-0 snap-start ${
+                          className={`flex flex-col overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-white transition-colors dark:bg-[#2C2C2E] shrink-0 snap-start ${
                             eventsForSelectedDay.length > 1
                               ? 'w-[88%] sm:w-[76%] md:w-[68%]'
                               : 'w-full'
@@ -859,7 +856,7 @@ export function CalendarView({
                             })
                           }
                           aria-label={`Agrandir le visuel de ${ev.title}`}
-                          className="group relative block aspect-[16/7] w-full overflow-hidden border-b border-slate-200/80 bg-slate-900 dark:border-[#262626] dark:bg-[#0E0E0E] cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4ADE80]"
+                          className="group relative block aspect-[16/7] w-full overflow-hidden border-b border-[var(--ios-separator)] bg-black cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#007AFF]"
                         >
                           <img
                             src={coverImageSrc}
@@ -868,14 +865,14 @@ export function CalendarView({
                             style={{ objectPosition: coverImagePosition }}
                             loading="lazy"
                           />
-                          <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[6px] bg-slate-950/65 px-2 py-1 text-[11px] font-medium text-white/95 backdrop-blur-xs transition-colors group-hover:bg-slate-950/85">
+                          <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[8px] bg-black/65 px-2 py-1 text-[11px] font-medium text-white/95 backdrop-blur-md transition-colors group-hover:bg-black/85">
                             <Maximize2 className="h-3 w-3" aria-hidden="true" />
                             Agrandir
                           </span>
                         </button>
                       )}
                       <div className="flex flex-1 flex-col p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ios-label-secondary)]">
                         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold shrink-0 ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
@@ -890,19 +887,19 @@ export function CalendarView({
                           <span
                             className={`inline-flex items-center rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 ${
                               ev.isPaid
-                                ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300'
-                                : 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
+                                ? 'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
+                                : 'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]'
                             }`}
                           >
                             {formatEventPrice(ev)}
                           </span>
                           {registeredEventIds?.has(ev.id) && (
-                            <span className="inline-flex items-center rounded-[6px] border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] shrink-0">
+                            <span className="inline-flex items-center rounded-[6px] border border-[#34C759]/25 bg-[#34C759]/10 px-2 py-0.5 text-[11px] font-semibold text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158] shrink-0">
                               Inscrit
                             </span>
                           )}
                           {Array.isArray(ev.exercises) && ev.exercises.length > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 shrink-0 tabular-nums">
+                            <span className="inline-flex items-center gap-1 rounded-[6px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] shrink-0 tabular-nums">
                               <Dumbbell className="h-3 w-3 shrink-0" aria-hidden="true" />
                               Sur mesure · {ev.exercises.length} ex.
                             </span>
@@ -916,13 +913,13 @@ export function CalendarView({
                           <span
                             className={`inline-flex items-center gap-1 font-semibold shrink-0 ${
                               evalInfo.state === 'open'
-                                ? 'text-emerald-700 dark:text-[#4ADE80]'
+                                ? 'text-[#248A3D] dark:text-[#30D158]'
                                 : evalInfo.state === 'closed'
-                                  ? 'text-amber-700 dark:text-amber-400'
+                                  ? 'text-[#C93400] dark:text-[#FF9F0A]'
                                   : evalInfo.state === 'full' ||
                                       evalInfo.state === 'cancelled'
-                                    ? 'text-rose-700 dark:text-rose-400'
-                                    : 'text-slate-500 dark:text-[#8E8E8E]'
+                                    ? 'text-[#D70015] dark:text-[#FF453A]'
+                                    : 'text-[var(--ios-label-secondary)]'
                             }`}
                           >
                             {evalInfo.statusLabel}
@@ -937,12 +934,12 @@ export function CalendarView({
                         </div>
                       </div>
 
-                      <h4 className="mt-1.5 font-display text-base font-semibold text-slate-900 dark:text-[#E5E5E5]">
+                      <h4 className="ios-headline mt-1.5 text-black dark:text-white">
                         {ev.title}
                       </h4>
 
                       {ev.objective && (
-                        <p className="mt-1 truncate text-xs font-medium text-emerald-700 dark:text-[#4ADE80]">
+                        <p className="mt-1 truncate text-xs font-medium text-[#007AFF] dark:text-[#0A84FF]">
                           Objectif : {ev.objective}
                         </p>
                       )}
@@ -955,9 +952,9 @@ export function CalendarView({
                         </div>
                       )}
 
-                      <div className="mt-2.5 space-y-1.5 text-xs text-slate-600 dark:text-[#A3A3A3]">
+                      <div className="mt-2.5 space-y-1.5 text-xs text-[var(--ios-label-secondary)]">
                         <div className="flex items-center gap-2 tabular-nums">
-                          <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
+                          <Clock className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
                           <span>
                             {formatTimeRange(
                               ev.startAt.toDate(),
@@ -969,14 +966,14 @@ export function CalendarView({
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <MapPin className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
+                          <MapPin className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
                           <span className="truncate">
                             {ev.location} · {ev.city}
                             {ev.region ? `, ${ev.region}` : ''}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <UserCheck className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
+                          <UserCheck className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
                           <span className="truncate">
                             {(() => {
                               const names = getEventCoachNames(ev);
@@ -997,12 +994,12 @@ export function CalendarView({
                           if (!safeExternalUrl) return null;
                           return (
                             <div className="flex items-center gap-2">
-                              <ExternalLink className="h-3.5 w-3.5 text-emerald-600 dark:text-[#4ADE80] shrink-0" aria-hidden="true" />
+                              <ExternalLink className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF] shrink-0" aria-hidden="true" />
                               <a
                                 href={safeExternalUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="truncate font-medium text-emerald-700 hover:underline dark:text-[#4ADE80]"
+                                className="truncate font-medium text-[#007AFF] hover:underline dark:text-[#0A84FF]"
                               >
                                 {formatExternalUrlLabel(safeExternalUrl)}
                               </a>
@@ -1012,7 +1009,7 @@ export function CalendarView({
                       </div>
 
                       {ev.isPaid && (
-                        <p className="mt-2 text-[11px] text-amber-800 dark:text-amber-300 tabular-nums">
+                        <p className="mt-2 text-[11px] text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
                           Séance payante · {formatEventPrice(ev)} ({formatPaymentModeLabel(ev.paymentMode)})
                         </p>
                       )}
@@ -1020,8 +1017,8 @@ export function CalendarView({
                       <p
                         className={`mt-2 text-xs ${
                           evalInfo.state === 'cancelled'
-                            ? 'font-medium text-rose-700 dark:text-rose-400'
-                            : 'text-slate-500 dark:text-[#8E8E8E]'
+                            ? 'font-medium text-[#D70015] dark:text-[#FF453A]'
+                            : 'text-[var(--ios-label-secondary)]'
                         }`}
                       >
                         {evalInfo.helperText}
@@ -1066,7 +1063,7 @@ export function CalendarView({
                               {extraCount > 0 && (
                                 <span
                                   title={`+${extraCount} autre${extraCount > 1 ? 's' : ''} inscrit${extraCount > 1 ? 's' : ''}`}
-                                  className="relative inline-flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 px-1 text-[11px] font-bold tabular-nums text-slate-700 ring-2 ring-white dark:border-[#3A3A3A] dark:bg-[#262626] dark:text-[#E5E5E5] dark:ring-[#1B1B1B]"
+                                  className="relative inline-flex h-7 min-w-[28px] shrink-0 items-center justify-center rounded-full border border-[var(--ios-separator)] bg-[#F2F2F7] px-1 text-[11px] font-bold tabular-nums text-black ring-2 ring-white dark:bg-[#1C1C1E] dark:text-white dark:ring-[#2C2C2E]"
                                 >
                                   +{extraCount}
                                 </span>
@@ -1094,7 +1091,7 @@ export function CalendarView({
                         return (
                           <div className="mt-auto pt-3 space-y-2">
                             {showClosedMessageCta && (
-                              <p className="text-[11px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                              <p className="text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
                                 Message au coach possible jusqu’à {formatFrenchTime(ev.startAt.toDate())}
                               </p>
                             )}
@@ -1103,19 +1100,19 @@ export function CalendarView({
                                 <button
                                   type="button"
                                   onClick={() => onMessageCoach(ev)}
-                                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-emerald-700 bg-white px-3 py-2 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 dark:border-[#4ADE80]/40 dark:bg-[#161616] dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/10 cursor-pointer"
+                                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#F2F2F7] px-3 py-2 text-[15px] font-semibold text-[#007AFF] transition-colors hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:text-[#0A84FF] dark:hover:bg-[#3A3A3C] cursor-pointer"
                                 >
-                                  <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
                                   Écrire au coach
                                 </button>
                               )}
                               <button
                                 type="button"
                                 onClick={() => onSelectEvent(ev)}
-                                className={`min-h-[44px] flex-1 rounded-[10px] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                                className={`min-h-[44px] flex-1 rounded-[12px] px-4 py-2 text-[15px] font-semibold transition-colors cursor-pointer ${
                                   canBookFromCard
-                                    ? 'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E]'
-                                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#222222] dark:text-[#E5E5E5] dark:hover:bg-[#2A2A2A]'
+                                    ? 'bg-[#007AFF] text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0]'
+                                    : 'bg-[#F2F2F7] text-black hover:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-[#3A3A3C]'
                                 }`}
                               >
                                 {evalInfo.state === 'open' && hasSpots
@@ -1147,8 +1144,8 @@ export function CalendarView({
                           aria-current={carouselIndex === idx ? 'true' : undefined}
                           className={`h-2 rounded-full transition-all cursor-pointer ${
                             carouselIndex === idx
-                              ? 'w-5 bg-emerald-600 dark:bg-[#4ADE80]'
-                              : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-[#3A3A3A] dark:hover:bg-[#525252]'
+                              ? 'w-5 bg-[#007AFF] dark:bg-[#0A84FF]'
+                              : 'w-2 bg-black/20 hover:bg-black/40 dark:bg-white/25 dark:hover:bg-white/40'
                           }`}
                         />
                       ))}
@@ -1162,7 +1159,7 @@ export function CalendarView({
           </div>
 
           {dayAgendaExpanded && (
-            <div className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500 dark:border-[#262626] dark:text-[#8E8E8E]">
+            <div className="mt-6 border-t border-[var(--ios-separator)] pt-4 text-xs text-[var(--ios-label-secondary)]">
               Règle d’inscription : chaque séance reste ouverte jusqu’à l’heure de début ou selon le délai de clôture défini par le coach lors de sa création. Les événements passés ou annulés restent affichés puis sont supprimés 30 jours après la fin de la séance.
             </div>
           )}

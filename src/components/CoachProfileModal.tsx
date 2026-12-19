@@ -102,10 +102,10 @@ function LocationDropdownField({
     <div ref={containerRef} className="relative">
       <label
         htmlFor={id}
-        className={`block text-xs font-semibold ${
+        className={`block text-[13px] font-semibold ${
           disabled
-            ? 'text-slate-400 dark:text-[#525252]'
-            : 'text-slate-700 dark:text-[#A3A3A3]'
+            ? 'text-[var(--ios-label-tertiary)]'
+            : 'text-black dark:text-white'
         }`}
       >
         {label}
@@ -121,18 +121,16 @@ function LocationDropdownField({
           onClick={() => {
             if (!disabled) setOpen((prev) => !prev);
           }}
-          className={`flex min-h-[44px] min-w-0 flex-1 items-center justify-between gap-2 rounded-[10px] border px-3 text-left text-sm transition-colors ${
+          className={`flex min-h-[44px] min-w-0 flex-1 items-center justify-between gap-2 rounded-[12px] border px-3 text-left text-[15px] transition-colors ${
             disabled
-              ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-[#222222] dark:bg-[#141414] dark:text-[#525252]'
-              : 'cursor-pointer border-slate-300 bg-white text-slate-900 hover:border-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:border-[#3A3A3A] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20'
+              ? 'cursor-not-allowed border-[var(--ios-separator)] bg-[#F2F2F7]/60 text-[var(--ios-label-tertiary)] dark:bg-[#2C2C2E]/40'
+              : 'cursor-pointer border-[var(--ios-separator)] bg-[#F2F2F7] text-black hover:border-[#007AFF]/50 focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]'
           }`}
         >
           <span
             className={`truncate ${
               !value
-                ? disabled
-                  ? 'text-slate-400 dark:text-[#525252]'
-                  : 'text-slate-400 dark:text-[#6B6B6B]'
+                ? 'text-[var(--ios-label-tertiary)]'
                 : ''
             }`}
           >
@@ -143,8 +141,8 @@ function LocationDropdownField({
               open ? 'rotate-180' : ''
             } ${
               disabled
-                ? 'text-slate-300 dark:text-[#404040]'
-                : 'text-slate-400 dark:text-[#8E8E8E]'
+                ? 'text-[var(--ios-label-tertiary)]'
+                : 'text-[var(--ios-label-secondary)]'
             }`}
             aria-hidden="true"
           />
@@ -159,7 +157,7 @@ function LocationDropdownField({
             }}
             title={addButtonLabel}
             aria-label={addButtonLabel}
-            className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[10px] border border-emerald-300 bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/12 text-[#007AFF] transition-colors hover:bg-[#007AFF]/20 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] cursor-pointer"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -170,19 +168,19 @@ function LocationDropdownField({
         <div
           role="listbox"
           aria-labelledby={id}
-          className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-60 overflow-y-auto rounded-[12px] border border-slate-200 bg-white p-1.5 shadow-xl dark:border-[#262626] dark:bg-[#1A1A1A]"
+          className="ios-material absolute left-0 right-0 top-full z-40 mt-1.5 max-h-60 overflow-y-auto rounded-[16px] border border-[var(--ios-separator)] p-1.5 shadow-xl"
         >
           {showAddButton && addButtonPlacement === 'inside' && (
-            <div className="sticky top-0 z-10 mb-1 border-b border-slate-100 bg-white pb-1.5 dark:border-[#262626] dark:bg-[#1A1A1A]">
+            <div className="sticky top-0 z-10 mb-1 border-b border-[var(--ios-separator)] pb-1.5">
               <button
                 type="button"
                 onClick={() => {
                   setOpen(false);
                   onOpenAddModal();
                 }}
-                className="flex w-full items-center gap-2 rounded-[8px] bg-emerald-50 px-2.5 py-2 text-left text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+                className="flex min-h-[40px] w-full items-center gap-2 rounded-[10px] bg-[#007AFF]/12 px-2.5 py-2 text-left text-[13px] font-semibold text-[#007AFF] transition-colors hover:bg-[#007AFF]/20 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] cursor-pointer"
               >
-                <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{addButtonLabel}</span>
               </button>
             </div>
@@ -195,14 +193,14 @@ function LocationDropdownField({
                 onClear();
                 setOpen(false);
               }}
-              className="mb-1 flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-[#8E8E8E] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+              className="mb-1 flex min-h-[36px] w-full items-center justify-between rounded-[10px] px-2.5 py-1.5 text-left text-[13px] font-medium text-[var(--ios-label-secondary)] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
             >
               <span>— Effacer la sélection —</span>
             </button>
           )}
 
           {options.length === 0 ? (
-            <p className="px-2.5 py-2 text-xs text-slate-500 dark:text-[#8E8E8E]">
+            <p className="px-2.5 py-2 text-[13px] text-[var(--ios-label-secondary)]">
               {emptyListText}
             </p>
           ) : (
@@ -212,10 +210,10 @@ function LocationDropdownField({
                 return (
                   <div
                     key={option}
-                    className={`flex items-center justify-between gap-1 rounded-[8px] px-1.5 py-1 text-sm ${
+                    className={`flex items-center justify-between gap-1 rounded-[10px] px-1.5 py-1 text-[15px] ${
                       isSelected
-                        ? 'bg-emerald-50 text-emerald-800 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                        : 'text-slate-700 hover:bg-slate-100 dark:text-[#E5E5E5] dark:hover:bg-[#242424]'
+                        ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]'
+                        : 'text-black hover:bg-black/5 dark:text-white dark:hover:bg-white/10'
                     }`}
                   >
                     <button
@@ -226,7 +224,7 @@ function LocationDropdownField({
                         onSelect(option);
                         setOpen(false);
                       }}
-                      className={`min-w-0 flex-1 truncate px-1.5 py-1 text-left cursor-pointer ${
+                      className={`min-w-0 flex-1 truncate px-2 py-1.5 text-left cursor-pointer ${
                         isSelected ? 'font-semibold' : 'font-normal'
                       }`}
                     >
@@ -240,7 +238,7 @@ function LocationDropdownField({
                       }}
                       title={`Supprimer ${option}`}
                       aria-label={`Supprimer ${option}`}
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-[#737373] dark:hover:bg-rose-950/50 dark:hover:text-rose-400 cursor-pointer"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[var(--ios-label-secondary)] transition-colors hover:bg-[#FF3B30]/12 hover:text-[#FF3B30] dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A] cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -704,36 +702,37 @@ export function CoachProfileModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="coach-profile-modal-title"
-        className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-xs dark:bg-black/75 sm:items-center sm:p-4"
+        className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
         onClick={onClose}
       >
         <div
           id="coach-profile-modal"
           onClick={(e) => e.stopPropagation()}
-          className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[20px] border border-slate-200 bg-white shadow-2xl dark:border-[#262626] dark:bg-[#161616] sm:max-w-2xl sm:rounded-[20px]"
+          className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[24px] border border-[var(--ios-separator)] bg-white shadow-2xl dark:bg-[#1C1C1E] sm:max-w-2xl sm:rounded-[24px]"
         >
-          <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-[#262626]">
+          <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+          <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] px-5 py-4">
             <div className="flex min-w-0 items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-900 dark:bg-[#4ADE80]/15 text-white dark:text-[#4ADE80]">
-                <UserCog className="h-5 w-5" aria-hidden="true" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
+                <UserCog className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3
                     id="coach-profile-modal-title"
-                    className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]"
+                    className="ios-headline text-black dark:text-white"
                   >
                     Ma fiche de renseignement coach
                   </h3>
                   {getCoachPricingItems(myAdminRecord?.pricing).length > 0 && (
-                    <span className="text-[11px] font-semibold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                    <span className="text-[12px] font-semibold text-[#248A3D] dark:text-[#30D158] tabular-nums">
                       · {getCoachPricingItems(myAdminRecord?.pricing).length} tarif
                       {getCoachPricingItems(myAdminRecord?.pricing).length > 1 ? 's' : ''}{' '}
                       configuré{getCoachPricingItems(myAdminRecord?.pricing).length > 1 ? 's' : ''}
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                <p className="mt-0.5 ios-footnote text-[var(--ios-label-secondary)]">
                   Personnalisez votre nom affiché, vos spécialités, coordonnées, présentation et vos propres tarifs.
                 </p>
               </div>
@@ -742,9 +741,9 @@ export function CoachProfileModal({
               type="button"
               onClick={onClose}
               aria-label="Fermer la fenêtre du profil coach"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
 
@@ -766,7 +765,7 @@ export function CoachProfileModal({
                 <div>
                   <label
                     htmlFor="coach-profile-name"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    className="block text-[13px] font-semibold text-black dark:text-white"
                   >
                     Nom affiché (sur les séances) *
                   </label>
@@ -779,14 +778,14 @@ export function CoachProfileModal({
                     value={profileName}
                     onChange={(e) => setProfileName(e.target.value)}
                     placeholder="Ex. David Frosio"
-                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="coach-profile-specialty"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    className="block text-[13px] font-semibold text-black dark:text-white"
                   >
                     Spécialités sportives
                   </label>
@@ -797,14 +796,14 @@ export function CoachProfileModal({
                     value={profileSpecialty}
                     onChange={(e) => setProfileSpecialty(e.target.value)}
                     placeholder="Ex. HIIT, Préparation physique, Running"
-                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="coach-profile-birthdate"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    className="block text-[13px] font-semibold text-black dark:text-white"
                   >
                     Date de naissance
                   </label>
@@ -816,12 +815,12 @@ export function CoachProfileModal({
                       max={todayIso}
                       value={profileBirthDate}
                       onChange={(e) => setProfileBirthDate(e.target.value)}
-                      className="min-h-[44px] min-w-0 flex-1 rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                      className="min-h-[44px] min-w-0 flex-1 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[15px] text-black tabular-nums focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
                     />
                     <div
                       aria-live="polite"
                       title="Âge calculé automatiquement"
-                      className="flex min-h-[44px] shrink-0 items-center rounded-[10px] border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 tabular-nums dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5]"
+                      className="flex min-h-[44px] shrink-0 items-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3 text-[13px] font-semibold text-black tabular-nums dark:bg-[#2C2C2E] dark:text-white"
                     >
                       {computedCoachAge !== null ? `${computedCoachAge} ans` : 'Âge : —'}
                     </div>
@@ -831,15 +830,15 @@ export function CoachProfileModal({
                 <div>
                   <label
                     htmlFor="coach-profile-phone"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    className="block text-[13px] font-semibold text-black dark:text-white"
                   >
                     Téléphone professionnel
                   </label>
-                  <div className="mt-1 flex min-h-[44px] w-full items-stretch overflow-hidden rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] focus-within:border-emerald-600 dark:focus-within:border-[#4ADE80] focus-within:ring-2 focus-within:ring-emerald-600/20 dark:focus-within:ring-[#4ADE80]/20">
+                  <div className="mt-1 flex min-h-[44px] w-full items-stretch overflow-hidden rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] focus-within:border-[#007AFF] dark:bg-[#2C2C2E] dark:focus-within:border-[#0A84FF]">
                     {phoneDialCode && (
                       <span
                         aria-label={`Indicatif téléphonique ${phoneDialCode}`}
-                        className="inline-flex shrink-0 items-center border-r border-slate-200 dark:border-[#262626] bg-slate-50 dark:bg-[#161616] px-3 text-sm font-semibold text-slate-600 dark:text-[#A3A3A3] tabular-nums select-none"
+                        className="inline-flex shrink-0 items-center border-r border-[var(--ios-separator)] bg-black/5 dark:bg-white/5 px-3 text-[15px] font-semibold text-[var(--ios-label-secondary)] tabular-nums select-none"
                       >
                         {phoneDialCode}
                       </span>
@@ -855,7 +854,7 @@ export function CoachProfileModal({
                           ? 'Numéro de téléphone'
                           : '06 12 34 56 78'
                       }
-                      className="min-h-[44px] min-w-0 flex-1 bg-transparent px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] tabular-nums focus:outline-none"
+                      className="min-h-[44px] min-w-0 flex-1 bg-transparent px-3 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] tabular-nums focus:outline-none dark:text-white"
                     />
                   </div>
                 </div>
@@ -927,7 +926,7 @@ export function CoachProfileModal({
                 <div>
                   <label
                     htmlFor="coach-profile-certifications"
-                    className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                    className="block text-[13px] font-semibold text-black dark:text-white"
                   >
                     Diplômes & certifications
                   </label>
@@ -938,7 +937,7 @@ export function CoachProfileModal({
                     value={profileCertifications}
                     onChange={(e) => setProfileCertifications(e.target.value)}
                     placeholder="Ex. BPJEPS AF, CrossFit Level 1"
-                    className="mt-1 min-h-[44px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                    className="mt-1 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
                   />
                 </div>
               </div>
@@ -946,7 +945,7 @@ export function CoachProfileModal({
               <div>
                 <label
                   htmlFor="coach-profile-bio"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-semibold text-black dark:text-white"
                 >
                   Présentation & approche pédagogique
                 </label>
@@ -957,16 +956,16 @@ export function CoachProfileModal({
                   value={profileBio}
                   onChange={(e) => setProfileBio(e.target.value)}
                   placeholder="Décrivez votre parcours, votre méthode d’accompagnement et vos objectifs pour vos groupes..."
-                  className="mt-1 w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] p-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                  className="mt-1 w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
                 />
               </div>
 
               {/* Personal Coach Pricing Grid */}
-              <div className="rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-4 dark:border-[#4ADE80]/25 dark:bg-[#1F1F1F]">
+              <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E]">
                 <div
                   className={`flex items-start justify-between gap-2 ${
                     coachPricingExpanded
-                      ? 'border-b border-emerald-200/70 pb-2.5 dark:border-[#262626]'
+                      ? 'border-b border-[var(--ios-separator)] pb-3'
                       : ''
                   }`}
                 >
@@ -975,26 +974,27 @@ export function CoachProfileModal({
                     onClick={() => setCoachPricingExpanded((prev) => !prev)}
                     aria-expanded={coachPricingExpanded}
                     aria-controls="coach-profile-pricing-panel"
-                    className="flex flex-1 items-start gap-2 text-left min-w-0 cursor-pointer"
+                    className="flex flex-1 min-h-[44px] items-start gap-2.5 text-left min-w-0 cursor-pointer"
                   >
                     <CreditCard
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
+                      strokeWidth={1.75}
                       aria-hidden="true"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5]">
+                        <h4 className="ios-headline text-black dark:text-white">
                           Mes tarifs proposés (€)
                         </h4>
                         {getCoachPricingItems(myAdminRecord?.pricing).length > 0 && (
-                          <span className="text-[11px] font-semibold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                          <span className="text-[12px] font-semibold text-[#248A3D] dark:text-[#30D158] tabular-nums">
                             · {getCoachPricingItems(myAdminRecord?.pricing).length} tarif
                             {getCoachPricingItems(myAdminRecord?.pricing).length > 1 ? 's' : ''}{' '}
                             configuré{getCoachPricingItems(myAdminRecord?.pricing).length > 1 ? 's' : ''}
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-[11px] text-slate-600 dark:text-[#A3A3A3]">
+                      <p className="mt-0.5 ios-footnote text-[var(--ios-label-secondary)]">
                         Définissez vos propres tarifs. Ils seront visibles par les adhérents et préremplis automatiquement lors de la création de vos séances et programmes (laissez vide pour conserver le tarif par défaut).
                       </p>
                     </div>
@@ -1010,12 +1010,13 @@ export function CoachProfileModal({
                         ? 'Replier mes tarifs proposés'
                         : 'Déplier mes tarifs proposés'
                     }
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-emerald-200/80 bg-white/70 text-slate-600 hover:bg-white hover:text-slate-900 dark:border-[#262626] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:bg-[#262626] dark:hover:text-[#E5E5E5] cursor-pointer"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-white text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#1C1C1E] dark:hover:text-white cursor-pointer"
                   >
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
+                      className={`h-5 w-5 transition-transform duration-200 ${
                         coachPricingExpanded ? 'rotate-180' : ''
                       }`}
+                      strokeWidth={1.75}
                       aria-hidden="true"
                     />
                   </button>
@@ -1027,7 +1028,7 @@ export function CoachProfileModal({
                       <div>
                         <label
                           htmlFor="coach-price-group"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-black dark:text-white"
                         >
                           Séance collective / événement (€)
                         </label>
@@ -1039,9 +1040,9 @@ export function CoachProfileModal({
                             value={profileGroupSessionPrice}
                             onChange={(e) => setProfileGroupSessionPrice(e.target.value)}
                             placeholder="Ex. 15"
-                            className="min-h-[42px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] pl-3 pr-8 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                            className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-3.5 pr-8 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] tabular-nums focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                           />
-                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-[#8E8E8E]">
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[var(--ios-label-secondary)]">
                             €
                           </span>
                         </div>
@@ -1050,7 +1051,7 @@ export function CoachProfileModal({
                       <div>
                         <label
                           htmlFor="coach-price-custom"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-black dark:text-white"
                         >
                           Séance sur mesure / perso (€)
                         </label>
@@ -1062,9 +1063,9 @@ export function CoachProfileModal({
                             value={profileCustomSessionPrice}
                             onChange={(e) => setProfileCustomSessionPrice(e.target.value)}
                             placeholder="Ex. 45"
-                            className="min-h-[42px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] pl-3 pr-8 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                            className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-3.5 pr-8 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] tabular-nums focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                           />
-                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-[#8E8E8E]">
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[var(--ios-label-secondary)]">
                             €
                           </span>
                         </div>
@@ -1073,7 +1074,7 @@ export function CoachProfileModal({
                       <div>
                         <label
                           htmlFor="coach-price-5km"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-black dark:text-white"
                         >
                           Programme 5 km (€)
                         </label>
@@ -1085,9 +1086,9 @@ export function CoachProfileModal({
                             value={profileProgram5kmPrice}
                             onChange={(e) => setProfileProgram5kmPrice(e.target.value)}
                             placeholder="Défaut : 39 €"
-                            className="min-h-[42px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] pl-3 pr-8 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                            className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-3.5 pr-8 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] tabular-nums focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                           />
-                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-[#8E8E8E]">
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[var(--ios-label-secondary)]">
                             €
                           </span>
                         </div>
@@ -1096,7 +1097,7 @@ export function CoachProfileModal({
                       <div>
                         <label
                           htmlFor="coach-price-10km"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-black dark:text-white"
                         >
                           Programme 10 km (€)
                         </label>
@@ -1108,9 +1109,9 @@ export function CoachProfileModal({
                             value={profileProgram10kmPrice}
                             onChange={(e) => setProfileProgram10kmPrice(e.target.value)}
                             placeholder="Défaut : 49 €"
-                            className="min-h-[42px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] pl-3 pr-8 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                            className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-3.5 pr-8 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] tabular-nums focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                           />
-                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-[#8E8E8E]">
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[var(--ios-label-secondary)]">
                             €
                           </span>
                         </div>
@@ -1119,7 +1120,7 @@ export function CoachProfileModal({
                       <div>
                         <label
                           htmlFor="coach-price-21km"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-black dark:text-white"
                         >
                           Semi-marathon 21 km (€)
                         </label>
@@ -1131,9 +1132,9 @@ export function CoachProfileModal({
                             value={profileProgram21kmPrice}
                             onChange={(e) => setProfileProgram21kmPrice(e.target.value)}
                             placeholder="Défaut : 69 €"
-                            className="min-h-[42px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] pl-3 pr-8 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                            className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-3.5 pr-8 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] tabular-nums focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                           />
-                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-[#8E8E8E]">
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[var(--ios-label-secondary)]">
                             €
                           </span>
                         </div>
@@ -1142,7 +1143,7 @@ export function CoachProfileModal({
                       <div>
                         <label
                           htmlFor="coach-price-42km"
-                          className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                          className="block text-[13px] font-semibold text-black dark:text-white"
                         >
                           Marathon 42 km (€)
                         </label>
@@ -1154,9 +1155,9 @@ export function CoachProfileModal({
                             value={profileProgram42kmPrice}
                             onChange={(e) => setProfileProgram42kmPrice(e.target.value)}
                             placeholder="Défaut : 89 €"
-                            className="min-h-[42px] w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] pl-3 pr-8 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] tabular-nums focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                            className="min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-white pl-3.5 pr-8 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] tabular-nums focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                           />
-                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-[#8E8E8E]">
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[var(--ios-label-secondary)]">
                             €
                           </span>
                         </div>
@@ -1166,7 +1167,7 @@ export function CoachProfileModal({
                     <div>
                       <label
                         htmlFor="coach-pricing-notes"
-                        className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                        className="block text-[13px] font-semibold text-black dark:text-white"
                       >
                         Précisions & formules tarifaires (optionnel)
                       </label>
@@ -1177,7 +1178,7 @@ export function CoachProfileModal({
                         value={profilePricingNotes}
                         onChange={(e) => setProfilePricingNotes(e.target.value)}
                         placeholder="Ex. Bilan VMA inclus, pack 10 séances dégressif, tarif réduit étudiants..."
-                        className="mt-1 w-full rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#161616] p-2.5 text-xs text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                        className="mt-1 w-full rounded-[12px] border border-[var(--ios-separator)] bg-white p-3 text-[13px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF]"
                       />
                     </div>
                   </div>
@@ -1186,30 +1187,30 @@ export function CoachProfileModal({
 
               {profileFeedback && (
                 <div
-                  className={`rounded-[10px] border p-3 text-xs ${
+                  className={`rounded-[12px] border p-3 text-[13px] ${
                     profileFeedback.type === 'success'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]'
-                      : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200'
+                      ? 'border-[#34C759]/30 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/35 dark:bg-[#30D158]/15 dark:text-[#30D158]'
+                      : 'border-[#FF3B30]/30 bg-[#FF3B30]/10 text-[#D70015] dark:border-[#FF453A]/35 dark:bg-[#FF453A]/15 dark:text-[#FF453A]'
                   }`}
                 >
                   {profileFeedback.text}
                 </div>
               )}
 
-              <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
+              <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-end">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[#F2F2F7] px-4 py-2 text-[15px] font-medium text-black hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] cursor-pointer"
                 >
                   Fermer
                 </button>
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-emerald-700 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-[#007AFF] px-5 py-2 text-[15px] font-semibold text-white hover:opacity-90 dark:bg-[#0A84FF] disabled:opacity-60 cursor-pointer"
                 >
-                  <Save className="h-4 w-4" aria-hidden="true" />
+                  <Save className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   {savingProfile ? 'Enregistrement...' : 'Enregistrer ma fiche coach'}
                 </button>
               </div>
@@ -1224,17 +1225,17 @@ export function CoachProfileModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-location-modal-title"
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 dark:bg-black/75 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4 backdrop-blur-md dark:bg-black/70"
           onClick={() => setAddLocationModal(null)}
         >
           <div
-            className="w-full max-w-sm rounded-[16px] border border-slate-200 dark:border-[#262626] bg-white dark:bg-[#161616] p-5 shadow-xl"
+            className="w-full max-w-sm rounded-[24px] border border-[var(--ios-separator)] bg-white p-5 shadow-2xl dark:bg-[#1C1C1E]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3">
               <h3
                 id="add-location-modal-title"
-                className="font-display text-base font-bold text-slate-900 dark:text-[#E5E5E5]"
+                className="ios-headline text-black dark:text-white"
               >
                 {addLocationModal.kind === 'country'
                   ? 'Ajouter un pays'
@@ -1246,9 +1247,9 @@ export function CoachProfileModal({
                 type="button"
                 onClick={() => setAddLocationModal(null)}
                 aria-label="Fermer"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5] cursor-pointer"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#2C2C2E] dark:hover:text-white cursor-pointer"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
@@ -1287,16 +1288,16 @@ export function CoachProfileModal({
                       ? 'Nom de la nouvelle ville'
                       : 'Nom du nouveau département'
                 }
-                className="min-h-[42px] min-w-0 flex-1 rounded-[10px] border border-slate-300 dark:border-[#262626] bg-white dark:bg-[#1F1F1F] px-3 text-sm text-slate-900 dark:text-[#E5E5E5] placeholder:text-slate-400 dark:placeholder:text-[#525252] focus:border-emerald-600 dark:focus:border-[#4ADE80] focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-[#4ADE80]/20"
+                className="min-h-[44px] min-w-0 flex-1 rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] text-black placeholder:text-[var(--ios-label-tertiary)] focus:border-[#007AFF] focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF]"
               />
               <button
                 type="button"
                 disabled={!addLocationModal.value.trim()}
                 onClick={handleConfirmAddLocation}
                 aria-label="Valider"
-                className="inline-flex h-[42px] shrink-0 items-center justify-center gap-1 rounded-[10px] bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-1 rounded-[12px] bg-[#007AFF] px-3.5 text-[13px] font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#0A84FF] cursor-pointer"
               >
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <Check className="h-4 w-4" aria-hidden="true" />
                 Valider
               </button>
             </div>

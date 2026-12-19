@@ -140,26 +140,28 @@ export function VmaTestModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="vma-test-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs dark:bg-black/75"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 backdrop-blur-md dark:bg-black/70 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[16px] border border-slate-200 bg-white p-5 shadow-2xl dark:border-[#262626] dark:bg-[#161616] sm:p-6"
+        className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-[24px] border border-[var(--ios-separator)] bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl dark:bg-[#1C1C1E] sm:rounded-[24px] sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-[#262626]">
+        <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--ios-separator)] pb-4">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-emerald-50 text-emerald-700 dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#0A84FF]/15 dark:text-[#0A84FF]">
               <Gauge className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
                 id="vma-test-title"
-                className="font-display text-lg font-bold text-slate-900 dark:text-[#E5E5E5]"
+                className="ios-headline text-black dark:text-white"
               >
                 Test VMA · Effectuable n’importe quel jour
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+              <p className="mt-0.5 text-[13px] text-[var(--ios-label-secondary)] tabular-nums">
                 {program.title} · Objectif {tpl.shortLabel} en{' '}
                 {formatDurationHMS(localTargetSeconds)}
               </p>
@@ -169,15 +171,15 @@ export function VmaTestModal({
             type="button"
             onClick={onClose}
             aria-label="Fermer la fenêtre du test VMA"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-slate-400 hover:bg-slate-100 hover:text-slate-800 dark:text-[#8E8E8E] dark:hover:bg-[#1F1F1F] dark:hover:text-[#E5E5E5] cursor-pointer"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F7] text-[var(--ios-label-secondary)] transition-colors hover:bg-black/10 hover:text-black dark:bg-[#2C2C2E] dark:hover:bg-[#3A3A3C] dark:hover:text-white cursor-pointer"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <div className="flex items-start gap-2.5 rounded-[12px] border border-emerald-200 bg-emerald-50/80 p-3.5 text-xs text-emerald-950 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#E5E5E5]">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 rounded-[16px] border border-[#007AFF]/20 bg-[#007AFF]/8 p-3.5 text-[13px] text-black/85 dark:border-[#0A84FF]/25 dark:bg-[#0A84FF]/12 dark:text-white/90">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
             <p>
               Seule la séance <strong>Test VMA</strong> peut être effectuée n’importe quel jour.
               Tant que ce test n’est pas validé, l’envoi du programme reste en attente.
@@ -187,8 +189,8 @@ export function VmaTestModal({
           </div>
 
           {/* Protocol explainer */}
-          <div className="rounded-[12px] border border-slate-200 bg-slate-50/70 p-3.5 text-xs text-slate-700 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3]">
-            <p className="font-bold text-slate-900 dark:text-[#E5E5E5]">
+          <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-3.5 text-[13px] text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E]">
+            <p className="font-semibold text-black dark:text-white">
               Protocole Demi-Cooper (6 minutes)
             </p>
             <p className="mt-1 leading-relaxed tabular-nums">
@@ -198,15 +200,15 @@ export function VmaTestModal({
             </p>
           </div>
 
-          {/* Mode switch */}
-          <div className="grid grid-cols-2 gap-2">
+          {/* iOS Segmented Mode Switch */}
+          <div className="grid grid-cols-2 rounded-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]">
             <button
               type="button"
               onClick={() => setInputMode('demicooper')}
-              className={`rounded-[10px] border px-3 py-2 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[38px] rounded-[8px] px-3 py-1.5 text-[13px] font-semibold transition-all cursor-pointer ${
                 inputMode === 'demicooper'
-                  ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80] dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                  ? 'bg-white text-black shadow-sm dark:bg-[#3A3A3C] dark:text-white'
+                  : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
               }`}
             >
               Calculer depuis distance & durée
@@ -214,10 +216,10 @@ export function VmaTestModal({
             <button
               type="button"
               onClick={() => setInputMode('direct')}
-              className={`rounded-[10px] border px-3 py-2 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[38px] rounded-[8px] px-3 py-1.5 text-[13px] font-semibold transition-all cursor-pointer ${
                 inputMode === 'direct'
-                  ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:border-[#4ADE80] dark:bg-[#4ADE80]/15 dark:text-[#4ADE80]'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#A3A3A3] dark:hover:text-[#E5E5E5]'
+                  ? 'bg-white text-black shadow-sm dark:bg-[#3A3A3C] dark:text-white'
+                  : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
               }`}
             >
               Saisir la VMA (km/h) directement
@@ -229,7 +231,7 @@ export function VmaTestModal({
               <div>
                 <label
                   htmlFor="vma-distance"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-medium text-[var(--ios-label-secondary)]"
                 >
                   Distance parcourue (mètres) *
                 </label>
@@ -244,9 +246,9 @@ export function VmaTestModal({
                   onChange={(e) =>
                     setDistanceMeters(Math.max(0, Math.round(Number(e.target.value) || 0)))
                   }
-                  className="mt-1 min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                  className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] font-semibold text-black tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
                 />
-                <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                <span className="mt-1 block text-[12px] text-[var(--ios-label-secondary)] tabular-nums">
                   Ex. 1200 m en 6 min = 12.0 km/h · 1500 m = 15.0 km/h
                 </span>
               </div>
@@ -254,7 +256,7 @@ export function VmaTestModal({
               <div>
                 <label
                   htmlFor="vma-duration"
-                  className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                  className="block text-[13px] font-medium text-[var(--ios-label-secondary)]"
                 >
                   Durée du test (secondes) *
                 </label>
@@ -269,9 +271,9 @@ export function VmaTestModal({
                   onChange={(e) =>
                     setDurationSeconds(Math.max(60, Math.round(Number(e.target.value) || 360)))
                   }
-                  className="mt-1 min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                  className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] font-semibold text-black tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
                 />
-                <span className="text-[11px] text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                <span className="mt-1 block text-[12px] text-[var(--ios-label-secondary)] tabular-nums">
                   360 sec = 6 min (Demi-Cooper standard)
                 </span>
               </div>
@@ -280,7 +282,7 @@ export function VmaTestModal({
             <div>
               <label
                 htmlFor="vma-direct"
-                className="block text-xs font-semibold text-slate-700 dark:text-[#A3A3A3]"
+                className="block text-[13px] font-medium text-[var(--ios-label-secondary)]"
               >
                 VMA mesurée (km/h) *
               </label>
@@ -293,21 +295,21 @@ export function VmaTestModal({
                 required
                 value={directVmaKmh}
                 onChange={(e) => setDirectVmaKmh(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-600 focus:outline-none dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80]"
+                className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] px-3.5 text-[15px] font-semibold text-black tabular-nums focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#2C2C2E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#1C1C1E]"
               />
             </div>
           )}
 
           {/* Computed Pace Zones Preview */}
-          <div className="rounded-[12px] border border-slate-200 bg-white p-4 dark:border-[#262626] dark:bg-[#1F1F1F]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-[#262626]">
+          <div className="rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-4 dark:bg-[#2C2C2E]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ios-separator)] pb-3">
               <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-emerald-700 dark:text-[#4ADE80]" aria-hidden="true" />
-                <span className="font-display text-sm font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                <Activity className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" aria-hidden="true" />
+                <span className="text-[14px] font-semibold text-black dark:text-white tabular-nums">
                   Allures calculées pour les {program.durationWeeks || 12} semaines
                 </span>
               </div>
-              <span className="text-base font-bold text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+              <span className="text-[15px] font-bold text-[#34C759] dark:text-[#30D158] tabular-nums">
                 {isVmaValid ? `VMA ${computedVma.toFixed(1)} km/h` : 'VMA invalide'}
               </span>
             </div>
@@ -346,22 +348,22 @@ export function VmaTestModal({
                 ].map((z) => (
                   <div
                     key={z.label}
-                    className="rounded-[10px] border border-slate-200 bg-slate-50/70 p-2.5 dark:border-[#262626] dark:bg-[#161616]"
+                    className="rounded-[12px] border border-[var(--ios-separator)] bg-white p-2.5 dark:bg-[#1C1C1E]"
                   >
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-[#8E8E8E]">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)]">
                       {z.label}
                     </p>
-                    <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-[#E5E5E5] tabular-nums">
+                    <p className="mt-0.5 text-[13px] font-bold text-black dark:text-white tabular-nums">
                       {z.pace}
                     </p>
-                    <p className="mt-0.5 truncate text-[10px] text-emerald-700 dark:text-[#4ADE80] tabular-nums">
+                    <p className="mt-0.5 truncate text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF] tabular-nums">
                       {z.sub}
                     </p>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="mt-3 text-xs text-rose-600 dark:text-rose-400 tabular-nums">
+              <p className="mt-3 text-[13px] text-[#FF3B30] dark:text-[#FF453A] tabular-nums">
                 Renseignez une valeur produisant une VMA entre 6.0 et 26.0 km/h.
               </p>
             )}
@@ -384,23 +386,23 @@ export function VmaTestModal({
           )}
 
           {error && (
-            <div className="rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200">
+            <div className="rounded-[12px] border border-[#FF3B30]/25 bg-[#FF3B30]/10 p-3 text-[13px] text-[#D70015] dark:border-[#FF453A]/30 dark:bg-[#FF453A]/15 dark:text-[#FF6961]">
               {error}
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4 dark:border-[#262626]">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--ios-separator)] pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] rounded-[10px] border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+              className="min-h-[44px] rounded-[12px] bg-[#F2F2F7] px-4 py-2 text-[14px] font-medium text-black transition-colors hover:bg-black/10 dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C] cursor-pointer"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={saving || !isVmaValid}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] disabled:opacity-60 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[#34C759] px-4 py-2 text-[14px] font-semibold text-white transition-opacity hover:opacity-90 dark:bg-[#30D158] dark:text-black disabled:opacity-60 cursor-pointer"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               {saving

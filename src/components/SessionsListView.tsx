@@ -452,21 +452,20 @@ export function SessionsListView({
       id="sessions-section"
       className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
     >
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 dark:border-[#262626] lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[var(--ios-separator)] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-[#E5E5E5] sm:text-2xl">
+          <h2 className="ios-title-1 font-semibold text-black dark:text-white">
             Toutes les séances sportives
           </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-[#8E8E8E] sm:text-sm">
+          <p className="ios-subheadline mt-1 text-[var(--ios-label-secondary)]">
             Recherchez par ville ou région, affichez les séances à proximité selon votre position GPS et réservez votre place jusqu’au début de la séance.
           </p>
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          {/* City or Region Search */}
           <div className="relative w-full sm:w-56">
             <MapPin
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#8E8E8E]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ios-label-secondary)]"
               aria-hidden="true"
             />
             <input
@@ -476,7 +475,7 @@ export function SessionsListView({
               placeholder="Ville ou région..."
               aria-label="Rechercher par ville ou région"
               list="sessions-locations-list"
-              className="min-h-[44px] w-full rounded-[10px] border border-slate-200 bg-white pl-9 pr-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+              className="min-h-[44px] w-full rounded-[12px] border border-transparent bg-[#F2F2F7] pl-9 pr-3 text-[17px] sm:text-[15px] text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#2C2C2E]"
             />
             <datalist id="sessions-locations-list">
               {availableLocationSuggestions.map((loc) => (
@@ -485,10 +484,9 @@ export function SessionsListView({
             </datalist>
           </div>
 
-          {/* Text Search */}
           <div className="relative w-full sm:w-64">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#8E8E8E]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ios-label-secondary)]"
               aria-hidden="true"
             />
             <input
@@ -497,18 +495,17 @@ export function SessionsListView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Séance, lieu, coach..."
               aria-label="Rechercher une séance"
-              className="min-h-[44px] w-full rounded-[10px] border border-slate-200 bg-white pl-9 pr-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:placeholder:text-[#525252] dark:focus:border-[#4ADE80] dark:focus:ring-[#4ADE80]/20"
+              className="min-h-[44px] w-full rounded-[12px] border border-transparent bg-[#F2F2F7] pl-9 pr-3 text-[17px] sm:text-[15px] text-black placeholder:text-[var(--ios-label-secondary)] focus:border-[#007AFF] focus:bg-white focus:outline-none dark:bg-[#1C1C1E] dark:text-white dark:focus:border-[#0A84FF] dark:focus:bg-[#2C2C2E]"
             />
           </div>
         </div>
       </div>
 
-      {/* Filters & View Mode Switch */}
       <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="group"
           aria-label="Filtrer par disponibilité"
-          className="flex items-center gap-1 overflow-x-auto rounded-[10px] bg-slate-100 p-1 dark:border dark:border-[#262626] dark:bg-[#1F1F1F]"
+          className="flex items-center gap-1 overflow-x-auto rounded-[12px] bg-[#F2F2F7] p-1 dark:bg-[#1C1C1E]"
         >
           {(
             [
@@ -522,10 +519,10 @@ export function SessionsListView({
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`min-h-[36px] rounded-[8px] px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`min-h-[38px] rounded-[10px] px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 statusFilter === tab.id
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-[#161616] dark:text-[#E5E5E5]'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                  ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
+                  : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
               }`}
             >
               {tab.label}
@@ -538,7 +535,7 @@ export function SessionsListView({
             value={regionFilter}
             onChange={(e) => setRegionFilter(e.target.value)}
             aria-label="Filtrer par région"
-            className="min-h-[40px] flex-1 rounded-[10px] border border-slate-200 bg-white px-3 text-base sm:text-xs font-medium text-slate-700 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] sm:flex-none"
+            className="min-h-[44px] flex-1 rounded-[12px] bg-[#F2F2F7] px-3 text-[15px] font-medium text-black focus:outline-none focus:ring-2 focus:ring-[#007AFF] dark:bg-[#1C1C1E] dark:text-white sm:flex-none"
           >
             <option value="">Toutes les régions</option>
             {availableRegions.map((reg) => (
@@ -554,7 +551,7 @@ export function SessionsListView({
               setDisciplineFilter(e.target.value as 'all' | Discipline)
             }
             aria-label="Filtrer par discipline"
-            className="min-h-[40px] flex-1 rounded-[10px] border border-slate-200 bg-white px-3 text-base sm:text-xs font-medium text-slate-700 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:focus:border-[#4ADE80] sm:flex-none"
+            className="min-h-[44px] flex-1 rounded-[12px] bg-[#F2F2F7] px-3 text-[15px] font-medium text-black focus:outline-none focus:ring-2 focus:ring-[#007AFF] dark:bg-[#1C1C1E] dark:text-white sm:flex-none"
           >
             <option value="all">Toutes les disciplines</option>
             {disciplineOptions.map((d) => (
@@ -567,18 +564,18 @@ export function SessionsListView({
           <div
             role="group"
             aria-label="Affichage liste, proximité ou carte"
-            className="flex items-center gap-1 rounded-[10px] bg-slate-100 p-1 dark:border dark:border-[#262626] dark:bg-[#1F1F1F]"
+            className="flex items-center gap-1 rounded-[12px] bg-[#F2F2F7] p-1 dark:bg-[#1C1C1E]"
           >
             <button
               type="button"
               onClick={() => setDisplayMode('list')}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] px-3 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] px-3 py-1 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 displayMode === 'list'
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-[#161616] dark:text-[#E5E5E5]'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                  ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
+                  : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
               }`}
             >
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
+              <List className="h-4 w-4" aria-hidden="true" />
               Liste
             </button>
             <button
@@ -587,44 +584,43 @@ export function SessionsListView({
                 primeDeviceLocationFromGesture();
                 setDisplayMode('nearby');
               }}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] px-3 py-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors touch-manipulation ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] px-3 py-1 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors touch-manipulation ${
                 displayMode === 'nearby'
-                  ? 'bg-emerald-700 text-white shadow-sm dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                  ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                  : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
               }`}
             >
-              <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
+              <LocateFixed className="h-4 w-4" aria-hidden="true" />
               À proximité
             </button>
             <button
               type="button"
               onClick={() => setDisplayMode('map')}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] px-3 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] px-3 py-1 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 displayMode === 'map'
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-[#161616] dark:text-[#E5E5E5]'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-[#8E8E8E] dark:hover:text-[#E5E5E5]'
+                  ? 'bg-white text-black shadow-xs dark:bg-[#2C2C2E] dark:text-white'
+                  : 'text-[var(--ios-label-secondary)] hover:text-black dark:hover:text-white'
               }`}
             >
-              <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <MapIcon className="h-4 w-4" aria-hidden="true" />
               Carte
             </button>
           </div>
         </div>
       </div>
 
-      {/* Quick City Selector */}
       {displayMode !== 'nearby' && availableCities.length > 1 && (
         <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
-          <span className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E] whitespace-nowrap shrink-0 mr-1">
+          <span className="ios-footnote font-medium text-[var(--ios-label-secondary)] whitespace-nowrap shrink-0 mr-1">
             Villes :
           </span>
           <button
             type="button"
             onClick={() => setCityFilter('')}
-            className={`min-h-[34px] rounded-[8px] border px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            className={`min-h-[36px] rounded-[12px] px-3 py-1 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               cityFilter.trim() === ''
-                ? 'border-slate-900 bg-slate-900 text-white dark:border-[#E5E5E5] dark:bg-[#E5E5E5] dark:text-[#0A0A0A]'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F]'
+                ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                : 'bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#1C1C1E] dark:hover:text-white'
             }`}
           >
             Toutes
@@ -637,10 +633,10 @@ export function SessionsListView({
                 key={city}
                 type="button"
                 onClick={() => setCityFilter(active ? '' : city)}
-                className={`min-h-[34px] rounded-[8px] border px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`min-h-[36px] rounded-[12px] px-3 py-1 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   active
-                    ? 'border-emerald-700 bg-emerald-700 text-white dark:border-[#4ADE80] dark:bg-[#4ADE80] dark:text-[#0A0A0A]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] dark:hover:bg-[#1F1F1F]'
+                    ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                    : 'bg-[#F2F2F7] text-[var(--ios-label-secondary)] hover:text-black dark:bg-[#1C1C1E] dark:hover:text-white'
                 }`}
               >
                 {city}
@@ -656,7 +652,7 @@ export function SessionsListView({
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-52 animate-pulse rounded-[16px] border border-slate-200 bg-white p-5 dark:border-[#262626] dark:bg-[#161616]"
+              className="h-52 animate-pulse rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] p-5 dark:bg-[#1C1C1E]"
             />
           ))}
         </div>
@@ -673,13 +669,13 @@ export function SessionsListView({
           />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mt-6 rounded-[16px] border border-dashed border-slate-300 bg-white p-10 text-center dark:border-[#262626] dark:bg-[#161616] sm:p-12">
-          <p className="font-display text-base font-semibold text-slate-900 dark:text-[#E5E5E5]">
+        <div className="mt-6 rounded-[16px] border border-dashed border-[var(--ios-separator)] bg-[#F2F2F7] p-10 text-center dark:bg-[#1C1C1E] sm:p-12">
+          <p className="ios-headline text-black dark:text-white">
             {events.length === 0
               ? 'Aucune séance sportive publiée pour le moment'
               : 'Aucune séance ne correspond à votre recherche'}
           </p>
-          <p className="mt-1 text-sm text-slate-500 dark:text-[#8E8E8E]">
+          <p className="ios-subheadline mt-1 text-[var(--ios-label-secondary)]">
             {events.length === 0
               ? 'Un coach publiera prochainement de nouveaux créneaux sportifs.'
               : 'Essayez une autre ville ou région, affichez l’historique ou réinitialisez vos filtres.'}
@@ -694,7 +690,7 @@ export function SessionsListView({
                 setDisciplineFilter('all');
                 setStatusFilter('upcoming');
               }}
-              className="mt-4 min-h-[44px] rounded-[10px] border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626] cursor-pointer"
+              className="mt-4 min-h-[44px] rounded-[12px] border border-[var(--ios-separator)] bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-black/[0.04] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-white/[0.08] cursor-pointer"
             >
               Réinitialiser les filtres
             </button>
@@ -702,17 +698,17 @@ export function SessionsListView({
         </div>
       ) : displayMode === 'map' ? (
         mapDisplayEvents.length === 0 ? (
-          <div className="mt-6 rounded-[16px] border border-dashed border-slate-300 bg-white p-8 text-center dark:border-[#262626] dark:bg-[#161616]">
-            <p className="font-display text-base font-semibold text-slate-900 dark:text-[#E5E5E5]">
+          <div className="mt-6 rounded-[16px] border border-dashed border-[var(--ios-separator)] bg-[#F2F2F7] p-8 text-center dark:bg-[#1C1C1E]">
+            <p className="ios-headline text-black dark:text-white">
               Séances en accès permanent sans lieu géographique
             </p>
-            <p className="mt-1 text-sm text-slate-500 dark:text-[#8E8E8E]">
+            <p className="ios-subheadline mt-1 text-[var(--ios-label-secondary)]">
               Les séances sur mesure permanentes sont accessibles partout, sans ville ni adresse physique. Passez en vue liste pour les consulter.
             </p>
             <button
               type="button"
               onClick={() => setDisplayMode('list')}
-              className="mt-4 min-h-[44px] rounded-[10px] bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E] cursor-pointer"
+              className="mt-4 min-h-[44px] rounded-[12px] bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0] cursor-pointer"
             >
               Afficher la liste
             </button>
@@ -725,7 +721,7 @@ export function SessionsListView({
               hasMapsApiKey={hasMapsApiKey}
               onSelectEvent={onSelectEvent}
             />
-            <p className="text-xs text-slate-500 dark:text-[#8E8E8E]">
+            <p className="text-xs text-[var(--ios-label-secondary)]">
               Touchez un repère sur la carte pour consulter les détails de la séance et réserver votre place.
             </p>
           </div>
@@ -734,7 +730,7 @@ export function SessionsListView({
         <div className="mt-6 space-y-3">
           {filtered.length > 1 && (
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+              <p className="text-xs font-medium text-[var(--ios-label-secondary)] tabular-nums">
                 {filtered.length} séances · Glissez de droite à gauche pour parcourir
               </p>
               <div className="flex items-center gap-1.5">
@@ -743,7 +739,7 @@ export function SessionsListView({
                   onClick={() => scrollBySlide(-1)}
                   disabled={!canScrollPrev}
                   aria-label="Séance précédente"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F] cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-black transition-colors hover:bg-black/[0.06] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-[#2C2C2E] cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -752,7 +748,7 @@ export function SessionsListView({
                   onClick={() => scrollBySlide(1)}
                   disabled={!canScrollNext}
                   aria-label="Séance suivante"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#262626] dark:bg-[#161616] dark:text-[#E5E5E5] dark:hover:bg-[#1F1F1F] cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] border border-[var(--ios-separator)] bg-[#F2F2F7] text-black transition-colors hover:bg-black/[0.06] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#1C1C1E] dark:text-white dark:hover:bg-[#2C2C2E] cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -855,7 +851,7 @@ export function SessionsListView({
               return (
                 <article
                   key={ev.id}
-                  className={`flex-none w-[86%] sm:w-[360px] md:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] snap-start flex flex-col justify-between overflow-hidden rounded-[16px] border border-slate-200 border-l-4 ${discStyle.leftBorder} bg-white shadow-xs transition-colors hover:border-slate-300 dark:border-[#262626] dark:bg-[#161616] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)] dark:hover:border-[#333333]`}
+                  className="flex-none w-[86%] sm:w-[360px] md:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] snap-start flex flex-col justify-between overflow-hidden rounded-[16px] border border-[var(--ios-separator)] bg-[#F2F2F7] transition-colors dark:bg-[#1C1C1E]"
                 >
                 <div>
                   {coverImageSrc && (
@@ -865,7 +861,7 @@ export function SessionsListView({
                         setLightboxImage({ src: coverImageSrc, title: ev.title })
                       }
                       aria-label={`Agrandir le visuel de ${ev.title}`}
-                      className="group relative block aspect-[16/7] w-full overflow-hidden border-b border-slate-200/80 bg-slate-900 dark:border-[#262626] cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4ADE80]"
+                      className="group relative block aspect-[16/7] w-full overflow-hidden border-b border-[var(--ios-separator)] bg-black cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#007AFF]"
                     >
                       <img
                         src={coverImageSrc}
@@ -875,14 +871,14 @@ export function SessionsListView({
                         style={{ objectPosition: coverImagePosition }}
                         loading="lazy"
                       />
-                      <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[8px] bg-slate-950/65 px-2 py-1 text-[11px] font-medium text-white/95 backdrop-blur-xs transition-colors group-hover:bg-slate-950/85">
+                      <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[8px] bg-black/65 px-2 py-1 text-[11px] font-medium text-white/95 backdrop-blur-md transition-colors group-hover:bg-black/85">
                         <Maximize2 className="h-3 w-3" aria-hidden="true" />
                         Agrandir
                       </span>
                     </button>
                   )}
                   <div className="p-4 pb-0 sm:p-5 sm:pb-0">
-                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#8E8E8E]">
+                    <div className="flex items-center justify-between gap-2 text-xs text-[var(--ios-label-secondary)]">
                     <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold shrink-0 ${discStyle.softBg} ${discStyle.border} ${discStyle.text}`}
@@ -897,19 +893,19 @@ export function SessionsListView({
                       <span
                         className={`inline-flex items-center rounded-[6px] border px-2 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 ${
                           ev.isPaid
-                            ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80]'
+                            ? 'border-[#FF9500]/25 bg-[#FF9500]/10 text-[#C93400] dark:border-[#FF9F0A]/30 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]'
+                            : 'border-[#34C759]/25 bg-[#34C759]/10 text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158]'
                         }`}
                       >
                         {formatEventPrice(ev)}
                       </span>
                       {registeredEventIds?.has(ev.id) && (
-                        <span className="inline-flex items-center rounded-[6px] border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] shrink-0">
+                        <span className="inline-flex items-center rounded-[6px] border border-[#34C759]/25 bg-[#34C759]/10 px-2 py-0.5 text-[11px] font-semibold text-[#248A3D] dark:border-[#30D158]/30 dark:bg-[#30D158]/15 dark:text-[#30D158] shrink-0">
                           Inscrit
                         </span>
                       )}
                       {cardExercises.length > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300 shrink-0 tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded-[6px] border border-[#007AFF]/25 bg-[#007AFF]/10 px-2 py-0.5 text-[11px] font-semibold text-[#007AFF] dark:border-[#0A84FF]/30 dark:bg-[#0A84FF]/15 dark:text-[#0A84FF] shrink-0 tabular-nums">
                           <Dumbbell className="h-3 w-3 shrink-0" aria-hidden="true" />
                           Sur mesure · {cardExercises.length} ex.
                         </span>
@@ -924,13 +920,13 @@ export function SessionsListView({
                     <span
                       className={`inline-flex items-center gap-1 font-semibold shrink-0 ${
                         evalInfo.state === 'open'
-                          ? 'text-emerald-700 dark:text-[#4ADE80]'
+                          ? 'text-[#34C759] dark:text-[#30D158]'
                           : evalInfo.state === 'closed'
-                            ? 'text-amber-700 dark:text-amber-400'
+                            ? 'text-[#FF9500] dark:text-[#FF9F0A]'
                             : evalInfo.state === 'full' ||
                                 evalInfo.state === 'cancelled'
-                              ? 'text-rose-700 dark:text-rose-400'
-                              : 'text-slate-500 dark:text-[#8E8E8E]'
+                              ? 'text-[#FF3B30] dark:text-[#FF453A]'
+                              : 'text-[var(--ios-label-secondary)]'
                       }`}
                     >
                       {evalInfo.state === 'open' && (
@@ -947,12 +943,12 @@ export function SessionsListView({
                     </span>
                   </div>
 
-                  <h3 className="mt-2 font-display text-lg font-bold text-slate-900 dark:text-[#E5E5E5]">
+                  <h3 className="ios-title-3 mt-2 font-semibold text-black dark:text-white">
                     {ev.title}
                   </h3>
 
                   {ev.objective && (
-                    <p className="mt-1 truncate text-xs font-medium text-emerald-700 dark:text-[#4ADE80]">
+                    <p className="mt-1 truncate text-xs font-medium text-[#007AFF] dark:text-[#0A84FF]">
                       Objectif : {ev.objective}
                     </p>
                   )}
@@ -969,45 +965,45 @@ export function SessionsListView({
                     <>
                       <div
                         aria-disabled="true"
-                        className="mt-3 rounded-[12px] border border-slate-200 bg-slate-100 p-3 text-slate-400 grayscale opacity-65 select-none pointer-events-none cursor-not-allowed dark:border-[#262626] dark:bg-[#141414] dark:text-[#6B6B6B] space-y-1.5"
+                        className="mt-3 rounded-[14px] border border-[var(--ios-separator)] bg-white/70 p-3 text-[var(--ios-label-tertiary)] grayscale opacity-70 select-none pointer-events-none cursor-not-allowed dark:bg-[#2C2C2E]/60 space-y-1.5"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span className="font-display text-xs font-bold text-slate-500 dark:text-[#737373]">
+                            <span className="text-xs font-semibold text-[var(--ios-label-secondary)]">
                               Exercices du programme
                             </span>
                           </div>
-                          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-[#666666]">
+                          <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--ios-label-tertiary)]">
                             Verrouillé
                           </span>
                         </div>
-                        <p className="text-[11px] leading-relaxed text-slate-500 dark:text-[#737373]">
+                        <p className="text-[11px] leading-relaxed text-[var(--ios-label-secondary)]">
                           Contenu masqué — Réglez cette séance ({formatEventPrice(ev)}) pour débloquer les exercices du programme.
                         </p>
                       </div>
 
                       <div
                         aria-disabled="true"
-                        className="mt-2.5 rounded-[12px] border border-slate-200 bg-slate-100 p-3 text-xs text-slate-400 grayscale opacity-65 select-none pointer-events-none cursor-not-allowed dark:border-[#262626] dark:bg-[#141414] dark:text-[#6B6B6B] space-y-1.5"
+                        className="mt-2.5 rounded-[14px] border border-[var(--ios-separator)] bg-white/70 p-3 text-xs text-[var(--ios-label-tertiary)] grayscale opacity-70 select-none pointer-events-none cursor-not-allowed dark:bg-[#2C2C2E]/60 space-y-1.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <h4 className="flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#737373]">
+                          <h4 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)]">
                             <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
                             Description
                           </h4>
-                          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-[#666666]">
+                          <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--ios-label-tertiary)]">
                             Masquée
                           </span>
                         </div>
-                        <p className="text-[11px] italic text-slate-500 dark:text-[#737373]">
+                        <p className="text-[11px] italic text-[var(--ios-label-secondary)]">
                           Description masquée tant que la séance n’est pas payée.
                         </p>
                       </div>
                     </>
                   ) : (
                     <>
-                  <div className="mt-3 rounded-[12px] border border-emerald-200/80 bg-emerald-50/40 p-3 dark:border-[#262626] dark:bg-[#191919] space-y-2.5">
+                  <div className="mt-3 rounded-[14px] border border-[#007AFF]/20 bg-[#007AFF]/[0.05] p-3 dark:border-[#0A84FF]/25 dark:bg-[#0A84FF]/[0.08] space-y-2.5">
                     {cardExercises.length > 0 ? (
                       <>
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1024,24 +1020,24 @@ export function SessionsListView({
                           >
                             {isCardProgramCollapsed ? (
                               <ChevronRight
-                                className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-[#A3A3A3]"
+                                className="h-3.5 w-3.5 shrink-0 text-[var(--ios-label-secondary)]"
                                 aria-hidden="true"
                               />
                             ) : (
                               <ChevronDown
-                                className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-[#A3A3A3]"
+                                className="h-3.5 w-3.5 shrink-0 text-[var(--ios-label-secondary)]"
                                 aria-hidden="true"
                               />
                             )}
                             <Dumbbell
-                              className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                              className="h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                               aria-hidden="true"
                             />
-                            <span className="font-display text-xs font-bold tabular-nums text-slate-900 dark:text-[#E5E5E5]">
+                            <span className="text-xs font-semibold tabular-nums text-black dark:text-white">
                               Exercices du programme ({cardExercises.length})
                             </span>
                             {cardTotalSeconds > 0 && (
-                              <span className="text-[10px] font-semibold tabular-nums text-slate-500 dark:text-[#8E8E8E]">
+                              <span className="text-[10px] font-semibold tabular-nums text-[var(--ios-label-secondary)]">
                                 · ~{formatClockMmSs(cardTotalSeconds)}
                               </span>
                             )}
@@ -1061,7 +1057,7 @@ export function SessionsListView({
                                   return next;
                                 });
                               }}
-                              className="rounded-[6px] border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#161616] dark:text-[#A3A3A3] cursor-pointer"
+                              className="rounded-[8px] border border-[var(--ios-separator)] bg-white px-2.5 py-1 text-[11px] font-semibold text-black hover:bg-black/[0.04] dark:bg-[#2C2C2E] dark:text-white cursor-pointer"
                             >
                               {cardExercises.every(
                                 (_, i) => collapsedCardExercises[`${ev.id}:${i}`]
@@ -1102,22 +1098,22 @@ export function SessionsListView({
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5">
                           <Dumbbell
-                            className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-[#4ADE80]"
+                            className="h-3.5 w-3.5 shrink-0 text-[#007AFF] dark:text-[#0A84FF]"
                             aria-hidden="true"
                           />
-                          <h4 className="font-display text-xs font-bold text-slate-900 dark:text-[#E5E5E5]">
+                          <h4 className="text-xs font-semibold text-black dark:text-white">
                             Exercices du programme
                           </h4>
                         </div>
-                        <p className="text-[11px] leading-relaxed text-slate-600 dark:text-[#A3A3A3]">
+                        <p className="text-[11px] leading-relaxed text-[var(--ios-label-secondary)]">
                           Séance libre sans blocs détaillés — déroulement encadré par le coach selon le niveau du groupe.
                         </p>
                       </div>
                     )}
                   </div>
 
-                  <div className="mt-2.5 rounded-[12px] border border-slate-200/80 bg-slate-50/70 p-3 text-xs text-slate-600 dark:border-[#262626] dark:bg-[#1B1B1B] dark:text-[#A3A3A3] space-y-1.5">
-                    <h4 className="font-display text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:text-[#E5E5E5]">
+                  <div className="mt-2.5 rounded-[14px] border border-[var(--ios-separator)] bg-white p-3 text-xs text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E] space-y-1.5">
+                    <h4 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)]">
                       Description
                     </h4>
                     {(() => {
@@ -1136,14 +1132,14 @@ export function SessionsListView({
 
                       if (!fullText) {
                         return (
-                          <p className="text-[11px] italic text-slate-500 dark:text-[#8E8E8E]">
+                          <p className="text-[11px] italic text-[var(--ios-label-tertiary)]">
                             Aucune description complémentaire renseignée pour cette séance.
                           </p>
                         );
                       }
 
                       return (
-                        <p className="whitespace-pre-line leading-relaxed text-slate-700 dark:text-[#D4D4D4]">
+                        <p className="whitespace-pre-line leading-relaxed text-black dark:text-white">
                           {fullText}
                         </p>
                       );
@@ -1152,12 +1148,12 @@ export function SessionsListView({
                     </>
                   )}
 
-                  <div className="mt-3 rounded-[12px] border border-slate-200/80 bg-slate-50/50 p-3 text-xs text-slate-600 dark:border-[#262626] dark:bg-[#191919] dark:text-[#A3A3A3] space-y-1.5">
-                    <h4 className="font-display text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:text-[#E5E5E5]">
+                  <div className="mt-3 rounded-[14px] border border-[var(--ios-separator)] bg-white p-3 text-xs text-[var(--ios-label-secondary)] dark:bg-[#2C2C2E] space-y-1.5">
+                    <h4 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ios-label-secondary)]">
                       Informations
                     </h4>
                     <div className="flex items-center gap-2 tabular-nums">
-                      <Clock className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
+                      <Clock className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
                       {isPermanent ? (
                         <span>Accès permanent · Sans date ni horaire imposé</span>
                       ) : (
@@ -1168,20 +1164,20 @@ export function SessionsListView({
                       )}
                     </div>
                     <div className="flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
+                      <MapPin className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
                       {isPermanent ? (
-                        <span className="truncate font-medium text-emerald-700 dark:text-[#4ADE80]">
+                        <span className="truncate font-medium text-[#248A3D] dark:text-[#30D158]">
                           Accessible à tout le monde · Sans ville ni lieu
                         </span>
                       ) : (
                         <span className="truncate">
-                          {ev.location} · <strong className="text-slate-900 dark:text-[#E5E5E5]">{ev.city}</strong>
+                          {ev.location} · <strong className="text-black dark:text-white">{ev.city}</strong>
                           {ev.region ? ` (${ev.region})` : ''}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
-                      <Users className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
+                      <Users className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
                       <span className="truncate">
                         {isPermanent
                           ? 'Sans limite de places'
@@ -1189,11 +1185,11 @@ export function SessionsListView({
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <UserCheck className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
+                      <UserCheck className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
                       <span className="truncate">{formatEventCoachesLabel(ev)}</span>
                     </div>
                     <div className="flex items-center gap-2 tabular-nums">
-                      <CreditCard className="h-3.5 w-3.5 text-slate-400 dark:text-[#8E8E8E] shrink-0" aria-hidden="true" />
+                      <CreditCard className="h-3.5 w-3.5 text-[var(--ios-label-tertiary)] shrink-0" aria-hidden="true" />
                       <span>
                         {ev.isPaid
                           ? `${formatEventPrice(ev)} · ${formatPaymentModeLabel(ev.paymentMode)}`
@@ -1207,13 +1203,13 @@ export function SessionsListView({
                       if (!safeExternalUrl) return null;
                       return (
                         <div className="flex items-center gap-2">
-                          <ExternalLink className="h-3.5 w-3.5 text-emerald-600 dark:text-[#4ADE80] shrink-0" aria-hidden="true" />
+                          <ExternalLink className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF] shrink-0" aria-hidden="true" />
                           <a
                             href={safeExternalUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="truncate font-medium text-emerald-700 hover:underline dark:text-[#4ADE80]"
+                            className="truncate font-medium text-[#007AFF] hover:underline dark:text-[#0A84FF]"
                           >
                             {formatExternalUrlLabel(safeExternalUrl)}
                           </a>
@@ -1226,15 +1222,15 @@ export function SessionsListView({
 
                 <div className="px-4 pb-4 pt-4 sm:px-5 sm:pb-5 sm:pt-4">
                   {ev.isPaid && (
-                    <p className="mb-1.5 text-[11px] text-amber-800 dark:text-amber-300 tabular-nums">
+                    <p className="mb-1.5 text-[11px] text-[#C93400] dark:text-[#FF9F0A] tabular-nums">
                       Tarif : {formatEventPrice(ev)} · {formatPaymentModeLabel(ev.paymentMode)}
                     </p>
                   )}
                   <p
                     className={`mb-2.5 text-xs ${
                       evalInfo.state === 'cancelled'
-                        ? 'font-medium text-rose-700 dark:text-rose-400'
-                        : 'text-slate-500 dark:text-[#8E8E8E]'
+                        ? 'font-medium text-[#D70015] dark:text-[#FF453A]'
+                        : 'text-[var(--ios-label-secondary)]'
                     }`}
                   >
                     {evalInfo.helperText}
@@ -1257,7 +1253,7 @@ export function SessionsListView({
                     return (
                       <div className="space-y-2">
                         {showClosedMessageCta && (
-                          <p className="text-[11px] font-medium text-emerald-700 dark:text-[#4ADE80]">
+                          <p className="text-[11px] font-medium text-[#007AFF] dark:text-[#0A84FF]">
                             Message au coach possible jusqu’à {formatFrenchTime(startDate)}
                           </p>
                         )}
@@ -1274,10 +1270,10 @@ export function SessionsListView({
                               type="button"
                               onClick={() => (onOpenEventReviews ?? onSelectEvent)(ev)}
                               title="Noter et laisser un avis sans connexion"
-                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50 whitespace-nowrap shrink-0 cursor-pointer"
+                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] border border-[#FF9500]/30 bg-[#FF9500]/10 px-3 py-2 text-xs font-semibold text-[#C93400] transition-colors hover:bg-[#FF9500]/20 dark:border-[#FF9F0A]/35 dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A] whitespace-nowrap shrink-0 cursor-pointer"
                             >
                               <Star
-                                className="h-3.5 w-3.5 fill-amber-400 text-amber-500 shrink-0"
+                                className="h-3.5 w-3.5 fill-[#FF9500] text-[#FF9500] shrink-0"
                                 aria-hidden="true"
                               />
                               <span>Avis</span>
@@ -1287,19 +1283,19 @@ export function SessionsListView({
                             <button
                               type="button"
                               onClick={() => onMessageCoach(ev)}
-                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-emerald-700 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 dark:border-[#4ADE80]/40 dark:bg-[#4ADE80]/10 dark:text-[#4ADE80] dark:hover:bg-[#4ADE80]/20 cursor-pointer"
+                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-white px-3.5 py-2 text-[15px] font-semibold text-[#007AFF] transition-colors hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:text-[#0A84FF] dark:hover:bg-[#3A3A3C] cursor-pointer"
                             >
-                              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                              <MessageSquare className="h-4 w-4" aria-hidden="true" />
                               Écrire au coach
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() => onSelectEvent(ev)}
-                            className={`flex-1 min-h-[44px] rounded-[10px] px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
+                            className={`flex-1 min-h-[44px] rounded-[12px] px-4 py-2 text-[15px] font-semibold transition-colors cursor-pointer ${
                               canBookFromCard
-                                ? 'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-[#4ADE80] dark:text-[#0A0A0A] dark:hover:bg-[#22C55E]'
-                                : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-[#262626] dark:bg-[#1F1F1F] dark:text-[#E5E5E5] dark:hover:bg-[#262626]'
+                                ? 'bg-[#007AFF] text-white hover:bg-[#0066D6] dark:bg-[#0A84FF] dark:hover:bg-[#0070E0]'
+                                : 'bg-white text-black hover:bg-[#E5E5EA] dark:bg-[#2C2C2E] dark:text-white dark:hover:bg-[#3A3A3C]'
                             }`}
                           >
                             {evalInfo.state === 'open' && hasSpots
@@ -1346,15 +1342,15 @@ export function SessionsListView({
                         onClick={() => scrollToSlide(idx)}
                         className={`h-2 rounded-full transition-all cursor-pointer ${
                           isCurrent
-                            ? 'w-6 bg-emerald-700 dark:bg-[#4ADE80]'
-                            : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-[#333333] dark:hover:bg-[#525252]'
+                            ? 'w-6 bg-[#007AFF] dark:bg-[#0A84FF]'
+                            : 'w-2 bg-black/20 hover:bg-black/40 dark:bg-white/25 dark:hover:bg-white/40'
                         }`}
                       />
                     );
                   })}
                 </div>
               ) : (
-                <span className="text-xs font-medium text-slate-500 dark:text-[#8E8E8E] tabular-nums">
+                <span className="text-xs font-medium text-[var(--ios-label-secondary)] tabular-nums">
                   {activeSlideIndex + 1} / {filtered.length}
                 </span>
               )}
