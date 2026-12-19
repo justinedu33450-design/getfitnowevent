@@ -10,7 +10,6 @@ import {
   Flame,
   Footprints,
   HeartPulse,
-  MapPin,
   Maximize2,
   Minimize2,
   Mountain,
@@ -44,7 +43,6 @@ import {
   isSameCalendarDay,
 } from '../utils/dateAndValidation';
 import { getDisciplineIconKey, getDisciplineStyle } from '../utils/disciplineColors';
-import { EventsOverviewMap } from './EventLocationMap';
 import {
   EventRatingInline,
   EventShareButton,
@@ -64,11 +62,9 @@ interface CalendarViewProps {
   onShareEvent?: (event: SportEvent) => void;
   ratingSummaryByEventId?: Map<string, EventRatingSummary>;
   loading: boolean;
-  hasMapsApiKey: boolean;
   onSelectEvent: (event: SportEvent) => void;
   onCreateEventForDate: (date: Date) => void;
   onMessageCoach?: (event: SportEvent) => void;
-  onOpenNearbyMap?: () => void;
 }
 
 const WEEKDAY_HEADERS = ['LU', 'MA', 'ME', 'JE', 'VE', 'SA', 'DI'];
@@ -168,13 +164,6 @@ function getMondayWeekdayIndex(date: Date): number {
   return jsDay === 0 ? 6 : jsDay - 1;
 }
 
-function formatShortFrenchDate(date: Date): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-  }).format(date);
-}
-
 function formatCompactEventDate(date: Date): string {
   return new Intl.DateTimeFormat('fr-FR', {
     weekday: 'short',
@@ -195,13 +184,11 @@ export function CalendarView({
   onShareEvent,
   ratingSummaryByEventId,
   loading,
-  hasMapsApiKey,
   onSelectEvent,
   onCreateEventForDate,
-  onOpenNearbyMap,
 }: CalendarViewProps) {
-  const [dashboardTab, setDashboardTab] = useState<'events' | 'calendar' | 'map'>(
-    'events'
+  const [dashboardTab, setDashboardTab] = useState<'calendar' | 'events'>(
+    'calendar'
   );
   const [selectedDiscipline, setSelectedDiscipline] = useState<string | null>(
     null
@@ -289,53 +276,6 @@ export function CalendarView({
     [filteredEvents, nowMs]
   );
 
-  // Aggregate real KPI metrics strictly from existing Firestore snapshot (0 extra reads)
-  const kpiStats = useMemo(() => {
-    const activePool = selectedDiscipline
-      ? upcomingActiveEvents.filter(
-          (ev) => ev.discipline.toLowerCase() === selectedDiscipline.toLowerCase()
-        )
-      : upcomingActiveEvents;
-
-    let totalRegistered = 0;
-    let totalCapacity = 0;
-    let hasLimitedCapacity = false;
-    let unlimitedCount = 0;
-
-    for (const ev of activePool) {
-      totalRegistered += Math.max(0, ev.registeredCount ?? 0);
-      if (!ev.isUnlimitedCapacity && ev.maxCapacity > 0) {
-        totalCapacity += ev.maxCapacity;
-        hasLimitedCapacity = true;
-      } else {
-        unlimitedCount += 1;
-      }
-    }
-
-    const nextEvent = activePool[0] ?? null;
-    const fillRatio =
-      hasLimitedCapacity && totalCapacity > 0
-        ? Math.min(1, totalRegistered / totalCapacity)
-        : activePool.length > 0
-          ? Math.min(1, totalRegistered / Math.max(totalRegistered, 1))
-          : 0;
-
-    // Clamped gauge pill position so it stays cleanly inside the horizontal track
-    const pct = Math.round(fillRatio * 100);
-    const pillLeftPct = Math.min(82, Math.max(18, pct));
-
-    return {
-      totalRegistered,
-      totalCapacity,
-      hasLimitedCapacity,
-      unlimitedCount,
-      upcomingCount: activePool.length,
-      nextEvent,
-      pct,
-      pillLeftPct,
-    };
-  }, [upcomingActiveEvents, selectedDiscipline]);
-
   // Format / discipline cards for the horizontal icy-mint carousel
   const disciplineCards = useMemo(() => {
     const map = new Map<
@@ -422,9 +362,20 @@ export function CalendarView({
 
   const weekDays = useMemo(() => getWeekDays(anchorDate), [anchorDate]);
 
+  const calendarSourceEvents = useMemo(
+    () =>
+      selectedDiscipline
+        ? filteredEvents.filter(
+            (ev) =>
+              ev.discipline.toLowerCase() === selectedDiscipline.toLowerCase()
+          )
+        : filteredEvents,
+    [filteredEvents, selectedDiscipline]
+  );
+
   const eventsByDayKey = useMemo(() => {
     const map = new Map<string, SportEvent[]>();
-    for (const ev of filteredEvents) {
+    for (const ev of calendarSourceEvents) {
       const d = ev.startAt.toDate();
       const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
       const list = map.get(key);
@@ -432,7 +383,7 @@ export function CalendarView({
       else map.set(key, [ev]);
     }
     return map;
-  }, [filteredEvents]);
+  }, [calendarSourceEvents]);
 
   const getEventsForDate = (date: Date): SportEvent[] => {
     const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
@@ -447,11 +398,11 @@ export function CalendarView({
   const eventsForCurrentMonth = useMemo(() => {
     const targetYear = anchorDate.getFullYear();
     const targetMonth = anchorDate.getMonth();
-    return filteredEvents.filter((ev) => {
+    return calendarSourceEvents.filter((ev) => {
       const d = ev.startAt.toDate();
       return d.getFullYear() === targetYear && d.getMonth() === targetMonth;
     });
-  }, [filteredEvents, anchorDate]);
+  }, [calendarSourceEvents, anchorDate]);
 
   const weekGroupedEvents = useMemo(() => {
     return weekDays
@@ -845,105 +796,14 @@ export function CalendarView({
     );
   };
 
-  const floatingPillLabel = kpiStats.nextEvent
-    ? `${kpiStats.totalRegistered} inscrit${kpiStats.totalRegistered > 1 ? 's' : ''} · ${formatShortFrenchDate(
-        kpiStats.nextEvent.startAt.toDate()
-      )}`
-    : `${kpiStats.totalRegistered} inscrit${kpiStats.totalRegistered > 1 ? 's' : ''}`;
-
   return (
     <section
       id="calendrier-section"
       className="w-full flex-1 bg-[#F2F5F5] px-5 pt-4 pb-8 dark:bg-[#1E2225] sm:px-6 sm:pt-7 lg:px-8"
     >
       <div className="mx-auto max-w-2xl lg:max-w-4xl">
-        {/* 1. BLOC KPI : label discret + grand compteur gras central + bouton rond menthe #B8ECE4 */}
-        <div className="relative flex items-center justify-between gap-4 pt-2 pb-7 sm:pt-4 sm:pb-9">
-          <div className="w-11 shrink-0" aria-hidden="true" />
-
-          <div className="flex flex-1 flex-col items-center text-center">
-            <p className="text-[13px] font-medium tracking-[0.01em] text-[#546062] dark:text-[#7E8A8F]">
-              {selectedDiscipline
-                ? `Inscrits · ${selectedDiscipline}`
-                : 'Inscrits actifs'}
-            </p>
-            <div className="mt-1.5 font-display text-[48px] font-bold leading-none tracking-[-0.03em] text-[#14181A] tabular-nums dark:text-[#F2F5F5] sm:text-[56px]">
-              {loading ? '—' : kpiStats.totalRegistered}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (isCoach) {
-                onCreateEventForDate(selectedDate);
-              } else if (onOpenNearbyMap) {
-                onOpenNearbyMap();
-              } else {
-                setDashboardTab('map');
-              }
-            }}
-            aria-label={isCoach ? 'Créer un événement' : 'Explorer sur la carte'}
-            title={isCoach ? 'Créer un événement' : 'Explorer sur la carte'}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#B8ECE4] text-[#14181A] transition-transform duration-150 hover:bg-[#C5F1EA] active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1E2225]"
-          >
-            {isCoach ? (
-              <Plus className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <MapPin className="h-[19px] w-[19px]" strokeWidth={1.85} aria-hidden="true" />
-            )}
-          </button>
-        </div>
-
-        {/* 2. JAUGE DE CAPACITÉ : rail #121517, remplissage #B8ECE4, pastille flottante menthe */}
-        <div className="mb-8 sm:mb-10">
-          <div className="relative h-8 w-full">
-            <span
-              className="absolute bottom-0 inline-flex items-center rounded-full bg-[#B8ECE4] px-3 py-1 text-[11px] font-bold leading-none text-[#14181A] tabular-nums whitespace-nowrap transition-[left] duration-300 -translate-x-1/2"
-              style={{ left: `${kpiStats.pillLeftPct}%` }}
-            >
-              {loading ? 'Chargement' : floatingPillLabel}
-            </span>
-          </div>
-
-          <div
-            role="progressbar"
-            aria-label="Taux de remplissage des séances à venir"
-            aria-valuenow={kpiStats.pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#DCE4E4] dark:bg-[#121517]"
-          >
-            <div
-              className="h-full rounded-full bg-[#1F6E65] transition-[width] duration-300 dark:bg-[#B8ECE4]"
-              style={{
-                width: `${
-                  loading
-                    ? 0
-                    : kpiStats.totalRegistered > 0
-                      ? Math.max(8, kpiStats.pct)
-                      : 0
-                }%`,
-              }}
-            />
-          </div>
-
-          <div className="mt-2 flex items-center justify-between text-[12px] font-medium text-[#546062] tabular-nums dark:text-[#7E8A8F]">
-            <span>
-              {kpiStats.upcomingCount === 0
-                ? 'Aucune séance à venir'
-                : `${kpiStats.upcomingCount} séance${kpiStats.upcomingCount > 1 ? 's' : ''} à venir`}
-            </span>
-            <span>
-              {kpiStats.hasLimitedCapacity
-                ? `${kpiStats.totalRegistered}/${kpiStats.totalCapacity} places (${kpiStats.pct}%)`
-                : 'Capacité ouverte'}
-            </span>
-          </div>
-        </div>
-
-        {/* 3. CARROUSEL HORIZONTAL DE CARTES CATÉGORIES (#B8ECE4, 16px radius, débordement partiel à droite) */}
-        <div className="mb-8 sm:mb-10">
+        {/* 1. CARROUSEL HORIZONTAL DE CARTES CATÉGORIES (en premier) */}
+        <div className="mb-6 sm:mb-8">
           <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 no-scrollbar sm:mx-0 sm:px-0">
             {loading
               ? Array.from({ length: 4 }).map((_, i) => (
@@ -1002,7 +862,7 @@ export function CalendarView({
           </div>
         </div>
 
-        {/* Clean Unboxed View Switcher (Événements | Calendrier | Carte) */}
+        {/* Clean Unboxed View Switcher (Calendrier | Événements) */}
         <div className="mb-3 flex items-center justify-between gap-4">
           <div
             role="tablist"
@@ -1011,9 +871,8 @@ export function CalendarView({
           >
             {(
               [
-                { id: 'events', label: 'Événements' },
                 { id: 'calendar', label: 'Calendrier' },
-                { id: 'map', label: 'Carte' },
+                { id: 'events', label: 'Événements' },
               ] as const
             ).map((tab) => {
               const active = dashboardTab === tab.id;
@@ -1042,7 +901,7 @@ export function CalendarView({
             })}
           </div>
 
-          {selectedDiscipline && dashboardTab === 'events' && (
+          {selectedDiscipline && (
             <button
               type="button"
               onClick={() => setSelectedDiscipline(null)}
@@ -1053,7 +912,7 @@ export function CalendarView({
           )}
         </div>
 
-        {/* 4. CONTENU PRINCIPAL */}
+        {/* 2. CONTENU PRINCIPAL (Calendrier par défaut dessous le carrousel) */}
         {dashboardTab === 'events' ? (
           /* LISTE SANS BORDURES NI CARTES INDIVIDUELLES posée directement sur #1E2225 */
           <div className="pt-1">
@@ -1131,35 +990,6 @@ export function CalendarView({
                   </div>
                 )}
               </div>
-            )}
-          </div>
-        ) : dashboardTab === 'map' ? (
-          <div className="pt-2 space-y-2.5">
-            {filteredEvents.length === 0 ? (
-              <p className="py-10 text-center text-[14px] text-[#546062] dark:text-[#7E8A8F]">
-                Aucun événement à afficher sur la carte.
-              </p>
-            ) : (
-              <>
-                <EventsOverviewMap
-                  events={
-                    selectedDiscipline
-                      ? filteredEvents.filter(
-                          (ev) =>
-                            ev.discipline.toLowerCase() ===
-                            selectedDiscipline.toLowerCase()
-                        )
-                      : filteredEvents
-                  }
-                  disciplines={disciplines}
-                  hasMapsApiKey={hasMapsApiKey}
-                  heightClass="h-[340px] sm:h-[420px]"
-                  onSelectEvent={onSelectEvent}
-                />
-                <p className="text-[12px] text-[#546062] dark:text-[#7E8A8F]">
-                  Touchez un repère sur la carte pour ouvrir le détail de la séance.
-                </p>
-              </>
             )}
           </div>
         ) : (

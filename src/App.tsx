@@ -136,6 +136,7 @@ import { EventShareModal } from './components/EventShareModal';
 import { PasswordSettingsCard } from './components/PasswordSettingsCard';
 import { CoachProfileModal } from './components/CoachProfileModal';
 import { SplashScreen } from './components/SplashScreen';
+import { BrandIcon } from './components/BrandMark';
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 const MAPS_LIBRARIES = ['places', 'marker'];
@@ -2535,8 +2536,6 @@ export default function App() {
                 onShareEvent={(ev) => setSharingEvent(ev)}
                 ratingSummaryByEventId={ratingSummaryByEventId}
                 loading={eventsLoading}
-                hasMapsApiKey={hasMapsApiKey}
-                onOpenNearbyMap={openNearbyEvents}
                 onSelectEvent={(ev) => {
                   setBookingMessageAuthStep(false);
                   setSelectedEventForBooking(ev);
@@ -2933,7 +2932,20 @@ export default function App() {
 
       <footer className="border-t border-slate-200 dark:border-[#262626]">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-slate-500 dark:text-[#8E8E8E] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>© {new Date().getFullYear()} GetFitNow Event · Réservations sportives en ligne</p>
+          <div className="flex items-center gap-2.5">
+            <BrandIcon size={24} />
+            <p className="leading-snug">
+              <span className="font-display font-semibold text-[#14181A] dark:text-[#F2F5F5]">
+                GetFitNow
+              </span>{' '}
+              <span className="font-light text-[#546062] dark:text-[#F2F5F5]/65">
+                events &amp; running
+              </span>{' '}
+              <span className="text-[#546062] dark:text-[#7E8A8F]">
+                · © {new Date().getFullYear()}
+              </span>
+            </p>
+          </div>
           <div className="flex flex-wrap items-center gap-5">
             <button
               type="button"

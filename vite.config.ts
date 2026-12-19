@@ -57,6 +57,7 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
+          'icon.svg',
           'favicon.ico',
           'favicon-32x32.png',
           'apple-touch-icon.png',
@@ -67,12 +68,12 @@ export default defineConfig(() => {
         manifest: {
           id: '/',
           lang: 'fr',
-          name: 'GetFitNow Event',
+          name: 'GetFitNow',
           short_name: 'GetFitNow',
           description:
-            "GetFitNow Event : gestion d'événements sportifs, réservations de séances et suivi des adhérents.",
-          theme_color: '#0f172a',
-          background_color: '#000000',
+            "GetFitNow — events & running : gestion d'événements sportifs, réservations de séances et suivi des adhérents.",
+          theme_color: '#1E2225',
+          background_color: '#1E2225',
           display: 'standalone',
           start_url: '/',
           scope: '/',

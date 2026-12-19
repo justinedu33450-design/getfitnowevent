@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { AppSection } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
+import { BrandLockup } from './BrandMark';
 
 /** Minimalist 3 thin slanted horizontal lines menu icon */
 function SlantedMenuIcon({ className }: { className?: string }) {
@@ -911,23 +912,34 @@ export function TopBar({
       {/* Header: Ultra-minimalist on mobile (3 slanted lines left + avatar right); clean 3-zone bar on desktop */}
       <header className="sticky top-0 z-30 bg-[#F2F5F5] pt-safe dark:bg-[#1E2225] md:border-b md:border-[#14181A]/[0.06] dark:md:border-[#F2F5F5]/[0.06]">
         {/* Mobile Header */}
-        <div className="relative flex min-h-[56px] items-center justify-between px-4 md:hidden">
-          <div className="relative">
+        <div className="relative flex min-h-[56px] items-center justify-between gap-2 px-4 md:hidden">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <div className="relative shrink-0">
+              <button
+                ref={mobileMenuButtonRef}
+                type="button"
+                onClick={toggleMenu}
+                aria-label="Menu"
+                aria-expanded={settingsMenuOpen}
+                aria-haspopup="menu"
+                className="inline-flex h-11 w-11 -ml-1.5 items-center justify-center rounded-full text-[#14181A] transition-colors hover:bg-[#14181A]/[0.06] dark:text-[#F2F5F5] dark:hover:bg-[#F2F5F5]/[0.07] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4]"
+              >
+                <SlantedMenuIcon className="h-[24px] w-[24px]" />
+              </button>
+              {settingsMenuOpen && renderDropdownContent('left')}
+            </div>
+
             <button
-              ref={mobileMenuButtonRef}
               type="button"
-              onClick={toggleMenu}
-              aria-label="Menu"
-              aria-expanded={settingsMenuOpen}
-              aria-haspopup="menu"
-              className="inline-flex h-11 w-11 -ml-1.5 items-center justify-center rounded-full text-[#14181A] transition-colors hover:bg-[#14181A]/[0.06] dark:text-[#F2F5F5] dark:hover:bg-[#F2F5F5]/[0.07] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4]"
+              onClick={() => onNavigate('calendar')}
+              aria-label="Accueil GetFitNow"
+              className="inline-flex min-h-[40px] min-w-0 items-center rounded-lg px-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4]"
             >
-              <SlantedMenuIcon className="h-[24px] w-[24px]" />
+              <BrandLockup variant="compact" className="min-w-0" />
             </button>
-            {settingsMenuOpen && renderDropdownContent('left')}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <PWAInstallButton />
             <button
               type="button"
@@ -955,9 +967,10 @@ export function TopBar({
           <button
             type="button"
             onClick={() => onNavigate('calendar')}
-            className="font-display text-[19px] font-bold tracking-[-0.025em] text-[#14181A] dark:text-[#F2F5F5] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4] rounded-lg"
+            aria-label="Accueil GetFitNow"
+            className="inline-flex shrink-0 items-center whitespace-nowrap rounded-lg py-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4]"
           >
-            GetFitNow Event
+            <BrandLockup variant="header" />
           </button>
 
           {navItems.length > 0 && (

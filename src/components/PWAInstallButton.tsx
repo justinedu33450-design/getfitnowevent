@@ -15,7 +15,7 @@ export function PWAInstallButton() {
       <button
         type="button"
         onClick={install}
-        aria-label="Installer l’application GetFitNow Event"
+        aria-label="Installer l’application GetFitNow"
         title="Installer l’application"
         className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[#B8ECE4] px-3.5 text-[13px] font-semibold text-[#14181A] transition-colors duration-150 hover:bg-[#C5F1EA] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8ECE4] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1E2225]"
       >
@@ -51,7 +51,7 @@ export function PWAInstallButton() {
                 <div className="flex items-center gap-3">
                   <img
                     src="/apple-touch-icon.png"
-                    alt="Icône GetFitNow Event"
+                    alt="Icône GetFitNow"
                     className="h-11 w-11 rounded-[12px] border border-[#14181A]/[0.08] dark:border-[#F2F5F5]/[0.1]"
                   />
                   <div>
@@ -61,8 +61,8 @@ export function PWAInstallButton() {
                     >
                       Ajouter à l’écran d’accueil
                     </h3>
-                    <p className="text-[12px] text-[#546062] dark:text-[#9BA4A6]">
-                      GetFitNow Event sur iPhone / iPad
+                    <p className="text-[12px] font-light text-[#546062] dark:text-[#F2F5F5]/68">
+                      <span className="font-medium text-[#14181A] dark:text-[#F2F5F5]">GetFitNow</span> · events &amp; running
                     </p>
                   </div>
                 </div>

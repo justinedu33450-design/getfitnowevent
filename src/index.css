@@ -528,15 +528,11 @@
   animation: timerCheckDraw 480ms cubic-bezier(0.16, 1, 0.3, 1) 120ms forwards;
 }
 
-/* GET FIT NOW EVENT — Splash Screen Animations (compositor-only) */
+/* GetFitNow — Splash Screen Animations (compositor-only, #1E2225 / #B8ECE4) */
 @keyframes splashLogoReveal {
   0% {
     opacity: 0;
-    transform: scale(0.92) translateY(10px);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(1.015) translateY(-1px);
+    transform: scale(0.92) translateY(8px);
   }
   100% {
     opacity: 1;
@@ -547,7 +543,7 @@
 @keyframes splashWordmarkReveal {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
@@ -555,181 +551,79 @@
   }
 }
 
-@keyframes splashTrackGlow {
+@keyframes splashRingSpin {
   0% {
-    opacity: 0;
-    transform: scale(0.84);
-  }
-  35% {
-    opacity: 0.72;
-    transform: scale(1);
-  }
-  68% {
-    opacity: 1;
-    transform: scale(1.06);
+    transform: rotate(0deg);
   }
   100% {
-    opacity: 0.85;
-    transform: scale(1.01);
+    transform: rotate(360deg);
   }
 }
 
-@keyframes splashTrackRing {
-  0% {
-    opacity: 0;
-    transform: scale(0.88);
-  }
-  45% {
-    opacity: 0.85;
-    transform: scale(1);
-  }
-  75% {
+@keyframes splashRingGlow {
+  0%,
+  100% {
     opacity: 0.45;
-    transform: scale(1.035);
+    transform: scale(0.97);
   }
-  100% {
-    opacity: 0.65;
-    transform: scale(1);
-  }
-}
-
-@keyframes splashLaneSweep {
-  0% {
-    opacity: 0;
-    transform: translateX(-120%) skewX(-20deg);
-  }
-  20% {
-    opacity: 0.9;
-  }
-  55% {
-    opacity: 0.75;
-    transform: translateX(135%) skewX(-20deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(135%) skewX(-20deg);
+  50% {
+    opacity: 0.85;
+    transform: scale(1.03);
   }
 }
 
-@keyframes splashParticleDrift {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.75);
-  }
-  28% {
-    opacity: var(--p-opacity, 0.38);
-  }
-  72% {
-    opacity: var(--p-opacity, 0.38);
-  }
+@keyframes splashGBreath {
+  0%,
   100% {
-    opacity: 0;
-    transform: translate3d(0, -28px, 0) scale(1.05);
+    opacity: 0.94;
+  }
+  50% {
+    opacity: 1;
   }
 }
 
 @keyframes splashProgressSheen {
   0% {
-    opacity: 0.2;
-    transform: translateX(-14px);
+    opacity: 0;
+    transform: translateX(-18px);
   }
   50% {
-    opacity: 0.85;
-    transform: translateX(2px);
+    opacity: 0.7;
+    transform: translateX(0px);
   }
   100% {
-    opacity: 0.2;
-    transform: translateX(-14px);
+    opacity: 0;
+    transform: translateX(6px);
   }
 }
 
 .splash-logo-reveal {
-  animation: splashLogoReveal 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  animation: splashLogoReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }
 
 .splash-wordmark-reveal {
-  animation: splashWordmarkReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both;
+  animation: splashWordmarkReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
 }
 
-.splash-track-glow {
-  animation: splashTrackGlow 3.2s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+.splash-ring-spin {
+  animation: splashRingSpin 2.1s linear infinite;
 }
 
-.splash-track-ring {
-  animation: splashTrackRing 2.8s cubic-bezier(0.16, 1, 0.3, 1) 0.9s infinite alternate both;
+.splash-ring-glow {
+  animation: splashRingGlow 3s ease-in-out infinite;
 }
 
-@keyframes splashLogoSheen {
-  0% {
-    opacity: 0;
-    transform: translateX(-60%) skewX(-22deg);
-  }
-  18% {
-    opacity: 0.9;
-  }
-  52% {
-    opacity: 0.75;
-    transform: translateX(360%) skewX(-22deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(360%) skewX(-22deg);
-  }
-}
-
-@keyframes splashSilhouettePulse {
-  0%,
-  100% {
-    filter: drop-shadow(0 8px 26px rgba(232, 96, 64, 0.24));
-  }
-  50% {
-    filter: drop-shadow(0 12px 38px rgba(240, 104, 72, 0.48));
-  }
-}
-
-.splash-logo-silhouette {
-  animation: splashSilhouettePulse 3.2s ease-in-out 0.8s infinite;
-}
-
-.splash-logo-sheen {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(240, 104, 72, 0.32) 32%,
-    rgba(255, 255, 255, 0.72) 50%,
-    rgba(240, 104, 72, 0.24) 68%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  animation: splashLogoSheen 2.8s cubic-bezier(0.22, 1, 0.36, 1) 1.05s infinite;
-}
-
-.splash-lane-sweep {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(232, 96, 64, 0.55) 36%,
-    rgba(255, 210, 190, 0.85) 50%,
-    rgba(240, 104, 72, 0.45) 64%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  mix-blend-mode: multiply;
-  animation: splashLaneSweep 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1.3s infinite;
-}
-
-.splash-particle {
-  animation-name: splashParticleDrift;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-fill-mode: both;
+.splash-g-breath {
+  animation: splashGBreath 2.8s ease-in-out infinite;
 }
 
 .splash-progress-sheen {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.65) 100%
+    rgba(255, 255, 255, 0.72) 100%
   );
-  animation: splashProgressSheen 1.2s ease-in-out infinite;
+  animation: splashProgressSheen 1.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   CalendarDays,
   CheckCircle2,
@@ -8,6 +7,7 @@ import {
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { EmailPasswordAuthForm } from './EmailPasswordAuthForm';
+import { BrandIcon, BrandLockup } from './BrandMark';
 
 interface MemberAuthGateProps {
   authLoading: boolean;
@@ -24,8 +24,6 @@ export function MemberAuthGate({
   onCoachAccess,
   onBackToCalendar,
 }: MemberAuthGateProps) {
-  const [imgError, setImgError] = useState(false);
-
   if (authLoading) {
     return (
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
@@ -40,10 +38,9 @@ export function MemberAuthGate({
         {/* Left: Member Sign-in (Email/Password) */}
         <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7 lg:p-10">
           <div>
-            <ShieldCheck
-              className="mx-auto mb-3 h-10 w-10 text-emerald-700 dark:text-[#B8ECE4]"
-              aria-hidden="true"
-            />
+            <div className="mb-3 flex justify-center">
+              <BrandIcon size={48} label="GetFitNow" />
+            </div>
             <p className="text-center text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-[#B8ECE4]">
               Espace Adhérent
             </p>
@@ -104,24 +101,8 @@ export function MemberAuthGate({
           </div>
         </div>
 
-        {/* Right: Studio Visual & Highlights */}
-        <div className="relative min-h-[240px] bg-slate-900 lg:col-span-5">
-          {!imgError ? (
-            <img
-              src="/src/assets/images/studio_athletic_space_1794517510594.jpg"
-              alt="Studio sportif GetFitNow Event"
-              referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
-              className="h-full w-full object-cover lg:absolute lg:inset-0"
-            />
-          ) : (
-            <div className="flex h-full min-h-[240px] flex-col items-center justify-center bg-gradient-to-br from-slate-800 to-slate-950 p-6 text-slate-300">
-              <CalendarDays className="h-10 w-10 text-emerald-400" aria-hidden="true" />
-              <span className="mt-2 font-display text-lg font-semibold text-white">
-                GetFitNow Event
-              </span>
-            </div>
-          )}
+        {/* Right: Highlights */}
+        <div className="relative min-h-[240px] bg-gradient-to-br from-slate-800 to-slate-950 lg:col-span-5">
 
           <div
             aria-hidden="true"
@@ -129,7 +110,8 @@ export function MemberAuthGate({
           />
 
           <div className="absolute inset-x-0 bottom-0 space-y-2.5 p-5 text-white sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#4ADE80]">
+            <BrandLockup variant="compact" onDark className="mb-1" />
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#B8ECE4]">
               Accès adhérents
             </p>
             <p className="font-display text-lg font-bold">
@@ -137,11 +119,11 @@ export function MemberAuthGate({
             </p>
             <ul className="space-y-1.5 text-xs text-slate-200">
               <li className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#B8ECE4]" aria-hidden="true" />
                 Recherche par ville, région et discipline
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#B8ECE4]" aria-hidden="true" />
                 Inscription en ligne jusqu’au début de la séance
               </li>
             </ul>

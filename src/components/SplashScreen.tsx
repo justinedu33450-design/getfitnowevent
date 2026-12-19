@@ -1,48 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { GETFITNOW_G_PATH } from './BrandMark';
 import { SplashProgressBar } from './SplashProgressBar';
 
-/**
- * Single source of truth for the official transparent PNG Splash Screen logo.
- * Exact dimensions: 1344x756 (16:9), RGBA transparent background.
- */
-export const SPLASH_LOGO_SRC =
-  '/assets/aistudio/Gemini_Generated_Image_1a45eb11333a388e_289dd3b7.png';
-
-/** Target choreography duration in milliseconds (4 to 6 seconds) */
-const MIN_ANIMATION_DURATION_MS = 4500;
-const COMPLETE_HOLD_MS = 240;
-const EXIT_TRANSITION_MS = 460;
-const SKIP_EXIT_TRANSITION_MS = 240;
-
-interface SplashParticle {
-  id: number;
-  left: string;
-  top: string;
-  size: number;
-  delay: string;
-  duration: string;
-  color: string;
-  opacity: number;
-}
-
-const AMBIENT_PARTICLES: SplashParticle[] = [
-  { id: 1, left: '10%', top: '24%', size: 2.5, delay: '0.1s', duration: '4.6s', color: '#E86040', opacity: 0.5 },
-  { id: 2, left: '19%', top: '68%', size: 2, delay: '0.5s', duration: '5.2s', color: '#FFFFFF', opacity: 0.36 },
-  { id: 3, left: '28%', top: '16%', size: 3, delay: '0.9s', duration: '4.8s', color: '#F06848', opacity: 0.44 },
-  { id: 4, left: '40%', top: '78%', size: 2, delay: '0.3s', duration: '5.5s', color: '#C84030', opacity: 0.4 },
-  { id: 5, left: '54%', top: '14%', size: 2.5, delay: '1.1s', duration: '4.9s', color: '#FFFFFF', opacity: 0.3 },
-  { id: 6, left: '66%', top: '74%', size: 3, delay: '0.6s', duration: '4.5s', color: '#E86040', opacity: 0.48 },
-  { id: 7, left: '78%', top: '20%', size: 2, delay: '0.2s', duration: '5.4s', color: '#F05048', opacity: 0.4 },
-  { id: 8, left: '88%', top: '62%', size: 2.5, delay: '0.8s', duration: '4.7s', color: '#FFFFFF', opacity: 0.32 },
-  { id: 9, left: '14%', top: '48%', size: 2, delay: '1.4s', duration: '5.1s', color: '#E86040', opacity: 0.34 },
-  { id: 10, left: '86%', top: '36%', size: 2, delay: '1.2s', duration: '5.3s', color: '#F06848', opacity: 0.42 },
-  { id: 11, left: '34%', top: '30%', size: 1.8, delay: '0.7s', duration: '4.4s', color: '#FFFFFF', opacity: 0.28 },
-  { id: 12, left: '62%', top: '26%', size: 2.2, delay: '1.5s', duration: '5.0s', color: '#E86040', opacity: 0.36 },
-  { id: 13, left: '48%', top: '84%', size: 2, delay: '1.0s', duration: '4.9s', color: '#F06848', opacity: 0.34 },
-  { id: 14, left: '74%', top: '82%', size: 1.8, delay: '0.4s', duration: '5.6s', color: '#FFFFFF', opacity: 0.24 },
-  { id: 15, left: '24%', top: '82%', size: 2.2, delay: '1.3s', duration: '4.8s', color: '#C84030', opacity: 0.38 },
-  { id: 16, left: '91%', top: '16%', size: 2, delay: '0.9s', duration: '5.2s', color: '#F06848', opacity: 0.32 },
-];
+/** Target choreography duration in milliseconds */
+const MIN_ANIMATION_DURATION_MS = 2800;
+const COMPLETE_HOLD_MS = 220;
+const EXIT_TRANSITION_MS = 420;
+const SKIP_EXIT_TRANSITION_MS = 220;
 
 export interface SplashScreenProps {
   /** Real startup progress ceiling from actual app initialization (0..100) */
@@ -56,12 +20,11 @@ export interface SplashScreenProps {
 }
 
 /**
- * Animated Splash Screen tailored for the official transparent GETFITNOW EVENT PNG logo.
- * - Pure deep black background (#000000) so the crisp white lettering & terracotta track oval pop.
- * - Preserves the exact original image proportions, typography, and colors.
- * - Masked specular light sheen glides strictly across the opaque pixels of the logo silhouette.
- * - Real synchronized progress bar (never shows 100% artificially before app is ready).
- * - Immediate, single-fire "Passer" button in the top-right safe area.
+ * GetFitNow Splash / Loading Screen:
+ * - Dark slate background (#1E2225)
+ * - Stylized mint "G" symbol (#B8ECE4) surrounded by a discreet luminous circular loading ring
+ * - "GetFitNow" + thin-weight "events & running" subtitle in crisp off-white
+ * - Discreet synchronized mint progress bar (preserves all real startup progress sync)
  */
 export function SplashScreen({
   realProgress,
@@ -69,11 +32,11 @@ export function SplashScreen({
   isAppReady,
   onComplete,
 }: SplashScreenProps) {
+  const uid = useId().replace(/:/g, '');
   const [displayedProgress, setDisplayedProgress] = useState(0);
   const [showProgressBar, setShowProgressBar] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
   const [isSkipped, setIsSkipped] = useState(false);
-  const [logoLoaded, setLogoLoaded] = useState(false);
 
   const startedAtRef = useRef<number>(Date.now());
   const realProgressRef = useRef<number>(realProgress);
@@ -155,7 +118,7 @@ export function SplashScreen({
     }
     progressRevealTimeoutRef.current = window.setTimeout(() => {
       setShowProgressBar(true);
-    }, 600);
+    }, 320);
     return () => {
       if (progressRevealTimeoutRef.current !== null) {
         window.clearTimeout(progressRevealTimeoutRef.current);
@@ -166,7 +129,7 @@ export function SplashScreen({
 
   useEffect(() => {
     const effectiveMinDuration = prefersReducedMotion
-      ? 600
+      ? 500
       : MIN_ANIMATION_DURATION_MS;
 
     let currentValue = 0;
@@ -234,56 +197,30 @@ export function SplashScreen({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Écran de lancement Get Fit Now Event"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#000000] text-white select-none transition-all ${
+      aria-label="Écran de lancement GetFitNow — events & running"
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#1E2225] text-[#F2F5F5] select-none transition-all ${
         isExiting
           ? isSkipped
-            ? 'opacity-0 duration-[240ms] ease-out pointer-events-none'
-            : 'opacity-0 scale-[1.02] duration-[460ms] ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none'
+            ? 'opacity-0 duration-[220ms] ease-out pointer-events-none'
+            : 'opacity-0 scale-[1.015] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none'
           : 'opacity-100 scale-100 duration-300'
       }`}
     >
-      {/* Subtle deep radial dusk lighting behind the logo */}
+      {/* Ultra-discreet radial mint ambient glow behind the emblem */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 45%, rgba(232, 96, 64, 0.14) 0%, rgba(200, 64, 48, 0.05) 34%, rgba(0, 0, 0, 0) 68%)',
+            'radial-gradient(circle at 50% 46%, rgba(184, 236, 228, 0.085) 0%, rgba(184, 236, 228, 0.025) 28%, rgba(30, 34, 37, 0) 60%)',
         }}
       />
 
-      {/* Discrete luminous embers floating softly in the dark */}
-      {!prefersReducedMotion && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          {AMBIENT_PARTICLES.map((particle) => (
-            <span
-              key={particle.id}
-              className="splash-particle absolute rounded-full"
-              style={{
-                left: particle.left,
-                top: particle.top,
-                width: `${particle.size}px`,
-                height: `${particle.size}px`,
-                backgroundColor: particle.color,
-                boxShadow: `0 0 ${particle.size * 4}px ${particle.color}`,
-                ['--p-opacity' as string]: String(particle.opacity),
-                animationDelay: particle.delay,
-                animationDuration: particle.duration,
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Top-right plain text "Passer" button (no fill, no border, safe-area aware, 44px target) */}
+      {/* Top-right plain text "Passer" button (safe-area aware, 44px target) */}
       <button
         type="button"
         onClick={handleSkip}
-        className="fixed z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-end px-2 text-[15px] font-medium tracking-[0.01em] text-white/70 transition-colors duration-150 hover:text-white active:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-[8px] cursor-pointer"
+        className="fixed z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-end px-2 text-[14px] font-normal tracking-[0.01em] text-[#F2F5F5]/60 transition-colors duration-150 hover:text-[#F2F5F5] active:text-[#F2F5F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8ECE4]/50 rounded-[8px] cursor-pointer"
         style={{
           top: 'max(14px, env(safe-area-inset-top))',
           right: 'max(16px, env(safe-area-inset-right))',
@@ -293,57 +230,128 @@ export function SplashScreen({
       </button>
 
       {/* Main centered composition */}
-      <div className="relative z-[1] flex w-full max-w-[700px] flex-col items-center justify-center px-4 sm:px-8 text-center">
-        <div className="relative flex w-full items-center justify-center">
-          {/* Animated elliptical track-orange glow centered behind the logo */}
+      <div className="relative z-[1] flex w-full max-w-[360px] flex-col items-center justify-center px-6 text-center">
+        {/* Stylized G symbol surrounded by a discreet luminous circular loading ring */}
+        <div className="splash-logo-reveal relative flex h-[156px] w-[156px] sm:h-[172px] sm:w-[172px] items-center justify-center">
+          {/* Soft ambient mint aura pulsing discreetly behind the ring */}
           <div
             aria-hidden="true"
-            className="splash-track-glow pointer-events-none absolute h-[180px] w-[88%] max-w-[560px] rounded-full sm:h-[230px]"
+            className={`${prefersReducedMotion ? '' : 'splash-ring-glow'} pointer-events-none absolute inset-2 rounded-full`}
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(240, 104, 72, 0.28) 0%, rgba(200, 64, 48, 0.1) 46%, rgba(0, 0, 0, 0) 76%)',
-              filter: 'blur(28px)',
+                'radial-gradient(circle, rgba(184, 236, 228, 0.16) 0%, rgba(184, 236, 228, 0.03) 56%, rgba(30, 34, 37, 0) 76%)',
             }}
           />
 
-          {/* Official transparent PNG logo — zero distortion, exact 16:9 ratio */}
-          <div className="splash-logo-reveal relative w-full max-w-[360px] sm:max-w-[540px] md:max-w-[640px] aspect-[16/9]">
-            <img
-              src={SPLASH_LOGO_SRC}
-              alt="Logo officiel Get Fit Now Event"
-              width={1344}
-              height={756}
-              draggable={false}
-              onLoad={() => setLogoLoaded(true)}
-              className={`splash-logo-silhouette h-full w-full object-contain transition-opacity duration-500 ${
-                logoLoaded ? 'opacity-100' : 'opacity-95'
-              }`}
+          {/* Base hairline circular track + rotating luminous arc */}
+          <svg
+            viewBox="0 0 180 180"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            fill="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id={`splash-ring-grad-${uid}`}
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stopColor="#B8ECE4" stopOpacity="0" />
+                <stop offset="48%" stopColor="#B8ECE4" stopOpacity="0.4" />
+                <stop offset="88%" stopColor="#CEF6F0" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.95" />
+              </linearGradient>
+              <filter
+                id={`splash-ring-soft-glow-${uid}`}
+                x="-20%"
+                y="-20%"
+                width="140%"
+                height="140%"
+              >
+                <feGaussianBlur stdDeviation="2.4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            {/* Discreet static circular track */}
+            <circle
+              cx="90"
+              cy="90"
+              r="78"
+              stroke="rgba(242, 245, 245, 0.09)"
+              strokeWidth="1.5"
             />
 
-            {/* Diagonal specular sheen strictly masked to the opaque logo silhouette */}
-            {!prefersReducedMotion && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 overflow-hidden"
-                style={{
-                  WebkitMaskImage: `url("${SPLASH_LOGO_SRC}")`,
-                  WebkitMaskSize: 'contain',
-                  WebkitMaskRepeat: 'no-repeat',
-                  WebkitMaskPosition: 'center',
-                  maskImage: `url("${SPLASH_LOGO_SRC}")`,
-                  maskSize: 'contain',
-                  maskRepeat: 'no-repeat',
-                  maskPosition: 'center',
-                }}
-              >
-                <div className="splash-logo-sheen absolute inset-y-0 -left-1/2 w-[55%]" />
-              </div>
-            )}
+            {/* Rotating luminous mint loading arc */}
+            <g
+              className={prefersReducedMotion ? '' : 'splash-ring-spin'}
+              style={{ transformOrigin: '90px 90px' }}
+              filter={`url(#splash-ring-soft-glow-${uid})`}
+            >
+              <path
+                d="M 90 12 A 78 78 0 0 1 168 90"
+                stroke={`url(#splash-ring-grad-${uid})`}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </g>
+          </svg>
+
+          {/* Stylized G symbol (#B8ECE4) directly inside the #1E2225 glass medallion */}
+          <div
+            className={`relative flex h-[96px] w-[96px] sm:h-[108px] sm:w-[108px] items-center justify-center rounded-[26px] border border-white/[0.14] bg-[#1E2225] ${
+              prefersReducedMotion ? '' : 'splash-g-breath'
+            }`}
+            style={{
+              backgroundImage:
+                'linear-gradient(145deg, rgba(232,248,245,0.08) 0%, rgba(184,236,228,0.02) 48%, rgba(30,34,37,0) 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)',
+            }}
+          >
+            <svg
+              viewBox="0 0 512 512"
+              className="h-[78%] w-[78%]"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient
+                  id={`splash-g-fill-${uid}`}
+                  x1="0%"
+                  y1="0%"
+                  x2="0%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stopColor="#D3F7F1" />
+                  <stop offset="100%" stopColor="#B8ECE4" />
+                </linearGradient>
+              </defs>
+              <path
+                d={GETFITNOW_G_PATH}
+                fill={`url(#splash-g-fill-${uid})`}
+                transform="translate(256 256) scale(1.16) translate(-256 -256)"
+              />
+            </svg>
           </div>
         </div>
 
-        {/* Native Synchronized Progress Bar */}
-        <div className="mt-6 sm:mt-8 flex w-full justify-center px-2">
+        {/* Brand name & thin subtitle */}
+        <div className="splash-wordmark-reveal mt-7 flex flex-col items-center">
+          <h1 className="font-display text-[28px] sm:text-[32px] font-semibold leading-[1.1] tracking-[-0.025em] text-[#F2F5F5]">
+            GetFitNow
+          </h1>
+          <p className="mt-1.5 font-sans text-[14px] sm:text-[15px] font-light tracking-[0.14em] text-[#F2F5F5]/68">
+            events &amp; running
+          </p>
+        </div>
+
+        {/* Discreet Synchronized Progress Bar */}
+        <div className="mt-9 flex w-full justify-center">
           <SplashProgressBar
             progress={displayedProgress}
             label={displayStageText}

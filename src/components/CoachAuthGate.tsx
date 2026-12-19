@@ -6,7 +6,6 @@ import {
   MailCheck,
   RefreshCw,
   Send,
-  ShieldCheck,
   XCircle,
 } from 'lucide-react';
 import { sendEmailVerification, User } from 'firebase/auth';
@@ -15,6 +14,7 @@ import { CoachAccessRequest, CoachAccessResolution, VALIDATION_LIMITS } from '..
 import { submitCoachAccessRequest } from '../services/firestoreService';
 import { formatFrenchDateShort } from '../utils/dateAndValidation';
 import { EmailPasswordAuthForm } from './EmailPasswordAuthForm';
+import { BrandIcon } from './BrandMark';
 
 interface CoachAuthGateProps {
   user: User | null;
@@ -59,7 +59,7 @@ export function CoachAuthGate({
   if (authLoading) {
     return (
       <section className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900 dark:border-[#2C3236] dark:border-t-[#4ADE80]" />
+        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900 dark:border-[#2C3236] dark:border-t-[#B8ECE4]" />
         <p className="mt-3 text-sm text-slate-600 dark:text-[#7E8A8F]">
           Vérification de votre session coach...
         </p>
@@ -289,10 +289,9 @@ export function CoachAuthGate({
       <section className="mx-auto max-w-lg px-4 py-10 sm:py-14">
         <div className="rounded-[16px] border border-slate-200 bg-white p-6 dark:border-[#2C3236] dark:bg-[#252A2E] sm:p-8">
           <div className="text-center">
-            <ShieldCheck
-              className="mx-auto h-10 w-10 text-emerald-700 dark:text-[#B8ECE4]"
-              aria-hidden="true"
-            />
+            <div className="flex justify-center">
+              <BrandIcon size={48} label="GetFitNow" />
+            </div>
             <h2 className="mt-3 font-display text-xl font-bold text-slate-900 dark:text-[#F2F5F5]">
               Demander un accès coach
             </h2>
@@ -392,7 +391,9 @@ export function CoachAuthGate({
     <section className="mx-auto max-w-lg px-4 py-10 sm:py-14">
       <div className="rounded-[16px] border border-slate-200 bg-white p-6 dark:border-[#2C3236] dark:bg-[#252A2E] sm:p-8">
         <div className="text-center">
-          <ShieldCheck className="mx-auto h-10 w-10 text-emerald-700 dark:text-[#B8ECE4]" aria-hidden="true" />
+          <div className="flex justify-center">
+            <BrandIcon size={48} label="GetFitNow" />
+          </div>
           <h2 className="mt-3 font-display text-xl font-bold text-slate-900 dark:text-[#F2F5F5]">
             Espace Coach
           </h2>
