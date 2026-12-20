@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
-  Sunrise,
   User,
   UserCheck,
   Users,
@@ -24,22 +23,48 @@ import {
 import { AppSection } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
 import { BrandLockup } from './BrandMark';
+import { DayNightSwitch } from './DayNightSwitch';
 
-/** Minimalist 3 thin slanted horizontal lines menu icon */
-function SlantedMenuIcon({ className }: { className?: string }) {
+/** Minimalist 2-line "veggie burger" menu icon that morphs smoothly into a cross */
+function VeggieBurgerIcon({
+  open,
+  className,
+}: {
+  open: boolean;
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.7}
+      strokeWidth={1.8}
       strokeLinecap="round"
       aria-hidden="true"
       className={className}
     >
-      <line x1="4" y1="8.2" x2="20" y2="5.8" />
-      <line x1="4" y1="13.2" x2="17" y2="11.2" />
-      <line x1="4" y1="18.2" x2="14" y2="16.7" />
+      <line
+        x1="4"
+        y1="12"
+        x2="20"
+        y2="12"
+        className="transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        style={{
+          transformOrigin: '12px 12px',
+          transform: open ? 'rotate(45deg)' : 'translateY(-3.5px)',
+        }}
+      />
+      <line
+        x1="4"
+        y1="12"
+        x2="20"
+        y2="12"
+        className="transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        style={{
+          transformOrigin: '12px 12px',
+          transform: open ? 'rotate(-45deg)' : 'translateY(3.5px)',
+        }}
+      />
     </svg>
   );
 }
@@ -128,9 +153,7 @@ interface TopBarProps {
 }
 
 export function TopBar({
-  theme,
   resolvedTheme,
-  solarScheduleLabel,
   onSelectTheme,
   calendarViewMode,
   onSelectCalendarViewMode,
@@ -158,7 +181,7 @@ export function TopBar({
 }: TopBarProps) {
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
   const [openSettingsSection, setOpenSettingsSection] = useState<
-    'calendar' | 'themes' | null
+    'calendar' | null
   >(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
   const desktopMenuButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -311,9 +334,12 @@ export function TopBar({
     }
   };
 
-  const renderDropdownContent = (align: 'left' | 'right') => (
+  const renderDropdownContent = (
+    align: 'left' | 'right',
+    target: 'mobile' | 'desktop'
+  ) => (
     <div
-      ref={align === 'left' ? mobileDropdownRef : desktopDropdownRef}
+      ref={target === 'mobile' ? mobileDropdownRef : desktopDropdownRef}
       role="menu"
       aria-label="Menu principal et paramètres"
       className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#14181A]/[0.08] bg-white shadow-lg shadow-black/[0.08] dark:border-[#F2F5F5]/[0.08] dark:bg-[#252A2E] dark:shadow-black/30`}
@@ -594,24 +620,9 @@ export function TopBar({
       </div>
 
       <div className="border-b border-[#14181A]/[0.07] dark:border-[#F2F5F5]/[0.07]">
-        <button
-          type="button"
-          onClick={() =>
-            setOpenSettingsSection((prev) =>
-              prev === 'themes' ? null : 'themes'
-            )
-          }
-          aria-expanded={openSettingsSection === 'themes'}
-          className="flex min-h-[48px] w-full items-center justify-between gap-2 px-4 py-3 text-[14px] font-medium text-[#14181A] transition-colors hover:bg-[#14181A]/[0.04] dark:text-[#F2F5F5] dark:hover:bg-[#F2F5F5]/[0.05] cursor-pointer"
-        >
-          <span className="inline-flex items-center gap-3">
-            {theme === 'auto' ? (
-              <Sunrise
-                className="h-[18px] w-[18px] shrink-0 text-[#B86A00] dark:text-[#F5B951]"
-                strokeWidth={1.7}
-                aria-hidden="true"
-              />
-            ) : resolvedTheme === 'dark' ? (
+        <div className="flex min-h-[48px] w-full items-center justify-between gap-3 px-4 py-2.5">
+          <span className="inline-flex min-w-0 items-center gap-3 text-[14px] font-medium text-[#14181A] dark:text-[#F2F5F5]">
+            {resolvedTheme === 'dark' ? (
               <Moon
                 className="h-[18px] w-[18px] shrink-0 text-[#1F6E65] dark:text-[#B8ECE4]"
                 strokeWidth={1.7}
@@ -624,111 +635,19 @@ export function TopBar({
                 aria-hidden="true"
               />
             )}
-            <span>Apparence</span>
+            <span className="truncate">
+              {resolvedTheme === 'dark' ? 'Mode nuit' : 'Mode jour'}
+            </span>
           </span>
-          <ChevronDown
-            className={`h-4 w-4 shrink-0 text-[#546062] transition-transform duration-150 dark:text-[#7E8A8F] ${
-              openSettingsSection === 'themes' ? 'rotate-180' : ''
-            }`}
-            strokeWidth={1.7}
-            aria-hidden="true"
+
+          <DayNightSwitch
+            mode={resolvedTheme === 'dark' ? 'NIGHT' : 'DAY'}
+            onChange={(nextMode) =>
+              onSelectTheme(nextMode === 'NIGHT' ? 'dark' : 'light')
+            }
+            width={60}
           />
-        </button>
-
-        {openSettingsSection === 'themes' && (
-          <div className="divide-y divide-[#14181A]/[0.06] border-t border-[#14181A]/[0.07] bg-[#F2F5F5]/70 dark:divide-[#F2F5F5]/[0.06] dark:border-[#F2F5F5]/[0.07] dark:bg-[#1E2225]">
-            <button
-              type="button"
-              role="menuitemradio"
-              aria-checked={theme === 'auto'}
-              onClick={() => onSelectTheme('auto')}
-              className={`flex min-h-[44px] w-full items-center justify-between gap-2 px-5 py-2.5 text-[14px] font-medium transition-colors cursor-pointer ${
-                theme === 'auto'
-                  ? 'text-[#1F6E65] dark:text-[#B8ECE4]'
-                  : 'text-[#546062] hover:text-[#14181A] dark:text-[#7E8A8F] dark:hover:text-[#F2F5F5]'
-              }`}
-            >
-              <span className="inline-flex min-w-0 items-center gap-2.5 text-left">
-                <Sunrise
-                  className="h-4 w-4 shrink-0 text-[#B86A00] dark:text-[#F5B951]"
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-                <span className="min-w-0">
-                  <span className="block truncate">Automatique</span>
-                  <span className="block truncate text-[11px] leading-[15px] text-[#546062] dark:text-[#7E8A8F]">
-                    {solarScheduleLabel
-                      ? `Soleil · ${solarScheduleLabel}`
-                      : 'Lever & coucher du soleil'}
-                  </span>
-                </span>
-              </span>
-              {theme === 'auto' && (
-                <Check
-                  className="h-4 w-4 shrink-0 text-[#1F6E65] dark:text-[#B8ECE4]"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-
-            <button
-              type="button"
-              role="menuitemradio"
-              aria-checked={theme === 'light'}
-              onClick={() => onSelectTheme('light')}
-              className={`flex min-h-[44px] w-full items-center justify-between gap-2 px-5 py-2.5 text-[14px] font-medium transition-colors cursor-pointer ${
-                theme === 'light'
-                  ? 'text-[#1F6E65] dark:text-[#B8ECE4]'
-                  : 'text-[#546062] hover:text-[#14181A] dark:text-[#7E8A8F] dark:hover:text-[#F2F5F5]'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <Sun
-                  className="h-4 w-4 shrink-0 text-[#B86A00] dark:text-[#F5B951]"
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-                <span>Clair</span>
-              </span>
-              {theme === 'light' && (
-                <Check
-                  className="h-4 w-4 shrink-0 text-[#1F6E65] dark:text-[#B8ECE4]"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-
-            <button
-              type="button"
-              role="menuitemradio"
-              aria-checked={theme === 'dark'}
-              onClick={() => onSelectTheme('dark')}
-              className={`flex min-h-[44px] w-full items-center justify-between gap-2 px-5 py-2.5 text-[14px] font-medium transition-colors cursor-pointer ${
-                theme === 'dark'
-                  ? 'text-[#1F6E65] dark:text-[#B8ECE4]'
-                  : 'text-[#546062] hover:text-[#14181A] dark:text-[#7E8A8F] dark:hover:text-[#F2F5F5]'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <Moon
-                  className="h-4 w-4 shrink-0 text-[#1F6E65] dark:text-[#B8ECE4]"
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-                <span>Sombre</span>
-              </span>
-              {theme === 'dark' && (
-                <Check
-                  className="h-4 w-4 shrink-0 text-[#1F6E65] dark:text-[#B8ECE4]"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-          </div>
-        )}
+        </div>
       </div>
 
       {onToggleSplashEnabled && (
@@ -913,27 +832,12 @@ export function TopBar({
       <header className="sticky top-0 z-30 bg-[#F2F5F5] pt-safe dark:bg-[#1E2225] md:border-b md:border-[#14181A]/[0.06] dark:md:border-[#F2F5F5]/[0.06]">
         {/* Mobile Header */}
         <div className="relative flex min-h-[56px] items-center justify-between gap-2 px-4 md:hidden">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <div className="relative shrink-0">
-              <button
-                ref={mobileMenuButtonRef}
-                type="button"
-                onClick={toggleMenu}
-                aria-label="Menu"
-                aria-expanded={settingsMenuOpen}
-                aria-haspopup="menu"
-                className="inline-flex h-11 w-11 -ml-1.5 items-center justify-center rounded-full text-[#14181A] transition-colors hover:bg-[#14181A]/[0.06] dark:text-[#F2F5F5] dark:hover:bg-[#F2F5F5]/[0.07] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4]"
-              >
-                <SlantedMenuIcon className="h-[24px] w-[24px]" />
-              </button>
-              {settingsMenuOpen && renderDropdownContent('left')}
-            </div>
-
+          <div className="flex min-w-0 items-center">
             <button
               type="button"
               onClick={() => onNavigate('calendar')}
               aria-label="Accueil GetFitNow"
-              className="inline-flex min-h-[40px] min-w-0 items-center rounded-lg px-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4]"
+              className="inline-flex min-h-[40px] min-w-0 items-center rounded-lg pr-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4]"
             >
               <BrandLockup variant="compact" className="min-w-0" />
             </button>
@@ -959,6 +863,20 @@ export function TopBar({
                 />
               )}
             </button>
+            <div className="relative shrink-0">
+              <button
+                ref={mobileMenuButtonRef}
+                type="button"
+                onClick={toggleMenu}
+                aria-label={settingsMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+                aria-expanded={settingsMenuOpen}
+                aria-haspopup="menu"
+                className="inline-flex h-11 w-11 -mr-1.5 items-center justify-center rounded-full text-[#14181A] transition-colors hover:bg-[#14181A]/[0.06] dark:text-[#F2F5F5] dark:hover:bg-[#F2F5F5]/[0.07] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6E65] dark:focus-visible:ring-[#B8ECE4]"
+              >
+                <VeggieBurgerIcon open={settingsMenuOpen} className="h-[24px] w-[24px]" />
+              </button>
+              {settingsMenuOpen && renderDropdownContent('right', 'mobile')}
+            </div>
           </div>
         </div>
 
@@ -1072,7 +990,7 @@ export function TopBar({
               />
             </button>
 
-            {settingsMenuOpen && renderDropdownContent('right')}
+            {settingsMenuOpen && renderDropdownContent('right', 'desktop')}
           </div>
         </div>
       </header>

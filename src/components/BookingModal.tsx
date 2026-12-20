@@ -49,6 +49,10 @@ import {
   upsertPermanentEventReview,
 } from '../services/firestoreService';
 import {
+  FIRESTORE_QUOTA_MESSAGE_FR,
+  isFirestoreQuotaError,
+} from '../firebase';
+import {
   canMemberMessageEventCoach,
   downloadEventIcs,
   evaluateEventBooking,
@@ -450,11 +454,18 @@ export function BookingModal({
     fallback: string,
     permissionFallback: string
   ): string => {
+    if (isFirestoreQuotaError(err)) {
+      return FIRESTORE_QUOTA_MESSAGE_FR;
+    }
     if (err instanceof Error) {
       if (err.message.trim().startsWith('{')) {
         try {
           const parsed = JSON.parse(err.message) as { error?: string };
-          if (parsed.error?.toLowerCase().includes('permission')) {
+          const inner = (parsed.error ?? '').toLowerCase();
+          if (isFirestoreQuotaError(parsed.error)) {
+            return FIRESTORE_QUOTA_MESSAGE_FR;
+          }
+          if (inner.includes('permission')) {
             return permissionFallback;
           }
           if (parsed.error) return parsed.error;

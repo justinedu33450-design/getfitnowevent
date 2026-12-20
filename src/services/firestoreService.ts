@@ -27,6 +27,9 @@ import {
   buildFirestoreErrorInfo,
   db,
   handleFirestoreError,
+  isFirestoreQuotaError,
+  isFirestoreQuotaPaused,
+  markFirestoreQuotaExceeded,
   OperationType,
 } from '../firebase';
 import {
@@ -1280,7 +1283,7 @@ export function subscribeMembers(
   onError?: (err: Error) => void
 ): Unsubscribe {
   return onSnapshot(
-    collection(db, 'members'),
+    query(collection(db, 'members'), limit(300)),
     (snapshot) => {
       const list: MemberProfile[] = snapshot.docs.map((d) => ({
         id: d.id,
@@ -1340,7 +1343,11 @@ export function subscribeMyMemberProfile(
   onError?: (err: Error) => void
 ): Unsubscribe {
   const cleanEmail = email.trim().toLowerCase();
-  const q = query(collection(db, 'members'), where('email', '==', cleanEmail));
+  const q = query(
+    collection(db, 'members'),
+    where('email', '==', cleanEmail),
+    limit(1)
+  );
   return onSnapshot(
     q,
     (snapshot) => {
@@ -1495,15 +1502,19 @@ async function upsertEventAttendeeCardBestEffort(params: {
   initials: string;
   photoUrl: string;
   existingCard?: EventAttendeeCard | null;
-}): Promise<'ok' | 'permission_denied' | 'error'> {
+}): Promise<'ok' | 'permission_denied' | 'quota_exceeded' | 'error'> {
+  if (isFirestoreQuotaPaused()) return 'quota_exceeded';
   const uid = auth.currentUser?.uid?.trim();
   if (!uid || !params.registrationId || !params.eventId || !params.emailKey) {
     return 'ok';
   }
   const cleanInitials = (params.initials.trim() || 'AD').slice(0, 4);
-  const cleanPhotoUrl = params.photoUrl
-    .trim()
-    .slice(0, VALIDATION_LIMITS.PHOTO_URL_MAX);
+  const rawPhotoUrl = params.photoUrl.trim();
+  const isOversizedDataUrl =
+    rawPhotoUrl.startsWith('data:') && rawPhotoUrl.length > 2048;
+  const cleanPhotoUrl = isOversizedDataUrl
+    ? ''
+    : rawPhotoUrl.slice(0, VALIDATION_LIMITS.PHOTO_URL_MAX);
   const cardRef = doc(db, 'eventAttendeeCards', params.registrationId);
 
   try {
@@ -1543,6 +1554,10 @@ async function upsertEventAttendeeCardBestEffort(params: {
     }
     return 'ok';
   } catch (error) {
+    if (isFirestoreQuotaError(error)) {
+      markFirestoreQuotaExceeded();
+      return 'quota_exceeded';
+    }
     const code = (error as { code?: string })?.code ?? '';
     const msg = error instanceof Error ? error.message.toLowerCase() : '';
     if (code === 'permission-denied' || msg.includes('permission')) {
@@ -1579,7 +1594,11 @@ async function syncMemberAttendeeCardsForProfileBestEffort(params: {
 
   try {
     const regsSnap = await getDocs(
-      query(collection(db, 'registrations'), where('email', '==', cleanEmail))
+      query(
+        collection(db, 'registrations'),
+        where('email', '==', cleanEmail),
+        limit(100)
+      )
     );
     await Promise.all(
       regsSnap.docs.map(async (regDoc) => {
@@ -1606,7 +1625,8 @@ export async function syncCoachEventAttendeeCards(params: {
   memberProfiles: MemberProfile[];
   coachAdmins: CoachAdminUser[];
   existingCards: EventAttendeeCard[];
-}): Promise<'ok' | 'permission_denied'> {
+}): Promise<'ok' | 'permission_denied' | 'quota_exceeded'> {
+  if (isFirestoreQuotaPaused()) return 'quota_exceeded';
   const uid = auth.currentUser?.uid?.trim();
   if (!uid) return 'ok';
 
@@ -1648,11 +1668,15 @@ export async function syncCoachEventAttendeeCards(params: {
       matchedCoach?.displayName
     );
     const existingCard = existingById.get(reg.id) ?? null;
-    const resolvedPhotoUrl =
+    const rawPhotoUrl =
       (typeof matchedProfile?.photoUrl === 'string' && matchedProfile.photoUrl.trim()) ||
       (typeof matchedCoach?.photoUrl === 'string' && matchedCoach.photoUrl.trim()) ||
       existingCard?.photoUrl ||
       '';
+    const resolvedPhotoUrl =
+      rawPhotoUrl.startsWith('data:') && rawPhotoUrl.length > 2048
+        ? ''
+        : rawPhotoUrl;
 
     if (
       existingCard &&
@@ -1670,19 +1694,22 @@ export async function syncCoachEventAttendeeCards(params: {
       photoUrl: resolvedPhotoUrl,
       existingCard,
     });
-    if (pendingPayloads.length >= 25) break;
+    if (pendingPayloads.length >= 10) break;
   }
 
   if (pendingPayloads.length === 0) return 'ok';
 
   const firstResult = await upsertEventAttendeeCardBestEffort(pendingPayloads[0]);
-  if (firstResult === 'permission_denied') {
-    return 'permission_denied';
+  if (firstResult === 'permission_denied' || firstResult === 'quota_exceeded') {
+    return firstResult;
   }
   if (pendingPayloads.length > 1) {
-    await Promise.all(
+    const results = await Promise.all(
       pendingPayloads.slice(1).map((item) => upsertEventAttendeeCardBestEffort(item))
     );
+    if (results.includes('quota_exceeded')) {
+      return 'quota_exceeded';
+    }
   }
   return 'ok';
 }
@@ -2687,6 +2714,7 @@ export async function syncEventRegisteredCounter(params: {
   confirmedCount: number;
   latestRegistrationId?: string;
 }): Promise<boolean> {
+  if (isFirestoreQuotaPaused()) return false;
   const maxAllowed = params.event.isUnlimitedCapacity
     ? 10000
     : Math.max(1, Math.min(200, Math.round(params.event.maxCapacity || 1)));
@@ -2720,6 +2748,10 @@ export async function syncEventRegisteredCounter(params: {
     });
     return true;
   } catch (error) {
+    if (isFirestoreQuotaError(error)) {
+      markFirestoreQuotaExceeded();
+      return false;
+    }
     console.warn(
       `Synchronisation du compteur différée pour events/${params.event.id}:`,
       error
@@ -3563,6 +3595,7 @@ export async function syncCoachMemberBirthdayNotificationsBestEffort(params: {
   existingNotifications: CoachNotification[];
   referenceDate?: Date;
 }): Promise<void> {
+  if (isFirestoreQuotaPaused()) return;
   try {
     const coachUid = (params.coachUid ?? '').trim();
     if (!coachUid || !/^[a-zA-Z0-9_\-]+$/.test(coachUid)) return;
@@ -3675,6 +3708,10 @@ export async function syncCoachMemberBirthdayNotificationsBestEffort(params: {
       createdDocIds.forEach((id) => inFlightBirthdayNotifIds.delete(id));
     }
   } catch (error) {
+    if (isFirestoreQuotaError(error)) {
+      markFirestoreQuotaExceeded();
+      return;
+    }
     console.warn('Synchronisation anniversaire coach non bloquante:', error);
   }
 }
@@ -4491,6 +4528,10 @@ export async function registerEventWithGuests(params: {
       liveEventSnap.data() as Partial<SportEvent>
     );
   } catch (err) {
+    if (isFirestoreQuotaError(err)) {
+      markFirestoreQuotaExceeded();
+      throw err;
+    }
     if (err instanceof Error && err.message.includes('n’existe plus')) {
       throw err;
     }
@@ -4615,14 +4656,16 @@ export async function registerEventWithGuests(params: {
       getDocsFromServer(
         query(
           collection(db, 'registrations'),
-          where('invitedByEmail', '==', signedInEmail)
+          where('invitedByEmail', '==', signedInEmail),
+          limit(100)
         )
       ),
       isPaidEvent
         ? getDocsFromServer(
             query(
               collection(db, 'payments'),
-              where('payerEmail', '==', signedInEmail)
+              where('payerEmail', '==', signedInEmail),
+              limit(100)
             )
           )
         : Promise.resolve(null),
@@ -7144,6 +7187,7 @@ export async function syncCoachDirectoryFromAdmins(params: {
   isCoachAdmin: boolean;
   currentUid?: string | null;
 }): Promise<void> {
+  if (isFirestoreQuotaPaused()) return;
   const existingByUid = new Map(
     params.existingDirectory.map((entry) => [entry.uid, entry])
   );
@@ -7201,6 +7245,10 @@ export async function syncCoachDirectoryFromAdmins(params: {
     await batch.commit();
     cachedPrimaryCoachDirEntry = null;
   } catch (error) {
+    if (isFirestoreQuotaError(error)) {
+      markFirestoreQuotaExceeded();
+      return;
+    }
     console.warn('Synchronisation annuaire coach impossible:', error);
   }
 }
@@ -7654,7 +7702,7 @@ export function subscribeAllMemberSchedules(
   onError?: (err: Error) => void
 ): Unsubscribe {
   return onSnapshot(
-    collection(db, 'memberSchedules'),
+    query(collection(db, 'memberSchedules'), limit(400)),
     (snapshot) => {
       const list: MemberScheduleSession[] = snapshot.docs.map((d) =>
         normalizeMemberScheduleDoc(
@@ -10038,7 +10086,7 @@ export function subscribeAllTrainingPrograms(
   onError?: (err: Error) => void
 ): Unsubscribe {
   return onSnapshot(
-    collection(db, 'trainingPrograms'),
+    query(collection(db, 'trainingPrograms'), limit(200)),
     (snapshot) => {
       const list: TrainingProgram[] = snapshot.docs.map((d) =>
         normalizeTrainingProgramDoc(

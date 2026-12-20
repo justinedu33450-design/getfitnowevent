@@ -398,7 +398,7 @@ export function CoachAuthGate({
             Espace Coach
           </h2>
           <p className="mt-2 text-sm text-slate-600 dark:text-[#9BA4A6]">
-            Connectez-vous avec votre adresse email et votre mot de passe pour accéder à l’espace coach.
+            Connectez-vous avec votre adresse email et votre mot de passe pour accéder à votre espace coach.
           </p>
         </div>
 

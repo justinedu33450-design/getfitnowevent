@@ -1,4 +1,4 @@
-const MAX_PHOTO_DATA_URL_LENGTH = 75000;
+const MAX_PHOTO_DATA_URL_LENGTH = 24000;
 
 export async function processProfilePhotoFile(file: File): Promise<string> {
   if (!file.type || !file.type.startsWith('image/')) {
@@ -45,10 +45,11 @@ export async function processProfilePhotoFile(file: File): Promise<string> {
     };
 
     const attempts: [number, number][] = [
-      [256, 0.82],
-      [256, 0.68],
       [192, 0.72],
-      [160, 0.62],
+      [160, 0.66],
+      [144, 0.6],
+      [128, 0.54],
+      [112, 0.48],
     ];
 
     for (const [dim, quality] of attempts) {
@@ -66,7 +67,7 @@ export async function processProfilePhotoFile(file: File): Promise<string> {
   }
 }
 
-const MAX_EVENT_COVER_DATA_URL_LENGTH = 150000;
+const MAX_EVENT_COVER_DATA_URL_LENGTH = 60000;
 
 export async function processEventCoverImageFile(file: File): Promise<string> {
   const isImageByType = Boolean(file.type && file.type.startsWith('image/'));
@@ -116,13 +117,13 @@ export async function processEventCoverImageFile(file: File): Promise<string> {
     };
 
     const attempts: [number, number][] = [
-      [1200, 0.8],
-      [1024, 0.74],
-      [900, 0.68],
-      [760, 0.62],
-      [640, 0.56],
-      [560, 0.5],
-      [480, 0.45],
+      [960, 0.7],
+      [820, 0.64],
+      [720, 0.58],
+      [640, 0.52],
+      [560, 0.46],
+      [480, 0.4],
+      [400, 0.35],
     ];
 
     for (const [maxEdge, quality] of attempts) {

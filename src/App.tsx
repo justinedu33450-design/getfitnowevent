@@ -7,7 +7,11 @@ import {
 import { Timestamp } from 'firebase/firestore';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { BookOpen, Calendar, LogOut, Sparkles, X } from 'lucide-react';
-import { auth, BOOTSTRAPPED_COACH_EMAIL } from './firebase';
+import {
+  auth,
+  BOOTSTRAPPED_COACH_EMAIL,
+  isFirestoreQuotaPaused,
+} from './firebase';
 import {
   acknowledgeAllMemberProgramNotifications,
   acknowledgeCoachRegistrationNotification,
@@ -312,6 +316,7 @@ export default function App() {
   const ensuredMemberUidRef = useRef<string | null>(null);
   const lastAttendeeSyncSigRef = useRef<string>('');
   const lastCoachDirSyncSigRef = useRef<string>('');
+  const lastBirthdaySyncKeyRef = useRef<string>('');
   const signingOutRef = useRef(false);
   const hadSignedInUserRef = useRef(false);
 
@@ -431,7 +436,14 @@ export default function App() {
   // Notify members on ended events, and delete ALL events (published or cancelled)
   // automatically 30 days after their end time
   useEffect(() => {
-    if (authLoading || !isVerifiedUser || eventsLoading || !isCoach || !user?.uid) {
+    if (
+      authLoading ||
+      !isVerifiedUser ||
+      eventsLoading ||
+      !isCoach ||
+      !user?.uid ||
+      isFirestoreQuotaPaused()
+    ) {
       return;
     }
     const storageKey = `gfn_ended_notified_${user.uid}`;
@@ -459,15 +471,9 @@ export default function App() {
       if (nowMs >= deleteAfterMs) {
         if (!autoDeleteAttemptedRef.current.has(ev.id)) {
           autoDeleteAttemptedRef.current.add(ev.id);
-          void deleteEndedEventAfterRetention(ev).then((ok) => {
-            if (!ok) {
-              autoDeleteAttemptedRef.current.delete(ev.id);
-            }
-          });
+          void deleteEndedEventAfterRetention(ev);
         }
         return;
-      } else {
-        autoDeleteAttemptedRef.current.delete(ev.id);
       }
 
       if (
@@ -480,7 +486,6 @@ export default function App() {
           endedNotifyAttemptedRef.current.add(ev.id);
           void notifyMembersOfEndedEvent(ev).then((ok) => {
             if (!ok) {
-              endedNotifyAttemptedRef.current.delete(ev.id);
               return;
             }
             persistedNotifiedIds.add(ev.id);
@@ -629,7 +634,8 @@ export default function App() {
       !isVerifiedUser ||
       isCoach ||
       eventsLoading ||
-      !memberNotificationsLoaded
+      !memberNotificationsLoaded ||
+      isFirestoreQuotaPaused()
     ) {
       return;
     }
@@ -663,11 +669,7 @@ export default function App() {
         !memberNotifAttemptedRef.current.has(reg.id)
       ) {
         memberNotifAttemptedRef.current.add(reg.id);
-        void ensureSessionValidationNotification(reg, endMs).then((ok) => {
-          if (!ok) {
-            memberNotifAttemptedRef.current.delete(reg.id);
-          }
-        });
+        void ensureSessionValidationNotification(reg, endMs);
       }
     });
   }, [
@@ -771,11 +773,12 @@ export default function App() {
       !isVerifiedUser ||
       !registrationsLoaded ||
       registrations.length === 0 ||
-      attendeeCardsSyncBlockedRef.current
+      attendeeCardsSyncBlockedRef.current ||
+      isFirestoreQuotaPaused()
     ) {
       return;
     }
-    const sig = `${registrations.length}:${memberProfiles.length}:${coachAdmins.length}:${eventAttendeeCards.length}`;
+    const sig = `${registrations.length}:${memberProfiles.length}:${coachAdmins.length}`;
     if (lastAttendeeSyncSigRef.current === sig) {
       return;
     }
@@ -786,7 +789,7 @@ export default function App() {
       coachAdmins,
       existingCards: eventAttendeeCards,
     }).then((result) => {
-      if (result === 'permission_denied') {
+      if (result === 'permission_denied' || result === 'quota_exceeded') {
         attendeeCardsSyncBlockedRef.current = true;
       }
     });
@@ -917,10 +920,16 @@ export default function App() {
 
   // Keep /coachDirectory synced with /admins when coaches sign in
   useEffect(() => {
-    if (authLoading || !isCoach || !user?.uid || coachAdmins.length === 0) {
+    if (
+      authLoading ||
+      !isCoach ||
+      !user?.uid ||
+      coachAdmins.length === 0 ||
+      isFirestoreQuotaPaused()
+    ) {
       return;
     }
-    const sig = `${user.uid}:${isCoachAdmin}:${coachAdmins.length}:${coachDirectory.length}:${coachAdmins.map((a) => `${a.uid}:${a.active}`).join(',')}`;
+    const sig = `${user.uid}:${isCoachAdmin}:${coachAdmins.length}:${coachAdmins.map((a) => `${a.uid}:${a.active}`).join(',')}`;
     if (lastCoachDirSyncSigRef.current === sig) {
       return;
     }
@@ -1107,6 +1116,7 @@ export default function App() {
 
   useEffect(() => {
     if (!isCoach || !isVerifiedUser || !registrationsLoaded) return;
+    if (isFirestoreQuotaPaused()) return;
     events.forEach((ev) => {
       const endMs = getEventEndMs(ev);
       if (
@@ -1862,7 +1872,8 @@ export default function App() {
       !isCoach ||
       !isPrimaryBootstrapped ||
       !user?.uid ||
-      backfillDoneRef.current === user.uid
+      backfillDoneRef.current === user.uid ||
+      isFirestoreQuotaPaused()
     ) {
       return;
     }
@@ -1905,10 +1916,16 @@ export default function App() {
       !isCoach ||
       !user?.uid ||
       !memberProfilesLoaded ||
-      !coachNotificationsLoaded
+      !coachNotificationsLoaded ||
+      isFirestoreQuotaPaused()
     ) {
       return;
     }
+    const birthdaySyncKey = `${user.uid}:${todayDateKey}:${managedMemberProfiles.length}`;
+    if (lastBirthdaySyncKeyRef.current === birthdaySyncKey) {
+      return;
+    }
+    lastBirthdaySyncKeyRef.current = birthdaySyncKey;
     void syncCoachMemberBirthdayNotificationsBestEffort({
       coachUid: user.uid,
       coachEmail: user.email || '',
